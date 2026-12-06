@@ -19,6 +19,9 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+
 import logo from "@/assets/mabdullah-logo.png.asset.json";
 import hero from "@/assets/hero-workforce-v2.jpg";
 import training from "@/assets/training-workshop.jpg";
@@ -61,8 +64,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const nav = ["About", "Services", "Countries", "Job Circulars", "Training", "Notices", "Contact"];
 
 const countries = [
   { name: "Saudi Arabia", region: "Gulf", img: saudi },
@@ -110,7 +111,7 @@ const proofs = [
 function Index() {
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <SiteHeader variant="overlay" />
       <Hero />
       <ProofStrip />
       <About />
@@ -121,52 +122,8 @@ function Index() {
       <Process />
       <Businesses />
       <ContactCta />
-      <Footer />
+      <SiteFooter />
     </div>
-  );
-}
-
-function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <a href="#" className="flex min-w-0 items-center gap-3">
-      <img src={logo.url} alt="M Abdullah International logo" className="h-11 w-11 shrink-0 rounded-lg" width={44} height={44} />
-      <span className="min-w-0 leading-tight">
-        <span className={`block truncate font-display text-lg font-semibold ${light ? "text-ink-foreground" : "text-ink"}`}>
-          M Abdullah
-        </span>
-        <span className={`eyebrow block !text-[0.6rem] ${light ? "text-ink-foreground/70" : "text-muted-foreground"}`}>International</span>
-      </span>
-    </a>
-  );
-}
-
-function Header() {
-  return (
-    <header className="absolute inset-x-0 top-0 z-30">
-      <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
-        <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
-          <span className="truncate">Licensed overseas recruitment · RL No. 2205</span>
-          <span className="hidden gap-4 sm:flex">
-            <span className="font-semibold text-ink-foreground">EN</span>
-            <span>বাংলা</span>
-            <span>العربية</span>
-          </span>
-        </div>
-      </div>
-      <div className="container-x grid h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:flex lg:justify-between">
-        <Logo light />
-        <nav className="hidden items-center gap-7 lg:flex">
-          {nav.map((n) => (
-            <a key={n} href={`#${n.toLowerCase().replace(" ", "-")}`} className="text-sm font-medium text-ink-foreground/80 transition-colors hover:text-ink-foreground">
-              {n}
-            </a>
-          ))}
-        </nav>
-        <a href="#apply" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5">
-          Submit CV <ArrowUpRight className="h-4 w-4" />
-        </a>
-      </div>
-    </header>
   );
 }
 
@@ -533,41 +490,5 @@ function ContactCta() {
         </div>
       </div>
     </section>
-  );
-}
-
-function Footer() {
-  const cols = [
-    { h: "Company", l: ["About us", "Recruitment services", "Related businesses", "Success stories"] },
-    { h: "Candidates", l: ["Job circulars", "Submit CV", "Countries", "Recruitment process"] },
-    { h: "Resources", l: ["Training center", "Notices", "Gallery", "Privacy"] },
-  ];
-  return (
-    <footer className="border-t bg-card">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-5">
-        <div className="md:col-span-2">
-          <Logo />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Licensed overseas manpower recruitment from Bangladesh. RL No. 2205 · Established 2016.
-          </p>
-        </div>
-        {cols.map((c) => (
-          <div key={c.h}>
-            <p className="eyebrow mb-4 text-ink">{c.h}</p>
-            <ul className="space-y-3 text-sm text-muted-foreground">
-              {c.l.map((x) => (
-                <li key={x}><a href="#" className="hover:text-primary">{x}</a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="border-t">
-        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} M Abdullah International. All rights reserved.</span>
-          <span>Dhaka, Bangladesh</span>
-        </div>
-      </div>
-    </footer>
   );
 }
