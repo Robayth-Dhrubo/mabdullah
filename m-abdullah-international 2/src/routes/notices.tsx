@@ -1,30 +1,137 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+import { useMemo, useState } from "react";
 
-import { NotBuiltYet, PageShell } from "@/components/site/page-shell";
+import { Flag } from "@/components/site/flag";
+import { PageShell } from "@/components/site/page-shell";
+import { NoteBand, Section } from "@/components/site/section";
+import { notices, noticesAreSample } from "@/lib/notices";
 
 export const Route = createFileRoute("/notices")({
   head: () => ({
     meta: [
-      { title: "Notices — M Abdullah International" },
+      { title: "Important Notices — M Abdullah International" },
       {
         name: "description",
         content:
-          "Official recruitment and company announcements from M Abdullah International.",
+          "Interview announcements, deadline reminders, training intakes and candidate instructions from M Abdullah International.",
       },
     ],
   }),
   component: NoticesPage,
 });
 
+const ALL = "All";
+
 function NoticesPage() {
+  const [kind, setKind] = useState(ALL);
+
+  const kindsInUse = useMemo(
+    () => [...new Set(notices.map((notice) => notice.kind))],
+    [],
+  );
+  const filtered = notices.filter(
+    (notice) => kind === ALL || notice.kind === kind,
+  );
+
   return (
     <PageShell
       breadcrumb="Home / Notices"
       eyebrow="Notices"
-      title="Official announcements and updates."
-      intro="Interview announcements, deadline reminders, training notices and changes to recruitment procedures."
+      title="Announcements worth acting on."
+      intro="Interview calls, closing dates, training intakes and anything we need every candidate to know. Check here before you travel to the office."
     >
-      <NotBuiltYet figmaFrame="06 Notices" />
+      <Section>
+        {noticesAreSample ? (
+          <div className="mb-10">
+            <NoteBand tone="sample">
+              Sample notices, shown so the page can be reviewed. Real
+              announcements replace them once the company begins publishing.
+            </NoteBand>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2 border-b pb-8">
+          {[ALL, ...kindsInUse].map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setKind(option)}
+              aria-pressed={kind === option}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                kind === option
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "bg-card text-ink hover:border-primary/40"
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-10 space-y-5">
+          {filtered.map((notice) => (
+            <article
+              key={notice.id}
+              className="rounded-2xl border bg-card p-7 md:p-8"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
+                  {notice.kind}
+                </span>
+                {notice.country ? (
+                  <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <Flag
+                      country={notice.country}
+                      size={18}
+                      className="!ring-border"
+                    />
+                    {notice.country}
+                  </span>
+                ) : null}
+                <span className="text-xs text-muted-foreground">
+                  {notice.publishedOn}
+                </span>
+              </div>
+              <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
+                {notice.title}
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                {notice.body}
+              </p>
+              {notice.relatedJob ? (
+                <Link
+                  to="/jobs/$slug"
+                  params={{ slug: notice.relatedJob.slug }}
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                >
+                  {notice.relatedJob.label} <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      <Section tone="surface">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border bg-card px-8 py-7">
+          <div>
+            <p className="font-display text-xl font-semibold text-ink">
+              Applied already?
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Check where your application stands with the reference number we
+              gave you.
+            </p>
+          </div>
+          <a
+            href="/status"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+          >
+            Check application status <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+      </Section>
     </PageShell>
   );
 }

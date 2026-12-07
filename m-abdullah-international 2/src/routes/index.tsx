@@ -127,10 +127,10 @@ function Hero() {
             Established in 2016, M Abdullah International connects Bangladeshi candidates with verified recruitment opportunities across the Gulf, Europe and Asia.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#job-circulars" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5">
+            <a href="/jobs" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5">
               View latest jobs <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#apply" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10">
+            <a href="/apply" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10">
               Submit your CV
             </a>
           </div>
@@ -239,7 +239,7 @@ function Jobs() {
       <div className="absolute -left-32 top-24 -z-10 h-96 w-96 rounded-full bg-brand-gradient opacity-[0.12] blur-3xl" aria-hidden />
       <div className="absolute -right-32 bottom-10 -z-10 h-80 w-80 rounded-full bg-cyan opacity-[0.12] blur-3xl" aria-hidden />
       <div className="container-x">
-        <SectionHead eyebrow="Latest job circulars" title="Verified opportunities, published openly." action={{ label: "View all jobs", href: "#" }} />
+        <SectionHead eyebrow="Latest job circulars" title="Verified opportunities, published openly." action={{ label: "View all jobs", href: "/jobs" }} />
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
             <article key={j.title} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow">
@@ -283,7 +283,7 @@ function Services() {
           eyebrow="Recruitment services"
           title="Everything an overseas employer needs, from one desk."
           body="We source, screen and prepare workers so that employers receive the right people — and candidates travel informed."
-          action={{ label: "Explore our services", href: "#" }}
+          action={{ label: "Explore our services", href: "/services" }}
         />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {services.map(({ icon: Icon, title, body }, i) => (
@@ -323,7 +323,7 @@ function Countries() {
             <h2 className="text-4xl font-medium leading-tight !text-ink-foreground md:text-5xl">Where our candidates build their careers.</h2>
             <p className="mt-5 text-lg text-ink-foreground/65">Opportunities vary by destination. Always review the specific circular for terms.</p>
           </div>
-          <a href="#" className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan">
+          <a href="/countries" className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan">
             All destinations <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
         </div>
@@ -331,7 +331,7 @@ function Countries() {
           {countries.map((c, i) => (
             <a
               key={c.name}
-              href="#"
+              href="/countries"
               className={`group relative isolate overflow-hidden rounded-2xl ${i === 0 || i === 1 ? "lg:row-span-2 aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"}`}
             >
               <img src={c.img} alt={`${c.name} landmark`} loading="lazy" width={800} height={1008} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -380,10 +380,10 @@ function Training() {
             ))}
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#" className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+            <a href="/training" className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
               Training opportunities <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#" className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink">
+            <a href="/notices" className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink">
               View notices
             </a>
           </div>
@@ -413,7 +413,7 @@ function Process() {
             </li>
           ))}
         </ol>
-        <a href="#" className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan">Recruitment process & FAQs <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></a>
+        <a href="/process" className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan">Recruitment process & FAQs <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></a>
       </div>
     </section>
   );
@@ -465,11 +465,11 @@ function ContactCta() {
               <p className="mt-5 text-lg text-ink-foreground/70">Speak with our Dhaka office. We reply to every genuine enquiry.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <a href="#" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground">
+              <a href="/contact" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground">
                 <Phone className="h-4 w-4" /> Contact us
               </a>
-              <a href="#" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground">
-                <MessageCircle className="h-4 w-4" /> WhatsApp
+              <a href="/for-employers" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground">
+                <MessageCircle className="h-4 w-4" /> Hiring from Bangladesh?
               </a>
             </div>
           </div>

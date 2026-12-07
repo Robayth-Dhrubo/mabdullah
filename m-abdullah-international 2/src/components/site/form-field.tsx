@@ -1,0 +1,151 @@
+import type { ReactNode } from "react";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+/** Label, control and optional hint, laid out the same way on every form. */
+export function Field({
+  id,
+  label,
+  hint,
+  required,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  required?: boolean | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>
+        {label}
+        {required ? <span className="ml-1 text-primary">*</span> : null}
+      </Label>
+      <div className="mt-2">{children}</div>
+      {hint ? (
+        <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function TextField({
+  id,
+  label,
+  hint,
+  required,
+  type = "text",
+  placeholder,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  required?: boolean | undefined;
+  type?: string | undefined;
+  placeholder?: string | undefined;
+  autoComplete?: string | undefined;
+}) {
+  return (
+    <Field id={id} label={label} hint={hint} required={required}>
+      <Input
+        id={id}
+        name={id}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+      />
+    </Field>
+  );
+}
+
+export function SelectField({
+  id,
+  label,
+  options,
+  hint,
+  required,
+  placeholder = "Select one",
+}: {
+  id: string;
+  label: string;
+  options: string[];
+  hint?: string | undefined;
+  required?: boolean | undefined;
+  placeholder?: string | undefined;
+}) {
+  return (
+    <Field id={id} label={label} hint={hint} required={required}>
+      <select
+        id={id}
+        name={id}
+        required={required}
+        defaultValue=""
+        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+export function TextAreaField({
+  id,
+  label,
+  hint,
+  required,
+  rows = 5,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  required?: boolean | undefined;
+  rows?: number | undefined;
+  placeholder?: string | undefined;
+}) {
+  return (
+    <Field id={id} label={label} hint={hint} required={required}>
+      <Textarea
+        id={id}
+        name={id}
+        rows={rows}
+        required={required}
+        placeholder={placeholder}
+      />
+    </Field>
+  );
+}
+
+/** Shown after a form is submitted while the backend is not connected. */
+export function NotConnectedYet({ what }: { what: string }) {
+  return (
+    <div className="rounded-2xl border border-gold/35 bg-gold/10 p-8">
+      <p className="font-display text-lg font-semibold text-ink">
+        Nothing was sent
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-ink">
+        {what} is built and validated, but it is not connected to the office yet
+        — the backend that receives it is the next slice of work. Until it is
+        live, please call or visit an office so nothing of yours is lost.
+      </p>
+      <a
+        href="/contact"
+        className="mt-5 inline-flex font-semibold text-primary hover:underline"
+      >
+        Office numbers and addresses
+      </a>
+    </div>
+  );
+}

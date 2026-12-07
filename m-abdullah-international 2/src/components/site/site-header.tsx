@@ -36,7 +36,7 @@ export function SiteHeader({
           <span className="truncate">{company.licenceLine}</span>
           <div className="hidden items-center gap-7 sm:flex">
             <SiteLink
-              to={null}
+              to="/for-employers"
               className="inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
             >
               For employers <ArrowUpRight className="h-3 w-3" />
@@ -132,10 +132,10 @@ export function SiteHeader({
                 Submit your CV <ArrowUpRight className="h-4 w-4" />
               </SiteLink>
               <SiteLink
-                to={null}
+                to="/contact"
                 className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
               >
-                <MessageCircle className="h-4 w-4" /> WhatsApp us
+                <MessageCircle className="h-4 w-4" /> Call the office
               </SiteLink>
             </div>
           </PopoverContent>

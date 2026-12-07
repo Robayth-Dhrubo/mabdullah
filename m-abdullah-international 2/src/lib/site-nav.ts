@@ -36,7 +36,9 @@ export const menuColumns: MenuGroup[][] = [
         { label: "Job Circulars", to: "/jobs" },
         { label: "Important Notices", to: "/notices" },
         { label: "Submit Your CV", to: "/apply" },
+        { label: "Check Application Status", to: "/status" },
         { label: "Recruitment Process & FAQs", to: "/process" },
+        { label: "Pre-departure Checklist", to: "/checklist" },
         { label: "Success Stories", to: "/success-stories" },
       ],
     },
@@ -64,11 +66,9 @@ export const menuColumns: MenuGroup[][] = [
     {
       heading: "For employers",
       links: [
-        // Designed in the dropdown, not built yet. See the architecture plan.
-        { label: "Why work with us", to: null },
-        { label: "Request Manpower", to: null },
-        { label: "Ethical Recruitment", to: null },
-        { label: "Download Company Profile", to: null },
+        { label: "Why work with us", to: "/for-employers" },
+        { label: "Request Manpower", to: "/request-manpower" },
+        { label: "Ethical Recruitment", to: "/ethical-recruitment" },
       ],
     },
   ],
@@ -92,8 +92,10 @@ export const footerColumns: MenuGroup[] = [
     links: [
       { label: "Job circulars", to: "/jobs" },
       { label: "Submit CV", to: "/apply" },
+      { label: "Application status", to: "/status" },
       { label: "Countries", to: "/countries" },
       { label: "Recruitment process", to: "/process" },
+      { label: "Pre-departure checklist", to: "/checklist" },
     ],
   },
   {
@@ -102,6 +104,8 @@ export const footerColumns: MenuGroup[] = [
       { label: "Training center", to: "/training" },
       { label: "Notices", to: "/notices" },
       { label: "Gallery", to: "/gallery" },
+      { label: "For employers", to: "/for-employers" },
+      { label: "Ethical recruitment", to: "/ethical-recruitment" },
       { label: "Privacy", to: "/privacy" },
     ],
   },

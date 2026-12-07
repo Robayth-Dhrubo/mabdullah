@@ -1,0 +1,26 @@
+import type { JobStatus } from "@/lib/jobs";
+import { statusLabel } from "@/lib/jobs";
+
+const tone: Record<JobStatus, string> = {
+  open: "bg-brand/15 text-ink",
+  "closing-soon": "bg-gold/20 text-ink",
+  closed: "bg-muted text-muted-foreground",
+};
+
+const dot: Record<JobStatus, string> = {
+  open: "bg-brand",
+  "closing-soon": "bg-gold",
+  closed: "bg-muted-foreground/60",
+};
+
+/** Open / Closing soon / Closed, shown the same way everywhere. */
+export function JobStatusBadge({ status }: { status: JobStatus }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${tone[status]}`}
+    >
+      <span className={`h-2 w-2 rounded-full ${dot[status]}`} />
+      {statusLabel[status]}
+    </span>
+  );
+}

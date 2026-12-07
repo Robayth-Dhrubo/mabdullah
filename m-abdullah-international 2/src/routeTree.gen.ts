@@ -13,18 +13,24 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as ApplyRouteImport } from './routes/apply'
+import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CountriesRouteImport } from './routes/countries'
+import { Route as EthicalRecruitmentRouteImport } from './routes/ethical-recruitment'
+import { Route as ForEmployersRouteImport } from './routes/for-employers'
 import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as NoticesRouteImport } from './routes/notices'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProcessRouteImport } from './routes/process'
 import { Route as RelatedBusinessesRouteImport } from './routes/related-businesses'
+import { Route as RequestManpowerRouteImport } from './routes/request-manpower'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as SuccessStoriesRouteImport } from './routes/success-stories'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TrainingRouteImport } from './routes/training'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +52,11 @@ const ApplyRoute = ApplyRouteImport.update({
   path: '/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChecklistRoute = ChecklistRouteImport.update({
+  id: '/checklist',
+  path: '/checklist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -56,14 +67,19 @@ const CountriesRoute = CountriesRouteImport.update({
   path: '/countries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EthicalRecruitmentRoute = EthicalRecruitmentRouteImport.update({
+  id: '/ethical-recruitment',
+  path: '/ethical-recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForEmployersRoute = ForEmployersRouteImport.update({
+  id: '/for-employers',
+  path: '/for-employers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JobsRoute = JobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NoticesRoute = NoticesRouteImport.update({
@@ -86,9 +102,19 @@ const RelatedBusinessesRoute = RelatedBusinessesRouteImport.update({
   path: '/related-businesses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RequestManpowerRoute = RequestManpowerRouteImport.update({
+  id: '/request-manpower',
+  path: '/request-manpower',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuccessStoriesRoute = SuccessStoriesRouteImport.update({
@@ -106,42 +132,64 @@ const TrainingRoute = TrainingRouteImport.update({
   path: '/training',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsSlugRoute = JobsSlugRouteImport.update({
+  id: '/jobs/$slug',
+  path: '/jobs/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
   '/apply': typeof ApplyRoute
+  '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
+  '/ethical-recruitment': typeof EthicalRecruitmentRoute
+  '/for-employers': typeof ForEmployersRoute
   '/gallery': typeof GalleryRoute
-  '/jobs': typeof JobsRoute
   '/notices': typeof NoticesRoute
   '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/related-businesses': typeof RelatedBusinessesRoute
+  '/request-manpower': typeof RequestManpowerRoute
   '/services': typeof ServicesRoute
+  '/status': typeof StatusRoute
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/jobs/$slug': typeof JobsSlugRoute
+  '/jobs/': typeof JobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
   '/apply': typeof ApplyRoute
+  '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
+  '/ethical-recruitment': typeof EthicalRecruitmentRoute
+  '/for-employers': typeof ForEmployersRoute
   '/gallery': typeof GalleryRoute
-  '/jobs': typeof JobsRoute
   '/notices': typeof NoticesRoute
   '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/related-businesses': typeof RelatedBusinessesRoute
+  '/request-manpower': typeof RequestManpowerRoute
   '/services': typeof ServicesRoute
+  '/status': typeof StatusRoute
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/jobs/$slug': typeof JobsSlugRoute
+  '/jobs': typeof JobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -149,18 +197,24 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
   '/apply': typeof ApplyRoute
+  '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
+  '/ethical-recruitment': typeof EthicalRecruitmentRoute
+  '/for-employers': typeof ForEmployersRoute
   '/gallery': typeof GalleryRoute
-  '/jobs': typeof JobsRoute
   '/notices': typeof NoticesRoute
   '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/related-businesses': typeof RelatedBusinessesRoute
+  '/request-manpower': typeof RequestManpowerRoute
   '/services': typeof ServicesRoute
+  '/status': typeof StatusRoute
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/jobs/$slug': typeof JobsSlugRoute
+  '/jobs/': typeof JobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,54 +223,72 @@ export interface FileRouteTypes {
     | '/about'
     | '/achievements'
     | '/apply'
+    | '/checklist'
     | '/contact'
     | '/countries'
+    | '/ethical-recruitment'
+    | '/for-employers'
     | '/gallery'
-    | '/jobs'
     | '/notices'
     | '/privacy'
     | '/process'
     | '/related-businesses'
+    | '/request-manpower'
     | '/services'
+    | '/status'
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/jobs/$slug'
+    | '/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/achievements'
     | '/apply'
+    | '/checklist'
     | '/contact'
     | '/countries'
+    | '/ethical-recruitment'
+    | '/for-employers'
     | '/gallery'
-    | '/jobs'
     | '/notices'
     | '/privacy'
     | '/process'
     | '/related-businesses'
+    | '/request-manpower'
     | '/services'
+    | '/status'
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/jobs/$slug'
+    | '/jobs'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/achievements'
     | '/apply'
+    | '/checklist'
     | '/contact'
     | '/countries'
+    | '/ethical-recruitment'
+    | '/for-employers'
     | '/gallery'
-    | '/jobs'
     | '/notices'
     | '/privacy'
     | '/process'
     | '/related-businesses'
+    | '/request-manpower'
     | '/services'
+    | '/status'
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/jobs/$slug'
+    | '/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,18 +296,24 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AchievementsRoute: typeof AchievementsRoute
   ApplyRoute: typeof ApplyRoute
+  ChecklistRoute: typeof ChecklistRoute
   ContactRoute: typeof ContactRoute
   CountriesRoute: typeof CountriesRoute
+  EthicalRecruitmentRoute: typeof EthicalRecruitmentRoute
+  ForEmployersRoute: typeof ForEmployersRoute
   GalleryRoute: typeof GalleryRoute
-  JobsRoute: typeof JobsRoute
   NoticesRoute: typeof NoticesRoute
   PrivacyRoute: typeof PrivacyRoute
   ProcessRoute: typeof ProcessRoute
   RelatedBusinessesRoute: typeof RelatedBusinessesRoute
+  RequestManpowerRoute: typeof RequestManpowerRoute
   ServicesRoute: typeof ServicesRoute
+  StatusRoute: typeof StatusRoute
   SuccessStoriesRoute: typeof SuccessStoriesRoute
   TeamRoute: typeof TeamRoute
   TrainingRoute: typeof TrainingRoute
+  JobsSlugRoute: typeof JobsSlugRoute
+  JobsIndexRoute: typeof JobsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -268,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checklist': {
+      id: '/checklist'
+      path: '/checklist'
+      fullPath: '/checklist'
+      preLoaderRoute: typeof ChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -282,18 +367,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CountriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ethical-recruitment': {
+      id: '/ethical-recruitment'
+      path: '/ethical-recruitment'
+      fullPath: '/ethical-recruitment'
+      preLoaderRoute: typeof EthicalRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-employers': {
+      id: '/for-employers'
+      path: '/for-employers'
+      fullPath: '/for-employers'
+      preLoaderRoute: typeof ForEmployersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gallery': {
       id: '/gallery'
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jobs': {
-      id: '/jobs'
-      path: '/jobs'
-      fullPath: '/jobs'
-      preLoaderRoute: typeof JobsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notices': {
@@ -324,11 +416,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelatedBusinessesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/request-manpower': {
+      id: '/request-manpower'
+      path: '/request-manpower'
+      fullPath: '/request-manpower'
+      preLoaderRoute: typeof RequestManpowerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/success-stories': {
@@ -352,6 +458,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrainingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/$slug': {
+      id: '/jobs/$slug'
+      path: '/jobs/$slug'
+      fullPath: '/jobs/$slug'
+      preLoaderRoute: typeof JobsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -360,18 +480,24 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AchievementsRoute: AchievementsRoute,
   ApplyRoute: ApplyRoute,
+  ChecklistRoute: ChecklistRoute,
   ContactRoute: ContactRoute,
   CountriesRoute: CountriesRoute,
+  EthicalRecruitmentRoute: EthicalRecruitmentRoute,
+  ForEmployersRoute: ForEmployersRoute,
   GalleryRoute: GalleryRoute,
-  JobsRoute: JobsRoute,
   NoticesRoute: NoticesRoute,
   PrivacyRoute: PrivacyRoute,
   ProcessRoute: ProcessRoute,
   RelatedBusinessesRoute: RelatedBusinessesRoute,
+  RequestManpowerRoute: RequestManpowerRoute,
   ServicesRoute: ServicesRoute,
+  StatusRoute: StatusRoute,
   SuccessStoriesRoute: SuccessStoriesRoute,
   TeamRoute: TeamRoute,
   TrainingRoute: TrainingRoute,
+  JobsSlugRoute: JobsSlugRoute,
+  JobsIndexRoute: JobsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,15 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 
-import { NotBuiltYet, PageShell } from "@/components/site/page-shell";
+import trainingImg from "@/assets/training-workshop.jpg";
+import { PageShell } from "@/components/site/page-shell";
+import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { centre, coursePromise, tradeAreas } from "@/lib/training";
 
 export const Route = createFileRoute("/training")({
   head: () => ({
     meta: [
-      { title: "Training — M Abdullah International" },
+      { title: "Raabed Technical Training Center — M Abdullah International" },
       {
         name: "description",
         content:
-          "Raabed Technical Training Center: trade and language training before departure.",
+          "Our own training centre: welding, electrical, plumbing, HVAC, masonry, carpentry, scaffolding, automotive and workplace language training.",
       },
     ],
   }),
@@ -21,10 +25,103 @@ function TrainingPage() {
     <PageShell
       breadcrumb="Home / Training"
       eyebrow="Raabed Technical Training Center"
-      title="Skills tested before anyone travels."
-      intro="Electrical work, construction, welding, plumbing, HVAC, masonry and language training."
+      title="Trained here. Tested here. Then sent."
+      intro="Our own centre, not a partner's. Candidates are taught the trade and assessed on it before an employer ever sees their name."
     >
-      <NotBuiltYet figmaFrame="07 Training" />
+      <Section>
+        <div className="grid items-start gap-12 lg:grid-cols-2">
+          <div>
+            <SectionHead eyebrow="The centre" title={centre.name} />
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
+              {centre.intro}
+            </p>
+            <ul className="mt-8 space-y-4">
+              {centre.why.map((line) => (
+                <li key={line} className="flex items-start gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" />
+                  <p className="text-base leading-relaxed text-ink">{line}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <img
+            src={trainingImg}
+            alt="Trainees at work in the training centre workshop"
+            loading="lazy"
+            width={1600}
+            height={1104}
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
+          />
+        </div>
+      </Section>
+
+      <Section tone="surface">
+        <SectionHead
+          eyebrow="What we teach"
+          title={`${tradeAreas.length} trade and language programmes.`}
+          intro="These are the areas the centre covers. Course dates and enrolment are published below once each intake is confirmed."
+        />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {tradeAreas.map((area) => (
+            <article key={area.name} className="rounded-2xl border bg-card p-6">
+              <h3 className="font-display text-lg font-semibold text-ink">
+                {area.name}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {area.body}
+              </p>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <SectionHead
+          eyebrow="Courses"
+          title="Intakes open here."
+          intro="The centre has not yet supplied course durations, schedules, intake dates or fees, so none are shown. Publishing a schedule we cannot keep would waste a candidate's trip to Dhaka."
+        />
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+          <div className="rounded-2xl border bg-card p-8">
+            <p className="eyebrow text-muted-foreground">
+              Each published course will carry
+            </p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {coursePromise.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm text-ink"
+                >
+                  <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-5">
+            <NoteBand tone="sample">
+              Current course availability, duration, fees and schedules are
+              being confirmed by the centre and will appear on this page.
+            </NoteBand>
+            <div className="rounded-2xl border bg-card p-8">
+              <h3 className="font-display text-xl font-semibold text-ink">
+                Want to enrol?
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Call or visit either office and ask for the training centre. We
+                will tell you which trades are taking students and what the next
+                intake looks like.
+              </p>
+              <a
+                href="/contact"
+                className="mt-5 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
+              >
+                Contact the office <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </Section>
     </PageShell>
   );
 }

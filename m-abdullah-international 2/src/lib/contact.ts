@@ -1,0 +1,63 @@
+/**
+ * Contact details, from page 20 of the company profile.
+ *
+ * `confirmed: false` marks a detail the company has flagged for confirmation
+ * before launch. The pages show those with a caveat rather than hiding them.
+ */
+
+export type Office = {
+  label: string;
+  address: string;
+  note?: string;
+};
+
+export const offices: Office[] = [
+  {
+    label: "Main office",
+    address:
+      "205/5, Al Bashir Plaza, 5th Floor, Culvert Road, Fakirapool, Motijheel, Dhaka-1000",
+    note: "Fakirapool, Motijheel",
+  },
+  {
+    label: "Additional office",
+    address:
+      "Paramount Heights, Room No. 2B, 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
+    note: "Purana Paltan",
+  },
+];
+
+export type Phone = {
+  number: string;
+  /** Where the line rings. */
+  place: string;
+  kind: "mobile" | "telephone";
+};
+
+export const phones: Phone[] = [
+  { number: "+880 1840-050041", place: "Bangladesh", kind: "mobile" },
+  { number: "+88 02 4712 2449", place: "Dhaka office", kind: "telephone" },
+  { number: "+966 501 871 099", place: "Saudi Arabia", kind: "mobile" },
+  { number: "+966 558 703 427", place: "Saudi Arabia", kind: "mobile" },
+];
+
+export const emails = [
+  {
+    address: "mabdullahrl2205@gmail.com",
+    label: "Recruitment enquiries",
+  },
+  {
+    address: "fastfly789@gmail.com",
+    label: "Fast Fly — travel and ticketing",
+  },
+];
+
+/** Details the company said it would confirm before launch. */
+export const pendingDetails = [
+  "WhatsApp number",
+  "What each telephone line is for",
+  "Opening hours",
+  "Google Maps links for both offices",
+  "Official social media accounts",
+];
+
+export const countryOfInterestPrompt = "Country of interest";

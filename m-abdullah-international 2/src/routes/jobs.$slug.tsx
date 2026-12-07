@@ -1,0 +1,255 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Flag } from "@/components/site/flag";
+import { JobStatusBadge } from "@/components/site/job-status";
+import { PageShell } from "@/components/site/page-shell";
+import { NoteBand, Section } from "@/components/site/section";
+import { jobBySlug, jobs, jobsAreSample } from "@/lib/jobs";
+
+export const Route = createFileRoute("/jobs/$slug")({
+  loader: ({ params }) => {
+    const job = jobBySlug(params.slug);
+    if (!job) throw notFound();
+    return job;
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData
+          ? `${loaderData.title} — ${loaderData.country} — M Abdullah International`
+          : "Job circular — M Abdullah International",
+      },
+      {
+        name: "description",
+        content: loaderData?.summary ?? "Overseas job circular.",
+      },
+    ],
+  }),
+  component: JobDetailPage,
+});
+
+function JobDetailPage() {
+  const job = Route.useLoaderData();
+  const related = jobs.filter(
+    (other) => other.slug !== job.slug && other.status !== "closed",
+  );
+
+  return (
+    <PageShell
+      breadcrumb={`Home / Job circulars / ${job.country}`}
+      eyebrow={`${job.country} · ${job.category}`}
+      title={job.title}
+      intro={job.summary}
+    >
+      <Section>
+        <Link
+          to="/jobs"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" /> All job circulars
+        </Link>
+
+        {jobsAreSample ? (
+          <div className="mt-8">
+            <NoteBand tone="sample">
+              A sample circular. It shows the fields a real one carries; it is
+              not an open vacancy and cannot be applied to.
+            </NoteBand>
+          </div>
+        ) : null}
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-10">
+            <Block title="The role">
+              <p className="text-base leading-relaxed text-muted-foreground">
+                {job.summary}
+              </p>
+              {job.employer ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Employer: <span className="text-ink">{job.employer}</span>
+                </p>
+              ) : (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  The employer's name is published only where the employer has
+                  approved it. Ask the office.
+                </p>
+              )}
+            </Block>
+
+            <Block title="Compensation and terms">
+              <dl className="divide-y rounded-2xl border bg-card">
+                <Row
+                  label="Salary"
+                  value={job.salary ?? "Stated by the office"}
+                />
+                <Row label="Working hours" value={job.hours} />
+                <Row label="Contract" value={job.contract} />
+                <Row label="Vacancies" value={String(job.vacancies)} />
+              </dl>
+              <ul className="mt-5 space-y-2.5">
+                {job.benefits.map((benefit) => (
+                  <li
+                    key={benefit}
+                    className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                  >
+                    <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
+            </Block>
+
+            <Block title="Who can apply">
+              <ul className="space-y-2.5">
+                {job.qualifications.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                  >
+                    <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <dl className="mt-5 divide-y rounded-2xl border bg-card">
+                <Row label="Experience" value={job.experience} />
+                {job.age ? <Row label="Age" value={job.age} /> : null}
+              </dl>
+            </Block>
+
+            <Block title="Documents to bring">
+              <ul className="space-y-2.5">
+                {job.documents.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                  >
+                    <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          </div>
+
+          <aside className="space-y-6">
+            <div className="rounded-2xl border bg-card p-7">
+              <div className="flex items-center justify-between gap-3">
+                <Flag
+                  country={job.country}
+                  size={36}
+                  className="!ring-border"
+                />
+                <JobStatusBadge status={job.status} />
+              </div>
+              <dl className="mt-6 space-y-4 text-sm">
+                <Stat label="Destination" value={job.country} />
+                <Stat label="Trade" value={job.category} />
+                <Stat label="Interview" value={job.interview} />
+                <Stat label="Closing date" value={job.deadline} />
+                <Stat label="Published" value={job.publishedOn} />
+              </dl>
+              {job.status === "closed" ? (
+                <p className="mt-7 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
+                  This circular is closed. Submit your CV and we will contact
+                  you when something in your trade opens.
+                </p>
+              ) : null}
+              <a
+                href="/apply"
+                className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
+              >
+                {job.status === "closed"
+                  ? "Register your CV"
+                  : "Apply with your CV"}
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a
+                href="/contact"
+                className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-full border font-semibold text-ink"
+              >
+                Call the office
+              </a>
+            </div>
+            <div className="rounded-2xl border bg-card p-7">
+              <p className="font-display text-base font-semibold text-ink">
+                Check before you pay
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                This circular is published under recruitment licence RL No.
+                2205. Nobody is authorised to collect money for it outside our
+                offices. Ask for a receipt for every payment you make.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </Section>
+
+      {related.length ? (
+        <Section tone="surface">
+          <h2 className="font-display text-2xl font-semibold text-ink">
+            Other open circulars
+          </h2>
+          <div className="mt-8 space-y-4">
+            {related.map((other) => (
+              <Link
+                key={other.slug}
+                to="/jobs/$slug"
+                params={{ slug: other.slug }}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 transition-colors hover:border-primary/30"
+              >
+                <div className="flex items-center gap-4">
+                  <Flag
+                    country={other.country}
+                    size={28}
+                    className="!ring-border"
+                  />
+                  <div>
+                    <p className="font-display text-base font-semibold text-ink">
+                      {other.title}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {other.country} · {other.category}
+                    </p>
+                  </div>
+                </div>
+                <JobStatusBadge status={other.status} />
+              </Link>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+    </PageShell>
+  );
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 py-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-1 font-medium text-ink">{value}</dd>
+    </div>
+  );
+}
