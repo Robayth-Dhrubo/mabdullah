@@ -10,7 +10,6 @@ import {
   GraduationCap,
   HardHat,
   Landmark,
-  MapPin,
   MessageCircle,
   Phone,
   Plane,
@@ -19,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { Flag } from "@/components/site/flag";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -263,7 +263,7 @@ function Jobs() {
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={j.img} alt={j.country} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-card-overlay" />
-                <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground"><MapPin className="h-4 w-4" /> {j.country}</p>
+                <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground"><Flag country={j.country} size={20} /> {j.country}</p>
               </div>
               <div className="flex flex-1 flex-col p-7">
               <div className="flex items-center justify-between">
@@ -354,9 +354,12 @@ function Countries() {
               <img src={c.img} alt={`${c.name} landmark`} loading="lazy" width={800} height={1008} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 -z-10 bg-card-overlay" />
               <div className="flex h-full flex-col justify-between p-5">
-                <span className={`self-start rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.target ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}>
-                  {c.region}
-                </span>
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.target ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}>
+                    {c.region}
+                  </span>
+                  <Flag country={c.name} size={i < 2 ? 44 : 36} />
+                </div>
                 <div className="flex items-end justify-between gap-2">
                   <h3 className={`font-medium leading-tight !text-ink-foreground ${i < 2 ? "text-2xl lg:text-4xl" : "text-xl"}`}>{c.name}</h3>
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100" />
