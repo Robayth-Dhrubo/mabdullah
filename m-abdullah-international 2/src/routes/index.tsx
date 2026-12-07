@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
+import { countries } from "@/lib/countries";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -65,24 +66,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const countries = [
-  { name: "Saudi Arabia", region: "Gulf", img: saudi },
-  { name: "United Arab Emirates", region: "Gulf", img: uae },
-  { name: "Qatar", region: "Gulf", img: qatar },
-  { name: "Kuwait", region: "Gulf", img: kuwait },
-  { name: "Oman", region: "Gulf", img: oman },
-  { name: "Bahrain", region: "Gulf", img: bahrain },
-  { name: "Jordan", region: "Middle East", img: jordan },
-  { name: "Libya", region: "North Africa", img: libya },
-  { name: "Italy", region: "Europe", img: italy },
-  { name: "Romania", region: "Europe", img: romania },
-  { name: "Serbia", region: "Europe", img: serbia },
-  { name: "Lithuania", region: "Europe", img: lithuania },
-  { name: "Albania", region: "Europe", img: albania },
-  { name: "Kyrgyzstan", region: "Central Asia", img: kyrgyzstan },
-  { name: "Malaysia", region: "Southeast Asia", img: malaysia },
-  { name: "Seychelles", region: "Target market", img: seychelles, target: true },
-];
 
 const jobs = [
   { title: "Construction Workers — Mason & Carpenter", country: "Saudi Arabia", category: "Construction", deadline: "Example listing", img: saudi },
