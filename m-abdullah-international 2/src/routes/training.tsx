@@ -1,4 +1,4 @@
-import { localePath, useLocale } from "@/lib/i18n";
+import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { trainingLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
@@ -7,7 +7,11 @@ import { ArrowUpRight } from "lucide-react";
 import trainingImg from "@/assets/training-workshop.jpg";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { centre, coursePromise, tradeAreas } from "@/lib/training";
+import {
+  centre as rawCentre,
+  coursePromise as rawCoursePromise,
+  tradeAreas as rawTradeAreas,
+} from "@/lib/training";
 import { getCourses } from "@/api/public";
 
 export const Route = createFileRoute("/training")({
@@ -27,6 +31,9 @@ export const Route = createFileRoute("/training")({
 
 export function TrainingPage() {
   const locale = useLocale();
+  const centre = useLocalized(rawCentre);
+  const coursePromise = useLocalized(rawCoursePromise);
+  const tradeAreas = useLocalized(rawTradeAreas);
   const courses = usePageData<LoaderData>();
 
   return (

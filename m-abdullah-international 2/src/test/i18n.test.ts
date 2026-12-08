@@ -54,14 +54,26 @@ describe("deep translation of content", () => {
 
   it("translates strings anywhere in the structure", () => {
     const input = {
-      name: "Saudi Arabia",
+      title: "Construction",
       trades: ["Construction", "Drivers"],
       nested: { label: "Construction" },
     };
     const out = translateDeep(input, dictionary);
-    expect(out.name).toBe("সৌদি আরব");
+    expect(out.title).toBe("নির্মাণ");
     expect(out.trades[0]).toBe("নির্মাণ");
     expect(out.nested.label).toBe("নির্মাণ");
+  });
+
+  it("leaves a name in English, because it is also a lookup key", () => {
+    // Flag maps a country name to its flag, and the forms derive their option
+    // values from it. A translated name would break both, so names stay as
+    // they are and everything descriptive around them translates.
+    const out = translateDeep(
+      { name: "Saudi Arabia", trades: ["Construction"] },
+      dictionary,
+    );
+    expect(out.name).toBe("Saudi Arabia");
+    expect(out.trades[0]).toBe("নির্মাণ");
   });
 
   it("falls back to English for anything missing", () => {

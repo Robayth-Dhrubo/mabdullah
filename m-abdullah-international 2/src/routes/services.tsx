@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { services, workerCategories } from "@/lib/services";
+import {
+  services as rawServices,
+  workerCategories as rawWorkerCategories,
+} from "@/lib/services";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -20,6 +24,8 @@ export const Route = createFileRoute("/services")({
 });
 
 export function ServicesPage() {
+  const services = useLocalized(rawServices);
+  const workerCategories = useLocalized(rawWorkerCategories);
   return (
     <PageShell
       breadcrumb="Home / Services"

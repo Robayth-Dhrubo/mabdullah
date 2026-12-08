@@ -1,12 +1,16 @@
+import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { countrySlug } from "@/lib/countries";
-import { localePath, useLocale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { countriesByRegion, regionOrder, targetMarkets } from "@/lib/countries";
+import {
+  countriesByRegion,
+  regionOrder as rawRegionOrder,
+  targetMarkets as rawTargetMarkets,
+} from "@/lib/countries";
 
 export const Route = createFileRoute("/countries")({
   head: () => ({
@@ -24,6 +28,11 @@ export const Route = createFileRoute("/countries")({
 
 export function CountriesPage() {
   const locale = useLocale();
+  const regionOrder = useLocalized(rawRegionOrder);
+  const byRegion = useLocalized(
+    rawRegionOrder.map((region) => countriesByRegion(region)),
+  );
+  const targetMarkets = useLocalized(rawTargetMarkets);
   return (
     <PageShell
       breadcrumb="Home / Countries"
@@ -32,7 +41,9 @@ export function CountriesPage() {
       intro="Opportunities vary by destination. Always check the specific job circular for terms, eligibility and deadlines."
     >
       {regionOrder.map((region, index) => {
-        const list = countriesByRegion(region);
+        // Region names come from the localised list; the lookup still keys off
+        // the English name, which is also the flag and slug key.
+        const list = byRegion[index] ?? [];
         if (!list.length) return null;
 
         return (

@@ -90,9 +90,17 @@ export function translateDeep<T>(value: T, dictionary: Dictionary): T {
   return value;
 }
 
-/** Fields that are addresses, identifiers or images, not prose. */
+/**
+ * Fields that are addresses, identifiers or images, not prose.
+ *
+ * `name` is in here deliberately: a country's name is also how the flag is
+ * looked up and how the forms derive their option values, so translating it
+ * would break both. Country and trade names stay in English; their
+ * descriptions, trades and roles translate.
+ */
 const PASSTHROUGH_KEYS = new Set([
   "id",
+  "name",
   "slug",
   "countrySlug",
   "href",

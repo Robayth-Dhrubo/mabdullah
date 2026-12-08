@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ShieldAlert } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
@@ -9,7 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { faqs, steps } from "@/lib/process";
+import { faqs as rawFaqs, steps as rawSteps } from "@/lib/process";
 
 export const Route = createFileRoute("/process")({
   head: () => ({
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/process")({
 });
 
 export function ProcessPage() {
+  const faqs = useLocalized(rawFaqs);
+  const steps = useLocalized(rawSteps);
   return (
     <PageShell
       breadcrumb="Home / Recruitment process"

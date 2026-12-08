@@ -1,8 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { departments, leadership } from "@/lib/company";
+import {
+  departments as rawDepartments,
+  leadership as rawLeadership,
+} from "@/lib/company";
 
 export const Route = createFileRoute("/team")({
   head: () => ({
@@ -19,6 +23,8 @@ export const Route = createFileRoute("/team")({
 });
 
 export function TeamPage() {
+  const departments = useLocalized(rawDepartments);
+  const leadership = useLocalized(rawLeadership);
   return (
     <PageShell
       breadcrumb="Home / About / Our Team"

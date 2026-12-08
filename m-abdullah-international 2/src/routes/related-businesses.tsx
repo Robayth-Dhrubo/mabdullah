@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { relatedBusinesses } from "@/lib/businesses";
+import { relatedBusinesses as rawRelatedBusinesses } from "@/lib/businesses";
 
 export const Route = createFileRoute("/related-businesses")({
   head: () => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/related-businesses")({
 });
 
 export function RelatedBusinessesPage() {
+  const relatedBusinesses = useLocalized(rawRelatedBusinesses);
   return (
     <PageShell
       breadcrumb="Home / Related businesses"

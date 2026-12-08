@@ -7,11 +7,12 @@ import {
   TextField,
 } from "@/components/site/form-field";
 import { submitManpowerRequest } from "@/api/public";
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { activeCountries } from "@/lib/countries";
-import { demandSteps } from "@/lib/employers";
-import { workerCategories } from "@/lib/services";
+import { activeCountries as rawActiveCountries } from "@/lib/countries";
+import { demandSteps as rawDemandSteps } from "@/lib/employers";
+import { workerCategories as rawWorkerCategories } from "@/lib/services";
 import { slugify } from "@/lib/utils";
 
 export const Route = createFileRoute("/request-manpower")({
@@ -36,6 +37,9 @@ const timelines = [
 ];
 
 export function RequestManpowerPage() {
+  const activeCountries = useLocalized(rawActiveCountries);
+  const demandSteps = useLocalized(rawDemandSteps);
+  const workerCategories = useLocalized(rawWorkerCategories);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

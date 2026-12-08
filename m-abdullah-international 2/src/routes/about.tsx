@@ -1,16 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
-  credentials,
-  leadership,
-  mission,
-  profile,
-  strengths,
-  values,
-  vision,
+  credentials as rawCredentials,
+  leadership as rawLeadership,
+  mission as rawMission,
+  profile as rawProfile,
+  strengths as rawStrengths,
+  values as rawValues,
+  vision as rawVision,
 } from "@/lib/company";
 
 import hero from "@/assets/hero-workforce-v2.jpg";
@@ -31,6 +32,13 @@ export const Route = createFileRoute("/about")({
 });
 
 export function AboutPage() {
+  const credentials = useLocalized(rawCredentials);
+  const leadership = useLocalized(rawLeadership);
+  const mission = useLocalized(rawMission);
+  const profile = useLocalized(rawProfile);
+  const strengths = useLocalized(rawStrengths);
+  const values = useLocalized(rawValues);
+  const vision = useLocalized(rawVision);
   return (
     <PageShell
       breadcrumb="Home / About"

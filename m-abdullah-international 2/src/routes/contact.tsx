@@ -8,13 +8,18 @@ import {
   TextField,
 } from "@/components/site/form-field";
 import { submitEnquiry } from "@/api/public";
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { countries } from "@/lib/countries";
+import { countries as rawCountries } from "@/lib/countries";
 import { slugify } from "@/lib/utils";
-import { emails, offices, phones } from "@/lib/contact";
+import {
+  emails as rawEmails,
+  offices as rawOffices,
+  phones as rawPhones,
+} from "@/lib/contact";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
-import { jobCategories } from "@/lib/services";
+import { jobCategories as rawJobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -33,6 +38,11 @@ export const Route = createFileRoute("/contact")({
 const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 export function ContactPage() {
+  const countries = useLocalized(rawCountries);
+  const emails = useLocalized(rawEmails);
+  const offices = useLocalized(rawOffices);
+  const phones = useLocalized(rawPhones);
+  const jobCategories = useLocalized(rawJobCategories);
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
   const maps = [settings.mapsMain, settings.mapsSecond];
