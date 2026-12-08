@@ -47,6 +47,12 @@ const items: Item[] = [
     permission: "jobs",
   },
   {
+    to: "/admin/destinations",
+    label: "Destinations",
+    icon: Globe,
+    permission: "jobs",
+  },
+  {
     to: "/admin/training",
     label: "Training courses",
     icon: GraduationCap,
@@ -59,10 +65,22 @@ const items: Item[] = [
     permission: "content",
   },
   {
+    to: "/admin/media",
+    label: "Photographs",
+    icon: ImageIcon,
+    permission: "content",
+  },
+  {
     to: "/admin/settings",
     label: "Contact details",
     icon: Building2,
     permission: "content",
+  },
+  {
+    to: "/admin/translations",
+    label: "Translations",
+    icon: Languages,
+    permission: "translations",
   },
   {
     to: "/admin/staff",
