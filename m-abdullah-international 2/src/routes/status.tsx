@@ -55,7 +55,7 @@ const stages = [
   },
 ];
 
-function StatusPage() {
+export function StatusPage() {
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
   const [busy, setBusy] = useState(false);

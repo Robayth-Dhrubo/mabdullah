@@ -1,11 +1,16 @@
+import { galleryLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
 import { ImageIcon } from "lucide-react";
 
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import { awaitedMedia, galleryCategories } from "@/lib/media";
+import { getGallery } from "@/api/public";
+import { slugify } from "@/lib/utils";
 
 export const Route = createFileRoute("/gallery")({
+  loader: galleryLoader,
   head: () => ({
     meta: [
       { title: "Photo & Video Gallery — M Abdullah International" },
@@ -19,7 +24,18 @@ export const Route = createFileRoute("/gallery")({
   component: GalleryPage,
 });
 
-function GalleryPage() {
+export function GalleryPage() {
+  const assets = usePageData<LoaderData>();
+
+  // Group what the office has uploaded under the category headings, matching
+  // on the slug of the heading so a renamed label does not orphan photographs.
+  const byCategory = new Map<string, typeof assets>();
+  for (const asset of assets) {
+    const existing = byCategory.get(asset.category) ?? [];
+    existing.push(asset);
+    byCategory.set(asset.category, existing);
+  }
+
   return (
     <PageShell
       breadcrumb="Home / Gallery"
@@ -29,32 +45,51 @@ function GalleryPage() {
     >
       <Section>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {galleryCategories.map((category) => (
-            <article
-              key={category.name}
-              className="overflow-hidden rounded-2xl border bg-card"
-            >
-              <div className="flex aspect-[4/3] items-center justify-center bg-secondary">
-                <div className="text-center">
-                  <ImageIcon
-                    className="mx-auto h-7 w-7 text-muted-foreground/60"
-                    strokeWidth={1.5}
+          {galleryCategories.map((category) => {
+            const key = slugify(category.name).replace(/-/g, "_");
+            const photos = byCategory.get(key) ?? [];
+            const cover = photos[0];
+            return (
+              <article
+                key={category.name}
+                className="overflow-hidden rounded-2xl border bg-card"
+              >
+                {cover?.url ? (
+                  <img
+                    src={cover.url}
+                    alt={cover.alt || category.name}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover"
                   />
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Awaiting photographs
+                ) : (
+                  <div className="flex aspect-[4/3] items-center justify-center bg-secondary">
+                    <div className="text-center">
+                      <ImageIcon
+                        className="mx-auto h-7 w-7 text-muted-foreground/60"
+                        strokeWidth={1.5}
+                      />
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Awaiting photographs
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <div className="p-6">
+                  <h2 className="font-display text-lg font-semibold text-ink">
+                    {category.name}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {category.body}
                   </p>
+                  {photos.length > 1 ? (
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      {photos.length} photographs
+                    </p>
+                  ) : null}
                 </div>
-              </div>
-              <div className="p-6">
-                <h2 className="font-display text-lg font-semibold text-ink">
-                  {category.name}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {category.body}
-                </p>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </Section>
 
@@ -94,3 +129,6 @@ function GalleryPage() {
     </PageShell>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof galleryLoader>>;

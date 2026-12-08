@@ -19,7 +19,7 @@ export const Route = createFileRoute("/related-businesses")({
   component: RelatedBusinessesPage,
 });
 
-function RelatedBusinessesPage() {
+export function RelatedBusinessesPage() {
   return (
     <PageShell
       breadcrumb="Home / Related businesses"

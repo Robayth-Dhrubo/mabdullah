@@ -1,3 +1,5 @@
+import { noticesLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -8,7 +10,7 @@ import { NoteBand, Section } from "@/components/site/section";
 import { getNotices } from "@/api/public";
 
 export const Route = createFileRoute("/notices")({
-  loader: () => getNotices(),
+  loader: noticesLoader,
   head: () => ({
     meta: [
       { title: "Important Notices — M Abdullah International" },
@@ -24,8 +26,8 @@ export const Route = createFileRoute("/notices")({
 
 const ALL = "All";
 
-function NoticesPage() {
-  const { notices, sample: noticesAreSample } = Route.useLoaderData();
+export function NoticesPage() {
+  const { notices, sample: noticesAreSample } = usePageData<LoaderData>();
   const [kind, setKind] = useState(ALL);
 
   const kindsInUse = useMemo(
@@ -137,3 +139,6 @@ function NoticesPage() {
     </PageShell>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof noticesLoader>>;

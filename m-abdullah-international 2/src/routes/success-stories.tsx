@@ -1,3 +1,5 @@
+import { success_storiesLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Quote } from "lucide-react";
 
@@ -8,7 +10,7 @@ import { storyFields } from "@/lib/media";
 import { getStories } from "@/api/public";
 
 export const Route = createFileRoute("/success-stories")({
-  loader: () => getStories(),
+  loader: success_storiesLoader,
   head: () => ({
     meta: [
       { title: "Success Stories — M Abdullah International" },
@@ -22,8 +24,8 @@ export const Route = createFileRoute("/success-stories")({
   component: StoriesPage,
 });
 
-function StoriesPage() {
-  const successStories = Route.useLoaderData();
+export function StoriesPage() {
+  const successStories = usePageData<LoaderData>();
 
   return (
     <PageShell
@@ -110,3 +112,6 @@ function StoriesPage() {
     </PageShell>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof success_storiesLoader>>;

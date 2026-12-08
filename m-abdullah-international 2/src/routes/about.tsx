@@ -30,7 +30,7 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
-function AboutPage() {
+export function AboutPage() {
   return (
     <PageShell
       breadcrumb="Home / About"

@@ -286,6 +286,22 @@ create table site_settings (
   updated_at timestamptz not null default now()
 );
 
+-- ---------------------------------------------------------------- translations
+
+-- Automatic translations, cached so a page never waits on a translation API,
+-- and correctable so a reviewer's wording beats the machine permanently.
+-- `corrected` is never overwritten by a re-run.
+create table translations (
+  locale     text not null,
+  source     text not null,
+  translated text not null,
+  corrected  text,
+  updated_at timestamptz not null default now(),
+  primary key (locale, source)
+);
+
+create index translations_locale_idx on translations (locale);
+
 -- ---------------------------------------------------------------- audit
 
 create table audit_log (
@@ -346,6 +362,7 @@ alter table media_assets     enable row level security;
 alter table site_settings    enable row level security;
 alter table audit_log        enable row level security;
 alter table rate_limits      enable row level security;
+alter table translations     enable row level security;
 
 -- Public reads. Anything not covered here is invisible to the anon key.
 
@@ -379,6 +396,14 @@ create policy media_public_read on media_assets
 
 create policy settings_public_read on site_settings
   for select using (true);
+
+-- Translations are public content: they are the words on the page.
+create policy translations_public_read on translations
+  for select using (true);
+
+create policy translations_reviewer_write on translations
+  for all using (current_staff_role() in ('super_admin', 'translation_reviewer'))
+  with check (current_staff_role() in ('super_admin', 'translation_reviewer'));
 
 -- Staff reads. Candidate data is the exception: two roles only.
 

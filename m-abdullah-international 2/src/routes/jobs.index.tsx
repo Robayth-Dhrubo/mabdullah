@@ -1,3 +1,5 @@
+import { jobs_indexLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -10,7 +12,7 @@ import { getJobs } from "@/api/public";
 import type { Job } from "@/lib/domain";
 
 export const Route = createFileRoute("/jobs/")({
-  loader: () => getJobs({ data: { includeClosed: true } }),
+  loader: jobs_indexLoader,
   head: () => ({
     meta: [
       { title: "Job Circulars — M Abdullah International" },
@@ -26,8 +28,8 @@ export const Route = createFileRoute("/jobs/")({
 
 const ALL = "All";
 
-function JobsPage() {
-  const { jobs, sample: jobsAreSample } = Route.useLoaderData();
+export function JobsPage() {
+  const { jobs, sample: jobsAreSample } = usePageData<LoaderData>();
   const [country, setCountry] = useState(ALL);
   const [category, setCategory] = useState(ALL);
 
@@ -263,3 +265,6 @@ function JobCard({ job }: { job: Job }) {
     </Link>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof jobs_indexLoader>>;

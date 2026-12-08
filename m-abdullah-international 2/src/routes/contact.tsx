@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -12,7 +12,8 @@ import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import { countries } from "@/lib/countries";
 import { slugify } from "@/lib/utils";
-import { emails, offices, pendingDetails, phones } from "@/lib/contact";
+import { emails, offices, phones } from "@/lib/contact";
+import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 import { jobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/contact")({
@@ -31,7 +32,23 @@ export const Route = createFileRoute("/contact")({
 
 const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
-function ContactPage() {
+export function ContactPage() {
+  const settings = useSiteSettings();
+  const whatsapp = whatsappLink(settings);
+  const maps = [settings.mapsMain, settings.mapsSecond];
+
+  // The caveat list shrinks as the office fills each detail in, rather than
+  // telling visitors something is unconfirmed when it no longer is.
+  const stillPending = [
+    !settings.whatsapp && "WhatsApp number",
+    !settings.openingHours && "Opening hours",
+    !settings.mapsMain && !settings.mapsSecond && "Google Maps links",
+    !settings.facebook &&
+      !settings.linkedin &&
+      !settings.youtube &&
+      "Official social media accounts",
+  ].filter((entry): entry is string => Boolean(entry));
+
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -50,7 +67,7 @@ function ContactPage() {
             <div>
               <SectionHead eyebrow="Offices" title="Two addresses in Dhaka." />
               <div className="mt-8 space-y-5">
-                {offices.map((office) => (
+                {offices.map((office, index) => (
                   <article
                     key={office.address}
                     className="rounded-2xl border bg-card p-7"
@@ -61,9 +78,21 @@ function ContactPage() {
                         className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
                         strokeWidth={1.5}
                       />
-                      <p className="text-base leading-relaxed text-ink">
-                        {office.address}
-                      </p>
+                      <div>
+                        <p className="text-base leading-relaxed text-ink">
+                          {office.address}
+                        </p>
+                        {maps[index] ? (
+                          <a
+                            href={maps[index]}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="mt-2 inline-flex text-sm font-semibold text-primary hover:underline"
+                          >
+                            Open in Google Maps
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -100,6 +129,34 @@ function ContactPage() {
               </ul>
             </div>
 
+            {whatsapp || settings.openingHours ? (
+              <div className="space-y-3">
+                {whatsapp ? (
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-4 font-medium text-ink hover:border-primary/30"
+                  >
+                    <MessageCircle
+                      className="h-4 w-4 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    Message us on WhatsApp
+                  </a>
+                ) : null}
+                {settings.openingHours ? (
+                  <p className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-4 text-sm text-ink">
+                    <Clock
+                      className="h-4 w-4 shrink-0 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    {settings.openingHours}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
                 Email
@@ -130,10 +187,13 @@ function ContactPage() {
               </ul>
             </div>
 
-            <NoteBand tone="sample">
-              Still to be confirmed before launch: {pendingDetails.join(", ")}.
-              Each appears here once the company supplies it.
-            </NoteBand>
+            {stillPending.length > 0 ? (
+              <NoteBand tone="sample">
+                Still to be confirmed before launch:{" "}
+                {stillPending.join(", ").toLowerCase()}. Each appears here once
+                the office adds it in the dashboard.
+              </NoteBand>
+            ) : null}
           </div>
 
           <div className="rounded-2xl border bg-card p-8 md:p-10">

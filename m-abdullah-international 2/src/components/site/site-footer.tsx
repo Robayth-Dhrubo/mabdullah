@@ -1,9 +1,19 @@
 import { Logo } from "@/components/site/logo";
 import { SiteLink } from "@/components/site/site-link";
 import { company, footerColumns } from "@/lib/site-nav";
+import { useSiteSettings } from "@/lib/use-settings";
+import { useT } from "@/lib/i18n";
 
 /** Shared footer. Link columns come from `site-nav.ts`, same as the menu. */
 export function SiteFooter() {
+  const settings = useSiteSettings();
+  const translate = useT();
+  const social = [
+    { label: "Facebook", href: settings.facebook },
+    { label: "LinkedIn", href: settings.linkedin },
+    { label: "YouTube", href: settings.youtube },
+  ].filter((a): a is { label: string; href: string } => Boolean(a.href));
+
   return (
     <footer className="border-t bg-card">
       <div className="container-x grid gap-12 py-16 md:grid-cols-5">
@@ -15,13 +25,13 @@ export function SiteFooter() {
           </p>
         </div>
         {footerColumns.map((column) => (
-          <div key={column.heading}>
-            <p className="eyebrow mb-4 text-ink">{column.heading}</p>
+          <div key={translate(column.heading)}>
+            <p className="eyebrow mb-4 text-ink">{translate(column.heading)}</p>
             <ul className="space-y-3 text-sm text-muted-foreground">
               {column.links.map((link) => (
-                <li key={link.label}>
+                <li key={translate(link.label)}>
                   <SiteLink to={link.to} className="hover:text-primary">
-                    {link.label}
+                    {translate(link.label)}
                   </SiteLink>
                 </li>
               ))}
@@ -30,12 +40,25 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t">
-        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
+        <div className="container-x flex flex-col justify-between gap-3 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <span>
             © {new Date().getFullYear()} M Abdullah International. All rights
             reserved.
           </span>
-          <span>{company.city}</span>
+          <div className="flex flex-wrap items-center gap-4">
+            {social.map((account) => (
+              <a
+                key={account.label}
+                href={account.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="hover:text-primary"
+              >
+                {account.label}
+              </a>
+            ))}
+            <span>{company.city}</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/site/site-footer";
@@ -24,21 +25,24 @@ export function PageShell({
   breadcrumb?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
       <section className="bg-ink pb-16 pt-12">
         <div className="container-x">
           {breadcrumb ? (
-            <p className="mb-5 text-xs text-ink-foreground/60">{breadcrumb}</p>
+            <p className="mb-5 text-xs text-ink-foreground/60">
+              {breadcrumb ? t(breadcrumb) : breadcrumb}
+            </p>
           ) : null}
-          <p className="eyebrow text-brand">{eyebrow}</p>
+          <p className="eyebrow text-brand">{eyebrow ? t(eyebrow) : eyebrow}</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight text-ink-foreground sm:text-5xl">
-            {title}
+            {title ? t(title) : title}
           </h1>
           {intro ? (
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-foreground/75">
-              {intro}
+              {intro ? t(intro) : intro}
             </p>
           ) : null}
         </div>

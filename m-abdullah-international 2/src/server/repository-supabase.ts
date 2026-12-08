@@ -11,6 +11,7 @@ import type {
   Application,
   ApplicationStage,
   Course,
+  Destination,
   Enquiry,
   EnquiryKind,
   Job,
@@ -21,23 +22,27 @@ import type {
   StaffMember,
   StaffRole,
   Story,
+  TradeGroup,
 } from "@/lib/domain";
 import { CONSENT_VERSION } from "@/lib/domain";
 import type {
   ApplicationInput,
   CourseInput,
+  DestinationInput,
   EnquiryInput,
   JobInput,
   ManpowerRequestInput,
   NoticeInput,
   SettingsInput,
   StoryInput,
+  TradeGroupInput,
 } from "@/lib/schemas";
 
 import type {
   Actor,
   DashboardStats,
   JobFilter,
+  MediaMeta,
   Repository,
   StatusResult,
   UploadedFile,
@@ -754,6 +759,152 @@ export class SupabaseRepository implements Repository {
       updated_at: new Date().toISOString(),
     });
     if (error) throw error;
+  }
+
+  async adminListMedia(): Promise<(MediaAsset & { published: boolean })[]> {
+    const { data, error } = await this.db
+      .from("media_assets")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row: Row) => ({
+      id: row.id,
+      category: row.category,
+      url: row.file_path,
+      alt: row.alt_text ?? "",
+      ...(row.caption ? { caption: row.caption as string } : {}),
+      published: Boolean(row.published),
+    }));
+  }
+
+  async saveMedia(
+    actor: Actor,
+    meta: MediaMeta,
+    file: UploadedFile | null,
+    id?: string,
+  ): Promise<void> {
+    let filePath: string | undefined;
+    if (file) {
+      const safeName = file.name.replace(/[^\w.-]+/g, "_").slice(-80);
+      const key = `${meta.category}/${Date.now()}-${safeName}`;
+      const { error: uploadError } = await this.db.storage
+        .from("media")
+        .upload(key, file.bytes, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = this.db.storage.from("media").getPublicUrl(key);
+      filePath = data.publicUrl;
+    }
+
+    const row: Row = {
+      category: meta.category,
+      alt_text: meta.alt,
+      caption: meta.caption || null,
+      published: meta.published,
+      uploaded_by: actor?.id ?? null,
+    };
+    if (filePath) row.file_path = filePath;
+
+    const { error } = id
+      ? await this.db.from("media_assets").update(row).eq("id", id)
+      : await this.db
+          .from("media_assets")
+          .insert({ ...row, file_path: filePath ?? "" });
+    if (error) throw error;
+  }
+
+  async deleteMedia(actor: Actor, id: string): Promise<void> {
+    const { error } = await this.db.from("media_assets").delete().eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "media.delete", "media_assets", id);
+  }
+
+  async adminListDestinations(): Promise<Destination[]> {
+    const { data, error } = await this.db
+      .from("countries")
+      .select("*")
+      .order("display_order");
+    if (error) throw error;
+    return (data ?? []).map((row: Row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      region: row.region ?? "",
+      isTarget: Boolean(row.is_target),
+      active: Boolean(row.active),
+      trades: row.trades ?? [],
+    }));
+  }
+
+  async saveDestination(
+    actor: Actor,
+    input: DestinationInput,
+    id?: string,
+  ): Promise<void> {
+    const row = {
+      name: input.name,
+      slug: input.slug,
+      region: input.region,
+      is_target: input.isTarget,
+      active: input.active,
+      trades: input.trades,
+    };
+    const { error } = id
+      ? await this.db.from("countries").update(row).eq("id", id)
+      : await this.db.from("countries").insert(row);
+    if (error) throw error;
+    await this.audit(
+      actor,
+      id ? "country.update" : "country.create",
+      "countries",
+      id ?? null,
+    );
+  }
+
+  async deleteDestination(actor: Actor, id: string): Promise<void> {
+    const { error } = await this.db.from("countries").delete().eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "country.delete", "countries", id);
+  }
+
+  async adminListTradeGroups(): Promise<TradeGroup[]> {
+    const { data, error } = await this.db
+      .from("job_categories")
+      .select("*")
+      .order("display_order");
+    if (error) throw error;
+    return (data ?? []).map((row: Row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      roles: row.roles ?? [],
+    }));
+  }
+
+  async saveTradeGroup(
+    actor: Actor,
+    input: TradeGroupInput,
+    id?: string,
+  ): Promise<void> {
+    const row = { name: input.name, slug: input.slug, roles: input.roles };
+    const { error } = id
+      ? await this.db.from("job_categories").update(row).eq("id", id)
+      : await this.db.from("job_categories").insert(row);
+    if (error) throw error;
+    await this.audit(
+      actor,
+      id ? "trade.update" : "trade.create",
+      "job_categories",
+      id ?? null,
+    );
+  }
+
+  async deleteTradeGroup(actor: Actor, id: string): Promise<void> {
+    const { error } = await this.db
+      .from("job_categories")
+      .delete()
+      .eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "trade.delete", "job_categories", id);
   }
 
   // ------------------------------------------------------------- admin staff

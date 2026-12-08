@@ -13,15 +13,20 @@ import type {
   Application,
   ApplicationStage,
   Course,
+  Destination,
   Enquiry,
   Job,
+  MediaAsset,
+  MediaCategory,
   Notice,
   StaffMember,
   StaffRole,
   Story,
+  TradeGroup,
 } from "@/lib/domain";
 import {
   courseInputSchema,
+  destinationInputSchema,
   jobInputSchema,
   loginSchema,
   noticeInputSchema,
@@ -29,6 +34,7 @@ import {
   settingsSchema,
   stageUpdateSchema,
   storyInputSchema,
+  tradeGroupInputSchema,
 } from "@/lib/schemas";
 
 import {
@@ -43,7 +49,7 @@ import {
 } from "@/server/auth";
 import { repository } from "@/server/db";
 import { databaseStatus } from "@/server/env";
-import type { DashboardStats } from "@/server/repository";
+import type { DashboardStats, UploadedFile } from "@/server/repository";
 
 export type WriteResult =
   | { ok: true }
@@ -350,6 +356,103 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
     attempt("content", async (staff) => {
       const values = settingsSchema.parse(data);
       await repository().saveSettings(actorFor(staff), values);
+    }),
+  );
+
+// --------------------------------------------------- destinations & trades
+
+export const adminGetDestinations = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Destination[]> => {
+    await guard("jobs");
+    return repository().adminListDestinations();
+  },
+);
+
+export const adminSaveDestination = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      const values = destinationInputSchema.parse(data.values);
+      await repository().saveDestination(actorFor(staff), values, data.id);
+    }),
+  );
+
+export const adminDeleteDestination = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      await repository().deleteDestination(actorFor(staff), data.id);
+    }),
+  );
+
+export const adminGetTradeGroups = createServerFn({ method: "GET" }).handler(
+  async (): Promise<TradeGroup[]> => {
+    await guard("jobs");
+    return repository().adminListTradeGroups();
+  },
+);
+
+export const adminSaveTradeGroup = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      const values = tradeGroupInputSchema.parse(data.values);
+      await repository().saveTradeGroup(actorFor(staff), values, data.id);
+    }),
+  );
+
+// ------------------------------------------------------------------ media
+
+export const adminGetMedia = createServerFn({ method: "GET" }).handler(
+  async (): Promise<(MediaAsset & { published: boolean })[]> => {
+    await guard("content");
+    return repository().adminListMedia();
+  },
+);
+
+export const adminSaveMedia = createServerFn({ method: "POST" })
+  .validator((form: FormData) => form)
+  .handler(async ({ data: form }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      const file = form.get("file");
+      let upload: UploadedFile | null = null;
+      if (file instanceof File && file.size > 0) {
+        if (file.size > 8 * 1024 * 1024) {
+          throw new Error("That image is larger than 8 MB.");
+        }
+        if (!file.type.startsWith("image/")) {
+          throw new Error("Upload an image file.");
+        }
+        upload = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          bytes: new Uint8Array(await file.arrayBuffer()),
+        };
+      }
+
+      const id = String(form.get("id") ?? "") || undefined;
+      if (!id && !upload) throw new Error("Choose an image to upload.");
+
+      await repository().saveMedia(
+        actorFor(staff),
+        {
+          category: String(form.get("category") ?? "office") as MediaCategory,
+          alt: String(form.get("alt") ?? ""),
+          caption: String(form.get("caption") ?? "") || undefined,
+          published: form.get("published") === "true",
+        },
+        upload,
+        id,
+      );
+    }),
+  );
+
+export const adminDeleteMedia = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      await repository().deleteMedia(actorFor(staff), data.id);
     }),
   );
 

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/process")({
   component: ProcessPage,
 });
 
-function ProcessPage() {
+export function ProcessPage() {
   return (
     <PageShell
       breadcrumb="Home / Recruitment process"

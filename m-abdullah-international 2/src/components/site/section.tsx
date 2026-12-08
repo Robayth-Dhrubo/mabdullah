@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 /** Eyebrow, heading and optional intro, used at the top of a page section. */
@@ -12,23 +13,24 @@ export function SectionHead({
   intro?: string;
   light?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="max-w-3xl">
       <p className={`eyebrow mb-4 ${light ? "text-cyan" : "text-primary"}`}>
-        {eyebrow}
+        {eyebrow ? t(eyebrow) : eyebrow}
       </p>
       <h2
         className={`font-display text-3xl font-semibold leading-tight sm:text-4xl ${
           light ? "!text-ink-foreground" : "text-ink"
         }`}
       >
-        {title}
+        {title ? t(title) : title}
       </h2>
       {intro ? (
         <p
           className={`mt-5 text-lg leading-relaxed ${light ? "text-ink-foreground/70" : "text-muted-foreground"}`}
         >
-          {intro}
+          {intro ? t(intro) : intro}
         </p>
       ) : null}
     </div>

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/checklist")({
   component: ChecklistPage,
 });
 
-function ChecklistPage() {
+export function ChecklistPage() {
   return (
     <PageShell
       breadcrumb="Home / Pre-departure checklist"

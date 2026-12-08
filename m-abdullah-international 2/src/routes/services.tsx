@@ -19,7 +19,7 @@ export const Route = createFileRoute("/services")({
   component: ServicesPage,
 });
 
-function ServicesPage() {
+export function ServicesPage() {
   return (
     <PageShell
       breadcrumb="Home / Services"

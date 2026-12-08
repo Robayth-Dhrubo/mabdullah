@@ -8,7 +8,10 @@ import {
 } from "@/components/ui/popover";
 import { Logo } from "@/components/site/logo";
 import { SiteLink } from "@/components/site/site-link";
-import { company, languages, mainLinks, menuColumns } from "@/lib/site-nav";
+import { company, mainLinks, menuColumns } from "@/lib/site-nav";
+import { localeNames, localePath, locales, useLocale, useT } from "@/lib/i18n";
+import { useRouterState } from "@tanstack/react-router";
+import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
 /**
  * Site header: a thin utility bar, four candidate links, and a Menu dropdown
@@ -22,6 +25,12 @@ export function SiteHeader({
 }: {
   variant?: "overlay" | "solid";
 }) {
+  const whatsapp = whatsappLink(useSiteSettings());
+  const locale = useLocale();
+  const t = useT();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const [open, setOpen] = useState(false);
   const overlay = variant === "overlay";
 
@@ -39,18 +48,23 @@ export function SiteHeader({
               to="/for-employers"
               className="inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
             >
-              For employers <ArrowUpRight className="h-3 w-3" />
+              {t("For employers")} <ArrowUpRight className="h-3 w-3" />
             </SiteLink>
             <span className="flex gap-4">
-              {languages.map((l, i) => (
-                <span
-                  key={l.code}
+              {locales.map((code) => (
+                <a
+                  key={code}
+                  href={localePath(pathname, code)}
+                  hrefLang={code}
+                  aria-current={code === locale ? "true" : undefined}
                   className={
-                    i === 0 ? "font-semibold text-ink-foreground" : undefined
+                    code === locale
+                      ? "font-semibold text-ink-foreground"
+                      : "text-ink-foreground/70 transition-colors hover:text-ink-foreground"
                   }
                 >
-                  {l.label}
-                </span>
+                  {localeNames[code]}
+                </a>
               ))}
             </span>
           </div>
@@ -63,11 +77,11 @@ export function SiteHeader({
         <nav className="hidden items-center gap-7 lg:flex">
           {mainLinks.map((link) => (
             <SiteLink
-              key={link.label}
+              key={t(link.label)}
               to={link.to}
               className="text-sm font-medium text-ink-foreground/80 transition-colors hover:text-ink-foreground"
             >
-              {link.label}
+              {t(link.label)}
             </SiteLink>
           ))}
         </nav>
@@ -98,13 +112,13 @@ export function SiteHeader({
               {menuColumns.map((column, i) => (
                 <div key={i} className="space-y-6">
                   {column.map((group) => (
-                    <div key={group.heading}>
+                    <div key={t(group.heading)}>
                       <p className="eyebrow mb-3 text-muted-foreground">
-                        {group.heading}
+                        {t(group.heading)}
                       </p>
                       <ul className="space-y-1.5">
                         {group.links.map((link) => (
-                          <li key={link.label}>
+                          <li key={t(link.label)}>
                             <SiteLink
                               to={link.to}
                               className={
@@ -113,7 +127,7 @@ export function SiteHeader({
                                   : "block text-[0.95rem] font-medium text-muted-foreground/70"
                               }
                             >
-                              {link.label}
+                              {t(link.label)}
                             </SiteLink>
                           </li>
                         ))}
@@ -129,14 +143,25 @@ export function SiteHeader({
                 to="/apply"
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground"
               >
-                Submit your CV <ArrowUpRight className="h-4 w-4" />
+                {t("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
               </SiteLink>
-              <SiteLink
-                to="/contact"
-                className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
-              >
-                <MessageCircle className="h-4 w-4" /> Call the office
-              </SiteLink>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
+                >
+                  <MessageCircle className="h-4 w-4" /> {t("WhatsApp us")}
+                </a>
+              ) : (
+                <SiteLink
+                  to="/contact"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
+                >
+                  <MessageCircle className="h-4 w-4" /> {t("Call the office")}
+                </SiteLink>
+              )}
             </div>
           </PopoverContent>
         </Popover>

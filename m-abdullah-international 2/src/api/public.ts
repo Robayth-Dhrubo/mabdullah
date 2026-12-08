@@ -11,6 +11,7 @@ import type {
   ApplicationStage,
   Course,
   Job,
+  MediaAsset,
   Notice,
   Story,
 } from "@/lib/domain";
@@ -109,6 +110,10 @@ export const getCourses = createServerFn({ method: "GET" }).handler(
 
 export const getStories = createServerFn({ method: "GET" }).handler(
   async (): Promise<Story[]> => repository().listStories(),
+);
+
+export const getGallery = createServerFn({ method: "GET" }).handler(
+  async (): Promise<MediaAsset[]> => repository().listMedia(),
 );
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(

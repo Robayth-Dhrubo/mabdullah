@@ -78,7 +78,7 @@ const awards = [
   },
 ];
 
-function AchievementsPage() {
+export function AchievementsPage() {
   return (
     <PageShell
       breadcrumb="Home / Achievements"

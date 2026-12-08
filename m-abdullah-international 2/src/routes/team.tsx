@@ -18,7 +18,7 @@ export const Route = createFileRoute("/team")({
   component: TeamPage,
 });
 
-function TeamPage() {
+export function TeamPage() {
   return (
     <PageShell
       breadcrumb="Home / About / Our Team"

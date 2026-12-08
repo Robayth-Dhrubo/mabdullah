@@ -35,7 +35,7 @@ const timelines = [
   "Planning ahead, no fixed date",
 ];
 
-function RequestManpowerPage() {
+export function RequestManpowerPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

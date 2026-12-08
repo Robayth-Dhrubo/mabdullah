@@ -12,6 +12,7 @@ import type {
   Application,
   ApplicationStage,
   Course,
+  Destination,
   Enquiry,
   EnquiryKind,
   Job,
@@ -20,12 +21,20 @@ import type {
   StaffMember,
   StaffRole,
   Story,
+  TradeGroup,
 } from "@/lib/domain";
 import { CONSENT_VERSION } from "@/lib/domain";
-import { countryImage, countrySlug } from "@/lib/countries";
+import {
+  countries as seedCountries,
+  countryImage,
+  countrySlug,
+} from "@/lib/countries";
 import { jobs as seedJobs } from "@/lib/jobs";
 import { notices as seedNotices } from "@/lib/notices";
-import { categorySlug } from "@/lib/services";
+import {
+  categorySlug,
+  workerCategories as seedCategories,
+} from "@/lib/services";
 import type {
   ApplicationInput,
   CourseInput,
@@ -41,6 +50,7 @@ import type {
   Actor,
   DashboardStats,
   JobFilter,
+  MediaMeta,
   Repository,
   StatusResult,
   UploadedFile,
@@ -445,6 +455,66 @@ export class MemoryRepository implements Repository {
   async saveSettings(_actor: Actor, input: SettingsInput): Promise<void> {
     this.settings = { ...this.settings, ...input };
   }
+
+  async adminListMedia(): Promise<(MediaAsset & { published: boolean })[]> {
+    return this.media.map((asset) => ({ ...asset, published: true }));
+  }
+
+  async saveMedia(
+    _actor: Actor,
+    meta: MediaMeta,
+    file: UploadedFile | null,
+    mediaId?: string,
+  ): Promise<void> {
+    // The development store has nowhere to put bytes, so an upload here records
+    // the entry without an image rather than pretending it saved one.
+    const row: MediaAsset = {
+      id: mediaId ?? nextId(),
+      category: meta.category,
+      url: file ? "" : "",
+      alt: meta.alt,
+      ...(meta.caption ? { caption: meta.caption } : {}),
+    };
+    const index = this.media.findIndex((asset) => asset.id === mediaId);
+    if (index >= 0) this.media[index] = row;
+    else this.media.push(row);
+  }
+
+  async deleteMedia(_actor: Actor, mediaId: string): Promise<void> {
+    this.media = this.media.filter((asset) => asset.id !== mediaId);
+  }
+
+  async adminListDestinations(): Promise<Destination[]> {
+    return seedCountries.map((country, index) => ({
+      id: `country-${index}`,
+      name: country.name,
+      slug: countrySlug(country.name),
+      region: country.region,
+      isTarget: Boolean(country.target),
+      active: !country.target,
+      trades: country.trades,
+    }));
+  }
+
+  async saveDestination(): Promise<void> {
+    // The development store seeds destinations from the content module and
+    // does not persist edits; the database does.
+  }
+
+  async deleteDestination(): Promise<void> {}
+
+  async adminListTradeGroups(): Promise<TradeGroup[]> {
+    return seedCategories.map((category, index) => ({
+      id: `trade-${index}`,
+      name: category.name,
+      slug: categorySlug(category.name),
+      roles: category.roles,
+    }));
+  }
+
+  async saveTradeGroup(): Promise<void> {}
+
+  async deleteTradeGroup(): Promise<void> {}
 
   // ------------------------------------------------------------- admin staff
 

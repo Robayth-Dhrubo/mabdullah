@@ -39,7 +39,7 @@ const passportOptions = [
   "I do not have a passport yet",
 ];
 
-function ApplyPage() {
+export function ApplyPage() {
   const [reference, setReference] = useState<string | null>(null);
   const [consented, setConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);

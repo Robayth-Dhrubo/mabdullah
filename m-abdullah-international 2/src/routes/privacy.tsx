@@ -95,7 +95,7 @@ const clauses: Clause[] = [
   },
 ];
 
-function PrivacyPage() {
+export function PrivacyPage() {
   return (
     <PageShell
       breadcrumb="Home / Privacy"

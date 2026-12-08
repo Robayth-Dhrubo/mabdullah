@@ -1,3 +1,5 @@
+import { indexLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { getJobs } from "@/api/public";
@@ -48,7 +50,7 @@ import malaysia from "@/assets/country-malaysia.jpg";
 import seychelles from "@/assets/country-seychelles.jpg";
 
 export const Route = createFileRoute("/")({
-  loader: () => getJobs({ data: { includeClosed: false } }),
+  loader: indexLoader,
   head: () => ({
     meta: [
       { title: "M Abdullah International — Overseas Employment from Bangladesh" },
@@ -88,7 +90,7 @@ const proofs = [
   { icon: Globe2, k: "16 markets", v: "Across 5 world regions" },
 ];
 
-function Index() {
+export function Index() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader variant="overlay" />
@@ -230,7 +232,7 @@ function About() {
 }
 
 function Jobs() {
-  const { jobs: live } = Route.useLoaderData();
+  const { jobs: live } = usePageData<LoaderData>();
   const jobs = live.slice(0, 3);
 
   return (
@@ -478,3 +480,6 @@ function ContactCta() {
     </section>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof indexLoader>>;

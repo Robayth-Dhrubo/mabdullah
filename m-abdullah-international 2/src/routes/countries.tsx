@@ -20,7 +20,7 @@ export const Route = createFileRoute("/countries")({
   component: CountriesPage,
 });
 
-function CountriesPage() {
+export function CountriesPage() {
   return (
     <PageShell
       breadcrumb="Home / Countries"

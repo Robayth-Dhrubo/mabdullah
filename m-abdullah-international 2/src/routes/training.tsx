@@ -1,3 +1,5 @@
+import { trainingLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -8,7 +10,7 @@ import { centre, coursePromise, tradeAreas } from "@/lib/training";
 import { getCourses } from "@/api/public";
 
 export const Route = createFileRoute("/training")({
-  loader: () => getCourses(),
+  loader: trainingLoader,
   head: () => ({
     meta: [
       { title: "Raabed Technical Training Center — M Abdullah International" },
@@ -22,8 +24,8 @@ export const Route = createFileRoute("/training")({
   component: TrainingPage,
 });
 
-function TrainingPage() {
-  const courses = Route.useLoaderData();
+export function TrainingPage() {
+  const courses = usePageData<LoaderData>();
 
   return (
     <PageShell
@@ -194,3 +196,6 @@ function TrainingPage() {
     </PageShell>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof trainingLoader>>;

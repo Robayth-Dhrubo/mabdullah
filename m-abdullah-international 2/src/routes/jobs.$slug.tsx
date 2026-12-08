@@ -1,3 +1,5 @@
+import { jobs_slugLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
@@ -9,14 +11,7 @@ import { NoteBand, Section } from "@/components/site/section";
 import { getJobBySlug, getJobs } from "@/api/public";
 
 export const Route = createFileRoute("/jobs/$slug")({
-  loader: async ({ params }) => {
-    const [job, all] = await Promise.all([
-      getJobBySlug({ data: { slug: params.slug } }),
-      getJobs({ data: { includeClosed: false } }),
-    ]);
-    if (!job) throw notFound();
-    return { job, others: all.jobs, sample: all.sample };
-  },
+  loader: jobs_slugLoader,
   head: ({ loaderData }) => ({
     meta: [
       {
@@ -33,8 +28,8 @@ export const Route = createFileRoute("/jobs/$slug")({
   component: JobDetailPage,
 });
 
-function JobDetailPage() {
-  const { job, others, sample: jobsAreSample } = Route.useLoaderData();
+export function JobDetailPage() {
+  const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
   const related = others.filter((other) => other.slug !== job.slug);
 
   return (
@@ -257,3 +252,6 @@ function Stat({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof jobs_slugLoader>>;

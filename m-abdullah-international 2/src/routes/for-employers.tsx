@@ -24,7 +24,7 @@ export const Route = createFileRoute("/for-employers")({
   component: EmployersPage,
 });
 
-function EmployersPage() {
+export function EmployersPage() {
   return (
     <PageShell
       breadcrumb="Home / For employers"

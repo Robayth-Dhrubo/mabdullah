@@ -179,6 +179,24 @@ export type Enquiry = {
   receivedAt: string;
 };
 
+export type Destination = {
+  id: string;
+  name: string;
+  slug: string;
+  region: string;
+  /** An ambition, not a destination with vacancies. */
+  isTarget: boolean;
+  active: boolean;
+  trades: string[];
+};
+
+export type TradeGroup = {
+  id: string;
+  name: string;
+  slug: string;
+  roles: string[];
+};
+
 export type StaffRole =
   | "super_admin"
   | "recruitment_officer"

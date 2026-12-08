@@ -133,3 +133,16 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-rise, .animate-marquee { animation: none; }
 }
+
+/* Bangla pages: Hind Siliguri for body text, Noto Serif Bengali for display.
+   Latin words inside Bangla copy still fall back to the Latin faces above. */
+.font-bangla {
+  font-family: "Hind Siliguri", "Noto Serif Bengali", var(--font-sans);
+}
+
+.font-bangla .font-display,
+.font-bangla h1,
+.font-bangla h2,
+.font-bangla h3 {
+  font-family: "Noto Serif Bengali", "Hind Siliguri", var(--font-display);
+}

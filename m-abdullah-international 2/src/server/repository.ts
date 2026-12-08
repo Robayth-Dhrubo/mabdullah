@@ -10,24 +10,29 @@ import type {
   Application,
   ApplicationStage,
   Course,
+  Destination,
   Enquiry,
   EnquiryKind,
   Job,
   MediaAsset,
+  MediaCategory,
   Notice,
   StaffMember,
   StaffRole,
   Story,
+  TradeGroup,
 } from "@/lib/domain";
 import type {
   ApplicationInput,
   CourseInput,
+  DestinationInput,
   EnquiryInput,
   JobInput,
   ManpowerRequestInput,
   NoticeInput,
   SettingsInput,
   StoryInput,
+  TradeGroupInput,
 } from "@/lib/schemas";
 
 export type JobFilter = {
@@ -35,6 +40,13 @@ export type JobFilter = {
   categorySlug?: string | undefined;
   /** Closed circulars are excluded unless asked for: the archive asks. */
   includeClosed?: boolean | undefined;
+};
+
+export type MediaMeta = {
+  category: MediaCategory;
+  alt: string;
+  caption?: string | undefined;
+  published: boolean;
 };
 
 export type UploadedFile = {
@@ -124,6 +136,31 @@ export interface Repository {
   deleteStory(actor: Actor, id: string): Promise<void>;
 
   saveSettings(actor: Actor, input: SettingsInput): Promise<void>;
+
+  adminListMedia(): Promise<(MediaAsset & { published: boolean })[]>;
+  saveMedia(
+    actor: Actor,
+    meta: MediaMeta,
+    file: UploadedFile | null,
+    id?: string,
+  ): Promise<void>;
+  deleteMedia(actor: Actor, id: string): Promise<void>;
+
+  adminListDestinations(): Promise<Destination[]>;
+  saveDestination(
+    actor: Actor,
+    input: DestinationInput,
+    id?: string,
+  ): Promise<void>;
+  deleteDestination(actor: Actor, id: string): Promise<void>;
+
+  adminListTradeGroups(): Promise<TradeGroup[]>;
+  saveTradeGroup(
+    actor: Actor,
+    input: TradeGroupInput,
+    id?: string,
+  ): Promise<void>;
+  deleteTradeGroup(actor: Actor, id: string): Promise<void>;
 
   // ---------------------------------------------------------- admin: staff
   listStaff(): Promise<StaffMember[]>;

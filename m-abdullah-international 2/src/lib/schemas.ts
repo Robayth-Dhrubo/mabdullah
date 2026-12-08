@@ -196,6 +196,25 @@ export const storyInputSchema = z
 
 export type StoryInput = z.infer<typeof storyInputSchema>;
 
+export const destinationInputSchema = z.object({
+  name: requiredText("A country name", 120),
+  slug,
+  region: requiredText("A region", 80),
+  isTarget: z.boolean().default(false),
+  active: z.boolean().default(true),
+  trades: lines,
+});
+
+export type DestinationInput = z.infer<typeof destinationInputSchema>;
+
+export const tradeGroupInputSchema = z.object({
+  name: requiredText("A trade group name", 120),
+  slug,
+  roles: lines,
+});
+
+export type TradeGroupInput = z.infer<typeof tradeGroupInputSchema>;
+
 export const staffInputSchema = z.object({
   email,
   fullName: requiredText("A name", 120),

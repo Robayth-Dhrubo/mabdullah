@@ -19,7 +19,7 @@ export const Route = createFileRoute("/ethical-recruitment")({
   component: EthicalPage,
 });
 
-function EthicalPage() {
+export function EthicalPage() {
   return (
     <PageShell
       breadcrumb="Home / Ethical recruitment"
