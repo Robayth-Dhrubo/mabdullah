@@ -63,6 +63,8 @@ export function TextField({
   );
 }
 
+export type SelectOption = string | { value: string; label: string };
+
 export function SelectField({
   id,
   label,
@@ -73,7 +75,8 @@ export function SelectField({
 }: {
   id: string;
   label: string;
-  options: string[];
+  /** A bare string is used as both the value and the label. */
+  options: SelectOption[];
   hint?: string | undefined;
   required?: boolean | undefined;
   placeholder?: string | undefined;
@@ -90,11 +93,15 @@ export function SelectField({
         <option value="" disabled>
           {placeholder}
         </option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
+        {options.map((option) => {
+          const value = typeof option === "string" ? option : option.value;
+          const text = typeof option === "string" ? option : option.label;
+          return (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          );
+        })}
       </select>
     </Field>
   );

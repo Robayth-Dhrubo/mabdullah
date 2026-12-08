@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AchievementsRouteImport } from './routes/achievements'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -29,6 +30,16 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SuccessStoriesRouteImport } from './routes/success-stories'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TrainingRouteImport } from './routes/training'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
+import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminNoticesRouteImport } from './routes/admin.notices'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminStaffRouteImport } from './routes/admin.staff'
+import { Route as AdminStoriesRouteImport } from './routes/admin.stories'
+import { Route as AdminTrainingRouteImport } from './routes/admin.training'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 
@@ -45,6 +56,11 @@ const AboutRoute = AboutRouteImport.update({
 const AchievementsRoute = AchievementsRouteImport.update({
   id: '/achievements',
   path: '/achievements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplyRoute = ApplyRouteImport.update({
@@ -132,6 +148,56 @@ const TrainingRoute = TrainingRouteImport.update({
   path: '/training',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
+  id: '/enquiries',
+  path: '/enquiries',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminJobsRoute = AdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNoticesRoute = AdminNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffRoute = AdminStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStoriesRoute = AdminStoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTrainingRoute = AdminTrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
+  getParentRoute: () => AdminRoute,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -147,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
   '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
@@ -164,7 +231,17 @@ export interface FileRoutesByFullPath {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/notices': typeof AdminNoticesRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stories': typeof AdminStoriesRoute
+  '/admin/training': typeof AdminTrainingRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/jobs/': typeof JobsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -188,7 +265,17 @@ export interface FileRoutesByTo {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/notices': typeof AdminNoticesRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stories': typeof AdminStoriesRoute
+  '/admin/training': typeof AdminTrainingRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/jobs': typeof JobsIndexRoute
 }
 export interface FileRoutesById {
@@ -196,6 +283,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
+  '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
   '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
@@ -213,7 +301,17 @@ export interface FileRoutesById {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/notices': typeof AdminNoticesRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stories': typeof AdminStoriesRoute
+  '/admin/training': typeof AdminTrainingRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/jobs/': typeof JobsIndexRoute
 }
 export interface FileRouteTypes {
@@ -222,6 +320,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/achievements'
+    | '/admin'
     | '/apply'
     | '/checklist'
     | '/contact'
@@ -239,7 +338,17 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/admin/applications'
+    | '/admin/enquiries'
+    | '/admin/jobs'
+    | '/admin/login'
+    | '/admin/notices'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/stories'
+    | '/admin/training'
     | '/jobs/$slug'
+    | '/admin/'
     | '/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -263,13 +372,24 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/admin/applications'
+    | '/admin/enquiries'
+    | '/admin/jobs'
+    | '/admin/login'
+    | '/admin/notices'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/stories'
+    | '/admin/training'
     | '/jobs/$slug'
+    | '/admin'
     | '/jobs'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/achievements'
+    | '/admin'
     | '/apply'
     | '/checklist'
     | '/contact'
@@ -287,7 +407,17 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/admin/applications'
+    | '/admin/enquiries'
+    | '/admin/jobs'
+    | '/admin/login'
+    | '/admin/notices'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/stories'
+    | '/admin/training'
     | '/jobs/$slug'
+    | '/admin/'
     | '/jobs/'
   fileRoutesById: FileRoutesById
 }
@@ -295,6 +425,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AchievementsRoute: typeof AchievementsRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ApplyRoute: typeof ApplyRoute
   ChecklistRoute: typeof ChecklistRoute
   ContactRoute: typeof ContactRoute
@@ -337,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/achievements'
       fullPath: '/achievements'
       preLoaderRoute: typeof AchievementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apply': {
@@ -458,6 +596,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrainingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/enquiries': {
+      id: '/admin/enquiries'
+      path: '/enquiries'
+      fullPath: '/admin/enquiries'
+      preLoaderRoute: typeof AdminEnquiriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/jobs': {
+      id: '/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/notices': {
+      id: '/admin/notices'
+      path: '/notices'
+      fullPath: '/admin/notices'
+      preLoaderRoute: typeof AdminNoticesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff': {
+      id: '/admin/staff'
+      path: '/staff'
+      fullPath: '/admin/staff'
+      preLoaderRoute: typeof AdminStaffRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/stories': {
+      id: '/admin/stories'
+      path: '/stories'
+      fullPath: '/admin/stories'
+      preLoaderRoute: typeof AdminStoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/training': {
+      id: '/admin/training'
+      path: '/training'
+      fullPath: '/admin/training'
+      preLoaderRoute: typeof AdminTrainingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/jobs'
@@ -475,10 +683,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminEnquiriesRoute: typeof AdminEnquiriesRoute
+  AdminJobsRoute: typeof AdminJobsRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminNoticesRoute: typeof AdminNoticesRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminStaffRoute: typeof AdminStaffRoute
+  AdminStoriesRoute: typeof AdminStoriesRoute
+  AdminTrainingRoute: typeof AdminTrainingRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminEnquiriesRoute: AdminEnquiriesRoute,
+  AdminJobsRoute: AdminJobsRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminNoticesRoute: AdminNoticesRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminStaffRoute: AdminStaffRoute,
+  AdminStoriesRoute: AdminStoriesRoute,
+  AdminTrainingRoute: AdminTrainingRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AchievementsRoute: AchievementsRoute,
+  AdminRoute: AdminRouteWithChildren,
   ApplyRoute: ApplyRoute,
   ChecklistRoute: ChecklistRoute,
   ContactRoute: ContactRoute,

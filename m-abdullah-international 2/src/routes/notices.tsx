@@ -5,9 +5,10 @@ import { useMemo, useState } from "react";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section } from "@/components/site/section";
-import { notices, noticesAreSample } from "@/lib/notices";
+import { getNotices } from "@/api/public";
 
 export const Route = createFileRoute("/notices")({
+  loader: () => getNotices(),
   head: () => ({
     meta: [
       { title: "Important Notices — M Abdullah International" },
@@ -24,11 +25,12 @@ export const Route = createFileRoute("/notices")({
 const ALL = "All";
 
 function NoticesPage() {
+  const { notices, sample: noticesAreSample } = Route.useLoaderData();
   const [kind, setKind] = useState(ALL);
 
   const kindsInUse = useMemo(
     () => [...new Set(notices.map((notice) => notice.kind))],
-    [],
+    [notices],
   );
   const filtered = notices.filter(
     (notice) => kind === ALL || notice.kind === kind,

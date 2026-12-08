@@ -6,24 +6,27 @@ import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section } from "@/components/site/section";
-import { jobBySlug, jobs, jobsAreSample } from "@/lib/jobs";
+import { getJobBySlug, getJobs } from "@/api/public";
 
 export const Route = createFileRoute("/jobs/$slug")({
-  loader: ({ params }) => {
-    const job = jobBySlug(params.slug);
+  loader: async ({ params }) => {
+    const [job, all] = await Promise.all([
+      getJobBySlug({ data: { slug: params.slug } }),
+      getJobs({ data: { includeClosed: false } }),
+    ]);
     if (!job) throw notFound();
-    return job;
+    return { job, others: all.jobs, sample: all.sample };
   },
   head: ({ loaderData }) => ({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.title} — ${loaderData.country} — M Abdullah International`
+          ? `${loaderData.job.title} — ${loaderData.job.country} — M Abdullah International`
           : "Job circular — M Abdullah International",
       },
       {
         name: "description",
-        content: loaderData?.summary ?? "Overseas job circular.",
+        content: loaderData?.job.summary ?? "Overseas job circular.",
       },
     ],
   }),
@@ -31,10 +34,8 @@ export const Route = createFileRoute("/jobs/$slug")({
 });
 
 function JobDetailPage() {
-  const job = Route.useLoaderData();
-  const related = jobs.filter(
-    (other) => other.slug !== job.slug && other.status !== "closed",
-  );
+  const { job, others, sample: jobsAreSample } = Route.useLoaderData();
+  const related = others.filter((other) => other.slug !== job.slug);
 
   return (
     <PageShell
@@ -148,7 +149,10 @@ function JobDetailPage() {
                 <Stat label="Destination" value={job.country} />
                 <Stat label="Trade" value={job.category} />
                 <Stat label="Interview" value={job.interview} />
-                <Stat label="Closing date" value={job.deadline} />
+                <Stat
+                  label="Closing date"
+                  value={job.deadline ?? "Stated on the live circular"}
+                />
                 <Stat label="Published" value={job.publishedOn} />
               </dl>
               {job.status === "closed" ? (

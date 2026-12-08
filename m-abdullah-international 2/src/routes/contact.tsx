@@ -3,14 +3,15 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { useState } from "react";
 
 import {
-  NotConnectedYet,
   SelectField,
   TextAreaField,
   TextField,
 } from "@/components/site/form-field";
+import { submitEnquiry } from "@/api/public";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import { countries } from "@/lib/countries";
+import { slugify } from "@/lib/utils";
 import { emails, offices, pendingDetails, phones } from "@/lib/contact";
 import { jobCategories } from "@/lib/services";
 
@@ -32,6 +33,9 @@ const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
 
   return (
     <PageShell
@@ -141,15 +145,47 @@ function ContactPage() {
               the recruitment desk with your trade and documents attached.
             </p>
             {sent ? (
-              <div className="mt-8">
-                <NotConnectedYet what="This enquiry form" />
+              <div className="mt-8 rounded-2xl border border-brand/40 bg-brand/10 p-8">
+                <p className="font-display text-lg font-semibold text-ink">
+                  Thank you — your enquiry is with the office
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink">
+                  Somebody will get back to you on the number you gave. If it is
+                  urgent, call the office directly rather than waiting.
+                </p>
               </div>
             ) : (
               <form
                 className="mt-8 space-y-6"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setSent(true);
+                  const form = new FormData(event.currentTarget);
+                  const text = (key: string) => String(form.get(key) ?? "");
+                  setBusy(true);
+                  setError(null);
+                  setFieldErrors({});
+                  void submitEnquiry({
+                    data: {
+                      name: text("name"),
+                      phone: text("phone"),
+                      email: text("email"),
+                      countrySlug: text("country")
+                        ? slugify(text("country"))
+                        : undefined,
+                      categorySlug: text("category")
+                        ? slugify(text("category"))
+                        : undefined,
+                      message: text("message"),
+                    },
+                  })
+                    .then((result) => {
+                      if (result.ok) setSent(true);
+                      else {
+                        setError(result.message);
+                        setFieldErrors(result.fieldErrors ?? {});
+                      }
+                    })
+                    .finally(() => setBusy(false));
                 }}
               >
                 <TextField
@@ -191,11 +227,20 @@ function ContactPage() {
                   required
                   placeholder="Tell us your trade, your experience and what you are looking for."
                 />
+                {error ? (
+                  <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                    {error}
+                    {Object.values(fieldErrors).length > 0
+                      ? ` ${Object.values(fieldErrors).join(" ")}`
+                      : ""}
+                  </p>
+                ) : null}
                 <button
                   type="submit"
-                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+                  disabled={busy}
+                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
                 >
-                  Send enquiry
+                  {busy ? "Sending…" : "Send enquiry"}
                 </button>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   We use what you send only to answer your enquiry. See the{" "}

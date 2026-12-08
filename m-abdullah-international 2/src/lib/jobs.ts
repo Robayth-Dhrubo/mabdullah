@@ -13,7 +13,9 @@ import saudi from "@/assets/country-saudi.jpg";
 import qatar from "@/assets/country-qatar.jpg";
 import uae from "@/assets/country-uae.jpg";
 
-export type JobStatus = "open" | "closing-soon" | "closed";
+import type { JobStatus } from "@/lib/domain";
+
+export type { JobStatus };
 
 export type Job = {
   slug: string;
@@ -148,6 +150,7 @@ export const jobs: Job[] = [
 ];
 
 export const statusLabel: Record<JobStatus, string> = {
+  draft: "Draft",
   open: "Open",
   "closing-soon": "Closing soon",
   closed: "Closed",

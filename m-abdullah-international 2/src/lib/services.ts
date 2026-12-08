@@ -1,3 +1,5 @@
+import { slugify } from "@/lib/utils";
+
 /**
  * Recruitment services and worker categories.
  *
@@ -118,3 +120,12 @@ export const workerCategories: WorkerCategory[] = [
 
 /** Job categories used by the circular filters and the application forms. */
 export const jobCategories = workerCategories.map((category) => category.name);
+
+/** Stable key for a trade group, matching the `slug` column in the database. */
+export function categorySlug(name: string): string {
+  return slugify(name);
+}
+
+export function categoryBySlug(slug: string): WorkerCategory | undefined {
+  return workerCategories.find((c) => categorySlug(c.name) === slug);
+}

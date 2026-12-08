@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+import { getJobs } from "@/api/public";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -46,6 +48,7 @@ import malaysia from "@/assets/country-malaysia.jpg";
 import seychelles from "@/assets/country-seychelles.jpg";
 
 export const Route = createFileRoute("/")({
+  loader: () => getJobs({ data: { includeClosed: false } }),
   head: () => ({
     meta: [
       { title: "M Abdullah International — Overseas Employment from Bangladesh" },
@@ -66,12 +69,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-
-const jobs = [
-  { title: "Construction Workers — Mason & Carpenter", country: "Saudi Arabia", category: "Construction", deadline: "Example listing", img: saudi },
-  { title: "Heavy Vehicle & Trailer Drivers", country: "United Arab Emirates", category: "Transport", deadline: "Example listing", img: uae },
-  { title: "Hotel Housekeeping & Laundry Staff", country: "Qatar", category: "Hospitality", deadline: "Example listing", img: qatar },
-];
 
 const services = [
   { icon: Users, title: "Sourcing & screening", body: "Skilled, semi-skilled and general workers shortlisted against each employer's brief." },
@@ -233,6 +230,9 @@ function About() {
 }
 
 function Jobs() {
+  const { jobs: live } = Route.useLoaderData();
+  const jobs = live.slice(0, 3);
+
   return (
     <section id="job-circulars" className="relative isolate overflow-hidden bg-surface py-24 md:py-32">
       <div className="absolute inset-0 -z-10 bg-grid-fade" aria-hidden />
@@ -242,7 +242,7 @@ function Jobs() {
         <SectionHead eyebrow="Latest job circulars" title="Verified opportunities, published openly." action={{ label: "View all jobs", href: "/jobs" }} />
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
-            <article key={j.title} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow">
+            <Link key={j.slug} to="/jobs/$slug" params={{ slug: j.slug }} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow">
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={j.img} alt={j.country} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-card-overlay" />
@@ -261,13 +261,13 @@ function Jobs() {
               </div>
               <h3 className="mb-8 mt-5 text-2xl font-medium leading-snug">{j.title}</h3>
               <div className="mt-auto flex items-center justify-between border-t pt-5">
-                <span className="text-xs text-muted-foreground">{j.deadline}</span>
+                <span className="text-xs text-muted-foreground">{j.deadline ?? "Ask the office"}</span>
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   View details <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>

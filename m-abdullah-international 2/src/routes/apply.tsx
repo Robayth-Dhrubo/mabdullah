@@ -4,17 +4,18 @@ import { useState } from "react";
 
 import {
   Field,
-  NotConnectedYet,
   SelectField,
   TextAreaField,
   TextField,
 } from "@/components/site/form-field";
+import { submitApplication } from "@/api/public";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section } from "@/components/site/section";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { countries } from "@/lib/countries";
 import { activeJobs } from "@/lib/jobs";
+import { slugify } from "@/lib/utils";
 import { jobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/apply")({
@@ -39,8 +40,11 @@ const passportOptions = [
 ];
 
 function ApplyPage() {
-  const [sent, setSent] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
   const [consented, setConsented] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
 
   return (
     <PageShell
@@ -52,14 +56,44 @@ function ApplyPage() {
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="rounded-2xl border bg-card p-8 md:p-10">
-            {sent ? (
-              <NotConnectedYet what="This application form" />
+            {reference ? (
+              <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
+                <p className="font-display text-lg font-semibold text-ink">
+                  Your application is with us
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink">
+                  Write this reference number down. Quote it when you call, and
+                  use it to check where your application stands.
+                </p>
+                <p className="mt-5 rounded-xl bg-card px-5 py-4 text-center font-display text-2xl font-semibold tracking-wide text-ink">
+                  {reference}
+                </p>
+                <a
+                  href="/status"
+                  className="mt-5 inline-flex font-semibold text-primary hover:underline"
+                >
+                  Check your status
+                </a>
+              </div>
             ) : (
               <form
                 className="space-y-8"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setSent(true);
+                  const form = new FormData(event.currentTarget);
+                  form.set("consent", consented ? "true" : "false");
+                  setBusy(true);
+                  setError(null);
+                  setFieldErrors({});
+                  void submitApplication({ data: form })
+                    .then((result) => {
+                      if (result.ok) setReference(result.reference ?? null);
+                      else {
+                        setError(result.message);
+                        setFieldErrors(result.fieldErrors ?? {});
+                      }
+                    })
+                    .finally(() => setBusy(false));
                 }}
               >
                 <fieldset className="space-y-6">
@@ -95,7 +129,7 @@ function ApplyPage() {
                     autoComplete="email"
                   />
                   <TextAreaField
-                    id="address"
+                    id="presentAddress"
                     label="Present address"
                     rows={3}
                     required
@@ -107,25 +141,32 @@ function ApplyPage() {
                     What you are applying for
                   </legend>
                   <SelectField
-                    id="job"
+                    id="jobSlug"
                     label="Job circular"
                     placeholder="General registration — no specific circular"
-                    options={activeJobs.map(
-                      (job) => `${job.title} — ${job.country}`,
-                    )}
+                    options={activeJobs.map((job) => ({
+                      value: job.slug,
+                      label: `${job.title} — ${job.country}`,
+                    }))}
                     hint="Leave this as general registration if no open circular fits you."
                   />
                   <div className="grid gap-6 sm:grid-cols-2">
                     <SelectField
-                      id="country"
+                      id="countrySlug"
                       label="Preferred destination"
-                      options={countries.map((country) => country.name)}
+                      options={countries.map((country) => ({
+                        value: slugify(country.name),
+                        label: country.name,
+                      }))}
                       required
                     />
                     <SelectField
-                      id="category"
+                      id="categorySlug"
                       label="Preferred job category"
-                      options={jobCategories}
+                      options={jobCategories.map((category) => ({
+                        value: slugify(category),
+                        label: category,
+                      }))}
                       required
                     />
                   </div>
@@ -154,7 +195,7 @@ function ApplyPage() {
                     placeholder="For example Bangla, Hindi, basic English"
                   />
                   <SelectField
-                    id="passport"
+                    id="passportStatus"
                     label="Passport status"
                     options={passportOptions}
                     required
@@ -199,12 +240,25 @@ function ApplyPage() {
                   </label>
                 </div>
 
+                {error ? (
+                  <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                    <p>{error}</p>
+                    {Object.entries(fieldErrors).length > 0 ? (
+                      <ul className="mt-2 space-y-1">
+                        {Object.entries(fieldErrors).map(([field, problem]) => (
+                          <li key={field}>{problem}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <button
                   type="submit"
-                  disabled={!consented}
+                  disabled={!consented || busy}
                   className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Submit application
+                  {busy ? "Sending…" : "Submit application"}
                 </button>
               </form>
             )}

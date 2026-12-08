@@ -1,0 +1,380 @@
+/**
+ * Server functions behind the dashboard.
+ *
+ * Every one of them calls requireStaff first. The dashboard hides links a role
+ * may not use, but that is cosmetic — this file is where access is decided,
+ * because a hidden link is still a reachable endpoint.
+ */
+
+import { createServerFn } from "@tanstack/react-start";
+import { redirect } from "@tanstack/react-router";
+
+import type {
+  Application,
+  ApplicationStage,
+  Course,
+  Enquiry,
+  Job,
+  Notice,
+  StaffMember,
+  StaffRole,
+  Story,
+} from "@/lib/domain";
+import {
+  courseInputSchema,
+  jobInputSchema,
+  loginSchema,
+  noticeInputSchema,
+  type SettingsInput,
+  settingsSchema,
+  stageUpdateSchema,
+  storyInputSchema,
+} from "@/lib/schemas";
+
+import {
+  actorFor,
+  currentStaff,
+  devLoginAvailable,
+  NotAuthorised,
+  type Permission,
+  requireStaff,
+  signIn,
+  signOut,
+} from "@/server/auth";
+import { repository } from "@/server/db";
+import { databaseStatus } from "@/server/env";
+import type { DashboardStats } from "@/server/repository";
+
+export type WriteResult =
+  | { ok: true }
+  | { ok: false; message: string; fieldErrors?: Record<string, string> };
+
+/** For a page load: an unauthenticated visitor is sent to the sign-in page. */
+async function guard(permission?: Permission): Promise<StaffMember> {
+  try {
+    return await requireStaff(permission);
+  } catch (error) {
+    if (error instanceof NotAuthorised) {
+      throw redirect({ to: "/admin/login" });
+    }
+    throw error;
+  }
+}
+
+/** For a button press: a refusal is a message, not a redirect mid-edit. */
+async function attempt(
+  permission: Permission,
+  run: (staff: StaffMember) => Promise<void>,
+): Promise<WriteResult> {
+  try {
+    const staff = await requireStaff(permission);
+    await run(staff);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof NotAuthorised) {
+      return { ok: false, message: error.message };
+    }
+    if (error && typeof error === "object" && "issues" in error) {
+      const issues = (
+        error as { issues: { path: (string | number)[]; message: string }[] }
+      ).issues;
+      const out: Record<string, string> = {};
+      for (const issue of issues) {
+        const key = issue.path.join(".");
+        if (key && !out[key]) out[key] = issue.message;
+      }
+      return {
+        ok: false,
+        message: "Please check the highlighted fields.",
+        fieldErrors: out,
+      };
+    }
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "That change could not be saved.",
+    };
+  }
+}
+
+// ---------------------------------------------------------------- session
+
+export type SessionInfo = {
+  staff: StaffMember | null;
+  /** False while the app is running on the in-memory development store. */
+  persistent: boolean;
+  databaseStatus: string;
+  devLogin: boolean;
+};
+
+export const getSession = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SessionInfo> => ({
+    staff: await currentStaff(),
+    persistent: repository().persistent,
+    databaseStatus,
+    devLogin: devLoginAvailable(),
+  }),
+);
+
+export const adminSignIn = createServerFn({ method: "POST" })
+  .validator((input: unknown) => input)
+  .handler(async ({ data }): Promise<WriteResult> => {
+    const parsed = loginSchema.safeParse(data);
+    if (!parsed.success) {
+      return { ok: false, message: "Enter an email address and a password." };
+    }
+    const result = await signIn(parsed.data.email, parsed.data.password);
+    return result.ok ? { ok: true } : { ok: false, message: result.message };
+  });
+
+export const adminSignOut = createServerFn({ method: "POST" }).handler(
+  async (): Promise<WriteResult> => {
+    signOut();
+    return { ok: true };
+  },
+);
+
+export const getStats = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DashboardStats> => {
+    await guard();
+    return repository().stats();
+  },
+);
+
+// ------------------------------------------------------------------- jobs
+
+export const adminGetJobs = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Job[]> => {
+    await guard("jobs");
+    return repository().adminListJobs();
+  },
+);
+
+export const adminSaveJob = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      const values = jobInputSchema.parse(data.values);
+      await repository().saveJob(actorFor(staff), values, data.id);
+    }),
+  );
+
+export const adminDeleteJob = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      await repository().deleteJob(actorFor(staff), data.id);
+    }),
+  );
+
+// ---------------------------------------------------------------- notices
+
+export const adminGetNotices = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Notice[]> => {
+    await guard("jobs");
+    return repository().adminListNotices();
+  },
+);
+
+export const adminSaveNotice = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      const values = noticeInputSchema.parse(data.values);
+      await repository().saveNotice(actorFor(staff), values, data.id);
+    }),
+  );
+
+export const adminDeleteNotice = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("jobs", async (staff) => {
+      await repository().deleteNotice(actorFor(staff), data.id);
+    }),
+  );
+
+// ----------------------------------------------------------- applications
+
+export const adminGetApplications = createServerFn({ method: "GET" })
+  .validator((input: { stage?: ApplicationStage } | undefined) => input ?? {})
+  .handler(async ({ data }): Promise<Application[]> => {
+    await guard("candidates");
+    return repository().listApplications(data.stage);
+  });
+
+export const adminGetApplication = createServerFn({ method: "GET" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<Application | null> => {
+    await guard("candidates");
+    return repository().getApplication(data.id);
+  });
+
+export const adminSetStage = createServerFn({ method: "POST" })
+  .validator((input: unknown) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("candidates", async (staff) => {
+      const values = stageUpdateSchema.parse(data);
+      await repository().setApplicationStage(
+        actorFor(staff),
+        values.id,
+        values.stage,
+        values.internalNotes,
+      );
+    }),
+  );
+
+/**
+ * A signed, short-lived link to one CV. Restricted to the two roles that may
+ * see candidate documents at all, and never a public URL.
+ */
+export const adminCvLink = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(
+    async ({ data }): Promise<{ url: string | null; message?: string }> => {
+      try {
+        await requireStaff("candidates");
+      } catch {
+        return {
+          url: null,
+          message: "Your role cannot open candidate documents.",
+        };
+      }
+      const url = await repository().cvDownloadUrl(data.id);
+      if (url) return { url };
+      return {
+        url: null,
+        message:
+          "No CV is stored for this application, or file storage is not configured yet.",
+      };
+    },
+  );
+
+// -------------------------------------------------------------- enquiries
+
+export const adminGetEnquiries = createServerFn({ method: "GET" })
+  .validator((input: { handled?: boolean } | undefined) => input ?? {})
+  .handler(async ({ data }): Promise<Enquiry[]> => {
+    await guard();
+    return repository().listEnquiries(data.handled);
+  });
+
+export const adminSetEnquiryHandled = createServerFn({ method: "POST" })
+  .validator((input: { id: string; handled: boolean }) => input)
+  .handler(async ({ data }): Promise<WriteResult> => {
+    try {
+      const staff = await requireStaff();
+      await repository().setEnquiryHandled(
+        actorFor(staff),
+        data.id,
+        data.handled,
+      );
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        message:
+          error instanceof Error ? error.message : "Could not update that.",
+      };
+    }
+  });
+
+// ---------------------------------------------------------------- content
+
+export const adminGetCourses = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Course[]> => {
+    await guard("content");
+    return repository().adminListCourses();
+  },
+);
+
+export const adminSaveCourse = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      const values = courseInputSchema.parse(data.values);
+      await repository().saveCourse(actorFor(staff), values, data.id);
+    }),
+  );
+
+export const adminDeleteCourse = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      await repository().deleteCourse(actorFor(staff), data.id);
+    }),
+  );
+
+export type AdminStory = Story & {
+  published: boolean;
+  consentRecorded: boolean;
+};
+
+export const adminGetStories = createServerFn({ method: "GET" }).handler(
+  async (): Promise<AdminStory[]> => {
+    await guard("content");
+    return repository().adminListStories();
+  },
+);
+
+export const adminSaveStory = createServerFn({ method: "POST" })
+  .validator((input: { id?: string; values: unknown }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      // The schema refuses to publish a story with no consent recorded, and
+      // the database has the same rule as a check constraint.
+      const values = storyInputSchema.parse(data.values);
+      await repository().saveStory(actorFor(staff), values, data.id);
+    }),
+  );
+
+export const adminDeleteStory = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      await repository().deleteStory(actorFor(staff), data.id);
+    }),
+  );
+
+export const adminGetSettings = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SettingsInput> => {
+    await guard("content");
+    return repository().getSettings();
+  },
+);
+
+export const adminSaveSettings = createServerFn({ method: "POST" })
+  .validator((input: unknown) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("content", async (staff) => {
+      const values = settingsSchema.parse(data);
+      await repository().saveSettings(actorFor(staff), values);
+    }),
+  );
+
+// ------------------------------------------------------------------ staff
+
+export const adminGetStaff = createServerFn({ method: "GET" }).handler(
+  async (): Promise<StaffMember[]> => {
+    await guard("staff");
+    return repository().listStaff();
+  },
+);
+
+export const adminSetStaffRole = createServerFn({ method: "POST" })
+  .validator((input: { id: string; role: StaffRole; active: boolean }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("staff", async (staff) => {
+      if (staff.id === data.id && data.role !== "super_admin") {
+        // Otherwise the last administrator can lock everyone out of the staff page.
+        throw new Error("You cannot remove your own administrator role.");
+      }
+      await repository().setStaffRole(
+        actorFor(staff),
+        data.id,
+        data.role,
+        data.active,
+      );
+    }),
+  );

@@ -14,6 +14,7 @@ import saudi from "@/assets/country-saudi.jpg";
 import serbia from "@/assets/country-serbia.jpg";
 import seychelles from "@/assets/country-seychelles.jpg";
 import uae from "@/assets/country-uae.jpg";
+import { slugify } from "@/lib/utils";
 
 export type Country = {
   name: string;
@@ -147,4 +148,26 @@ export const targetMarkets = countries.filter((c) => c.target);
 
 export function countriesByRegion(region: string): Country[] {
   return activeCountries.filter((c) => c.region === region);
+}
+
+/** Stable key for a destination, matching the `slug` column in the database. */
+export function countrySlug(name: string): string {
+  return slugify(name);
+}
+
+export function countryBySlug(slug: string): Country | undefined {
+  return countries.find((c) => countrySlug(c.name) === slug);
+}
+
+export function countryByName(name: string): Country | undefined {
+  return countries.find((c) => c.name === name);
+}
+
+/**
+ * The destination photograph. Falls back to the bundled image when the database
+ * has no uploaded one, so a page never renders a broken frame.
+ */
+export function countryImage(slugOrName: string): string {
+  const match = countryBySlug(slugOrName) ?? countryByName(slugOrName);
+  return match?.img ?? countries[0]!.img;
 }

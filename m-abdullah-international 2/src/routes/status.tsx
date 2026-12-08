@@ -7,6 +7,8 @@ import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { phones } from "@/lib/contact";
+import { stageExplanation, stageLabel } from "@/lib/domain";
+import { lookupStatus, type StatusAnswer } from "@/api/public";
 
 export const Route = createFileRoute("/status")({
   head: () => ({
@@ -55,7 +57,8 @@ const stages = [
 
 function StatusPage() {
   const [reference, setReference] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [answer, setAnswer] = useState<StatusAnswer | null>(null);
+  const [busy, setBusy] = useState(false);
 
   return (
     <PageShell
@@ -71,7 +74,10 @@ function StatusPage() {
               className="rounded-2xl border bg-card p-8"
               onSubmit={(event) => {
                 event.preventDefault();
-                setChecked(true);
+                setBusy(true);
+                void lookupStatus({ data: { reference } })
+                  .then(setAnswer)
+                  .finally(() => setBusy(false));
               }}
             >
               <Label htmlFor="reference">Reference number</Label>
@@ -81,7 +87,7 @@ function StatusPage() {
                 value={reference}
                 onChange={(event) => {
                   setReference(event.target.value);
-                  setChecked(false);
+                  setAnswer(null);
                 }}
                 placeholder="For example MAI-2026-00142"
                 className="mt-2"
@@ -89,21 +95,38 @@ function StatusPage() {
               />
               <button
                 type="submit"
-                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
+                disabled={busy}
+                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
               >
-                <Search className="h-4 w-4" /> Check status
+                <Search className="h-4 w-4" />
+                {busy ? "Checking…" : "Check status"}
               </button>
             </form>
 
-            {checked ? (
+            {answer?.found ? (
+              <div className="mt-6 rounded-2xl border border-brand/40 bg-brand/10 p-8">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {answer.reference}
+                </p>
+                <p className="mt-2 font-display text-2xl font-semibold text-ink">
+                  {stageLabel[answer.stage]}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink">
+                  {stageExplanation[answer.stage]}
+                </p>
+                {answer.jobTitle ? (
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Applied for: {answer.jobTitle}
+                  </p>
+                ) : null}
+              </div>
+            ) : answer ? (
               <div className="mt-6 rounded-2xl border bg-card p-8">
                 <p className="font-display text-lg font-semibold text-ink">
-                  Lookup is not connected yet
+                  Not found
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  This page is built and waiting on the application database. In
-                  the meantime, call the office with your reference number and a
-                  recruitment officer will tell you exactly where you stand.
+                  {answer.message}
                 </p>
                 <ul className="mt-5 space-y-1.5">
                   {phones

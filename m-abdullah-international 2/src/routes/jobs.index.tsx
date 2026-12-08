@@ -6,16 +6,11 @@ import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import type { Job } from "@/lib/jobs";
-import {
-  activeJobs,
-  archivedJobs,
-  jobCategoriesInUse,
-  jobCountries,
-  jobsAreSample,
-} from "@/lib/jobs";
+import { getJobs } from "@/api/public";
+import type { Job } from "@/lib/domain";
 
 export const Route = createFileRoute("/jobs/")({
+  loader: () => getJobs({ data: { includeClosed: true } }),
   head: () => ({
     meta: [
       { title: "Job Circulars — M Abdullah International" },
@@ -32,8 +27,26 @@ export const Route = createFileRoute("/jobs/")({
 const ALL = "All";
 
 function JobsPage() {
+  const { jobs, sample: jobsAreSample } = Route.useLoaderData();
   const [country, setCountry] = useState(ALL);
   const [category, setCategory] = useState(ALL);
+
+  const activeJobs = useMemo(
+    () => jobs.filter((job) => job.status !== "closed"),
+    [jobs],
+  );
+  const archivedJobs = useMemo(
+    () => jobs.filter((job) => job.status === "closed"),
+    [jobs],
+  );
+  const jobCountries = useMemo(
+    () => [...new Set(jobs.map((job) => job.country))].sort(),
+    [jobs],
+  );
+  const jobCategoriesInUse = useMemo(
+    () => [...new Set(jobs.map((job) => job.category))].sort(),
+    [jobs],
+  );
 
   const filtered = useMemo(
     () =>
@@ -42,7 +55,7 @@ function JobsPage() {
           (country === ALL || job.country === country) &&
           (category === ALL || job.category === category),
       ),
-    [country, category],
+    [activeJobs, country, category],
   );
 
   return (

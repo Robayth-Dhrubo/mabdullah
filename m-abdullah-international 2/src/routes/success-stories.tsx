@@ -4,9 +4,11 @@ import { ArrowUpRight, Quote } from "lucide-react";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { storyFields, successStories } from "@/lib/media";
+import { storyFields } from "@/lib/media";
+import { getStories } from "@/api/public";
 
 export const Route = createFileRoute("/success-stories")({
+  loader: () => getStories(),
   head: () => ({
     meta: [
       { title: "Success Stories — M Abdullah International" },
@@ -21,6 +23,8 @@ export const Route = createFileRoute("/success-stories")({
 });
 
 function StoriesPage() {
+  const successStories = Route.useLoaderData();
+
   return (
     <PageShell
       breadcrumb="Home / Success stories"
