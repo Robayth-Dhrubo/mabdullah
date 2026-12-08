@@ -1,0 +1,52 @@
+name: Deploy website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'm-abdullah-international 2/**'
+      - '.github/workflows/deploy.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mabdullah-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: 'm-abdullah-international 2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bunx --no-install tsc --noEmit
+      - run: bun run test
+      - name: Deploy the verified Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: sb_publishable_3v6Pi7gxl9KSDIQyn-VGjQ_NdFwu5bx
+          SUPABASE_URL: https://gkhvlvnarqmxnmainsub.supabase.co
+        run: |
+          set -eu
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID repository secret}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN repository secret}"
+          : "${SUPABASE_SERVICE_ROLE_KEY:?Missing SUPABASE_SERVICE_ROLE_KEY repository secret}"
+          umask 077
+          bindings=$(mktemp)
+          trap 'rm -f "$bindings"' EXIT
+          jq -n '{SUPABASE_URL:env.SUPABASE_URL,SUPABASE_ANON_KEY:env.SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:env.SUPABASE_SERVICE_ROLE_KEY}' > "$bindings"
+          npx --yes wrangler@4.171.1 deploy --config .output/server/wrangler.json --name mabdullah-international --secrets-file "$bindings"
