@@ -93,7 +93,7 @@ function seedJobRows(): Job[] {
 
 function seedNoticeRows(): Notice[] {
   return seedNotices.map((notice) => ({
-    id: nextId(),
+    id: notice.id,
     kind: notice.kind,
     title: notice.title,
     body: notice.body,

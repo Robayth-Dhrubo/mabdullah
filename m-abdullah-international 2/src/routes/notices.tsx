@@ -1,3 +1,4 @@
+import { localePath, useLocale } from "@/lib/i18n";
 import { noticesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/notices")({
 const ALL = "All";
 
 export function NoticesPage() {
+  const locale = useLocale();
   const { notices, sample: noticesAreSample } = usePageData<LoaderData>();
   const [kind, setKind] = useState(ALL);
 
@@ -98,7 +100,15 @@ export function NoticesPage() {
                 </span>
               </div>
               <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
-                {notice.title}
+                <a
+                  className="hover:underline"
+                  href={localePath(
+                    "/notices/" + encodeURIComponent(notice.id),
+                    locale,
+                  )}
+                >
+                  {notice.title}
+                </a>
               </h2>
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                 {notice.body}

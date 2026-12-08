@@ -1,3 +1,5 @@
+import { countrySlug } from "@/lib/countries";
+import { localePath, useLocale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/countries")({
 });
 
 export function CountriesPage() {
+  const locale = useLocale();
   return (
     <PageShell
       breadcrumb="Home / Countries"
@@ -62,7 +65,16 @@ export function CountriesPage() {
                     </div>
                     <div>
                       <h3 className="font-display text-2xl font-semibold !text-ink-foreground">
-                        {country.name}
+                        <a
+                          className="hover:underline"
+                          href={localePath(
+                            "/countries/" +
+                              encodeURIComponent(countrySlug(country.name)),
+                            locale,
+                          )}
+                        >
+                          {country.name}
+                        </a>
                       </h3>
                       {country.trades.length ? (
                         <p className="mt-2 text-sm text-ink-foreground/75">

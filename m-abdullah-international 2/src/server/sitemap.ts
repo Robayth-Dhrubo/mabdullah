@@ -5,6 +5,7 @@
  * deploy, so it is built per request and cached for an hour at the edge.
  */
 
+import { countries, countrySlug } from "@/lib/countries";
 import { publicPaths, changeFrequency, siteUrl } from "@/lib/sitemap";
 
 import { repository } from "./db";
@@ -33,6 +34,34 @@ export async function buildSitemap(origin: string): Promise<string> {
     entry(origin, path, changeFrequency[path]),
   );
 
+  for (const country of countries) {
+    urls.push(entry(origin, "/countries/" + countrySlug(country.name)));
+  }
+  const repo = repository();
+  if (repo.persistent) {
+    const sections = await Promise.allSettled([
+      repo
+        .listNotices()
+        .then((rows) =>
+          rows.map((row) => "/notices/" + encodeURIComponent(row.id)),
+        ),
+      repo
+        .listCourses()
+        .then((rows) =>
+          rows.map((row) => "/training/" + encodeURIComponent(row.slug)),
+        ),
+      repo
+        .listStories()
+        .then((rows) =>
+          rows.map((row) => "/success-stories/" + encodeURIComponent(row.id)),
+        ),
+    ]);
+    for (const section of sections) {
+      if (section.status === "fulfilled") {
+        for (const path of section.value) urls.push(entry(origin, path));
+      }
+    }
+  }
   // Closed circulars stay out: a candidate who finds one through search and
   // travels to the office for it has been wasted.
   try {

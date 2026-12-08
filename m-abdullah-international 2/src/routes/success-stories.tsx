@@ -1,3 +1,4 @@
+import { localePath, useLocale } from "@/lib/i18n";
 import { success_storiesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/success-stories")({
 });
 
 export function StoriesPage() {
+  const locale = useLocale();
   const successStories = usePageData<LoaderData>();
 
   return (
@@ -54,7 +56,15 @@ export function StoriesPage() {
                   />
                   <div>
                     <p className="font-display text-base font-semibold text-ink">
-                      {story.name}
+                      <a
+                        className="hover:underline"
+                        href={localePath(
+                          "/success-stories/" + encodeURIComponent(story.id),
+                          locale,
+                        )}
+                      >
+                        {story.name}
+                      </a>
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {story.occupation} · {story.country}

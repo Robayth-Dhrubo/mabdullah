@@ -1,3 +1,4 @@
+import { localePath, useLocale } from "@/lib/i18n";
 import { trainingLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/training")({
 });
 
 export function TrainingPage() {
+  const locale = useLocale();
   const courses = usePageData<LoaderData>();
 
   return (
@@ -95,7 +97,15 @@ export function TrainingPage() {
                 className="rounded-2xl border bg-card p-8"
               >
                 <h3 className="font-display text-xl font-semibold text-ink">
-                  {course.title}
+                  <a
+                    className="hover:underline"
+                    href={localePath(
+                      "/training/" + encodeURIComponent(course.slug),
+                      locale,
+                    )}
+                  >
+                    {course.title}
+                  </a>
                 </h3>
                 {course.description ? (
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

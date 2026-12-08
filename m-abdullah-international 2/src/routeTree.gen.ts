@@ -64,10 +64,18 @@ import { Route as BnStatusRouteImport } from './routes/bn.status'
 import { Route as BnSuccessStoriesRouteImport } from './routes/bn.success-stories'
 import { Route as BnTeamRouteImport } from './routes/bn.team'
 import { Route as BnTrainingRouteImport } from './routes/bn.training'
+import { Route as CountriesSlugRouteImport } from './routes/countries_.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
+import { Route as NoticesSlugRouteImport } from './routes/notices_.$slug'
+import { Route as SuccessStoriesSlugRouteImport } from './routes/success-stories_.$slug'
+import { Route as TrainingSlugRouteImport } from './routes/training_.$slug'
+import { Route as BnCountriesSlugRouteImport } from './routes/bn.countries_.$slug'
 import { Route as BnJobsIndexRouteImport } from './routes/bn.jobs.index'
 import { Route as BnJobsSlugRouteImport } from './routes/bn.jobs.$slug'
+import { Route as BnNoticesSlugRouteImport } from './routes/bn.notices_.$slug'
+import { Route as BnSuccessStoriesSlugRouteImport } from './routes/bn.success-stories_.$slug'
+import { Route as BnTrainingSlugRouteImport } from './routes/bn.training_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -344,6 +352,11 @@ const BnTrainingRoute = BnTrainingRouteImport.update({
   path: '/training',
   getParentRoute: () => BnRoute,
 } as any)
+const CountriesSlugRoute = CountriesSlugRouteImport.update({
+  id: '/countries_/$slug',
+  path: '/countries/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -354,6 +367,26 @@ const JobsSlugRoute = JobsSlugRouteImport.update({
   path: '/jobs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NoticesSlugRoute = NoticesSlugRouteImport.update({
+  id: '/notices_/$slug',
+  path: '/notices/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuccessStoriesSlugRoute = SuccessStoriesSlugRouteImport.update({
+  id: '/success-stories_/$slug',
+  path: '/success-stories/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrainingSlugRoute = TrainingSlugRouteImport.update({
+  id: '/training_/$slug',
+  path: '/training/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BnCountriesSlugRoute = BnCountriesSlugRouteImport.update({
+  id: '/countries_/$slug',
+  path: '/countries/$slug',
+  getParentRoute: () => BnRoute,
+} as any)
 const BnJobsIndexRoute = BnJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -362,6 +395,21 @@ const BnJobsIndexRoute = BnJobsIndexRouteImport.update({
 const BnJobsSlugRoute = BnJobsSlugRouteImport.update({
   id: '/jobs/$slug',
   path: '/jobs/$slug',
+  getParentRoute: () => BnRoute,
+} as any)
+const BnNoticesSlugRoute = BnNoticesSlugRouteImport.update({
+  id: '/notices_/$slug',
+  path: '/notices/$slug',
+  getParentRoute: () => BnRoute,
+} as any)
+const BnSuccessStoriesSlugRoute = BnSuccessStoriesSlugRouteImport.update({
+  id: '/success-stories_/$slug',
+  path: '/success-stories/$slug',
+  getParentRoute: () => BnRoute,
+} as any)
+const BnTrainingSlugRoute = BnTrainingSlugRouteImport.update({
+  id: '/training_/$slug',
+  path: '/training/$slug',
   getParentRoute: () => BnRoute,
 } as any)
 
@@ -419,11 +467,19 @@ export interface FileRoutesByFullPath {
   '/bn/success-stories': typeof BnSuccessStoriesRoute
   '/bn/team': typeof BnTeamRoute
   '/bn/training': typeof BnTrainingRoute
+  '/countries/$slug': typeof CountriesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/notices/$slug': typeof NoticesSlugRoute
+  '/success-stories/$slug': typeof SuccessStoriesSlugRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/bn/countries/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
+  '/bn/notices/$slug': typeof BnNoticesSlugRoute
+  '/bn/success-stories/$slug': typeof BnSuccessStoriesSlugRoute
+  '/bn/training/$slug': typeof BnTrainingSlugRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -478,11 +534,19 @@ export interface FileRoutesByTo {
   '/bn/success-stories': typeof BnSuccessStoriesRoute
   '/bn/team': typeof BnTeamRoute
   '/bn/training': typeof BnTrainingRoute
+  '/countries/$slug': typeof CountriesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/notices/$slug': typeof NoticesSlugRoute
+  '/success-stories/$slug': typeof SuccessStoriesSlugRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/admin': typeof AdminIndexRoute
   '/bn': typeof BnIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/bn/countries/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
+  '/bn/notices/$slug': typeof BnNoticesSlugRoute
+  '/bn/success-stories/$slug': typeof BnSuccessStoriesSlugRoute
+  '/bn/training/$slug': typeof BnTrainingSlugRoute
   '/bn/jobs': typeof BnJobsIndexRoute
 }
 export interface FileRoutesById {
@@ -540,11 +604,19 @@ export interface FileRoutesById {
   '/bn/success-stories': typeof BnSuccessStoriesRoute
   '/bn/team': typeof BnTeamRoute
   '/bn/training': typeof BnTrainingRoute
+  '/countries_/$slug': typeof CountriesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/notices_/$slug': typeof NoticesSlugRoute
+  '/success-stories_/$slug': typeof SuccessStoriesSlugRoute
+  '/training_/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/bn/countries_/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
+  '/bn/notices_/$slug': typeof BnNoticesSlugRoute
+  '/bn/success-stories_/$slug': typeof BnSuccessStoriesSlugRoute
+  '/bn/training_/$slug': typeof BnTrainingSlugRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
 }
 export interface FileRouteTypes {
@@ -603,11 +675,19 @@ export interface FileRouteTypes {
     | '/bn/success-stories'
     | '/bn/team'
     | '/bn/training'
+    | '/countries/$slug'
     | '/jobs/$slug'
+    | '/notices/$slug'
+    | '/success-stories/$slug'
+    | '/training/$slug'
     | '/admin/'
     | '/bn/'
     | '/jobs/'
+    | '/bn/countries/$slug'
     | '/bn/jobs/$slug'
+    | '/bn/notices/$slug'
+    | '/bn/success-stories/$slug'
+    | '/bn/training/$slug'
     | '/bn/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -662,11 +742,19 @@ export interface FileRouteTypes {
     | '/bn/success-stories'
     | '/bn/team'
     | '/bn/training'
+    | '/countries/$slug'
     | '/jobs/$slug'
+    | '/notices/$slug'
+    | '/success-stories/$slug'
+    | '/training/$slug'
     | '/admin'
     | '/bn'
     | '/jobs'
+    | '/bn/countries/$slug'
     | '/bn/jobs/$slug'
+    | '/bn/notices/$slug'
+    | '/bn/success-stories/$slug'
+    | '/bn/training/$slug'
     | '/bn/jobs'
   id:
     | '__root__'
@@ -723,11 +811,19 @@ export interface FileRouteTypes {
     | '/bn/success-stories'
     | '/bn/team'
     | '/bn/training'
+    | '/countries_/$slug'
     | '/jobs/$slug'
+    | '/notices_/$slug'
+    | '/success-stories_/$slug'
+    | '/training_/$slug'
     | '/admin/'
     | '/bn/'
     | '/jobs/'
+    | '/bn/countries_/$slug'
     | '/bn/jobs/$slug'
+    | '/bn/notices_/$slug'
+    | '/bn/success-stories_/$slug'
+    | '/bn/training_/$slug'
     | '/bn/jobs/'
   fileRoutesById: FileRoutesById
 }
@@ -754,7 +850,11 @@ export interface RootRouteChildren {
   SuccessStoriesRoute: typeof SuccessStoriesRoute
   TeamRoute: typeof TeamRoute
   TrainingRoute: typeof TrainingRoute
+  CountriesSlugRoute: typeof CountriesSlugRoute
   JobsSlugRoute: typeof JobsSlugRoute
+  NoticesSlugRoute: typeof NoticesSlugRoute
+  SuccessStoriesSlugRoute: typeof SuccessStoriesSlugRoute
+  TrainingSlugRoute: typeof TrainingSlugRoute
   JobsIndexRoute: typeof JobsIndexRoute
 }
 
@@ -1145,6 +1245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnTrainingRouteImport
       parentRoute: typeof BnRoute
     }
+    '/countries_/$slug': {
+      id: '/countries_/$slug'
+      path: '/countries/$slug'
+      fullPath: '/countries/$slug'
+      preLoaderRoute: typeof CountriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/jobs'
@@ -1159,6 +1266,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notices_/$slug': {
+      id: '/notices_/$slug'
+      path: '/notices/$slug'
+      fullPath: '/notices/$slug'
+      preLoaderRoute: typeof NoticesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/success-stories_/$slug': {
+      id: '/success-stories_/$slug'
+      path: '/success-stories/$slug'
+      fullPath: '/success-stories/$slug'
+      preLoaderRoute: typeof SuccessStoriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/training_/$slug': {
+      id: '/training_/$slug'
+      path: '/training/$slug'
+      fullPath: '/training/$slug'
+      preLoaderRoute: typeof TrainingSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bn/countries_/$slug': {
+      id: '/bn/countries_/$slug'
+      path: '/countries/$slug'
+      fullPath: '/bn/countries/$slug'
+      preLoaderRoute: typeof BnCountriesSlugRouteImport
+      parentRoute: typeof BnRoute
+    }
     '/bn/jobs/': {
       id: '/bn/jobs/'
       path: '/jobs'
@@ -1171,6 +1306,27 @@ declare module '@tanstack/react-router' {
       path: '/jobs/$slug'
       fullPath: '/bn/jobs/$slug'
       preLoaderRoute: typeof BnJobsSlugRouteImport
+      parentRoute: typeof BnRoute
+    }
+    '/bn/notices_/$slug': {
+      id: '/bn/notices_/$slug'
+      path: '/notices/$slug'
+      fullPath: '/bn/notices/$slug'
+      preLoaderRoute: typeof BnNoticesSlugRouteImport
+      parentRoute: typeof BnRoute
+    }
+    '/bn/success-stories_/$slug': {
+      id: '/bn/success-stories_/$slug'
+      path: '/success-stories/$slug'
+      fullPath: '/bn/success-stories/$slug'
+      preLoaderRoute: typeof BnSuccessStoriesSlugRouteImport
+      parentRoute: typeof BnRoute
+    }
+    '/bn/training_/$slug': {
+      id: '/bn/training_/$slug'
+      path: '/training/$slug'
+      fullPath: '/bn/training/$slug'
+      preLoaderRoute: typeof BnTrainingSlugRouteImport
       parentRoute: typeof BnRoute
     }
   }
@@ -1231,7 +1387,11 @@ interface BnRouteChildren {
   BnTeamRoute: typeof BnTeamRoute
   BnTrainingRoute: typeof BnTrainingRoute
   BnIndexRoute: typeof BnIndexRoute
+  BnCountriesSlugRoute: typeof BnCountriesSlugRoute
   BnJobsSlugRoute: typeof BnJobsSlugRoute
+  BnNoticesSlugRoute: typeof BnNoticesSlugRoute
+  BnSuccessStoriesSlugRoute: typeof BnSuccessStoriesSlugRoute
+  BnTrainingSlugRoute: typeof BnTrainingSlugRoute
   BnJobsIndexRoute: typeof BnJobsIndexRoute
 }
 
@@ -1256,7 +1416,11 @@ const BnRouteChildren: BnRouteChildren = {
   BnTeamRoute: BnTeamRoute,
   BnTrainingRoute: BnTrainingRoute,
   BnIndexRoute: BnIndexRoute,
+  BnCountriesSlugRoute: BnCountriesSlugRoute,
   BnJobsSlugRoute: BnJobsSlugRoute,
+  BnNoticesSlugRoute: BnNoticesSlugRoute,
+  BnSuccessStoriesSlugRoute: BnSuccessStoriesSlugRoute,
+  BnTrainingSlugRoute: BnTrainingSlugRoute,
   BnJobsIndexRoute: BnJobsIndexRoute,
 }
 
@@ -1285,7 +1449,11 @@ const rootRouteChildren: RootRouteChildren = {
   SuccessStoriesRoute: SuccessStoriesRoute,
   TeamRoute: TeamRoute,
   TrainingRoute: TrainingRoute,
+  CountriesSlugRoute: CountriesSlugRoute,
   JobsSlugRoute: JobsSlugRoute,
+  NoticesSlugRoute: NoticesSlugRoute,
+  SuccessStoriesSlugRoute: SuccessStoriesSlugRoute,
+  TrainingSlugRoute: TrainingSlugRoute,
   JobsIndexRoute: JobsIndexRoute,
 }
 export const routeTree = rootRouteImport
