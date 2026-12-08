@@ -15,4 +15,11 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Nitro defaults to cloudflare-module and auto-detects the host it is building
+  // on. Vercel sets VERCEL=1 during its build, so pin the target there rather
+  // than relying on that detection: the deploy needs .vercel/output with a real
+  // server function, or the forms, /admin and the Bangla dictionary have no
+  // server to run on. Everywhere else — Lovable, the Cloudflare workflow, local
+  // builds — the default is left untouched.
+  nitro: process.env["VERCEL"] ? { preset: "vercel" } : undefined,
 });
