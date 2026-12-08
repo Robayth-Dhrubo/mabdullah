@@ -1,4 +1,5 @@
 import { jobs_slugLoader } from "@/lib/page-loaders";
+import { localePath, useLocale } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/jobs/$slug")({
 
 export function JobDetailPage() {
   const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
+  const applyPath = localePath("/apply", useLocale());
+  const canApply = !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
   const related = others.filter((other) => other.slug !== job.slug);
 
   return (
@@ -157,12 +160,10 @@ export function JobDetailPage() {
                 </p>
               ) : null}
               <a
-                href="/apply"
+                href={canApply ? `${applyPath}?job=${encodeURIComponent(job.slug)}` : applyPath}
                 className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
               >
-                {job.status === "closed"
-                  ? "Register your CV"
-                  : "Apply with your CV"}
+                {canApply ? "Apply with your CV" : "Register your CV"}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a

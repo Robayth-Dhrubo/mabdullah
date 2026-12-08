@@ -42,3 +42,8 @@ export const trainingLoader = () => getCourses();
 export const success_storiesLoader = () => getStories();
 
 export const galleryLoader = () => getGallery();
+
+export const applyLoader = async () => {
+  const { jobs, sample } = await getJobs({ data: { includeClosed: false } });
+  return sample ? [] : jobs;
+};

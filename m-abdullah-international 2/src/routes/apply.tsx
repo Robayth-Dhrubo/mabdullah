@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
@@ -14,11 +14,13 @@ import { NoteBand, Section } from "@/components/site/section";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { countries } from "@/lib/countries";
-import { activeJobs } from "@/lib/jobs";
+import { usePageData } from "@/lib/page-data";
+import { applyLoader } from "@/lib/page-loaders";
 import { slugify } from "@/lib/utils";
 import { jobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/apply")({
+  loader: applyLoader,
   head: () => ({
     meta: [
       { title: "Submit Your CV — M Abdullah International" },
@@ -40,6 +42,10 @@ const passportOptions = [
 ];
 
 export function ApplyPage() {
+  const jobs = usePageData<Awaited<ReturnType<typeof applyLoader>>>();
+  const search = useLocation({ select: (location) => location.searchStr });
+  const requestedJob = new URLSearchParams(search).get("job");
+  const selectedJob = jobs.find((job) => job.slug === requestedJob)?.slug ?? "";
   const [reference, setReference] = useState<string | null>(null);
   const [consented, setConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +150,9 @@ export function ApplyPage() {
                     id="jobSlug"
                     label="Job circular"
                     placeholder="General registration — no specific circular"
-                    options={activeJobs.map((job) => ({
+                    key={selectedJob}
+                    defaultValue={selectedJob}
+                    options={jobs.map((job) => ({
                       value: job.slug,
                       label: `${job.title} — ${job.country}`,
                     }))}

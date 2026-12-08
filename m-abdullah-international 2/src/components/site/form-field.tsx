@@ -72,11 +72,13 @@ export function SelectField({
   hint,
   required,
   placeholder = "Select one",
+  defaultValue = "",
 }: {
   id: string;
   label: string;
   /** A bare string is used as both the value and the label. */
   options: SelectOption[];
+  defaultValue?: string;
   hint?: string | undefined;
   required?: boolean | undefined;
   placeholder?: string | undefined;
@@ -87,10 +89,10 @@ export function SelectField({
         id={id}
         name={id}
         required={required}
-        defaultValue=""
+        defaultValue={defaultValue}
         className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <option value="" disabled>
+        <option value="" disabled={required}>
           {placeholder}
         </option>
         {options.map((option) => {

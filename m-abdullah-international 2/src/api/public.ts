@@ -122,12 +122,33 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
 
 // ------------------------------------------------------------------ writes
 
+function intakeAvailable(): boolean {
+  return repository().persistent || process.env.NODE_ENV === "development";
+}
+
+const intakeUnavailable = {
+  ok: false,
+  message: "Online submissions are temporarily unavailable. Please call the office.",
+} as const;
+
 export const submitApplication = createServerFn({ method: "POST" })
   .validator((form: FormData) => form)
   .handler(async ({ data: form }): Promise<SubmitResult> => {
+    if (!intakeAvailable()) return intakeUnavailable;
     try {
       await rateLimit("application", 5, 60);
       const input = applicationSchema.parse(formValues(form));
+
+      if (input.jobSlug) {
+        const job = await repository().getJob(input.jobSlug);
+        if (!job || (job.status !== "open" && job.status !== "closing-soon")) {
+          return {
+            ok: false,
+            message: "That circular is no longer accepting applications. Select an open circular or register generally.",
+            fieldErrors: { jobSlug: "Select an open circular" },
+          };
+        }
+      }
 
       const file = form.get("cv");
       let cv: UploadedFile | null = null;
@@ -170,6 +191,7 @@ export const submitApplication = createServerFn({ method: "POST" })
 export const submitEnquiry = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<SubmitResult> => {
+    if (!intakeAvailable()) return intakeUnavailable;
     try {
       await rateLimit("enquiry", 8, 60);
       const input = enquirySchema.parse(data);
@@ -187,6 +209,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
 export const submitManpowerRequest = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<SubmitResult> => {
+    if (!intakeAvailable()) return intakeUnavailable;
     try {
       await rateLimit("manpower", 8, 60);
       const input = manpowerRequestSchema.parse(data);

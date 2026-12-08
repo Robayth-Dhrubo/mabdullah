@@ -23,6 +23,7 @@ import { anonClient, userClient } from "./supabase";
 const ACCESS_COOKIE = "mai_at";
 const REFRESH_COOKIE = "mai_rt";
 const DEV_COOKIE = "mai_dev";
+const devSessionToken = crypto.randomUUID();
 
 /** Permission keys, mirroring `rolePermissions` in the domain module. */
 export type Permission = keyof (typeof rolePermissions)["super_admin"];
@@ -49,7 +50,12 @@ function devPassword(): string | undefined {
  * having an unprotected admin area.
  */
 export function devLoginAvailable(): boolean {
-  return !hasAuth && devPassword() !== undefined;
+  return (
+    process.env.NODE_ENV === "development" &&
+    !hasAuth &&
+    !repository().persistent &&
+    devPassword() !== undefined
+  );
 }
 
 export type SignInResult = { ok: true } | { ok: false; message: string };
@@ -69,7 +75,7 @@ export async function signIn(
     if (password !== devPassword()) {
       return { ok: false, message: "That password is not correct." };
     }
-    setCookie(DEV_COOKIE, "1", cookieOptions(60 * 60 * 8));
+    setCookie(DEV_COOKIE, devSessionToken, cookieOptions(60 * 60 * 8));
     return { ok: true };
   }
 
@@ -108,7 +114,7 @@ export function signOut(): void {
 /** The signed-in member of staff, or null. Never throws. */
 export async function currentStaff(): Promise<StaffMember | null> {
   if (!hasAuth) {
-    if (!devLoginAvailable() || getCookie(DEV_COOKIE) !== "1") return null;
+    if (!devLoginAvailable() || getCookie(DEV_COOKIE) !== devSessionToken) return null;
     return repository().getStaff("dev-super-admin");
   }
 
