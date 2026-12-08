@@ -123,7 +123,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
 // ------------------------------------------------------------------ writes
 
 function intakeAvailable(): boolean {
-  return repository().persistent || process.env.NODE_ENV === "development";
+  return repository().persistent || process.env["NODE_ENV"] === "development";
 }
 
 const intakeUnavailable = {

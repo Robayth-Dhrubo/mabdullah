@@ -51,7 +51,7 @@ function devPassword(): string | undefined {
  */
 export function devLoginAvailable(): boolean {
   return (
-    process.env.NODE_ENV === "development" &&
+    process.env["NODE_ENV"] === "development" &&
     !hasAuth &&
     !repository().persistent &&
     devPassword() !== undefined
