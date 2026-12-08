@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { ArrowUpRight, Menu as MenuIcon, MessageCircle, X } from "lucide-react";
+
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Logo } from "@/components/site/logo";
+import { SiteLink } from "@/components/site/site-link";
+import { company, mainLinks, menuColumns } from "@/lib/site-nav";
+import { localeNames, localePath, locales, useLocale, useT } from "@/lib/i18n";
+import { useRouterState } from "@tanstack/react-router";
+import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
+
+/**
+ * Site header: a thin utility bar, four candidate links, and a Menu dropdown
+ * holding everything else. Mirrors the Figma frame "A1 Navigation & menu".
+ *
+ * `overlay` sits transparently on top of a page's hero photograph; `solid`
+ * gives the header its own dark band for pages without one.
+ */
+export function SiteHeader({
+  variant = "solid",
+}: {
+  variant?: "overlay" | "solid";
+}) {
+  const whatsapp = whatsappLink(useSiteSettings());
+  const locale = useLocale();
+  const t = useT();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const [open, setOpen] = useState(false);
+  const overlay = variant === "overlay";
+
+  return (
+    <header
+      className={
+        overlay ? "absolute inset-x-0 top-0 z-30" : "relative z-30 bg-ink"
+      }
+    >
+      <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
+        <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
+          <span className="truncate">{company.licenceLine}</span>
+          <div className="hidden items-center gap-7 sm:flex">
+            <SiteLink
+              to="/for-employers"
+              className="inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
+            >
+              {t("For employers")} <ArrowUpRight className="h-3 w-3" />
+            </SiteLink>
+            <span className="flex gap-4">
+              {locales.map((code) => (
+                <a
+                  key={code}
+                  href={localePath(pathname, code)}
+                  hrefLang={code}
+                  aria-current={code === locale ? "true" : undefined}
+                  className={
+                    code === locale
+                      ? "font-semibold text-ink-foreground"
+                      : "text-ink-foreground/70 transition-colors hover:text-ink-foreground"
+                  }
+                >
+                  {localeNames[code]}
+                </a>
+              ))}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-x flex h-20 items-center justify-between gap-6">
+        <Logo light />
+
+        <nav className="hidden items-center gap-7 lg:flex">
+          {mainLinks.map((link) => (
+            <SiteLink
+              key={t(link.label)}
+              to={link.to}
+              className="text-sm font-medium text-ink-foreground/80 transition-colors hover:text-ink-foreground"
+            >
+              {t(link.label)}
+            </SiteLink>
+          ))}
+        </nav>
+
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-card px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
+            >
+              {open ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <MenuIcon className="h-4 w-4" />
+              )}
+              Menu
+            </button>
+          </PopoverTrigger>
+
+          <PopoverContent
+            align="end"
+            sideOffset={10}
+            className="w-[min(40rem,calc(100vw-2rem))] overflow-hidden rounded-2xl p-0"
+          >
+            <div className="grid gap-10 p-7 sm:grid-cols-2">
+              {menuColumns.map((column, i) => (
+                <div key={i} className="space-y-6">
+                  {column.map((group) => (
+                    <div key={t(group.heading)}>
+                      <p className="eyebrow mb-3 text-muted-foreground">
+                        {t(group.heading)}
+                      </p>
+                      <ul className="space-y-1.5">
+                        {group.links.map((link) => (
+                          <li key={t(link.label)}>
+                            <SiteLink
+                              to={link.to}
+                              className={
+                                link.to
+                                  ? "block text-[0.95rem] font-medium text-ink transition-colors hover:text-primary"
+                                  : "block text-[0.95rem] font-medium text-muted-foreground/70"
+                              }
+                            >
+                              {t(link.label)}
+                            </SiteLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-t bg-secondary/60 px-7 py-4">
+              <SiteLink
+                to="/apply"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground"
+              >
+                {t("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
+              </SiteLink>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
+                >
+                  <MessageCircle className="h-4 w-4" /> {t("WhatsApp us")}
+                </a>
+              ) : (
+                <SiteLink
+                  to="/contact"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
+                >
+                  <MessageCircle className="h-4 w-4" /> {t("Call the office")}
+                </SiteLink>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </header>
+  );
+}

@@ -1,4 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { indexLoader } from "@/lib/page-loaders";
+import { usePageData } from "@/lib/page-data";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+import { getJobs } from "@/api/public";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -10,7 +14,6 @@ import {
   GraduationCap,
   HardHat,
   Landmark,
-  MapPin,
   MessageCircle,
   Phone,
   Plane,
@@ -18,6 +21,11 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+
+import { Flag } from "@/components/site/flag";
+import { countries } from "@/lib/countries";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 
 import logo from "@/assets/mabdullah-logo.png.asset.json";
 import hero from "@/assets/hero-workforce-v2.jpg";
@@ -42,6 +50,7 @@ import malaysia from "@/assets/country-malaysia.jpg";
 import seychelles from "@/assets/country-seychelles.jpg";
 
 export const Route = createFileRoute("/")({
+  loader: indexLoader,
   head: () => ({
     meta: [
       { title: "M Abdullah International — Overseas Employment from Bangladesh" },
@@ -62,32 +71,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = ["About", "Services", "Countries", "Job Circulars", "Training", "Notices", "Contact"];
-
-const countries = [
-  { name: "Saudi Arabia", region: "Gulf", img: saudi },
-  { name: "United Arab Emirates", region: "Gulf", img: uae },
-  { name: "Qatar", region: "Gulf", img: qatar },
-  { name: "Kuwait", region: "Gulf", img: kuwait },
-  { name: "Oman", region: "Gulf", img: oman },
-  { name: "Bahrain", region: "Gulf", img: bahrain },
-  { name: "Jordan", region: "Middle East", img: jordan },
-  { name: "Libya", region: "North Africa", img: libya },
-  { name: "Italy", region: "Europe", img: italy },
-  { name: "Romania", region: "Europe", img: romania },
-  { name: "Serbia", region: "Europe", img: serbia },
-  { name: "Lithuania", region: "Europe", img: lithuania },
-  { name: "Albania", region: "Europe", img: albania },
-  { name: "Kyrgyzstan", region: "Central Asia", img: kyrgyzstan },
-  { name: "Malaysia", region: "Southeast Asia", img: malaysia },
-  { name: "Seychelles", region: "Target market", img: seychelles, target: true },
-];
-
-const jobs = [
-  { title: "Construction Workers — Mason & Carpenter", country: "Saudi Arabia", category: "Construction", deadline: "Example listing", img: saudi },
-  { title: "Heavy Vehicle & Trailer Drivers", country: "United Arab Emirates", category: "Transport", deadline: "Example listing", img: uae },
-  { title: "Hotel Housekeeping & Laundry Staff", country: "Qatar", category: "Hospitality", deadline: "Example listing", img: qatar },
-];
 
 const services = [
   { icon: Users, title: "Sourcing & screening", body: "Skilled, semi-skilled and general workers shortlisted against each employer's brief." },
@@ -107,10 +90,10 @@ const proofs = [
   { icon: Globe2, k: "16 markets", v: "Across 5 world regions" },
 ];
 
-function Index() {
+export function Index() {
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <SiteHeader variant="overlay" />
       <Hero />
       <ProofStrip />
       <About />
@@ -121,52 +104,8 @@ function Index() {
       <Process />
       <Businesses />
       <ContactCta />
-      <Footer />
+      <SiteFooter />
     </div>
-  );
-}
-
-function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <a href="#" className="flex min-w-0 items-center gap-3">
-      <img src={logo.url} alt="M Abdullah International logo" className="h-11 w-11 shrink-0 rounded-lg" width={44} height={44} />
-      <span className="min-w-0 leading-tight">
-        <span className={`block truncate font-display text-lg font-semibold ${light ? "text-ink-foreground" : "text-ink"}`}>
-          M Abdullah
-        </span>
-        <span className={`eyebrow block !text-[0.6rem] ${light ? "text-ink-foreground/70" : "text-muted-foreground"}`}>International</span>
-      </span>
-    </a>
-  );
-}
-
-function Header() {
-  return (
-    <header className="absolute inset-x-0 top-0 z-30">
-      <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
-        <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
-          <span className="truncate">Licensed overseas recruitment · RL No. 2205</span>
-          <span className="hidden gap-4 sm:flex">
-            <span className="font-semibold text-ink-foreground">EN</span>
-            <span>বাংলা</span>
-            <span>العربية</span>
-          </span>
-        </div>
-      </div>
-      <div className="container-x grid h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:flex lg:justify-between">
-        <Logo light />
-        <nav className="hidden items-center gap-7 lg:flex">
-          {nav.map((n) => (
-            <a key={n} href={`#${n.toLowerCase().replace(" ", "-")}`} className="text-sm font-medium text-ink-foreground/80 transition-colors hover:text-ink-foreground">
-              {n}
-            </a>
-          ))}
-        </nav>
-        <a href="#apply" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5">
-          Submit CV <ArrowUpRight className="h-4 w-4" />
-        </a>
-      </div>
-    </header>
   );
 }
 
@@ -187,10 +126,10 @@ function Hero() {
             Established in 2016, M Abdullah International connects Bangladeshi candidates with verified recruitment opportunities across the Gulf, Europe and Asia.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#job-circulars" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5">
+            <a href="/jobs" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5">
               View latest jobs <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#apply" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10">
+            <a href="/apply" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10">
               Submit your CV
             </a>
           </div>
@@ -293,20 +232,23 @@ function About() {
 }
 
 function Jobs() {
+  const { jobs: live } = usePageData<LoaderData>();
+  const jobs = live.slice(0, 3);
+
   return (
     <section id="job-circulars" className="relative isolate overflow-hidden bg-surface py-24 md:py-32">
       <div className="absolute inset-0 -z-10 bg-grid-fade" aria-hidden />
       <div className="absolute -left-32 top-24 -z-10 h-96 w-96 rounded-full bg-brand-gradient opacity-[0.12] blur-3xl" aria-hidden />
       <div className="absolute -right-32 bottom-10 -z-10 h-80 w-80 rounded-full bg-cyan opacity-[0.12] blur-3xl" aria-hidden />
       <div className="container-x">
-        <SectionHead eyebrow="Latest job circulars" title="Verified opportunities, published openly." action={{ label: "View all jobs", href: "#" }} />
+        <SectionHead eyebrow="Latest job circulars" title="Verified opportunities, published openly." action={{ label: "View all jobs", href: "/jobs" }} />
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
-            <article key={j.title} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow">
+            <Link key={j.slug} to="/jobs/$slug" params={{ slug: j.slug }} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow">
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={j.img} alt={j.country} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-card-overlay" />
-                <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground"><MapPin className="h-4 w-4" /> {j.country}</p>
+                <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground"><Flag country={j.country} size={20} /> {j.country}</p>
               </div>
               <div className="flex flex-1 flex-col p-7">
               <div className="flex items-center justify-between">
@@ -321,13 +263,13 @@ function Jobs() {
               </div>
               <h3 className="mb-8 mt-5 text-2xl font-medium leading-snug">{j.title}</h3>
               <div className="mt-auto flex items-center justify-between border-t pt-5">
-                <span className="text-xs text-muted-foreground">{j.deadline}</span>
+                <span className="text-xs text-muted-foreground">{j.deadline ?? "Ask the office"}</span>
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   View details <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>
@@ -343,7 +285,7 @@ function Services() {
           eyebrow="Recruitment services"
           title="Everything an overseas employer needs, from one desk."
           body="We source, screen and prepare workers so that employers receive the right people — and candidates travel informed."
-          action={{ label: "Explore our services", href: "#" }}
+          action={{ label: "Explore our services", href: "/services" }}
         />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {services.map(({ icon: Icon, title, body }, i) => (
@@ -383,7 +325,7 @@ function Countries() {
             <h2 className="text-4xl font-medium leading-tight !text-ink-foreground md:text-5xl">Where our candidates build their careers.</h2>
             <p className="mt-5 text-lg text-ink-foreground/65">Opportunities vary by destination. Always review the specific circular for terms.</p>
           </div>
-          <a href="#" className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan">
+          <a href="/countries" className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan">
             All destinations <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
         </div>
@@ -391,15 +333,18 @@ function Countries() {
           {countries.map((c, i) => (
             <a
               key={c.name}
-              href="#"
+              href="/countries"
               className={`group relative isolate overflow-hidden rounded-2xl ${i === 0 || i === 1 ? "lg:row-span-2 aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"}`}
             >
               <img src={c.img} alt={`${c.name} landmark`} loading="lazy" width={800} height={1008} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 -z-10 bg-card-overlay" />
               <div className="flex h-full flex-col justify-between p-5">
-                <span className={`self-start rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.target ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}>
-                  {c.region}
-                </span>
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.target ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}>
+                    {c.region}
+                  </span>
+                  <Flag country={c.name} size={i < 2 ? 44 : 36} />
+                </div>
                 <div className="flex items-end justify-between gap-2">
                   <h3 className={`font-medium leading-tight !text-ink-foreground ${i < 2 ? "text-2xl lg:text-4xl" : "text-xl"}`}>{c.name}</h3>
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -437,10 +382,10 @@ function Training() {
             ))}
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#" className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+            <a href="/training" className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
               Training opportunities <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#" className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink">
+            <a href="/notices" className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink">
               View notices
             </a>
           </div>
@@ -470,7 +415,7 @@ function Process() {
             </li>
           ))}
         </ol>
-        <a href="#" className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan">Recruitment process & FAQs <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></a>
+        <a href="/process" className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan">Recruitment process & FAQs <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></a>
       </div>
     </section>
   );
@@ -522,11 +467,11 @@ function ContactCta() {
               <p className="mt-5 text-lg text-ink-foreground/70">Speak with our Dhaka office. We reply to every genuine enquiry.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <a href="#" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground">
+              <a href="/contact" className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground">
                 <Phone className="h-4 w-4" /> Contact us
               </a>
-              <a href="#" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground">
-                <MessageCircle className="h-4 w-4" /> WhatsApp
+              <a href="/for-employers" className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground">
+                <MessageCircle className="h-4 w-4" /> Hiring from Bangladesh?
               </a>
             </div>
           </div>
@@ -536,38 +481,5 @@ function ContactCta() {
   );
 }
 
-function Footer() {
-  const cols = [
-    { h: "Company", l: ["About us", "Recruitment services", "Related businesses", "Success stories"] },
-    { h: "Candidates", l: ["Job circulars", "Submit CV", "Countries", "Recruitment process"] },
-    { h: "Resources", l: ["Training center", "Notices", "Gallery", "Privacy"] },
-  ];
-  return (
-    <footer className="border-t bg-card">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-5">
-        <div className="md:col-span-2">
-          <Logo />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Licensed overseas manpower recruitment from Bangladesh. RL No. 2205 · Established 2016.
-          </p>
-        </div>
-        {cols.map((c) => (
-          <div key={c.h}>
-            <p className="eyebrow mb-4 text-ink">{c.h}</p>
-            <ul className="space-y-3 text-sm text-muted-foreground">
-              {c.l.map((x) => (
-                <li key={x}><a href="#" className="hover:text-primary">{x}</a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="border-t">
-        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} M Abdullah International. All rights reserved.</span>
-          <span>Dhaka, Bangladesh</span>
-        </div>
-      </div>
-    </footer>
-  );
-}
+/** What the loader hands the page, shared by both languages. */
+type LoaderData = Awaited<ReturnType<typeof indexLoader>>;
