@@ -21,5 +21,7 @@ export default defineConfig({
   // server function, or the forms, /admin and the Bangla dictionary have no
   // server to run on. Everywhere else — Lovable, the Cloudflare workflow, local
   // builds — the default is left untouched.
-  nitro: process.env["VERCEL"] ? { preset: "vercel" } : undefined,
+  // Spread rather than a conditional value: exactOptionalPropertyTypes rejects
+  // passing the key as an explicit undefined.
+  ...(process.env["VERCEL"] ? { nitro: { preset: "vercel" } } : {}),
 });
