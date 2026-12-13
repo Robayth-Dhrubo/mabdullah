@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
-import { countries, countrySlug } from "@/lib/countries";
+import { useSiteSettings } from "@/lib/use-settings";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -136,7 +136,11 @@ const proofs = [
   { icon: Landmark, k: "Since 2016", v: "Established in Dhaka, Bangladesh" },
   { icon: ShieldCheck, k: "RL No. 2205", v: "Government recruitment licence" },
   { icon: BadgeCheck, k: "BAIRA", v: "Association member" },
-  { icon: Globe2, k: "16 markets", v: "Across 5 world regions" },
+  {
+    icon: Globe2,
+    k: "International network",
+    v: "Gulf, Asia, Europe and Africa",
+  },
 ];
 
 export function Index() {
@@ -159,6 +163,7 @@ export function Index() {
 }
 
 function Hero() {
+  const { demo } = useSiteSettings();
   const locale = useLocale();
   return (
     <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-ink pb-20 pt-40">
@@ -197,7 +202,7 @@ function Hero() {
               href={localePath("/apply", locale)}
               className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10"
             >
-              Submit your CV
+              {demo ? "Try the application demo" : "Submit your CV"}
             </a>
           </div>
         </div>
@@ -404,6 +409,12 @@ function Jobs() {
           }
           action={{ label: "View all jobs", href: "/jobs" }}
         />
+        {!jobs.length && (
+          <p className="max-w-xl text-muted-foreground">
+            Check this page for new vacancies. Contact the office to verify any
+            offer you receive.
+          </p>
+        )}
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
             <Link
@@ -509,6 +520,7 @@ function Services() {
 }
 
 function Countries() {
+  const { destinations: countries } = useSiteSettings();
   const locale = useLocale();
   return (
     <section id="countries" className="bg-ink py-24 md:py-32">
@@ -536,7 +548,7 @@ function Countries() {
           {countries.map((c, i) => (
             <a
               key={c.name}
-              href={localePath("/countries/" + countrySlug(c.name), locale)}
+              href={localePath("/countries/" + c.slug, locale)}
               className={`group relative isolate overflow-hidden rounded-2xl ${i === 0 || i === 1 ? "lg:row-span-2 aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"}`}
             >
               <img
@@ -551,7 +563,7 @@ function Countries() {
               <div className="flex h-full flex-col justify-between p-5">
                 <div className="flex items-start justify-between gap-2">
                   <span
-                    className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.target ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}
+                    className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.isTarget ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}
                   >
                     {c.region}
                   </span>

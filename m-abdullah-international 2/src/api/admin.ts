@@ -1,3 +1,6 @@
+import { validUpload } from "@/server/file-check";
+import { rateLimit, TooManyRequests } from "@/server/rate-limit";
+import { serviceClient } from "@/server/supabase";
 /**
  * Server functions behind the dashboard.
  *
@@ -131,6 +134,17 @@ export const adminSignIn = createServerFn({ method: "POST" })
     if (!parsed.success) {
       return { ok: false, message: "Enter an email address and a password." };
     }
+    try {
+      await rateLimit("staff-login", 10, 15);
+    } catch (error) {
+      return {
+        ok: false,
+        message:
+          error instanceof TooManyRequests
+            ? error.message
+            : "Sign-in is temporarily unavailable.",
+      };
+    }
     const result = await signIn(parsed.data.email, parsed.data.password);
     return result.ok ? { ok: true } : { ok: false, message: result.message };
   });
@@ -239,13 +253,37 @@ export const adminCvLink = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(
     async ({ data }): Promise<{ url: string | null; message?: string }> => {
+      let actor;
       try {
-        await requireStaff("candidates");
+        actor = await requireStaff("candidates");
       } catch {
+        if (repository().persistent)
+          await serviceClient()
+            .from("audit_log")
+            .insert({
+              action: "cv.denied",
+              entity: "applications",
+              entity_id: String(data?.id ?? "").slice(0, 40),
+            });
         return {
           url: null,
           message: "Your role cannot open candidate documents.",
         };
+      }
+      if (repository().persistent) {
+        const { error } = await serviceClient()
+          .from("audit_log")
+          .insert({
+            actor: actor.id,
+            action: "cv.request",
+            entity: "applications",
+            entity_id: data.id,
+          });
+        if (error)
+          return {
+            url: null,
+            message: "Could not record access. Retry later.",
+          };
       }
       const url = await repository().cvDownloadUrl(data.id);
       if (url) return { url };
@@ -262,7 +300,7 @@ export const adminCvLink = createServerFn({ method: "POST" })
 export const adminGetEnquiries = createServerFn({ method: "GET" })
   .validator((input: { handled?: boolean } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<Enquiry[]> => {
-    await guard();
+    await guard("candidates");
     return repository().listEnquiries(data.handled);
   });
 
@@ -270,7 +308,7 @@ export const adminSetEnquiryHandled = createServerFn({ method: "POST" })
   .validator((input: { id: string; handled: boolean }) => input)
   .handler(async ({ data }): Promise<WriteResult> => {
     try {
-      const staff = await requireStaff();
+      const staff = await requireStaff("candidates");
       await repository().setEnquiryHandled(
         actorFor(staff),
         data.id,
@@ -313,6 +351,8 @@ export const adminDeleteCourse = createServerFn({ method: "POST" })
   );
 
 export type AdminStory = Story & {
+  countrySlug?: string;
+  consentNote?: string;
   published: boolean;
   consentRecorded: boolean;
 };
@@ -344,9 +384,12 @@ export const adminDeleteStory = createServerFn({ method: "POST" })
   );
 
 export const adminGetSettings = createServerFn({ method: "GET" }).handler(
-  async (): Promise<SettingsInput> => {
-    await guard("content");
-    return repository().getSettings();
+  async (): Promise<SettingsInput & { canApprove: boolean }> => {
+    const staff = await guard("content");
+    return {
+      ...(await repository().getSettings()),
+      canApprove: staff.role === "super_admin",
+    };
   },
 );
 
@@ -355,6 +398,15 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<WriteResult> =>
     attempt("content", async (staff) => {
       const values = settingsSchema.parse(data);
+      if (staff.role !== "super_admin") {
+        const prior = await repository().getSettings();
+        values.retention = prior.retention;
+        values.intakeApproved = prior.intakeApproved;
+      }
+      if (values.intakeApproved && !values.retention)
+        throw new Error(
+          "Enter the approved retention terms before enabling submissions.",
+        );
       await repository().saveSettings(actorFor(staff), values);
     }),
   );
@@ -417,8 +469,8 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
       const file = form.get("file");
       let upload: UploadedFile | null = null;
       if (file instanceof File && file.size > 0) {
-        if (file.size > 8 * 1024 * 1024) {
-          throw new Error("That image is larger than 8 MB.");
+        if (file.size > 4 * 1024 * 1024) {
+          throw new Error("That image is larger than 4 MB.");
         }
         if (!file.type.startsWith("image/")) {
           throw new Error("Upload an image file.");
@@ -431,6 +483,8 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
         };
       }
 
+      if (upload && !validUpload(upload, "image"))
+        throw new Error("Choose a valid JPEG, PNG or WebP image.");
       const id = String(form.get("id") ?? "") || undefined;
       if (!id && !upload) throw new Error("Choose an image to upload.");
 
@@ -469,7 +523,10 @@ export const adminSetStaffRole = createServerFn({ method: "POST" })
   .validator((input: { id: string; role: StaffRole; active: boolean }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
     attempt("staff", async (staff) => {
-      if (staff.id === data.id && data.role !== "super_admin") {
+      if (
+        staff.id === data.id &&
+        (data.role !== "super_admin" || !data.active)
+      ) {
         // Otherwise the last administrator can lock everyone out of the staff page.
         throw new Error("You cannot remove your own administrator role.");
       }

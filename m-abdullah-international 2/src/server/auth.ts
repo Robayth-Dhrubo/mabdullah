@@ -114,7 +114,8 @@ export function signOut(): void {
 /** The signed-in member of staff, or null. Never throws. */
 export async function currentStaff(): Promise<StaffMember | null> {
   if (!hasAuth) {
-    if (!devLoginAvailable() || getCookie(DEV_COOKIE) !== devSessionToken) return null;
+    if (!devLoginAvailable() || getCookie(DEV_COOKIE) !== devSessionToken)
+      return null;
     return repository().getStaff("dev-super-admin");
   }
 
@@ -148,7 +149,7 @@ export async function currentStaff(): Promise<StaffMember | null> {
 
 async function staffForToken(token: string): Promise<StaffMember | null> {
   try {
-    const { data, error } = await userClient(token).auth.getUser();
+    const { data, error } = await userClient(token).auth.getUser(token);
     if (error || !data.user) return null;
     const staff = await repository().getStaff(data.user.id);
     if (!staff || !staff.active) return null;

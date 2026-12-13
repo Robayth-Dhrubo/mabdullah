@@ -52,6 +52,11 @@ function LoginPage() {
                   setError(result.message);
                 }
               })
+              .catch(() =>
+                setError(
+                  "Sign-in is temporarily unavailable. Please try again.",
+                ),
+              )
               .finally(() => setBusy(false));
           }}
         >

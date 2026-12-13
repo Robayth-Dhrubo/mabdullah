@@ -1,3 +1,4 @@
+import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -38,12 +39,13 @@ const timelines = [
 ];
 
 export function RequestManpowerPage() {
-  const activeCountries = useLocalized(rawActiveCountries);
+  const { destinations, trades: workerCategories } = useSiteSettings();
+  const activeCountries = destinations.filter((c) => !c.isTarget);
   const demandSteps = useLocalized(rawDemandSteps);
-  const workerCategories = useLocalized(rawWorkerCategories);
+
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { intakeEnabled } = useSiteSettings();
+  const { demo, intakeEnabled } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -66,6 +68,8 @@ export function RequestManpowerPage() {
                   and by when — including if the answer is that we cannot.
                 </p>
               </div>
+            ) : demo ? (
+              <DemoForm kind="employer" />
             ) : (
               <fieldset disabled={!intakeEnabled} className="min-w-0">
                 {!intakeEnabled && (
@@ -90,6 +94,7 @@ export function RequestManpowerPage() {
                     setError(null);
                     void submitManpowerRequest({
                       data: {
+                        consent: form.has("consent"),
                         company: text("company"),
                         contactName: text("contactName"),
                         position: text("position"),
@@ -159,7 +164,7 @@ export function RequestManpowerPage() {
                       id="countrySlug"
                       label="Country of operation"
                       options={activeCountries.map((country) => ({
-                        value: slugify(country.name),
+                        value: country.slug,
                         label: country.name,
                       }))}
                       hint="If your country is not listed, use the message field — we may still be able to help."
@@ -175,7 +180,7 @@ export function RequestManpowerPage() {
                         id="categorySlug"
                         label="Trade group"
                         options={workerCategories.map((category) => ({
-                          value: slugify(category.name),
+                          value: category.slug,
                           label: category.name,
                         }))}
                         required
@@ -220,6 +225,22 @@ export function RequestManpowerPage() {
                       {error}
                     </p>
                   ) : null}
+                  <label className="flex items-start gap-3 text-sm">
+                    <input
+                      name="consent"
+                      required
+                      type="checkbox"
+                      className="mt-1"
+                    />
+                    <span>
+                      I agree to the use of my information to answer this
+                      enquiry under the{" "}
+                      <a className="underline" href="/privacy" target="_blank">
+                        privacy policy
+                      </a>
+                      .
+                    </span>
+                  </label>
                   <button
                     type="submit"
                     disabled={busy}

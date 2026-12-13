@@ -103,10 +103,9 @@ export function ProcessPage() {
           ))}
         </Accordion>
         <div className="mt-10 max-w-3xl">
-          <NoteBand tone="sample">
-            The official recruitment steps and any approved fee information are
-            confirmed by the company before launch. No fee figure appears on
-            this site until it is approved in writing.
+          <NoteBand>
+            Confirm fees directly with the office and request an official
+            receipt for each payment.
           </NoteBand>
         </div>
       </Section>

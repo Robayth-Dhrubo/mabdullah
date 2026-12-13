@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/site/page-shell";
@@ -60,7 +61,7 @@ const clauses: Clause[] = [
   {
     heading: "How long we keep it",
     paragraphs: [
-      "We keep an application for as long as it is live, and afterwards for the period the authorities require us to keep recruitment records. After that it is deleted. You can ask us to delete your details sooner, and we will unless a legal requirement stops us.",
+      "For live applications, the office reviews CVs and enquiries for removal after one day. Staff handle deletion manually. Fictional demo records are kept separately for review until staff remove them.",
     ],
   },
   {
@@ -96,6 +97,7 @@ const clauses: Clause[] = [
 ];
 
 export function PrivacyPage() {
+  const { intakeEnabled } = useSiteSettings();
   return (
     <PageShell
       breadcrumb="Home / Privacy"
@@ -105,11 +107,12 @@ export function PrivacyPage() {
     >
       <Section>
         <div className="max-w-3xl">
-          <NoteBand tone="sample">
-            Draft for company review. The final wording must reflect the
-            company's actual practice and the law that applies to it, and is
-            approved before launch.
-          </NoteBand>
+          {!intakeEnabled && (
+            <NoteBand>
+              Demo mode uses fictional details only. Please contact the office
+              before sending documents.
+            </NoteBand>
+          )}
           <div className="mt-12 space-y-10">
             {clauses.map((clause) => (
               <section key={clause.heading}>

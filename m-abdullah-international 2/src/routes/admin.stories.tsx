@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -70,6 +71,19 @@ const fields: FieldSpec[] = [
 
 function StoriesAdminPage() {
   const stories = Route.useLoaderData();
+  const { destinations, trades } = useSiteSettings();
+  const editableFields = fields.map((field) =>
+    field.kind === "select" &&
+    (field.name === "countrySlug" || field.name === "categorySlug")
+      ? {
+          ...field,
+          options: (field.name === "categorySlug"
+            ? trades
+            : destinations.filter((c) => !c.isTarget)
+          ).map((c) => ({ value: c.slug, label: c.name })),
+        }
+      : field,
+  );
   const router = useRouter();
   const [editing, setEditing] = useState<AdminStory | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -201,12 +215,14 @@ function StoriesAdminPage() {
       {editing ? (
         <Editor
           title={editing === "new" ? "New success story" : "Edit story"}
-          fields={fields}
+          fields={editableFields}
           initial={
             editing === "new"
               ? {}
               : {
                   displayName: editing.name,
+                  countrySlug: editing.countrySlug ?? "",
+                  consentNote: editing.consentNote ?? "",
                   occupation: editing.occupation,
                   story: editing.story,
                   consentRecorded: editing.consentRecorded,

@@ -140,9 +140,6 @@ export function AboutPage() {
               key={person.name}
               className="overflow-hidden rounded-3xl border bg-card"
             >
-              <div className="flex h-44 items-center justify-center bg-secondary text-sm text-muted-foreground">
-                Photograph to be supplied
-              </div>
               <div className="p-8">
                 <p className="eyebrow mb-3 text-primary">{person.role}</p>
                 <h3 className="font-display text-2xl font-semibold text-ink">

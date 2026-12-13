@@ -1,3 +1,9 @@
+import { MemoryRepository } from "@/server/repository-memory";
+import { saveExample } from "@/server/demo";
+import { z } from "zod";
+import { intakeApproved } from "@/lib/publication";
+import { validUpload } from "@/server/file-check";
+import { countryImage } from "@/lib/countries";
 /**
  * Server functions the public pages call.
  *
@@ -78,32 +84,50 @@ function formValues(form: FormData): Record<string, unknown> {
 
 // ------------------------------------------------------------------ reads
 
-/**
- * `sample` is true while the app is running on the development store, so the
- * page can say on screen that these are not real circulars.
- */
+async function catalog() {
+  if (!repository().persistent) return { repo: repository(), sample: true };
+  const settings = await repository().getSettings();
+  return intakeApproved(settings)
+    ? { repo: repository(), sample: false }
+    : { repo: new MemoryRepository(), sample: true };
+}
 export const getJobs = createServerFn({ method: "GET" })
   .validator((input: { includeClosed?: boolean } | undefined) => input ?? {})
-  .handler(async ({ data }): Promise<{ jobs: Job[]; sample: boolean }> => ({
-    jobs: await repository().listJobs({
-      includeClosed: data.includeClosed ?? true,
-    }),
-    sample: !repository().persistent,
-  }));
-
+  .handler(async ({ data }): Promise<{ jobs: Job[]; sample: boolean }> => {
+    const { repo, sample } = await catalog();
+    return {
+      jobs: await repo.listJobs({ includeClosed: data.includeClosed ?? true }),
+      sample,
+    };
+  });
 export const getJobBySlug = createServerFn({ method: "GET" })
   .validator((input: { slug: string }) => input)
   .handler(async ({ data }): Promise<Job | null> =>
-    repository().getJob(data.slug),
+    (await catalog()).repo.getJob(data.slug),
   );
-
 export const getNotices = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ notices: Notice[]; sample: boolean }> => ({
-    notices: await repository().listNotices(),
-    sample: !repository().persistent,
-  }),
+  async (): Promise<{ notices: Notice[]; sample: boolean }> => {
+    const { repo, sample } = await catalog();
+    return { notices: await repo.listNotices(), sample };
+  },
 );
-
+export const submitExample = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({ kind: z.enum(["application", "candidate", "employer"]) })
+      .strict()
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<SubmitResult> => {
+    try {
+      if (!repository().persistent || (await intakeAvailable()))
+        return { ok: false, message: "Demo submissions are closed." };
+      await rateLimit("demo", 12, 60);
+      return { ok: true, ...(await saveExample(repository(), data.kind)) };
+    } catch (e) {
+      return failed(e);
+    }
+  });
 export const getCourses = createServerFn({ method: "GET" }).handler(
   async (): Promise<Course[]> => repository().listCourses(),
 );
@@ -116,19 +140,36 @@ export const getGallery = createServerFn({ method: "GET" }).handler(
   async (): Promise<MediaAsset[]> => repository().listMedia(),
 );
 
-export const getSiteSettings = createServerFn({ method: "GET" }).handler(
-  async (): Promise<SettingsInput & { intakeEnabled: boolean }> => ({
-    ...(await repository().getSettings()),
-    intakeEnabled: intakeAvailable(),
-  }),
-);
-
-// ------------------------------------------------------------------ writes
-
-function intakeAvailable(): boolean {
-  return repository().persistent || process.env["NODE_ENV"] === "development";
+async function publicDestinations() {
+  const rows = await repository().adminListDestinations();
+  return rows
+    .filter((c) => c.active || c.isTarget)
+    .map((c) => ({ ...c, img: countryImage(c.slug) }));
 }
-
+export const getDestinations = createServerFn({ method: "GET" }).handler(() =>
+  publicDestinations(),
+);
+export const getSiteSettings = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const [settings, destinations, trades] = await Promise.all([
+      repository().getSettings(),
+      publicDestinations(),
+      repository().adminListTradeGroups(),
+    ]);
+    return {
+      ...settings,
+      destinations,
+      trades,
+      demo: repository().persistent && !intakeApproved(settings),
+      intakeEnabled: await intakeAvailable(settings),
+    };
+  },
+);
+async function intakeAvailable(settings?: SettingsInput) {
+  if (!repository().persistent)
+    return process.env["NODE_ENV"] === "development";
+  return intakeApproved(settings ?? (await repository().getSettings()));
+}
 const intakeUnavailable = {
   ok: false,
   message:
@@ -138,8 +179,8 @@ const intakeUnavailable = {
 export const submitApplication = createServerFn({ method: "POST" })
   .validator((form: FormData) => form)
   .handler(async ({ data: form }): Promise<SubmitResult> => {
-    if (!intakeAvailable()) return intakeUnavailable;
     try {
+      if (!(await intakeAvailable())) return intakeUnavailable;
       await rateLimit("application", 5, 60);
       const input = applicationSchema.parse(formValues(form));
 
@@ -157,12 +198,18 @@ export const submitApplication = createServerFn({ method: "POST" })
 
       const file = form.get("cv");
       let cv: UploadedFile | null = null;
+      if (!(file instanceof File) || !file.size)
+        return {
+          ok: false,
+          message: "Select a CV to upload.",
+          fieldErrors: { cv: "A document is required" },
+        };
       if (file instanceof File && file.size > 0) {
         if (file.size > CV_MAX_BYTES) {
           return {
             ok: false,
-            message: "That CV is larger than 5 MB. Please send a smaller file.",
-            fieldErrors: { cv: "Up to 5 MB" },
+            message: "That CV is larger than 4 MB. Please send a smaller file.",
+            fieldErrors: { cv: "Up to 4 MB" },
           };
         }
         if (
@@ -182,6 +229,13 @@ export const submitApplication = createServerFn({ method: "POST" })
         };
       }
 
+      if (cv && !validUpload(cv, "cv"))
+        return {
+          ok: false,
+          message:
+            "The document does not match its file type. Export a new PDF or Word file.",
+          fieldErrors: { cv: "Invalid document" },
+        };
       const { reference } = await repository().createApplication(input, cv);
       await notifyOffice(
         `New application ${reference}`,
@@ -196,8 +250,8 @@ export const submitApplication = createServerFn({ method: "POST" })
 export const submitEnquiry = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<SubmitResult> => {
-    if (!intakeAvailable()) return intakeUnavailable;
     try {
+      if (!(await intakeAvailable())) return intakeUnavailable;
       await rateLimit("enquiry", 8, 60);
       const input = enquirySchema.parse(data);
       await repository().createEnquiry("candidate", input);
@@ -214,8 +268,8 @@ export const submitEnquiry = createServerFn({ method: "POST" })
 export const submitManpowerRequest = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<SubmitResult> => {
-    if (!intakeAvailable()) return intakeUnavailable;
     try {
+      if (!(await intakeAvailable())) return intakeUnavailable;
       await rateLimit("manpower", 8, 60);
       const input = manpowerRequestSchema.parse(data);
       await repository().createEnquiry("employer", input);
@@ -243,6 +297,8 @@ export const lookupStatus = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<StatusAnswer> => {
     try {
+      if (!repository().persistent && !(await intakeAvailable()))
+        return { found: false, message: intakeUnavailable.message };
       // Tighter than the forms: a lookup endpoint is how you enumerate
       // reference numbers, so it gets a short leash.
       await rateLimit("status", 10, 15);

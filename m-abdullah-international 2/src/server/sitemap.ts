@@ -38,7 +38,9 @@ export async function buildSitemap(origin: string): Promise<string> {
     urls.push(entry(origin, "/countries/" + countrySlug(country.name)));
   }
   const repo = repository();
-  if (repo.persistent) {
+  const published =
+    repo.persistent && (await repo.getSettings()).intakeApproved;
+  if (published) {
     const sections = await Promise.allSettled([
       repo
         .listNotices()
@@ -65,7 +67,7 @@ export async function buildSitemap(origin: string): Promise<string> {
   // Closed circulars stay out: a candidate who finds one through search and
   // travels to the office for it has been wasted.
   try {
-    const jobs = await repository().listJobs({ includeClosed: false });
+    const jobs = published ? await repo.listJobs({ includeClosed: false }) : [];
     for (const job of jobs) {
       urls.push(entry(origin, `/jobs/${job.slug}`, "daily"));
     }

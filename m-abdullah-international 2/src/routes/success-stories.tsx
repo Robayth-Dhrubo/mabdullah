@@ -1,3 +1,4 @@
+import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { success_storiesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
@@ -34,8 +35,8 @@ export function StoriesPage() {
     <PageShell
       breadcrumb="Home / Success stories"
       eyebrow="Success stories"
-      title="Real people, or nobody at all."
-      intro="We publish a candidate's story only when that candidate has told it and agreed to it being shown. We do not invent testimonials, and we do not use a stranger's photograph."
+      title="Candidate experiences abroad"
+      intro="Personal accounts from candidates who have given permission to share their experiences."
     >
       {successStories.length ? (
         <Section>
@@ -78,48 +79,14 @@ export function StoriesPage() {
         </Section>
       ) : (
         <Section>
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <SectionHead
-                eyebrow="Nothing published yet"
-                title="This page is waiting on the people in it."
-                intro="The company is collecting stories from candidates who have gone abroad through us. Each one goes up only once that person has given written permission for their name, words and photograph to be used."
-              />
-              <div className="mt-8">
-                <NoteBand>
-                  An empty page is better than a fabricated one. A candidate
-                  deciding who to trust with their savings deserves accounts
-                  they can verify, not stock photographs with invented quotes
-                  under them.
-                </NoteBand>
-              </div>
-              <a
-                href="/contact"
-                className="mt-8 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-              >
-                Went abroad through us? Tell us your story{" "}
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-            <div className="rounded-2xl border bg-card p-8">
-              <p className="eyebrow text-muted-foreground">
-                Each published story will carry
-              </p>
-              <ul className="mt-5 space-y-3">
-                {storyFields.map((field) => (
-                  <li
-                    key={field}
-                    className="flex items-start gap-2.5 text-sm text-ink"
-                  >
-                    <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                    {field}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <EmptySection
+            title="No published stories yet"
+            body="Learn how candidates prepare for interviews, training and departure."
+            href="/process"
+            label="Recruitment process"
+          />
         </Section>
-      )}
+      )}{" "}
     </PageShell>
   );
 }

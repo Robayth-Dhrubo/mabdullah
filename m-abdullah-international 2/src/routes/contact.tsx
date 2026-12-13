@@ -1,3 +1,4 @@
+import { DemoForm } from "@/components/site/demo-form";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
@@ -38,31 +39,18 @@ export const Route = createFileRoute("/contact")({
 const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 export function ContactPage() {
-  const countries = useLocalized(rawCountries);
   const emails = useLocalized(rawEmails);
   const offices = useLocalized(rawOffices);
   const phones = useLocalized(rawPhones);
-  const jobCategories = useLocalized(rawJobCategories);
+
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
   const maps = [settings.mapsMain, settings.mapsSecond];
 
-  // The caveat list shrinks as the office fills each detail in, rather than
-  // telling visitors something is unconfirmed when it no longer is.
-  const stillPending = [
-    !settings.whatsapp && "WhatsApp number",
-    !settings.openingHours && "Opening hours",
-    !settings.mapsMain && !settings.mapsSecond && "Google Maps links",
-    !settings.facebook &&
-      !settings.linkedin &&
-      !settings.youtube &&
-      "Official social media accounts",
-  ].filter((entry): entry is string => Boolean(entry));
-
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const { intakeEnabled } = useSiteSettings();
+  const { demo, intakeEnabled, destinations, trades } = settings;
   const [busy, setBusy] = useState(false);
 
   return (
@@ -197,14 +185,6 @@ export function ContactPage() {
                 ))}
               </ul>
             </div>
-
-            {stillPending.length > 0 ? (
-              <NoteBand tone="sample">
-                Still to be confirmed before launch:{" "}
-                {stillPending.join(", ").toLowerCase()}. Each appears here once
-                the office adds it in the dashboard.
-              </NoteBand>
-            ) : null}
           </div>
 
           <div className="rounded-2xl border bg-card p-8 md:p-10">
@@ -225,6 +205,8 @@ export function ContactPage() {
                   urgent, call the office directly rather than waiting.
                 </p>
               </div>
+            ) : demo ? (
+              <DemoForm kind="candidate" />
             ) : (
               <fieldset disabled={!intakeEnabled} className="min-w-0">
                 {!intakeEnabled && (
@@ -253,15 +235,12 @@ export function ContactPage() {
                     setFieldErrors({});
                     void submitEnquiry({
                       data: {
+                        consent: form.has("consent"),
                         name: text("name"),
                         phone: text("phone"),
                         email: text("email"),
-                        countrySlug: text("country")
-                          ? slugify(text("country"))
-                          : undefined,
-                        categorySlug: text("category")
-                          ? slugify(text("category"))
-                          : undefined,
+                        countrySlug: text("country") || undefined,
+                        categorySlug: text("category") || undefined,
                         message: text("message"),
                       },
                     })
@@ -305,12 +284,17 @@ export function ContactPage() {
                     <SelectField
                       id="country"
                       label="Country of interest"
-                      options={countries.map((country) => country.name)}
+                      options={destinations
+                        .filter((c) => !c.isTarget)
+                        .map((c) => ({ value: c.slug, label: c.name }))}
                     />
                     <SelectField
                       id="category"
                       label="Job category"
-                      options={jobCategories}
+                      options={trades.map((c) => ({
+                        value: c.slug,
+                        label: c.name,
+                      }))}
                     />
                   </div>
                   <TextAreaField
@@ -327,6 +311,22 @@ export function ContactPage() {
                         : ""}
                     </p>
                   ) : null}
+                  <label className="flex items-start gap-3 text-sm">
+                    <input
+                      name="consent"
+                      required
+                      type="checkbox"
+                      className="mt-1"
+                    />
+                    <span>
+                      I agree to the use of my information to answer this
+                      enquiry under the{" "}
+                      <a className="underline" href="/privacy" target="_blank">
+                        privacy policy
+                      </a>
+                      .
+                    </span>
+                  </label>
                   <button
                     type="submit"
                     disabled={busy}

@@ -1,3 +1,4 @@
+import { EmptySection } from "@/components/site/empty-section";
 import { jobs_indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -30,6 +31,7 @@ const ALL = "All";
 
 export function JobsPage() {
   const { jobs, sample: jobsAreSample } = usePageData<LoaderData>();
+  const [search, setSearch] = useState("");
   const [country, setCountry] = useState(ALL);
   const [category, setCategory] = useState(ALL);
 
@@ -54,10 +56,14 @@ export function JobsPage() {
     () =>
       activeJobs.filter(
         (job) =>
+          [job.title, job.category, job.country, job.summary]
+            .join(" ")
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()) &&
           (country === ALL || job.country === country) &&
           (category === ALL || job.category === category),
       ),
-    [activeJobs, country, category],
+    [activeJobs, country, category, search],
   );
 
   return (
@@ -81,55 +87,74 @@ export function JobsPage() {
             </NoteBand>
           </div>
         ) : null}
-
-        <div className="flex flex-col gap-6 border-b pb-8 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-wrap gap-8">
-            <FilterRow
-              label="Destination"
-              options={jobCountries}
-              value={country}
-              onChange={setCountry}
-            />
-            <FilterRow
-              label="Trade"
-              options={jobCategoriesInUse}
-              value={category}
-              onChange={setCategory}
-            />
-          </div>
-          <p className="shrink-0 text-sm text-muted-foreground">
-            {filtered.length} of {activeJobs.length}{" "}
-            {jobsAreSample ? "examples" : "active"}
-          </p>
-        </div>
-
-        {filtered.length ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((job) => (
-              <JobCard key={job.slug} job={job} sample={jobsAreSample} />
-            ))}
-          </div>
+        {!activeJobs.length ? (
+          <EmptySection
+            title="No open vacancies"
+            body="Check back for new job circulars or contact the office to verify an offer."
+          />
         ) : (
-          <div className="mt-10 rounded-2xl border bg-card p-10 text-center">
-            <p className="font-display text-xl font-semibold text-ink">
-              No circular matches that combination.
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Clear the filters, or submit your CV and we will contact you when
-              something in your trade opens.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setCountry(ALL);
-                setCategory(ALL);
-              }}
-              className="mt-6 font-semibold text-primary hover:underline"
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
+          <>
+            <label className="mb-6 block max-w-xl font-semibold">
+              Search jobs
+              <input
+                className="mt-2 w-full rounded-xl border px-4 py-3 font-normal"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Job title, trade or country"
+              />
+            </label>
+            <div className="flex flex-col gap-6 border-b pb-8 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-wrap gap-8">
+                <FilterRow
+                  label="Destination"
+                  options={jobCountries}
+                  value={country}
+                  onChange={setCountry}
+                />
+                <FilterRow
+                  label="Trade"
+                  options={jobCategoriesInUse}
+                  value={category}
+                  onChange={setCategory}
+                />
+              </div>
+              <p className="shrink-0 text-sm text-muted-foreground">
+                {filtered.length} of {activeJobs.length}{" "}
+                {jobsAreSample ? "examples" : "active"}
+              </p>
+            </div>
+
+            {filtered.length ? (
+              <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((job) => (
+                  <JobCard key={job.slug} job={job} sample={jobsAreSample} />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-10 rounded-2xl border bg-card p-10 text-center">
+                <p className="font-display text-xl font-semibold text-ink">
+                  No circular matches that combination.
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Clear the filters, or submit your CV and we will contact you
+                  when something in your trade opens.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setCountry(ALL);
+                    setCategory(ALL);
+                  }}
+                  className="mt-6 font-semibold text-primary hover:underline"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </>
+        )}{" "}
       </Section>
 
       {archivedJobs.length ? (

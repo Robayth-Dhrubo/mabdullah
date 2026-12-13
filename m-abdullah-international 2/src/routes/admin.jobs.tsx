@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -109,6 +110,19 @@ const fields: FieldSpec[] = [
 
 function JobsAdminPage() {
   const jobs = Route.useLoaderData();
+  const { destinations, trades } = useSiteSettings();
+  const editableFields = fields.map((field) =>
+    field.kind === "select" &&
+    (field.name === "countrySlug" || field.name === "categorySlug")
+      ? {
+          ...field,
+          options: (field.name === "categorySlug"
+            ? trades
+            : destinations.filter((c) => !c.isTarget)
+          ).map((c) => ({ value: c.slug, label: c.name })),
+        }
+      : field,
+  );
   const router = useRouter();
   const [editing, setEditing] = useState<Job | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -212,7 +226,7 @@ function JobsAdminPage() {
         <Editor
           title={editing === "new" ? "New job circular" : "Edit circular"}
           description="Anything left empty is shown to candidates as 'ask the office' rather than guessed at."
-          fields={fields}
+          fields={editableFields}
           initial={
             editing === "new"
               ? { status: "draft", vacancies: 0 }
@@ -220,12 +234,14 @@ function JobsAdminPage() {
                   title: editing.title,
                   slug: editing.slug,
                   countrySlug: editing.countrySlug,
-                  categorySlug: slugify(editing.category),
+                  categorySlug:
+                    editing.categorySlug || slugify(editing.category),
                   status: editing.status,
                   vacancies: editing.vacancies,
                   summary: editing.summary,
                   employer: editing.employer ?? "",
-                  employerPublished: Boolean(editing.employer),
+                  employerPublished:
+                    editing.employerPublished ?? Boolean(editing.employer),
                   salary: editing.salary ?? "",
                   benefits: editing.benefits,
                   qualifications: editing.qualifications,
@@ -235,6 +251,7 @@ function JobsAdminPage() {
                   contract: editing.contract,
                   documents: editing.documents,
                   interview: editing.interview,
+                  deadline: editing.deadlineDate ?? "",
                 }
           }
           error={error}

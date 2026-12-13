@@ -183,7 +183,7 @@ const ALPHABET = "ACDEFGHJKLMNPQRTUVWXY349";
 
 export function newReference(now = new Date()): string {
   let tail = "";
-  const bytes = new Uint8Array(5);
+  const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   for (const byte of bytes) tail += ALPHABET[byte % ALPHABET.length];
   return `MAI-${now.getFullYear()}-${tail}`;

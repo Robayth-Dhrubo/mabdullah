@@ -41,6 +41,11 @@ function MediaAdminPage() {
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
+            const selected = form.get("file");
+            if (selected instanceof File && selected.size > 4 * 1024 * 1024) {
+              setMessage("Choose an image up to 4 MB.");
+              return;
+            }
             form.set(
               "published",
               form.get("published") === "on" ? "true" : "false",
@@ -65,12 +70,12 @@ function MediaAdminPage() {
                 id="file"
                 name="file"
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 required
                 className="mt-2 cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
               />
               <p className="mt-1.5 text-xs text-muted-foreground">
-                Up to 8 MB. Use the original file, not a screenshot of it.
+                Up to 4 MB. Use the original file, not a screenshot of it.
               </p>
             </div>
             <div>

@@ -75,7 +75,14 @@ function EnquiriesAdminPage() {
                         ) : null}
                       </div>
                       <p className="mt-2 font-display text-base font-semibold text-ink">
-                        {enquiry.name}
+                        {enquiry.name}{" "}
+                        {Date.now() - Date.parse(enquiry.receivedAt) >=
+                          86400000 && (
+                          <span className="text-amber-800 text-xs">
+                            {" "}
+                            · Over 24 hours — review retention
+                          </span>
+                        )}
                         {enquiry.company ? ` — ${enquiry.company}` : ""}
                       </p>
                       <div className="mt-1 flex flex-wrap gap-4 text-sm text-muted-foreground">

@@ -29,7 +29,7 @@ const consent = z.literal(true, {
   }),
 });
 
-export const CV_MAX_BYTES = 5 * 1024 * 1024;
+export const CV_MAX_BYTES = 4 * 1024 * 1024;
 
 export const CV_MIME_TYPES = [
   "application/pdf",
@@ -59,6 +59,7 @@ export const applicationSchema = z.object({
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
 export const enquirySchema = z.object({
+  consent,
   name: requiredText("Your name", 120),
   phone,
   email: optionalEmail,
@@ -70,6 +71,7 @@ export const enquirySchema = z.object({
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
 export const manpowerRequestSchema = z.object({
+  consent,
   company: requiredText("Your company name", 160),
   contactName: requiredText("A contact person", 120),
   position: trimmed(120).optional(),
@@ -129,12 +131,12 @@ export const jobInputSchema = z.object({
   salary: trimmed(300).optional(),
   benefits: lines,
   qualifications: lines,
-  experience: trimmed(500),
+  experience: trimmed(500).default(""),
   age: trimmed(80).optional(),
-  hours: trimmed(300),
-  contract: trimmed(300),
+  hours: trimmed(300).default(""),
+  contract: trimmed(300).default(""),
   documents: lines,
-  interview: trimmed(500),
+  interview: trimmed(500).default(""),
   deadline: trimmed(40).optional(),
 });
 
@@ -155,6 +157,7 @@ export const noticeInputSchema = z.object({
   countrySlug: trimmed(80).optional(),
   jobSlug: trimmed(120).optional(),
   publish: z.boolean().default(true),
+  publishOn: trimmed(10).optional(),
   expiresAt: trimmed(40).optional(),
 });
 
@@ -163,7 +166,7 @@ export type NoticeInput = z.infer<typeof noticeInputSchema>;
 export const courseInputSchema = z.object({
   slug,
   title: requiredText("A course title", 200),
-  description: trimmed(2000),
+  description: trimmed(2000).default(""),
   skills: lines,
   eligibility: trimmed(500).optional(),
   duration: trimmed(120).optional(),
@@ -183,7 +186,7 @@ export const storyInputSchema = z
   .object({
     displayName: requiredText("The name to display", 120),
     countrySlug: trimmed(80).optional(),
-    occupation: trimmed(160),
+    occupation: trimmed(160).default(""),
     story: requiredText("The candidate's own words", 3000),
     consentRecorded: z.boolean().default(false),
     consentNote: trimmed(500).optional(),
@@ -248,14 +251,22 @@ export const loginSchema = z.object({
 });
 
 /** Office contact details, editable without a deploy. */
+const link = z
+  .union([
+    z.literal(""),
+    z.string().trim().max(500).url().startsWith("https://"),
+  ])
+  .optional();
 export const settingsSchema = z.object({
+  retention: trimmed(600).optional(),
+  intakeApproved: z.boolean().optional(),
   whatsapp: trimmed(32).optional(),
   openingHours: trimmed(300).optional(),
-  mapsMain: trimmed(500).optional(),
-  mapsSecond: trimmed(500).optional(),
-  facebook: trimmed(300).optional(),
-  linkedin: trimmed(300).optional(),
-  youtube: trimmed(300).optional(),
+  mapsMain: link,
+  mapsSecond: link,
+  facebook: link,
+  linkedin: link,
+  youtube: link,
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

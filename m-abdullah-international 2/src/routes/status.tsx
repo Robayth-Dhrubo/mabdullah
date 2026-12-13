@@ -59,7 +59,8 @@ const stages = [
 export function StatusPage() {
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
-  const { intakeEnabled } = useSiteSettings();
+  const { intakeEnabled: active, demo } = useSiteSettings();
+  const intakeEnabled = active || demo;
   const [busy, setBusy] = useState(false);
 
   return (
@@ -111,7 +112,7 @@ export function StatusPage() {
                     setReference(event.target.value);
                     setAnswer(null);
                   }}
-                  placeholder="For example MAI-2026-00142"
+                  placeholder="For example MAI-2026-ACDEF349HJKT"
                   className="mt-2"
                   autoComplete="off"
                 />

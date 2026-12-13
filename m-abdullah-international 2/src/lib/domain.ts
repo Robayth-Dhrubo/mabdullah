@@ -30,6 +30,9 @@ export type Job = {
   documents: string[];
   interview: string;
   deadline?: string;
+  deadlineDate?: string;
+  categorySlug?: string;
+  employerPublished?: boolean;
   publishedOn: string;
   posterUrl?: string;
   /** Destination photograph, resolved to a URL the browser can load. */
@@ -54,6 +57,9 @@ export type Notice = {
   country?: string;
   relatedJob?: { label: string; slug: string };
   attachmentUrl?: string;
+  countrySlug?: string;
+  publishOn?: string;
+  expiresAt?: string;
 };
 
 export type Course = {
@@ -260,4 +266,4 @@ export type StaffMember = {
 };
 
 /** Bumped whenever the privacy notice changes, and stored with each consent. */
-export const CONSENT_VERSION = "2026-12-01";
+export const CONSENT_VERSION = "2026-12-13-24h";

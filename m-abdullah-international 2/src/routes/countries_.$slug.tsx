@@ -2,16 +2,16 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
 import { usePageData } from "@/lib/page-data";
 import { localePath, useLocale, useT } from "@/lib/i18n";
-import { countryBySlug } from "@/lib/countries";
+import { getDestinations } from "@/api/public";
 import { getJobs } from "@/api/public";
 
 export async function loadCountry({ params }: { params: { slug: string } }) {
-  const country = countryBySlug(params.slug);
+  const country = (await getDestinations()).find((c) => c.slug === params.slug);
   if (!country) throw notFound();
   const { jobs, sample } = await getJobs({ data: { includeClosed: false } });
   return {
     country,
-    jobs: sample ? [] : jobs.filter((job) => job.country === country.name),
+    jobs: sample ? [] : jobs.filter((job) => job.countrySlug === country.slug),
   };
 }
 
@@ -42,7 +42,11 @@ export function CountryDetail() {
           src={country.img}
           alt={country.name}
         />
-        <h2>{t("Trades")}</h2>
+        {country.isTarget ? (
+          <p>{t("Target market")}</p>
+        ) : (
+          <h2>{t("Trades")}</h2>
+        )}
         <p>{country.trades.map(t).join(" · ")}</p>
         <h2>{t("Open job circulars")}</h2>
         {jobs.length ? (

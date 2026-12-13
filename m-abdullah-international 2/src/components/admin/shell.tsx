@@ -33,7 +33,12 @@ const items: Item[] = [
     icon: Users,
     permission: "candidates",
   },
-  { to: "/admin/enquiries", label: "Enquiries", icon: Inbox, permission: null },
+  {
+    to: "/admin/enquiries",
+    label: "Enquiries",
+    icon: Inbox,
+    permission: "candidates",
+  },
   {
     to: "/admin/jobs",
     label: "Job circulars",

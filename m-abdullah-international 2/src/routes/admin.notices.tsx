@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -58,8 +59,13 @@ const fields: FieldSpec[] = [
   {
     kind: "checkbox",
     name: "publish",
-    label: "Publish now",
+    label: "Publish on the chosen day, or now if blank",
     hint: "Unticked saves it without showing it on the website.",
+  },
+  {
+    kind: "date",
+    name: "publishOn",
+    label: "Publication date (Dhaka)",
   },
   {
     kind: "date",
@@ -71,6 +77,19 @@ const fields: FieldSpec[] = [
 
 function NoticesAdminPage() {
   const notices = Route.useLoaderData();
+  const { destinations, trades } = useSiteSettings();
+  const editableFields = fields.map((field) =>
+    field.kind === "select" &&
+    (field.name === "countrySlug" || field.name === "categorySlug")
+      ? {
+          ...field,
+          options: (field.name === "categorySlug"
+            ? trades
+            : destinations.filter((c) => !c.isTarget)
+          ).map((c) => ({ value: c.slug, label: c.name })),
+        }
+      : field,
+  );
   const router = useRouter();
   const [editing, setEditing] = useState<Notice | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -171,7 +190,7 @@ function NoticesAdminPage() {
       {editing ? (
         <Editor
           title={editing === "new" ? "New notice" : "Edit notice"}
-          fields={fields}
+          fields={editableFields}
           initial={
             editing === "new"
               ? { kind: "Interview", publish: true }
@@ -180,7 +199,10 @@ function NoticesAdminPage() {
                   title: editing.title,
                   body: editing.body,
                   jobSlug: editing.relatedJob?.slug ?? "",
-                  publish: true,
+                  publish: Boolean(editing.publishOn),
+                  publishOn: editing.publishOn ?? "",
+                  expiresAt: editing.expiresAt ?? "",
+                  countrySlug: editing.countrySlug ?? "",
                 }
           }
           error={error}

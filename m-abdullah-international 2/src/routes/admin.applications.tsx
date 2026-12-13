@@ -131,7 +131,13 @@ function ApplicationRow({
       >
         <div className="min-w-0">
           <p className="font-display text-base font-semibold text-ink">
-            {application.fullName}
+            {application.fullName}{" "}
+            {Date.now() - Date.parse(application.submittedAt) >= 86400000 && (
+              <span className="text-amber-800 text-xs">
+                {" "}
+                · Over 24 hours — review retention
+              </span>
+            )}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {application.reference} ·{" "}

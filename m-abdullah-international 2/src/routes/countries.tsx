@@ -1,17 +1,11 @@
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
-import { countrySlug } from "@/lib/countries";
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import {
-  countriesByRegion,
-  regionOrder as rawRegionOrder,
-  targetMarkets as rawTargetMarkets,
-} from "@/lib/countries";
-
 export const Route = createFileRoute("/countries")({
   head: () => ({
     meta: [
@@ -28,11 +22,14 @@ export const Route = createFileRoute("/countries")({
 
 export function CountriesPage() {
   const locale = useLocale();
-  const regionOrder = useLocalized(rawRegionOrder);
+  const { destinations } = useSiteSettings();
+  const active = destinations.filter((c) => !c.isTarget);
+  const regions = Array.from(new Set(active.map((c) => c.region)));
+  const regionOrder = useLocalized(regions);
   const byRegion = useLocalized(
-    rawRegionOrder.map((region) => countriesByRegion(region)),
+    regions.map((region) => active.filter((c) => c.region === region)),
   );
-  const targetMarkets = useLocalized(rawTargetMarkets);
+  const targetMarkets = useLocalized(destinations.filter((c) => c.isTarget));
   return (
     <PageShell
       breadcrumb="Home / Countries"
@@ -79,8 +76,7 @@ export function CountriesPage() {
                         <a
                           className="hover:underline"
                           href={localePath(
-                            "/countries/" +
-                              encodeURIComponent(countrySlug(country.name)),
+                            "/countries/" + encodeURIComponent(country.slug),
                             locale,
                           )}
                         >

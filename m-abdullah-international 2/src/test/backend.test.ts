@@ -108,7 +108,7 @@ describe("role permissions", () => {
 describe("reference numbers", () => {
   it("reads back over the phone without ambiguous characters", () => {
     const reference = newReference(new Date("2026-06-01"));
-    expect(reference).toMatch(/^MAI-2026-[ACDEFGHJKLMNPQRTUVWXY349]{5}$/);
+    expect(reference).toMatch(/^MAI-2026-[ACDEFGHJKLMNPQRTUVWXY349]{12}$/);
     // The random part avoids O/0, I/1, S/5 and B/8 — the pairs people
     // mishear on the phone and mis-write on a form.
     const tail = reference.split("-")[2]!;

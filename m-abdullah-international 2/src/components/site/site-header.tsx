@@ -25,7 +25,8 @@ export function SiteHeader({
 }: {
   variant?: "overlay" | "solid";
 }) {
-  const whatsapp = whatsappLink(useSiteSettings());
+  const settings = useSiteSettings();
+  const whatsapp = whatsappLink(settings);
   const locale = useLocale();
   const t = useT();
   const pathname = useRouterState({
@@ -42,7 +43,11 @@ export function SiteHeader({
     >
       <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
         <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
-          <span className="truncate">{company.licenceLine}</span>
+          <span className="truncate">
+            {settings.demo
+              ? t("Demo · Fictional data only")
+              : company.licenceLine}
+          </span>
           <div className="flex shrink-0 items-center gap-3 sm:gap-7">
             <SiteLink
               to="/for-employers"

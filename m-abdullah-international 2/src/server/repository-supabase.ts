@@ -1,3 +1,4 @@
+import { publicStatus, officeDate, publicationTime } from "@/lib/publication";
 /**
  * The real store. Every write goes through the service client, so row-level
  * security is a second line of defence rather than the only one: the server
@@ -84,10 +85,10 @@ const NOTICE_OUT: Record<string, NoticeKind> = Object.fromEntries(
 ) as Record<string, NoticeKind>;
 
 const JOB_SELECT =
-  "*, countries(name, slug, image_path), job_categories(name, slug), related:jobs!notices_job_id_fkey(slug, title)";
+  "*, countries(name, slug, image_path, active, is_target), job_categories(name, slug), related:jobs!notices_job_id_fkey(slug, title)";
 
 const JOB_FIELDS =
-  "*, countries(name, slug, image_path), job_categories(name, slug)";
+  "*, countries(name, slug, image_path, active, is_target), job_categories(name, slug)";
 
 function dateOnly(iso: string | null | undefined): string {
   if (!iso) return "Not published";
@@ -95,6 +96,7 @@ function dateOnly(iso: string | null | undefined): string {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Asia/Dhaka",
   });
 }
 
@@ -108,7 +110,9 @@ function toJob(row: Row): Job {
     country: countryName,
     countrySlug: slug,
     category: row.job_categories?.name ?? "",
-    status: STATUS_OUT[row.status] ?? "draft",
+    status: publicStatus(STATUS_OUT[row.status] ?? "draft", row.deadline),
+    deadlineDate: row.deadline ?? "",
+    categorySlug: row.job_categories?.slug ?? "",
     vacancies: row.vacancies ?? 0,
     summary: row.summary ?? "",
     // The employer's name appears only where they approved it.
@@ -136,12 +140,18 @@ function toJob(row: Row): Job {
 function toNotice(row: Row): Notice {
   return {
     id: row.id,
+    publishOn: officeDate(row.published_at),
+    expiresAt: officeDate(row.expires_at, true),
+    countrySlug: row.countries?.slug ?? "",
     kind: NOTICE_OUT[row.kind] ?? "Recruitment update",
     title: row.title,
     body: row.body,
     publishedOn: dateOnly(row.published_at),
     ...(row.countries?.name ? { country: row.countries.name as string } : {}),
-    ...(row.jobs?.slug
+    ...(row.jobs?.slug &&
+    row.jobs.status !== "draft" &&
+    row.jobs.published_at &&
+    Date.parse(row.jobs.published_at) <= Date.now()
       ? {
           relatedJob: {
             label: row.jobs.title as string,
@@ -255,7 +265,11 @@ export class SupabaseRepository implements Repository {
       .select("id")
       .eq("slug", slug)
       .maybeSingle();
-    return data?.id ?? null;
+    if (!data?.id)
+      throw new Error(
+        "That selection is no longer available. Refresh and select again.",
+      );
+    return data.id;
   }
 
   private async audit(
@@ -280,7 +294,7 @@ export class SupabaseRepository implements Repository {
     let query = this.db
       .from("jobs")
       .select(JOB_FIELDS)
-      .not("published_at", "is", null)
+      .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false });
 
     query = filter.includeClosed
@@ -290,7 +304,11 @@ export class SupabaseRepository implements Repository {
     const { data, error } = await query;
     if (error) throw error;
 
-    let rows = (data ?? []).map(toJob);
+    let rows = (data ?? [])
+      .filter((row) => row.countries?.active && !row.countries?.is_target)
+      .map(toJob);
+    if (!filter.includeClosed)
+      rows = rows.filter((job) => job.status !== "closed");
     if (filter.countrySlug) {
       rows = rows.filter((job) => job.countrySlug === filter.countrySlug);
     }
@@ -311,17 +329,20 @@ export class SupabaseRepository implements Repository {
       .from("jobs")
       .select(JOB_FIELDS)
       .eq("slug", slug)
+      .lte("published_at", new Date().toISOString())
       .neq("status", "draft")
       .maybeSingle();
     if (error) throw error;
-    return data ? toJob(data) : null;
+    return data?.countries?.active && !data.countries.is_target
+      ? toJob(data)
+      : null;
   }
 
   async listNotices(): Promise<Notice[]> {
     const nowIso = new Date().toISOString();
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name), jobs(slug, title)")
+      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
       .not("published_at", "is", null)
       .lte("published_at", nowIso)
       .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
@@ -343,7 +364,7 @@ export class SupabaseRepository implements Repository {
   async listStories(): Promise<Story[]> {
     const { data, error } = await this.db
       .from("success_stories")
-      .select("*, countries(name)")
+      .select("*, countries(name,slug)")
       .eq("published", true)
       .eq("consent_recorded", true)
       .order("display_order");
@@ -384,9 +405,15 @@ export class SupabaseRepository implements Repository {
   ): Promise<{ reference: string }> {
     const reference = newReference();
 
+    const [countryId, categoryId, jobId] = await Promise.all([
+      this.idForSlug("countries", input.countrySlug),
+      this.idForSlug("job_categories", input.categorySlug),
+      this.idForSlug("jobs", input.jobSlug),
+    ]);
     let cvPath: string | null = null;
     if (cv) {
-      const safeName = cv.name.replace(/[^\w.-]+/g, "_").slice(-80);
+      const safeName =
+        crypto.randomUUID() + "." + cv.name.split(".").pop()!.toLowerCase();
       cvPath = `applications/${reference}/${safeName}`;
       const { error } = await this.db.storage
         .from("cvs")
@@ -401,9 +428,9 @@ export class SupabaseRepository implements Repository {
       whatsapp: input.whatsapp || null,
       email: input.email || null,
       present_address: input.presentAddress,
-      country_id: await this.idForSlug("countries", input.countrySlug),
-      category_id: await this.idForSlug("job_categories", input.categorySlug),
-      job_id: await this.idForSlug("jobs", input.jobSlug),
+      country_id: countryId,
+      category_id: categoryId,
+      job_id: jobId,
       education: input.education,
       experience: input.experience,
       languages: input.languages || null,
@@ -414,8 +441,12 @@ export class SupabaseRepository implements Repository {
       consent_version: CONSENT_VERSION,
       stage: "received",
     });
-    if (error) throw error;
-
+    if (error) {
+      // Only compensate a confirmed rejected insert, never an ambiguous network failure.
+      if (cvPath && error.code)
+        await this.db.storage.from("cvs").remove([cvPath]);
+      throw error;
+    }
     return { reference };
   }
 
@@ -441,7 +472,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message || "",
-          payload: manpowerExtra(input),
+          payload: { ...manpowerExtra(input), consentVersion: CONSENT_VERSION },
         }
       : {
           ...base,
@@ -453,7 +484,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message,
-          payload: {},
+          payload: { consentVersion: CONSENT_VERSION },
         };
 
     const { error } = await this.db.from("enquiries").insert(row);
@@ -485,7 +516,12 @@ export class SupabaseRepository implements Repository {
       .select(JOB_FIELDS)
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return (data ?? []).map(toJob);
+    return (data ?? []).map((row) => ({
+      ...toJob(row),
+      status: STATUS_OUT[row.status] ?? "draft",
+      employer: row.employer_name ?? "",
+      employerPublished: Boolean(row.employer_published),
+    }));
   }
 
   async saveJob(actor: Actor, input: JobInput, id?: string): Promise<Job> {
@@ -537,7 +573,7 @@ export class SupabaseRepository implements Repository {
   async adminListNotices(): Promise<Notice[]> {
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name), jobs(slug, title)")
+      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).map(toNotice);
@@ -554,11 +590,23 @@ export class SupabaseRepository implements Repository {
       body: input.body,
       country_id: await this.idForSlug("countries", input.countrySlug),
       job_id: await this.idForSlug("jobs", input.jobSlug),
-      published_at: input.publish ? new Date().toISOString() : null,
-      expires_at: input.expiresAt || null,
+      published_at: input.publish
+        ? input.publishOn
+          ? publicationTime(input.publishOn)
+          : new Date().toISOString()
+        : null,
+      expires_at: input.expiresAt
+        ? publicationTime(input.expiresAt, true)
+        : null,
       updated_by: actor?.id ?? null,
     };
 
+    if (
+      row.expires_at &&
+      row.published_at &&
+      row.expires_at <= row.published_at
+    )
+      throw new Error("Expiry must follow publication.");
     const query = id
       ? this.db.from("notices").update(row).eq("id", id)
       : this.db
@@ -566,7 +614,7 @@ export class SupabaseRepository implements Repository {
           .insert({ ...row, created_by: actor?.id ?? null });
 
     const { data, error } = await query
-      .select("*, countries(name), jobs(slug, title)")
+      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
       .single();
     if (error) throw error;
     await this.audit(
@@ -633,7 +681,7 @@ export class SupabaseRepository implements Repository {
     // Five minutes: long enough to open, short enough that a copied link dies.
     const { data: signed, error } = await this.db.storage
       .from("cvs")
-      .createSignedUrl(data.cv_path, 300);
+      .createSignedUrl(data.cv_path, 300, { download: true });
     if (error) throw error;
     return signed?.signedUrl ?? null;
   }
@@ -715,11 +763,13 @@ export class SupabaseRepository implements Repository {
   > {
     const { data, error } = await this.db
       .from("success_stories")
-      .select("*, countries(name)")
+      .select("*, countries(name,slug)")
       .order("display_order");
     if (error) throw error;
     return (data ?? []).map((row: Row) => ({
       ...toStory(row),
+      countrySlug: row.countries?.slug ?? "",
+      consentNote: row.consent_note ?? "",
       published: Boolean(row.published),
       consentRecorded: Boolean(row.consent_recorded),
     }));
@@ -759,6 +809,9 @@ export class SupabaseRepository implements Repository {
       updated_at: new Date().toISOString(),
     });
     if (error) throw error;
+    await this.audit(actor, "settings.update", "site_settings", "contact", {
+      intake: input.intakeApproved === true,
+    });
   }
 
   async adminListMedia(): Promise<(MediaAsset & { published: boolean })[]> {

@@ -44,9 +44,6 @@ export function TeamPage() {
               key={person.name}
               className="flex flex-col overflow-hidden rounded-3xl border bg-card sm:flex-row"
             >
-              <div className="flex h-48 w-full items-center justify-center bg-secondary text-sm text-muted-foreground sm:h-auto sm:w-52">
-                Photograph
-              </div>
               <div className="flex-1 p-7">
                 <p className="eyebrow mb-3 text-primary">{person.role}</p>
                 <h3 className="font-display text-xl font-semibold text-ink">
@@ -79,13 +76,7 @@ export function TeamPage() {
                     key={role}
                     className="overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-soft"
                   >
-                    <div className="flex h-36 items-center justify-center bg-secondary text-xs text-muted-foreground">
-                      Photograph
-                    </div>
                     <div className="p-5">
-                      <h3 className="font-display text-lg font-semibold text-ink">
-                        Full name
-                      </h3>
                       <p className="mt-1 text-sm font-medium text-primary">
                         {role}
                       </p>
@@ -95,12 +86,6 @@ export function TeamPage() {
               </div>
             </div>
           ))}
-        </div>
-        <div className="mt-10">
-          <NoteBand>
-            Names and photographs are supplied by the company and published only
-            with each person's permission. Roles are shown until those arrive.
-          </NoteBand>
         </div>
       </Section>
     </PageShell>

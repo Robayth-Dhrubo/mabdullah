@@ -1,3 +1,5 @@
+import { EmptySection } from "@/components/site/empty-section";
+import { useT } from "@/lib/i18n";
 import { galleryLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
@@ -29,112 +31,56 @@ export const Route = createFileRoute("/gallery")({
 });
 
 export function GalleryPage() {
-  const awaitedMedia = useLocalized(rawAwaitedMedia);
-  const galleryCategories = useLocalized(rawGalleryCategories);
+  const t = useT();
   const assets = usePageData<LoaderData>();
-
-  // Group what the office has uploaded under the category headings, matching
-  // on the slug of the heading so a renamed label does not orphan photographs.
-  const byCategory = new Map<string, typeof assets>();
-  for (const asset of assets) {
-    const existing = byCategory.get(asset.category) ?? [];
-    existing.push(asset);
-    byCategory.set(asset.category, existing);
-  }
-
+  const groups = Array.from(new Set(assets.map((a) => a.category)));
   return (
     <PageShell
       breadcrumb="Home / Gallery"
       eyebrow="Gallery"
-      title="The offices, the centre and the work."
-      intro="Photographs and videos of our own premises and activity, grouped so you can find what you are looking for."
+      title="Photo and video gallery"
+      intro="Explore recruitment, training and life at our offices."
     >
       <Section>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {galleryCategories.map((category) => {
-            const key = slugify(category.name).replace(/-/g, "_");
-            const photos = byCategory.get(key) ?? [];
-            const cover = photos[0];
-            return (
-              <article
-                key={category.name}
-                className="overflow-hidden rounded-2xl border bg-card"
-              >
-                {cover?.url ? (
-                  <img
-                    src={cover.url}
-                    alt={cover.alt || category.name}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex aspect-[4/3] items-center justify-center bg-secondary">
-                    <div className="text-center">
-                      <ImageIcon
-                        className="mx-auto h-7 w-7 text-muted-foreground/60"
-                        strokeWidth={1.5}
+        {!assets.length && (
+          <EmptySection
+            title="No gallery items yet"
+            body="Explore the trades and facilities at our training centre."
+            href="/training"
+            label="Training center"
+          />
+        )}
+        {groups.map((category) => (
+          <section key={category} className="mb-12">
+            <h2 className="mb-6 text-2xl font-semibold capitalize">
+              {t(category.replaceAll("_", " "))}
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {assets
+                .filter((a) => a.category === category)
+                .map((a) => (
+                  <figure
+                    key={a.id}
+                    className="overflow-hidden rounded-2xl border bg-card"
+                  >
+                    <a href={a.url} target="_blank" rel="noopener noreferrer">
+                      <img
+                        src={a.url}
+                        alt={t(a.alt)}
+                        className="aspect-[4/3] w-full object-cover"
+                        loading="lazy"
                       />
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Awaiting photographs
-                      </p>
-                    </div>
-                  </div>
-                )}
-                <div className="p-6">
-                  <h2 className="font-display text-lg font-semibold text-ink">
-                    {category.name}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {category.body}
-                  </p>
-                  {photos.length > 1 ? (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      {photos.length} photographs
-                    </p>
-                  ) : null}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </Section>
-
-      <Section tone="surface">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <SectionHead
-              eyebrow="Status"
-              title="Waiting on the original files."
-              intro="The company profile contains some images, but at a resolution meant for print rather than screen. The gallery fills as original high-resolution photographs and approved videos arrive."
-            />
-            <div className="mt-8">
-              <NoteBand>
-                Nobody appears in a photograph here without having agreed to it.
-                That applies to staff, trainees and candidates alike.
-              </NoteBand>
+                    </a>
+                    <figcaption className="p-5 text-sm">
+                      {t(a.caption || a.alt)}
+                    </figcaption>
+                  </figure>
+                ))}
             </div>
-          </div>
-          <div className="rounded-2xl border bg-card p-8">
-            <p className="eyebrow text-muted-foreground">
-              Still to be supplied
-            </p>
-            <ul className="mt-5 space-y-3">
-              {awaitedMedia.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-ink"
-                >
-                  <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+          </section>
+        ))}
       </Section>
     </PageShell>
   );
 }
-
-/** What the loader hands the page, shared by both languages. */
 type LoaderData = Awaited<ReturnType<typeof galleryLoader>>;

@@ -168,7 +168,11 @@ export function JobDetailPage() {
                 }
                 className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
               >
-                {canApply ? "Apply with your CV" : "Register your CV"}
+                {jobsAreSample
+                  ? "Try the application demo"
+                  : canApply
+                    ? "Apply with your CV"
+                    : "Register your CV"}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a

@@ -1,3 +1,4 @@
+import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale } from "@/lib/i18n";
 import { noticesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
@@ -48,83 +49,93 @@ export function NoticesPage() {
       intro="Interview calls, closing dates, training intakes and anything we need every candidate to know. Check here before you travel to the office."
     >
       <Section>
-        {noticesAreSample ? (
-          <div className="mb-10">
-            <NoteBand tone="sample">
-              Sample notices, shown so the page can be reviewed. Real
-              announcements replace them once the company begins publishing.
-            </NoteBand>
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap gap-2 border-b pb-8">
-          {[ALL, ...kindsInUse].map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setKind(option)}
-              aria-pressed={kind === option}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                kind === option
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-card text-ink hover:border-primary/40"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-10 space-y-5">
-          {filtered.map((notice) => (
-            <article
-              key={notice.id}
-              className="rounded-2xl border bg-card p-7 md:p-8"
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                  {notice.kind}
-                </span>
-                {notice.country ? (
-                  <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <Flag
-                      country={notice.country}
-                      size={18}
-                      className="!ring-border"
-                    />
-                    {notice.country}
-                  </span>
-                ) : null}
-                <span className="text-xs text-muted-foreground">
-                  {notice.publishedOn}
-                </span>
+        {!notices.length ? (
+          <EmptySection
+            title="No current notices"
+            body="For interview dates or changes to a circular, contact the office before travelling."
+          />
+        ) : (
+          <>
+            {noticesAreSample ? (
+              <div className="mb-10">
+                <NoteBand tone="sample">
+                  Sample notices, shown so the page can be reviewed. Real
+                  announcements replace them once the company begins publishing.
+                </NoteBand>
               </div>
-              <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
-                <a
-                  className="hover:underline"
-                  href={localePath(
-                    "/notices/" + encodeURIComponent(notice.id),
-                    locale,
-                  )}
+            ) : null}
+
+            <div className="flex flex-wrap gap-2 border-b pb-8">
+              {[ALL, ...kindsInUse].map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setKind(option)}
+                  aria-pressed={kind === option}
+                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                    kind === option
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-card text-ink hover:border-primary/40"
+                  }`}
                 >
-                  {notice.title}
-                </a>
-              </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                {notice.body}
-              </p>
-              {notice.relatedJob ? (
-                <Link
-                  to="/jobs/$slug"
-                  params={{ slug: notice.relatedJob.slug }}
-                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                  {option}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-10 space-y-5">
+              {filtered.map((notice) => (
+                <article
+                  key={notice.id}
+                  className="rounded-2xl border bg-card p-7 md:p-8"
                 >
-                  {notice.relatedJob.label} <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              ) : null}
-            </article>
-          ))}
-        </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
+                      {notice.kind}
+                    </span>
+                    {notice.country ? (
+                      <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <Flag
+                          country={notice.country}
+                          size={18}
+                          className="!ring-border"
+                        />
+                        {notice.country}
+                      </span>
+                    ) : null}
+                    <span className="text-xs text-muted-foreground">
+                      {notice.publishedOn}
+                    </span>
+                  </div>
+                  <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
+                    <a
+                      className="hover:underline"
+                      href={localePath(
+                        "/notices/" + encodeURIComponent(notice.id),
+                        locale,
+                      )}
+                    >
+                      {notice.title}
+                    </a>
+                  </h2>
+                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                    {notice.body}
+                  </p>
+                  {notice.relatedJob ? (
+                    <Link
+                      to="/jobs/$slug"
+                      params={{ slug: notice.relatedJob.slug }}
+                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                    >
+                      {notice.relatedJob.label}{" "}
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </>
+        )}{" "}
       </Section>
 
       <Section tone="surface">

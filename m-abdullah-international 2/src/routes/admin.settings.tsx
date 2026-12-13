@@ -51,9 +51,21 @@ function SettingsAdminPage() {
             );
             setBusy(true);
             setMessage(null);
-            void adminSaveSettings({ data: values })
+            void adminSaveSettings({
+              data: {
+                ...values,
+                retention: String(form.get("retention") ?? ""),
+                intakeApproved: form.has("intakeApproved"),
+              },
+            })
               .then((result) => {
-                setMessage(result.ok ? "Saved." : result.message);
+                setMessage(
+                  result.ok
+                    ? "Saved."
+                    : Object.entries(result.fieldErrors ?? {})
+                        .map(([k, v]) => k + " — " + v)
+                        .join(", ") || result.message,
+                );
                 if (result.ok) void router.invalidate();
               })
               .finally(() => setBusy(false));
@@ -76,6 +88,45 @@ function SettingsAdminPage() {
             </div>
           ))}
 
+          {settings.canApprove && (
+            <fieldset className="space-y-4 rounded-xl border p-5">
+              <legend className="font-semibold">
+                Applications and enquiries
+              </legend>
+              <Label htmlFor="retention">
+                Company-approved retention terms for CVs and enquiries
+              </Label>
+              <textarea
+                name="retention"
+                id="retention"
+                maxLength={600}
+                className="w-full rounded-lg border p-3"
+                defaultValue={
+                  settings.retention ??
+                  "Staff review CVs and enquiries for manual removal after one day."
+                }
+              />
+              <p className="text-sm">
+                Review the{" "}
+                <a href="/privacy" target="_blank" className="underline">
+                  privacy notice
+                </a>{" "}
+                and arrange record deletion with the office before opening
+                intake. The current notice specifies a one-day review. Check for
+                demo records and remove them manually before opening public
+                submissions.
+              </p>
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  name="intakeApproved"
+                  defaultChecked={settings.intakeApproved ?? false}
+                />
+                The company has approved the notice and retention terms. Enable
+                public forms.
+              </label>
+            </fieldset>
+          )}
           <div className="flex items-center gap-4 border-t pt-6">
             <button
               type="submit"
@@ -91,11 +142,11 @@ function SettingsAdminPage() {
 
       <div className="mt-8 rounded-2xl border bg-card p-7">
         <p className="font-display text-base font-semibold text-ink">
-          Still marked as unconfirmed on the public site
+          Contact details to verify
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Each of these is shown to visitors as pending. Filling it in above
-          removes the caveat from the contact page.
+          Publish only verified contact information. Leave unavailable details
+          blank.
         </p>
         <ul className="mt-4 space-y-2">
           {pendingDetails.map((item) => (

@@ -1,3 +1,4 @@
+import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
@@ -51,7 +52,7 @@ export function ApplyPage() {
   const [consented, setConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const { intakeEnabled } = useSiteSettings();
+  const { demo, intakeEnabled, destinations, trades } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -83,6 +84,8 @@ export function ApplyPage() {
                   Check your status
                 </a>
               </div>
+            ) : demo ? (
+              <DemoForm kind="application" />
             ) : (
               <fieldset disabled={!intakeEnabled} className="min-w-0">
                 {!intakeEnabled && (
@@ -102,6 +105,11 @@ export function ApplyPage() {
                   onSubmit={(event) => {
                     event.preventDefault();
                     const form = new FormData(event.currentTarget);
+                    const cv = form.get("cv");
+                    if (cv instanceof File && cv.size > 4 * 1024 * 1024) {
+                      setError("Choose a file up to 4 MB.");
+                      return;
+                    }
                     form.set("consent", consented ? "true" : "false");
                     setBusy(true);
                     setError(null);
@@ -182,18 +190,20 @@ export function ApplyPage() {
                       <SelectField
                         id="countrySlug"
                         label="Preferred destination"
-                        options={countries.map((country) => ({
-                          value: slugify(country.name),
-                          label: country.name,
-                        }))}
+                        options={destinations
+                          .filter((c) => !c.isTarget)
+                          .map((country) => ({
+                            value: country.slug,
+                            label: country.name,
+                          }))}
                         required
                       />
                       <SelectField
                         id="categorySlug"
                         label="Preferred job category"
-                        options={jobCategories.map((category) => ({
-                          value: slugify(category),
-                          label: category,
+                        options={trades.map((category) => ({
+                          value: category.slug,
+                          label: category.name,
                         }))}
                         required
                       />
@@ -232,7 +242,7 @@ export function ApplyPage() {
                     <Field
                       id="cv"
                       label="Upload your CV"
-                      hint="PDF or Word, up to 5 MB. Your CV is seen only by our recruitment staff and is never published."
+                      hint="PDF or Word, up to 4 MB. Your CV is seen only by our recruitment staff and is never published."
                       required
                     >
                       <Input
