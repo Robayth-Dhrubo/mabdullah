@@ -17,29 +17,27 @@ export function Logo({ light = false }: { light?: boolean }) {
     <Link
       to={localePath("/", useLocale()) as "/"}
       dir="ltr"
-      className="flex min-w-0 items-center gap-3"
+      lang="en"
+      translate="no"
+      className={`@container block w-[20rem] min-w-0 max-w-full ${light ? "text-ink-foreground drop-shadow-sm" : "text-ink"}`}
     >
-      <img
-        src={logoUrl}
-        alt="M Abdullah International logo"
-        className="h-11 w-11 shrink-0"
-        width={44}
-        height={44}
-      />
-      <span className="min-w-0 leading-tight">
-        <span
-          className={`block truncate font-display text-lg font-semibold ${
-            light ? "text-ink-foreground" : "text-ink"
-          }`}
-        >
-          M Abdullah
+      <span className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 @min-[19.75rem]:gap-y-0">
+        <img
+          src={logoUrl}
+          alt=""
+          className="size-10 @min-[19.75rem]:row-span-2 @min-[19.75rem]:size-11"
+          width={44}
+          height={44}
+        />
+        <span className="font-display text-lg font-semibold leading-tight @min-[19.75rem]:text-xl">
+          M Abdullah{" "}
+          <span className="@max-[19.75rem]:block @max-[19.75rem]:font-sans @max-[19.75rem]:text-[0.6rem] @max-[19.75rem]:font-bold @max-[19.75rem]:uppercase @max-[19.75rem]:tracking-[0.22em]">
+            International
+          </span>
         </span>
-        <span
-          className={`eyebrow block !text-[0.6rem] ${
-            light ? "text-ink-foreground/70" : "text-muted-foreground"
-          }`}
-        >
-          International
+        <span className="col-span-2 font-sans text-[10px] font-semibold leading-tight @max-[16rem]:tracking-[-0.015em] @min-[16rem]:text-[11px] @min-[19.75rem]:col-span-1">
+          Govt. Approved Recruiting Agent{" "}
+          <span className="whitespace-nowrap">(RL No-2205)</span>
         </span>
       </span>
     </Link>

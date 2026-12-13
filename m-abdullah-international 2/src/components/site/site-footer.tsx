@@ -18,7 +18,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-card">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-5">
+      <div className="container-x grid grid-cols-1 gap-12 py-16 md:grid-cols-5">
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
