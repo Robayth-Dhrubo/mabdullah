@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import { indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -163,6 +164,7 @@ export function Index() {
 }
 
 function Hero() {
+  const tr = useTranslate();
   const { demo } = useSiteSettings();
   const locale = useLocale();
   return (
@@ -178,40 +180,42 @@ function Hero() {
       <div className="container-x">
         <div className="max-w-2xl animate-rise">
           <p className="eyebrow mb-6 flex items-center gap-3 text-cyan">
-            <span className="h-px w-10 bg-cyan" /> Overseas employment from
-            Bangladesh
+            <span className="h-px w-10 bg-cyan" />{" "}
+            {tr("Overseas employment from Bangladesh")}
           </p>
           <h1 className="text-5xl font-medium leading-[1.02] !text-ink-foreground sm:text-6xl lg:text-7xl">
-            Your trusted partner for{" "}
-            <em className="text-brand-gradient not-italic">overseas</em>{" "}
-            employment.
+            {tr("Your trusted partner for")}{" "}
+            <em className="text-brand-gradient not-italic">{tr("overseas")}</em>{" "}
+            {tr("employment.")}
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-foreground/80">
-            Established in 2016, M Abdullah International connects Bangladeshi
-            candidates with verified recruitment opportunities across the Gulf,
-            Europe and Asia.
+            {tr(
+              "Established in 2016, M Abdullah International connects Bangladeshi candidates with verified recruitment opportunities across the Gulf, Europe and Asia.",
+            )}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
               href={localePath("/jobs", locale)}
               className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
             >
-              View latest jobs <ArrowRight className="h-4 w-4" />
+              {tr("View latest jobs")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href={localePath("/apply", locale)}
               className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10"
             >
-              {demo ? "Try the application demo" : "Submit your CV"}
+              {tr(demo ? "Try the application demo" : "Submit your CV")}
             </a>
           </div>
         </div>
       </div>
-      <div className="absolute bottom-20 right-0 hidden w-[400px] xl:block">
-        <div className="mr-8 rounded-2xl bg-card/95 p-6 shadow-lift backdrop-blur">
-          <p className="eyebrow text-primary">Recruitment destinations</p>
+      <div className="absolute bottom-20 end-0 hidden w-[400px] xl:block">
+        <div className="me-8 rounded-2xl bg-card/95 p-6 shadow-lift backdrop-blur">
+          <p className="eyebrow text-primary">
+            {tr("Recruitment destinations")}
+          </p>
           <p className="mt-2 font-display text-2xl text-ink">
-            Saudi Arabia · UAE · Qatar · Europe
+            {tr("Saudi Arabia · UAE · Qatar · Europe")}
           </p>
         </div>
       </div>
@@ -220,6 +224,7 @@ function Hero() {
 }
 
 function ProofStrip() {
+  const tr = useTranslate();
   return (
     <section className="border-b bg-card">
       <div className="container-x grid grid-cols-2 gap-px py-10 lg:grid-cols-4 lg:py-14">
@@ -230,8 +235,8 @@ function ProofStrip() {
               strokeWidth={1.5}
             />
             <div className="min-w-0">
-              <p className="font-display text-2xl text-ink">{k}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{v}</p>
+              <p className="font-display text-2xl text-ink">{tr(k)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tr(v)}</p>
             </div>
           </div>
         ))}
@@ -251,17 +256,18 @@ function SectionHead({
   body?: string;
   action?: { label: string; href: string };
 }) {
+  const tr = useTranslate();
   const locale = useLocale();
   return (
     <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
       <div className="max-w-2xl">
-        <p className="eyebrow mb-4 text-primary">{eyebrow}</p>
+        <p className="eyebrow mb-4 text-primary">{tr(eyebrow)}</p>
         <h2 className="text-4xl font-medium leading-tight md:text-5xl">
-          {title}
+          {tr(title)}
         </h2>
         {body && (
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            {body}
+            {tr(body)}
           </p>
         )}
       </div>
@@ -270,7 +276,7 @@ function SectionHead({
           href={localePath(action.href, locale)}
           className="group inline-flex shrink-0 items-center gap-2 font-semibold text-primary"
         >
-          {action.label}
+          {tr(action.label)}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </a>
       )}
@@ -279,6 +285,7 @@ function SectionHead({
 }
 
 function About() {
+  const tr = useTranslate();
   return (
     <section id="about" className="relative overflow-hidden py-24 md:py-36">
       <div
@@ -303,10 +310,10 @@ function About() {
               />
               <div className="rounded-3xl bg-brand-gradient p-6 text-accent-foreground shadow-glow">
                 <p className="font-display text-5xl leading-none">
-                  10<span className="text-2xl">yrs</span>
+                  10<span className="text-2xl">{tr("yrs")}</span>
                 </p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-widest">
-                  Licensed since 2016
+                  {tr("Licensed since 2016")}
                 </p>
               </div>
             </div>
@@ -316,7 +323,7 @@ function About() {
             <div>
               <p className="font-display text-lg text-ink">RL No. 2205</p>
               <p className="text-xs text-muted-foreground">
-                Govt. licensed · BAIRA member
+                {tr("Govt. licensed · BAIRA member")}
               </p>
             </div>
           </div>
@@ -324,20 +331,21 @@ function About() {
         <div className="lg:col-span-6">
           <p className="eyebrow mb-4 flex items-center gap-3 text-primary">
             <span className="h-px w-10 bg-primary" />
-            About the company
+            {tr("About the company")}
           </p>
           <h2 className="text-4xl font-medium leading-[1.05] md:text-6xl">
-            A decade of <em className="text-brand-gradient">honest,</em>{" "}
-            licensed recruitment.
+            {tr("A decade of")}{" "}
+            <em className="text-brand-gradient">{tr("honest,")}</em>{" "}
+            {tr("licensed recruitment.")}
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            M Abdullah International is a Bangladesh-based overseas manpower
-            recruitment agency. Since 2016 we have supplied skilled,
-            semi-skilled and general workers to employers abroad — with the{" "}
+            {tr(
+              "M Abdullah International is a Bangladesh-based overseas manpower recruitment agency. Since 2016 we have supplied skilled, semi-skilled and general workers to employers abroad — with the",
+            )}{" "}
             <span className="font-semibold text-foreground">
-              Raabed Technical Training Center
+              {tr("Raabed Technical Training Center")}
             </span>{" "}
-            preparing candidates before they travel.
+            {tr("preparing candidates before they travel.")}
           </p>
           <div className="mt-10 grid grid-cols-3 divide-x rounded-2xl border bg-card shadow-soft">
             {[
@@ -348,7 +356,7 @@ function About() {
               <div key={l} className="p-5 text-center">
                 <p className="font-display text-4xl text-brand-gradient">{n}</p>
                 <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {l}
+                  {tr(l ?? "")}
                 </p>
               </div>
             ))}
@@ -367,7 +375,7 @@ function About() {
                 </span>
                 <div>
                   <p className="font-display text-lg text-ink">{p.n}</p>
-                  <p className="text-sm text-muted-foreground">{p.r}</p>
+                  <p className="text-sm text-muted-foreground">{tr(p.r)}</p>
                 </div>
               </div>
             ))}
@@ -379,6 +387,7 @@ function About() {
 }
 
 function Jobs() {
+  const tr = useTranslate();
   const { jobs: live, sample } = usePageData<LoaderData>();
   const jobs = live.slice(0, 3);
 
@@ -411,15 +420,16 @@ function Jobs() {
         />
         {!jobs.length && (
           <p className="max-w-xl text-muted-foreground">
-            Check this page for new vacancies. Contact the office to verify any
-            offer you receive.
+            {tr(
+              "Check this page for new vacancies. Contact the office to verify any offer you receive.",
+            )}
           </p>
         )}
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
             <Link
               key={j.slug}
-              to={locale === "bn" ? "/bn/jobs/$slug" : "/jobs/$slug"}
+              to={localePath("/jobs/$slug", locale) as "/jobs/$slug"}
               params={{ slug: j.slug }}
               className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow"
             >
@@ -432,25 +442,25 @@ function Jobs() {
                 />
                 <div className="absolute inset-0 bg-card-overlay" />
                 <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
-                  <Flag country={j.country} size={20} /> {j.country}
+                  <Flag country={j.country} size={20} /> {tr(j.country)}
                 </p>
               </div>
               <div className="flex flex-1 flex-col p-7">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                    {j.category}
+                    {tr(j.category)}
                   </span>
                   <JobStatusBadge status={j.status} sample={sample} />
                 </div>
                 <h3 className="mb-8 mt-5 text-2xl font-medium leading-snug">
-                  {j.title}
+                  {tr(j.title)}
                 </h3>
                 <div className="mt-auto flex items-center justify-between border-t pt-5">
                   <span className="text-xs text-muted-foreground">
                     {j.deadline ?? "Ask the office"}
                   </span>
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                    View details{" "}
+                    {tr("View details")}{" "}
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
@@ -464,6 +474,7 @@ function Jobs() {
 }
 
 function Services() {
+  const tr = useTranslate();
   return (
     <section id="services" className="py-24 md:py-32">
       <div className="container-x">
@@ -491,9 +502,9 @@ function Services() {
               <div className="mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-primary transition-all duration-300 group-hover:bg-brand-gradient group-hover:text-accent-foreground group-hover:shadow-glow">
                 <Icon className="h-7 w-7" strokeWidth={1.4} />
               </div>
-              <h3 className="mt-6 text-xl font-medium">{title}</h3>
+              <h3 className="mt-6 text-xl font-medium">{tr(title)}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {body}
+                {tr(body)}
               </p>
               <span
                 className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-gradient opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -510,7 +521,7 @@ function Services() {
               key={i}
               className="flex items-center gap-10 font-display text-2xl text-ink/70"
             >
-              {c} <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+              {tr(c)} <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             </span>
           ))}
         </div>
@@ -520,6 +531,7 @@ function Services() {
 }
 
 function Countries() {
+  const tr = useTranslate();
   const { destinations: countries } = useSiteSettings();
   const locale = useLocale();
   return (
@@ -527,20 +539,23 @@ function Countries() {
       <div className="container-x">
         <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-4 text-cyan">Countries & destinations</p>
+            <p className="eyebrow mb-4 text-cyan">
+              {tr("Countries & destinations")}
+            </p>
             <h2 className="text-4xl font-medium leading-tight !text-ink-foreground md:text-5xl">
-              Where our candidates build their careers.
+              {tr("Where our candidates build their careers.")}
             </h2>
             <p className="mt-5 text-lg text-ink-foreground/65">
-              Opportunities vary by destination. Always review the specific
-              circular for terms.
+              {tr(
+                "Opportunities vary by destination. Always review the specific circular for terms.",
+              )}
             </p>
           </div>
           <a
             href={localePath("/countries", locale)}
             className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan"
           >
-            All destinations{" "}
+            {tr("All destinations")}{" "}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
         </div>
@@ -565,7 +580,7 @@ function Countries() {
                   <span
                     className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.isTarget ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}
                   >
-                    {c.region}
+                    {tr(c.region)}
                   </span>
                   <Flag country={c.name} size={i < 2 ? 44 : 36} />
                 </div>
@@ -573,7 +588,7 @@ function Countries() {
                   <h3
                     className={`font-medium leading-tight !text-ink-foreground ${i < 2 ? "text-2xl lg:text-4xl" : "text-xl"}`}
                   >
-                    {c.name}
+                    {tr(c.name)}
                   </h3>
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
@@ -587,6 +602,7 @@ function Countries() {
 }
 
 function Training() {
+  const tr = useTranslate();
   const areas = [
     "Electrical",
     "Construction",
@@ -616,20 +632,21 @@ function Training() {
           <div className="absolute -bottom-8 left-8 right-8 rounded-2xl bg-card p-6 shadow-lift md:left-auto md:w-72">
             <GraduationCap className="h-7 w-7 text-primary" strokeWidth={1.5} />
             <p className="mt-3 font-display text-xl text-ink">
-              11 trade & language programmes
+              {tr("11 trade & language programmes")}
             </p>
           </div>
         </div>
         <div id="notices">
           <p className="eyebrow mb-4 text-primary">
-            Raabed Technical Training Center
+            {tr("Raabed Technical Training Center")}
           </p>
           <h2 className="text-4xl font-medium leading-tight md:text-5xl">
-            Trained here. Trusted abroad.
+            {tr("Trained here. Trusted abroad.")}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            Practical trade and language training that prepares candidates for
-            the standards employers expect on day one.
+            {tr(
+              "Practical trade and language training that prepares candidates for the standards employers expect on day one.",
+            )}
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
             {areas.map((a) => (
@@ -637,7 +654,7 @@ function Training() {
                 key={a}
                 className="rounded-full border bg-card px-4 py-2 text-sm font-medium"
               >
-                {a}
+                {tr(a)}
               </span>
             ))}
           </div>
@@ -646,13 +663,13 @@ function Training() {
               href={localePath("/training", locale)}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
             >
-              Training opportunities <ArrowRight className="h-4 w-4" />
+              {tr("Training opportunities")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href={localePath("/notices", locale)}
               className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink"
             >
-              View notices
+              {tr("View notices")}
             </a>
           </div>
         </div>
@@ -662,6 +679,7 @@ function Training() {
 }
 
 function Process() {
+  const tr = useTranslate();
   const locale = useLocale();
   return (
     <section className="relative isolate overflow-hidden bg-ink py-24 md:py-32">
@@ -681,10 +699,10 @@ function Process() {
       />
       <div className="container-x">
         <div className="mb-16 max-w-2xl">
-          <p className="eyebrow mb-4 text-cyan">How it works</p>
+          <p className="eyebrow mb-4 text-cyan">{tr("How it works")}</p>
           <h2 className="text-4xl font-medium leading-tight !text-ink-foreground md:text-6xl">
-            Seven clear steps from{" "}
-            <em className="text-brand-gradient">CV to departure.</em>
+            {tr("Seven clear steps from")}{" "}
+            <em className="text-brand-gradient">{tr("CV to departure.")}</em>
           </h2>
         </div>
         <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -701,7 +719,7 @@ function Process() {
               <p
                 className={`mt-8 text-lg font-semibold leading-snug ${i === steps.length - 1 ? "text-ink" : "text-ink-foreground"}`}
               >
-                {s}
+                {tr(s)}
               </p>
               {i === steps.length - 1 && (
                 <Plane className="absolute right-6 top-7 h-8 w-8 text-ink" />
@@ -713,7 +731,7 @@ function Process() {
           href={localePath("/process", locale)}
           className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan"
         >
-          Recruitment process & FAQs{" "}
+          {tr("Recruitment process & FAQs")}{" "}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </a>
       </div>
@@ -722,6 +740,7 @@ function Process() {
 }
 
 function Businesses() {
+  const tr = useTranslate();
   const list = [
     {
       name: "Fast Fly",
@@ -768,14 +787,14 @@ function Businesses() {
               </div>
               <div className="p-8">
                 <p className="eyebrow flex items-center gap-2 text-primary">
-                  <Icon className="h-4 w-4" /> {tag}
+                  <Icon className="h-4 w-4" /> {tr(tag)}
                 </p>
                 <h3 className="mt-3 text-3xl font-medium">{name}</h3>
                 <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                   {items.map((it) => (
                     <li key={it} className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                      {it}
+                      {tr(it)}
                     </li>
                   ))}
                 </ul>
@@ -789,6 +808,7 @@ function Businesses() {
 }
 
 function ContactCta() {
+  const tr = useTranslate();
   const locale = useLocale();
   return (
     <section id="contact" className="pb-24 md:pb-32">
@@ -808,10 +828,12 @@ function ContactCta() {
             <div>
               <HardHat className="h-9 w-9 text-cyan" strokeWidth={1.4} />
               <h2 className="mt-6 text-4xl font-medium leading-tight !text-ink-foreground md:text-5xl">
-                Ready to work abroad, or hire from Bangladesh?
+                {tr("Ready to work abroad, or hire from Bangladesh?")}
               </h2>
               <p className="mt-5 text-lg text-ink-foreground/70">
-                Speak with our Dhaka office. We reply to every genuine enquiry.
+                {tr(
+                  "Speak with our Dhaka office. We reply to every genuine enquiry.",
+                )}
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
@@ -819,13 +841,14 @@ function ContactCta() {
                 href={localePath("/contact", locale)}
                 className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground"
               >
-                <Phone className="h-4 w-4" /> Contact us
+                <Phone className="h-4 w-4" /> {tr("Contact us")}
               </a>
               <a
                 href={localePath("/for-employers", locale)}
                 className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground"
               >
-                <MessageCircle className="h-4 w-4" /> Hiring from Bangladesh?
+                <MessageCircle className="h-4 w-4" />{" "}
+                {tr("Hiring from Bangladesh?")}
               </a>
             </div>
           </div>

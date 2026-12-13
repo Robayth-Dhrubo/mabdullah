@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import { Logo } from "@/components/site/logo";
 import { SiteLink } from "@/components/site/site-link";
 import { company, footerColumns } from "@/lib/site-nav";
@@ -6,6 +7,7 @@ import { useT } from "@/lib/i18n";
 
 /** Shared footer. Link columns come from `site-nav.ts`, same as the menu. */
 export function SiteFooter() {
+  const tr = useTranslate();
   const settings = useSiteSettings();
   const translate = useT();
   const social = [
@@ -20,8 +22,8 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Licensed overseas manpower recruitment from Bangladesh.{" "}
-            {company.licence} · Established {company.established}.
+            {tr("Licensed overseas manpower recruitment from Bangladesh.")}{" "}
+            {company.licence} {tr("· Established")} {company.established}.
           </p>
         </div>
         {footerColumns.map((column) => (
@@ -42,8 +44,8 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="container-x flex flex-col justify-between gap-3 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <span>
-            © {new Date().getFullYear()} M Abdullah International. All rights
-            reserved.
+            © {new Date().getFullYear()}{" "}
+            {tr("M Abdullah International. All rights reserved.")}
           </span>
           <div className="flex flex-wrap items-center gap-4">
             {social.map((account) => (

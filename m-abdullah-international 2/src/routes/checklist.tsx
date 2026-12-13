@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/checklist")({
 });
 
 export function ChecklistPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const checklist = useLocalized(rawChecklist);
   return (
     <PageShell
@@ -56,15 +59,15 @@ export function ChecklistPage() {
       <Section tone="surface">
         <div className="max-w-3xl space-y-6">
           <NoteBand>
-            General guidance. The requirements of your destination and of your
-            employer always come first — the recruitment office will tell you
-            what applies to your contract.
+            {tr(
+              "General guidance. The requirements of your destination and of your employer always come first — the recruitment office will tell you what applies to your contract.",
+            )}
           </NoteBand>
           <a
-            href="/contact"
+            href={localPath("/contact")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Ask the office about your departure{" "}
+            {tr("Ask the office about your departure")}{" "}
             <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>

@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
@@ -39,6 +40,8 @@ const timelines = [
 ];
 
 export function RequestManpowerPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const { destinations, trades: workerCategories } = useSiteSettings();
   const activeCountries = destinations.filter((c) => !c.isTarget);
   const demandSteps = useLocalized(rawDemandSteps);
@@ -61,11 +64,12 @@ export function RequestManpowerPage() {
             {sent ? (
               <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">
-                  Your requirement is with us
+                  {tr("Your requirement is with us")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
-                  We will come back to you with what we can realistically supply
-                  and by when — including if the answer is that we cannot.
+                  {tr(
+                    "We will come back to you with what we can realistically supply and by when — including if the answer is that we cannot.",
+                  )}
                 </p>
               </div>
             ) : demo ? (
@@ -77,9 +81,12 @@ export function RequestManpowerPage() {
                     role="status"
                     className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
                   >
-                    Online service is currently unavailable. Please{" "}
-                    <a className="font-semibold underline" href="/contact">
-                      contact the office by phone
+                    {tr("Online service is currently unavailable. Please")}{" "}
+                    <a
+                      className="font-semibold underline"
+                      href={localPath("/contact")}
+                    >
+                      {tr("contact the office by phone")}
                     </a>
                     .
                   </p>
@@ -123,7 +130,7 @@ export function RequestManpowerPage() {
                 >
                   <fieldset className="space-y-6">
                     <legend className="font-display text-xl font-semibold text-ink">
-                      Your company
+                      {tr("Your company")}
                     </legend>
                     <TextField
                       id="company"
@@ -173,7 +180,7 @@ export function RequestManpowerPage() {
 
                   <fieldset className="space-y-6">
                     <legend className="font-display text-xl font-semibold text-ink">
-                      The requirement
+                      {tr("The requirement")}
                     </legend>
                     <div className="grid gap-6 sm:grid-cols-2">
                       <SelectField
@@ -233,10 +240,15 @@ export function RequestManpowerPage() {
                       className="mt-1"
                     />
                     <span>
-                      I agree to the use of my information to answer this
-                      enquiry under the{" "}
-                      <a className="underline" href="/privacy" target="_blank">
-                        privacy policy
+                      {tr(
+                        "I agree to the use of my information to answer this enquiry under the",
+                      )}{" "}
+                      <a
+                        className="underline"
+                        href={localPath("/privacy")}
+                        target="_blank"
+                      >
+                        {tr("privacy policy")}
                       </a>
                       .
                     </span>
@@ -246,12 +258,12 @@ export function RequestManpowerPage() {
                     disabled={busy}
                     className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
                   >
-                    {busy ? "Sending…" : "Send requirement"}
+                    {tr(busy ? "Sending…" : "Send requirement")}
                   </button>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    We use what you send to answer your requirement and nothing
-                    else. Terms you share are not published without your
-                    approval.
+                    {tr(
+                      "We use what you send to answer your requirement and nothing else. Terms you share are not published without your approval.",
+                    )}
                   </p>
                 </form>
               </fieldset>
@@ -282,8 +294,9 @@ export function RequestManpowerPage() {
             </ol>
             <div className="mt-6">
               <NoteBand>
-                If we cannot fill your requirement in the time you need, we say
-                so rather than take the demand letter and keep you waiting.
+                {tr(
+                  "If we cannot fill your requirement in the time you need, we say so rather than take the demand letter and keep you waiting.",
+                )}
               </NoteBand>
             </div>
           </aside>

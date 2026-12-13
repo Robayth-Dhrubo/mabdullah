@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
@@ -44,6 +45,8 @@ const passportOptions = [
 ];
 
 export function ApplyPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const jobs = usePageData<Awaited<ReturnType<typeof applyLoader>>>();
   const search = useLocation({ select: (location) => location.searchStr });
   const requestedJob = new URLSearchParams(search).get("job");
@@ -68,20 +71,21 @@ export function ApplyPage() {
             {reference ? (
               <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">
-                  Your application is with us
+                  {tr("Your application is with us")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
-                  Write this reference number down. Quote it when you call, and
-                  use it to check where your application stands.
+                  {tr(
+                    "Write this reference number down. Quote it when you call, and use it to check where your application stands.",
+                  )}
                 </p>
                 <p className="mt-5 rounded-xl bg-card px-5 py-4 text-center font-display text-2xl font-semibold tracking-wide text-ink">
                   {reference}
                 </p>
                 <a
-                  href="/status"
+                  href={localPath("/status")}
                   className="mt-5 inline-flex font-semibold text-primary hover:underline"
                 >
-                  Check your status
+                  {tr("Check your status")}
                 </a>
               </div>
             ) : demo ? (
@@ -93,9 +97,12 @@ export function ApplyPage() {
                     role="status"
                     className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
                   >
-                    Online service is currently unavailable. Please{" "}
-                    <a className="font-semibold underline" href="/contact">
-                      contact the office by phone
+                    {tr("Online service is currently unavailable. Please")}{" "}
+                    <a
+                      className="font-semibold underline"
+                      href={localPath("/contact")}
+                    >
+                      {tr("contact the office by phone")}
                     </a>
                     .
                   </p>
@@ -132,7 +139,7 @@ export function ApplyPage() {
                 >
                   <fieldset className="space-y-6">
                     <legend className="font-display text-xl font-semibold text-ink">
-                      About you
+                      {tr("About you")}
                     </legend>
                     <TextField
                       id="fullName"
@@ -172,7 +179,7 @@ export function ApplyPage() {
 
                   <fieldset className="space-y-6">
                     <legend className="font-display text-xl font-semibold text-ink">
-                      What you are applying for
+                      {tr("What you are applying for")}
                     </legend>
                     <SelectField
                       id="jobSlug"
@@ -212,7 +219,7 @@ export function ApplyPage() {
 
                   <fieldset className="space-y-6">
                     <legend className="font-display text-xl font-semibold text-ink">
-                      Your background
+                      {tr("Your background")}
                     </legend>
                     <TextAreaField
                       id="education"
@@ -267,15 +274,14 @@ export function ApplyPage() {
                       htmlFor="consent"
                       className="text-sm leading-relaxed text-ink"
                     >
-                      I agree that M Abdullah International may hold my details
-                      and my CV to consider me for overseas employment, and may
-                      share them with an employer when I am put forward for a
-                      specific job. I have read the{" "}
+                      {tr(
+                        "I agree that M Abdullah International may hold my details and my CV to consider me for overseas employment, and may share them with an employer when I am put forward for a specific job. I have read the",
+                      )}{" "}
                       <a
-                        href="/privacy"
+                        href={localPath("/privacy")}
                         className="text-primary hover:underline"
                       >
-                        privacy policy
+                        {tr("privacy policy")}
                       </a>
                       .
                     </label>
@@ -301,7 +307,7 @@ export function ApplyPage() {
                     disabled={!consented || busy}
                     className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {busy ? "Sending…" : "Submit application"}
+                    {tr(busy ? "Sending…" : "Submit application")}
                   </button>
                 </form>
               </fieldset>
@@ -312,39 +318,45 @@ export function ApplyPage() {
             <div className="rounded-2xl border bg-card p-7">
               <ShieldCheck className="h-7 w-7 text-primary" strokeWidth={1.5} />
               <h2 className="mt-4 font-display text-lg font-semibold text-ink">
-                What happens to your CV
+                {tr("What happens to your CV")}
               </h2>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <li>It is stored privately and never published.</li>
-                <li>Only our recruitment staff can open it.</li>
+                <li>{tr("It is stored privately and never published.")}</li>
+                <li>{tr("Only our recruitment staff can open it.")}</li>
                 <li>
-                  It goes to an employer only when you are put forward for a
-                  specific job.
+                  {tr(
+                    "It goes to an employer only when you are put forward for a specific job.",
+                  )}
                 </li>
                 <li>
-                  You get a reference number you can use to check your status.
+                  {tr(
+                    "You get a reference number you can use to check your status.",
+                  )}
                 </li>
-                <li>You can ask us to delete your details at any time.</li>
+                <li>
+                  {tr("You can ask us to delete your details at any time.")}
+                </li>
               </ul>
             </div>
             <NoteBand>
-              Submitting a CV is free. Nobody is authorised to charge you for
-              registering with us, and no payment is ever required to be
-              considered for a circular.
+              {tr(
+                "Submitting a CV is free. Nobody is authorised to charge you for registering with us, and no payment is ever required to be considered for a circular.",
+              )}
             </NoteBand>
             <div className="rounded-2xl border bg-card p-7">
               <p className="font-display text-base font-semibold text-ink">
-                Prefer to apply in person?
+                {tr("Prefer to apply in person?")}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Bring your CV, passport and any trade certificates to either
-                office. We will register you there.
+                {tr(
+                  "Bring your CV, passport and any trade certificates to either office. We will register you there.",
+                )}
               </p>
               <a
-                href="/contact"
+                href={localPath("/contact")}
                 className="mt-4 inline-flex font-semibold text-primary hover:underline"
               >
-                Office addresses
+                {tr("Office addresses")}
               </a>
             </div>
           </aside>

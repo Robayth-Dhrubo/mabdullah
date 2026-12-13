@@ -7,18 +7,19 @@ import {
   type ReactNode,
 } from "react";
 
-export const locales = ["en", "bn"] as const;
-export type Locale = (typeof locales)[number];
-
+import type { Locale } from "./language";
+export { locales, localePath, type Locale } from "./language";
 export const localeNames: Record<Locale, string> = {
   en: "English",
   bn: "বাংলা",
+  ar: "العربية",
 };
 
 /** Bangla needs a different face; Latin text inside it still uses Manrope. */
 export const localeFontClass: Record<Locale, string> = {
   en: "",
   bn: "font-bangla",
+  ar: "font-arabic",
 };
 
 export type Dictionary = Record<string, string>;
@@ -42,7 +43,18 @@ export function LocaleProvider({
   dictionary: Dictionary;
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ locale, dictionary }), [locale, dictionary]);
+  const value = useMemo(
+    () => ({
+      locale,
+      dictionary: {
+        ...Object.fromEntries(
+          Object.entries(dictionary).map(([k, v]) => [k.toLowerCase(), v]),
+        ),
+        ...dictionary,
+      },
+    }),
+    [locale, dictionary],
+  );
   return createElement(LocaleContext.Provider, { value }, children);
 }
 
@@ -57,7 +69,7 @@ export function useLocale(): Locale {
  */
 export function useT(): (text: string) => string {
   const { dictionary } = useContext(LocaleContext);
-  return useCallback((text: string) => dictionary[text] ?? text, [dictionary]);
+  return useCallback((text: string) => lookup(dictionary, text), [dictionary]);
 }
 
 /**
@@ -72,7 +84,7 @@ export function useLocalized<T>(value: T): T {
 
 export function translateDeep<T>(value: T, dictionary: Dictionary): T {
   if (typeof value === "string") {
-    return (dictionary[value] ?? value) as T;
+    return lookup(dictionary, value) as T;
   }
   if (Array.isArray(value)) {
     return value.map((item) => translateDeep(item, dictionary)) as T;
@@ -120,9 +132,20 @@ const PASSTHROUGH_KEYS = new Set([
   "licence",
 ]);
 
-/** Swaps the locale on a path: /jobs <-> /bn/jobs. */
-export function localePath(path: string, locale: Locale): string {
-  const bare = path.replace(/^\/bn(?=\/|$)/, "") || "/";
-  if (locale === "en") return bare;
-  return bare === "/" ? "/bn" : `/bn${bare}`;
+function lookup(dictionary: Dictionary, source: string): string {
+  if (!source || typeof source !== "string") return source;
+  if (Object.hasOwn(dictionary, source)) return dictionary[source] || source;
+  const lower = source.toLowerCase();
+  if (Object.hasOwn(dictionary, lower)) return dictionary[lower] || source;
+  if (source.startsWith("Home / "))
+    return source
+      .split(" / ")
+      .map((item) => lookup(dictionary, item))
+      .join(" / ");
+  return source;
+}
+import { localePath as localizedPath } from "./language";
+export function useLocalPath() {
+  const locale = useLocale();
+  return useCallback((path: string) => localizedPath(path, locale), [locale]);
 }

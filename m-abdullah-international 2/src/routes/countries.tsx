@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/countries")({
 });
 
 export function CountriesPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const locale = useLocale();
   const { destinations } = useSiteSettings();
   const active = destinations.filter((c) => !c.isTarget);
@@ -47,7 +50,7 @@ export function CountriesPage() {
           <Section key={region} tone={index % 2 === 1 ? "surface" : "default"}>
             <SectionHead
               eyebrow={region}
-              title={`${list.length} ${list.length === 1 ? "destination" : "destinations"} in ${region}`}
+              title={region + " · " + list.length}
             />
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((country) => (
@@ -80,7 +83,7 @@ export function CountriesPage() {
                             locale,
                           )}
                         >
-                          {country.name}
+                          {tr(country.name)}
                         </a>
                       </h3>
                       {country.trades.length ? (
@@ -126,16 +129,17 @@ export function CountriesPage() {
                       className="!ring-border"
                     />
                     <span className="rounded-full bg-gold/15 px-3 py-1 text-[0.68rem] font-semibold text-ink">
-                      Additional target market
+                      {tr("Additional target market")}
                     </span>
                   </div>
                   <h3 className="font-display text-2xl font-semibold text-ink">
-                    {market.name}
+                    {tr(market.name)}
                   </h3>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    {market.name} is a target market, not an active destination.
-                    Opportunities will be listed here once operations and
-                    vacancies are verified.
+                    {tr(market.name)}{" "}
+                    {tr(
+                      "is a target market, not an active destination. Opportunities will be listed here once operations and vacancies are verified.",
+                    )}
                   </p>
                 </div>
               </article>
@@ -146,15 +150,15 @@ export function CountriesPage() {
 
       <Section>
         <NoteBand>
-          Destination lists change with demand and with government approvals. A
-          country shown here does not mean vacancies are open today — the job
-          circulars page is the only place a live vacancy appears.
+          {tr(
+            "Destination lists change with demand and with government approvals. A country shown here does not mean vacancies are open today — the job circulars page is the only place a live vacancy appears.",
+          )}
         </NoteBand>
         <a
-          href="/jobs"
+          href={localPath("/jobs")}
           className="mt-8 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
         >
-          See current job circulars <ArrowUpRight className="h-4 w-4" />
+          {tr("See current job circulars")} <ArrowUpRight className="h-4 w-4" />
         </a>
       </Section>
     </PageShell>

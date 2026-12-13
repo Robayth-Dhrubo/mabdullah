@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { useLocalized } from "@/lib/i18n";
@@ -29,6 +30,7 @@ const rawHighlights = [
 ];
 
 export function AchievementsPage() {
+  const tr = useTranslate();
   const credentials = useLocalized(rawCredentials);
   const profile = useLocalized(rawProfile);
   const highlights = useLocalized(rawHighlights);
@@ -73,7 +75,7 @@ export function AchievementsPage() {
                 </p>
                 {item.heldBy ? (
                   <p className="mt-3 text-xs font-semibold text-ink">
-                    Held by {item.heldBy}
+                    {tr("Held by")} {item.heldBy}
                   </p>
                 ) : null}
               </div>
@@ -82,8 +84,9 @@ export function AchievementsPage() {
         </div>
         <div className="mt-8">
           <NoteBand>
-            Certificates are displayed publicly only after the company confirms
-            they are current and approved for publication.
+            {tr(
+              "Certificates are displayed publicly only after the company confirms they are current and approved for publication.",
+            )}
           </NoteBand>
         </div>
       </Section>

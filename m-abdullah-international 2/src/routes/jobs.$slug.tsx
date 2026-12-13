@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { jobs_slugLoader } from "@/lib/page-loaders";
 import { localePath, useLocale } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/jobs/$slug")({
 });
 
 export function JobDetailPage() {
+  const tr = useTranslate();
+  const localPath = useLocalPath();
   const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
   const applyPath = localePath("/apply", useLocale());
   const canApply =
@@ -45,17 +48,18 @@ export function JobDetailPage() {
     >
       <Section>
         <Link
-          to="/jobs"
+          to={localPath("/jobs") as "/jobs"}
           className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> All job circulars
+          <ArrowLeft className="h-4 w-4" /> {tr("All job circulars")}
         </Link>
 
         {jobsAreSample ? (
           <div className="mt-8">
             <NoteBand tone="sample">
-              A sample circular. It shows the fields a real one carries; it is
-              not an open vacancy and cannot be applied to.
+              {tr(
+                "A sample circular. It shows the fields a real one carries; it is not an open vacancy and cannot be applied to.",
+              )}
             </NoteBand>
           </div>
         ) : null}
@@ -64,16 +68,18 @@ export function JobDetailPage() {
           <div className="space-y-10">
             <Block title="The role">
               <p className="text-base leading-relaxed text-muted-foreground">
-                {job.summary}
+                {tr(job.summary)}
               </p>
               {job.employer ? (
                 <p className="mt-4 text-sm text-muted-foreground">
-                  Employer: <span className="text-ink">{job.employer}</span>
+                  {tr("Employer:")}{" "}
+                  <span className="text-ink">{job.employer}</span>
                 </p>
               ) : (
                 <p className="mt-4 text-sm text-muted-foreground">
-                  The employer's name is published only where the employer has
-                  approved it. Ask the office.
+                  {tr(
+                    "The employer's name is published only where the employer has approved it. Ask the office.",
+                  )}
                 </p>
               )}
             </Block>
@@ -156,8 +162,9 @@ export function JobDetailPage() {
               </dl>
               {job.status === "closed" ? (
                 <p className="mt-7 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
-                  This circular is closed. Submit your CV and we will contact
-                  you when something in your trade opens.
+                  {tr(
+                    "This circular is closed. Submit your CV and we will contact you when something in your trade opens.",
+                  )}
                 </p>
               ) : null}
               <a
@@ -176,20 +183,20 @@ export function JobDetailPage() {
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a
-                href="/contact"
+                href={localPath("/contact")}
                 className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-full border font-semibold text-ink"
               >
-                Call the office
+                {tr("Call the office")}
               </a>
             </div>
             <div className="rounded-2xl border bg-card p-7">
               <p className="font-display text-base font-semibold text-ink">
-                Check before you pay
+                {tr("Check before you pay")}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                This circular is published under recruitment licence RL No.
-                2205. Nobody is authorised to collect money for it outside our
-                offices. Ask for a receipt for every payment you make.
+                {tr(
+                  "This circular is published under recruitment licence RL No. 2205. Nobody is authorised to collect money for it outside our offices. Ask for a receipt for every payment you make.",
+                )}
               </p>
             </div>
           </aside>
@@ -199,13 +206,13 @@ export function JobDetailPage() {
       {related.length ? (
         <Section tone="surface">
           <h2 className="font-display text-2xl font-semibold text-ink">
-            {jobsAreSample ? "Other examples" : "Other open circulars"}
+            {tr(jobsAreSample ? "Other examples" : "Other open circulars")}
           </h2>
           <div className="mt-8 space-y-4">
             {related.map((other) => (
               <Link
                 key={other.slug}
-                to="/jobs/$slug"
+                to={localPath("/jobs/$slug") as "/jobs/$slug"}
                 params={{ slug: other.slug }}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 transition-colors hover:border-primary/30"
               >
@@ -244,19 +251,21 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const tr = useTranslate();
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 py-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="text-sm text-muted-foreground">{tr(label)}</dt>
       <dd className="text-sm font-medium text-ink">{value}</dd>
     </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const tr = useTranslate();
   return (
     <div>
       <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
+        {tr(label)}
       </dt>
       <dd className="mt-1 font-medium text-ink">{value}</dd>
     </div>

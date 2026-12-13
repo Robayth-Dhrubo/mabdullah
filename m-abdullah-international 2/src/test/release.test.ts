@@ -91,3 +91,45 @@ it("rejects unrelated and expired staff links", async () => {
     ),
   ).toBe(false);
 });
+
+import { preferredLanguage, localePath } from "@/lib/language";
+import { baseCopy } from "@/server/translate";
+describe("Automatic language selection", () => {
+  it("preserves explicit choice over the hosting location", () => {
+    expect(
+      preferredLanguage(
+        new Headers({
+          "x-vercel-ip-country": "SA",
+          cookie: "foo=bar; mai_lang=en",
+        }),
+      ),
+    ).toBe("en");
+    expect(
+      preferredLanguage(new Headers({ "x-vercel-ip-country": "BD" })),
+    ).toBe("bn");
+    expect(
+      preferredLanguage(new Headers({ "x-vercel-ip-country": "SA" })),
+    ).toBe("ar");
+  });
+  it("uses weighted supported browser preferences and English fallback", () => {
+    expect(
+      preferredLanguage(
+        new Headers({ "accept-language": "fr, en;q=0.4, ar-SA;q=0.9" }),
+      ),
+    ).toBe("ar");
+    expect(
+      preferredLanguage(new Headers({ "accept-language": "ja-JP, bn;q=0" })),
+    ).toBe("en");
+  });
+  it("keeps query parameters and anchors", () => {
+    expect(localePath("/ar/apply?job=operator#form", "bn")).toBe(
+      "/bn/apply?job=operator#form",
+    );
+    expect(localePath("/bn?ref=1", "en")).toBe("/?ref=1");
+  });
+  it("ships the same core phrases for Bangla and Arabic", () => {
+    expect(Object.keys(baseCopy("bn"))).toEqual(Object.keys(baseCopy("ar")));
+    expect(baseCopy("bn")["Menu"]).toBe("মেনু");
+    expect(baseCopy("ar")["Menu"]).toBe("القائمة");
+  });
+});

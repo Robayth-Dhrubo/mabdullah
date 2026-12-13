@@ -111,12 +111,6 @@ export const footerColumns: MenuGroup[] = [
   },
 ];
 
-/** Languages offered in the switch. Arabic is not built — see the plan. */
-export const languages = [
-  { code: "en", label: "EN" },
-  { code: "bn", label: "বাংলা" },
-] as const;
-
 export const company = {
   licence: "RL No. 2205",
   licenceLine: "Licensed overseas recruitment · RL No. 2205",

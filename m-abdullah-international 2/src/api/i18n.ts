@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { reviewSources, baseCopy } from "@/server/translate";
+const language = z.enum(["bn", "ar"]);
 /**
  * Translation server functions.
  *
@@ -20,7 +23,9 @@ import {
 } from "@/server/translate";
 
 export const getDictionary = createServerFn({ method: "GET" })
-  .validator((input: { locale: string }) => input)
+  .validator((input: { locale: string }) =>
+    z.object({ locale: language }).parse(input),
+  )
   .handler(async ({ data }): Promise<Dictionary> => dictionaryFor(data.locale));
 
 export type TranslationStatus = {
@@ -32,21 +37,38 @@ export type TranslationStatus = {
 };
 
 export const getTranslationStatus = createServerFn({ method: "GET" })
-  .validator((input: { locale: string }) => input)
+  .validator((input: { locale: string }) =>
+    z.object({ locale: language }).parse(input),
+  )
   .handler(async ({ data }): Promise<TranslationStatus> => {
     await requireStaff("translations");
-    const entries = await listEntries(data.locale);
+    const [sources, saved] = await Promise.all([
+      reviewSources(data.locale),
+      listEntries(data.locale),
+    ]);
+    const known = new Map(saved.map((entry) => [entry.source, entry]));
+    const defaults = baseCopy(data.locale);
+    const entries = sources.map(
+      (source) =>
+        known.get(source) ?? {
+          source,
+          translated: defaults[source] ?? "",
+          reviewed: false,
+        },
+    );
     return {
       entries,
-      total: translatableStrings().length,
-      translated: entries.length,
+      total: entries.length,
+      translated: entries.filter((entry) => entry.translated).length,
       reviewed: entries.filter((entry) => entry.reviewed).length,
       serviceConfigured: translationAvailable,
     };
   });
 
 export const runTranslation = createServerFn({ method: "POST" })
-  .validator((input: { locale: string }) => input)
+  .validator((input: { locale: string }) =>
+    z.object({ locale: language }).parse(input),
+  )
   .handler(async ({ data }): Promise<{ ok: boolean; message: string }> => {
     try {
       await requireStaff("translations");
@@ -65,8 +87,14 @@ export const runTranslation = createServerFn({ method: "POST" })
   });
 
 export const saveCorrection = createServerFn({ method: "POST" })
-  .validator(
-    (input: { locale: string; source: string; corrected: string }) => input,
+  .validator((input: { locale: string; source: string; corrected: string }) =>
+    z
+      .object({
+        locale: language,
+        source: z.string().min(1).max(4000),
+        corrected: z.string().trim().min(1).max(8000),
+      })
+      .parse(input),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; message?: string }> => {
     try {
@@ -74,6 +102,12 @@ export const saveCorrection = createServerFn({ method: "POST" })
     } catch {
       return { ok: false, message: "Your role cannot manage translations." };
     }
-    await correct(data.locale, data.source, data.corrected);
+    if (!(await reviewSources(data.locale)).includes(data.source))
+      return { ok: false, message: "Source no longer published." };
+    try {
+      await correct(data.locale, data.source, data.corrected);
+    } catch {
+      return { ok: false, message: "Could not save the correction." };
+    }
     return { ok: true };
   });

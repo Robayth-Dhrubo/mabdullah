@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import type { JobStatus } from "@/lib/jobs";
 import { statusLabel } from "@/lib/jobs";
 
@@ -24,10 +25,11 @@ export function JobStatusBadge({
   status: JobStatus;
   sample?: boolean;
 }) {
+  const tr = useTranslate();
   if (sample)
     return (
       <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-ink">
-        Sample
+        {tr("Sample")}
       </span>
     );
   return (
@@ -35,7 +37,7 @@ export function JobStatusBadge({
       className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${tone[status]}`}
     >
       <span className={`h-2 w-2 rounded-full ${dot[status]}`} />
-      {statusLabel[status]}
+      {tr(statusLabel[status])}
     </span>
   );
 }

@@ -19,12 +19,7 @@ function escape(value: string): string {
 }
 
 function entry(origin: string, path: string, frequency?: string): string {
-  const lines = [
-    `    <loc>${escape(siteUrl(origin, path))}</loc>`,
-    // Both languages are the same page to a crawler; hreflang says which is which.
-    `    <xhtml:link rel="alternate" hreflang="en" href="${escape(siteUrl(origin, path))}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="bn" href="${escape(siteUrl(origin, "/bn" + (path === "/" ? "" : path)))}"/>`,
-  ];
+  const lines = [`    <loc>${escape(siteUrl(origin, path))}</loc>`];
   if (frequency) lines.push(`    <changefreq>${frequency}</changefreq>`);
   return `  <url>\n${lines.join("\n")}\n  </url>`;
 }

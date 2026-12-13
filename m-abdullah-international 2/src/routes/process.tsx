@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ShieldAlert } from "lucide-react";
 
@@ -27,6 +28,8 @@ export const Route = createFileRoute("/process")({
 });
 
 export function ProcessPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const faqs = useLocalized(rawFaqs);
   const steps = useLocalized(rawSteps);
   return (
@@ -68,21 +71,19 @@ export function ProcessPage() {
           />
           <div>
             <h2 className="font-display text-2xl font-semibold !text-ink-foreground sm:text-3xl">
-              Protect yourself
+              {tr("Protect yourself")}
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-foreground/75">
-              Every circular we recruit for is published on this website under
-              licence RL No. 2205. If you are shown a circular in our name that
-              is not listed here, or you are asked to pay someone outside our
-              offices, stop and call us first. Ask for a receipt for every
-              payment, and never hand over your passport to anyone who is not
-              processing your visa.
+              {tr(
+                "Every circular we recruit for is published on this website under licence RL No. 2205. If you are shown a circular in our name that is not listed here, or you are asked to pay someone outside our offices, stop and call us first. Ask for a receipt for every payment, and never hand over your passport to anyone who is not processing your visa.",
+              )}
             </p>
             <a
-              href="/contact"
+              href={localPath("/contact")}
               className="mt-6 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
             >
-              Verified office contacts <ArrowUpRight className="h-4 w-4" />
+              {tr("Verified office contacts")}{" "}
+              <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
         </div>
@@ -104,8 +105,9 @@ export function ProcessPage() {
         </Accordion>
         <div className="mt-10 max-w-3xl">
           <NoteBand>
-            Confirm fees directly with the office and request an official
-            receipt for each payment.
+            {tr(
+              "Confirm fees directly with the office and request an official receipt for each payment.",
+            )}
           </NoteBand>
         </div>
       </Section>

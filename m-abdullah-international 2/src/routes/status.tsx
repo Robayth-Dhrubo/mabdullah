@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -57,6 +58,8 @@ const stages = [
 ];
 
 export function StatusPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
   const { intakeEnabled: active, demo } = useSiteSettings();
@@ -79,9 +82,12 @@ export function StatusPage() {
                   role="status"
                   className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
                 >
-                  Online service is currently unavailable. Please{" "}
-                  <a className="font-semibold underline" href="/contact">
-                    contact the office by phone
+                  {tr("Online service is currently unavailable. Please")}{" "}
+                  <a
+                    className="font-semibold underline"
+                    href={localPath("/contact")}
+                  >
+                    {tr("contact the office by phone")}
                   </a>
                   .
                 </p>
@@ -103,7 +109,7 @@ export function StatusPage() {
                     .finally(() => setBusy(false));
                 }}
               >
-                <Label htmlFor="reference">Reference number</Label>
+                <Label htmlFor="reference">{tr("Reference number")}</Label>
                 <Input
                   id="reference"
                   name="reference"
@@ -122,7 +128,7 @@ export function StatusPage() {
                   className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
                 >
                   <Search className="h-4 w-4" />
-                  {busy ? "Checking…" : "Check status"}
+                  {tr(busy ? "Checking…" : "Check status")}
                 </button>
               </form>
             </fieldset>
@@ -140,14 +146,14 @@ export function StatusPage() {
                 </p>
                 {answer.jobTitle ? (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    Applied for: {answer.jobTitle}
+                    {tr("Applied for:")} {answer.jobTitle}
                   </p>
                 ) : null}
               </div>
             ) : answer ? (
               <div className="mt-6 rounded-2xl border bg-card p-8">
                 <p className="font-display text-lg font-semibold text-ink">
-                  Not found
+                  {tr("Not found")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {answer.message}
@@ -171,9 +177,9 @@ export function StatusPage() {
 
             <div className="mt-6">
               <NoteBand>
-                Nobody will ever ask you for a payment to release your status.
-                Checking where your application stands is free, here and on the
-                phone.
+                {tr(
+                  "Nobody will ever ask you for a payment to release your status. Checking where your application stands is free, here and on the phone.",
+                )}
               </NoteBand>
             </div>
           </div>
@@ -191,10 +197,10 @@ export function StatusPage() {
                   </span>
                   <div>
                     <p className="font-display text-base font-semibold text-ink">
-                      {stage.name}
+                      {tr(stage.name)}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {stage.body}
+                      {tr(stage.body)}
                     </p>
                   </div>
                 </li>

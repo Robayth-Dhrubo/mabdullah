@@ -12,12 +12,17 @@ import {
 } from "@/api/i18n";
 
 export const Route = createFileRoute("/admin/translations")({
-  loader: () => getTranslationStatus({ data: { locale: "bn" } }),
+  validateSearch: (raw: Record<string, unknown>): { locale?: "ar" | "bn" } => ({
+    locale: raw["locale"] === "ar" ? "ar" : "bn",
+  }),
+  loaderDeps: ({ search }) => ({ locale: search.locale ?? "bn" }),
+  loader: ({ deps }) => getTranslationStatus({ data: deps }),
   component: TranslationsAdminPage,
 });
 
 function TranslationsAdminPage() {
   const status = Route.useLoaderData();
+  const locale = Route.useSearch().locale ?? "bn";
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -25,14 +30,12 @@ function TranslationsAdminPage() {
 
   const shown = useMemo(() => {
     const needle = filter.trim().toLowerCase();
-    if (!needle) return status.entries.slice(0, 200);
-    return status.entries
-      .filter(
-        (entry) =>
-          entry.source.toLowerCase().includes(needle) ||
-          entry.translated.toLowerCase().includes(needle),
-      )
-      .slice(0, 200);
+    if (!needle) return status.entries;
+    return status.entries.filter(
+      (entry) =>
+        entry.source.toLowerCase().includes(needle) ||
+        entry.translated.toLowerCase().includes(needle),
+    );
   }, [status.entries, filter]);
 
   const pending = Math.max(status.total - status.translated, 0);
@@ -40,15 +43,15 @@ function TranslationsAdminPage() {
   return (
     <AdminPage
       title="Translations"
-      intro="The Bangla site is translated automatically and corrected here. A correction is never overwritten by a later run — your wording wins."
+      intro="Review the public phrases for each language. Saved corrections take precedence over automatic translation."
       action={
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !status.serviceConfigured}
           onClick={() => {
             setBusy(true);
             setMessage(null);
-            void runTranslation({ data: { locale: "bn" } })
+            void runTranslation({ data: { locale } })
               .then((result) => {
                 setMessage(result.message);
                 if (result.ok) void router.invalidate();
@@ -62,6 +65,19 @@ function TranslationsAdminPage() {
         </button>
       }
     >
+      <div className="mb-6 flex gap-4">
+        {(["bn", "ar"] as const).map((code) => (
+          <a
+            key={code}
+            className={
+              locale === code ? "font-bold text-primary underline" : ""
+            }
+            href={"/admin/translations?locale=" + code}
+          >
+            {localeNames[code]}
+          </a>
+        ))}
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Tile label="Phrases on the site" value={status.total} />
         <Tile label="Translated" value={status.translated} />
@@ -70,22 +86,12 @@ function TranslationsAdminPage() {
 
       {!status.serviceConfigured ? (
         <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/10 p-6 text-sm leading-relaxed text-ink">
-          <strong className="font-semibold">
-            No translation service is configured.
-          </strong>{" "}
-          Set <code>TRANSLATE_API_KEY</code> to a Google Cloud Translation key
-          and the button above will fill the Bangla dictionary. Until then the
-          Bangla pages show English, which is honest but not much use to a
-          candidate who needs Bangla.
+          Built-in translations and manual corrections are available. Automatic
+          translation is off. Missing phrases fall back to English.
         </div>
       ) : pending > 0 ? (
-        <div className="mt-6 rounded-2xl border bg-card p-6 text-sm leading-relaxed text-muted-foreground">
-          {pending} {pending === 1 ? "phrase has" : "phrases have"} no Bangla
-          yet. Anything missing falls back to English on the page rather than
-          showing a blank.
-        </div>
+        <p>{pending} phrases still need translation.</p>
       ) : null}
-
       {message ? (
         <p className="mt-4 text-sm font-medium text-primary">{message}</p>
       ) : null}
@@ -113,7 +119,11 @@ function TranslationsAdminPage() {
           <Panel>
             <ul className="divide-y">
               {shown.map((entry) => (
-                <Row key={entry.source} entry={entry} />
+                <Row
+                  key={locale + entry.source}
+                  entry={entry}
+                  locale={locale}
+                />
               ))}
             </ul>
           </Panel>
@@ -123,7 +133,7 @@ function TranslationsAdminPage() {
       <p className="mt-6 flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
         <Languages className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
         Salary figures, dates, phone numbers, email addresses and the licence
-        number are never sent to the translator. They appear in Bangla pages
+        number are never sent to the translator. They appear on translated pages
         exactly as they do in English, because a mistranslated licence number is
         worse than an untranslated one.
       </p>
@@ -144,7 +154,9 @@ function Tile({ label, value }: { label: string; value: number }) {
 
 function Row({
   entry,
+  locale,
 }: {
+  locale: "ar" | "bn";
   entry: { source: string; translated: string; reviewed: boolean };
 }) {
   const [value, setValue] = useState(entry.translated);
@@ -161,7 +173,7 @@ function Row({
       </div>
       <div>
         <p className="text-xs uppercase tracking-wide text-muted-foreground">
-          {localeNames.bn}
+          {localeNames[locale]}
           {entry.reviewed ? " · corrected" : ""}
         </p>
         <div className="mt-1 flex gap-2">
@@ -171,8 +183,8 @@ function Row({
               setValue(event.target.value);
               setSaved(false);
             }}
-            className="font-bangla"
-            aria-label={`Bangla for ${entry.source}`}
+            dir={locale === "ar" ? "rtl" : "ltr"}
+            aria-label={`Translation for ${entry.source}`}
           />
           {dirty ? (
             <button
@@ -180,11 +192,14 @@ function Row({
               onClick={() => {
                 void saveCorrection({
                   data: {
-                    locale: "bn",
+                    locale,
                     source: entry.source,
                     corrected: value,
                   },
-                }).then(() => setSaved(true));
+                }).then((result) => {
+                  setSaved(result.ok);
+                  if (!result.ok) window.alert(result.message);
+                });
               }}
               className="shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
             >

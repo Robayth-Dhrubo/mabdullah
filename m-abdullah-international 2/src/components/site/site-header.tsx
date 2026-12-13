@@ -55,12 +55,20 @@ export function SiteHeader({
             >
               {t("For employers")} <ArrowUpRight className="h-3 w-3" />
             </SiteLink>
-            <span className="flex gap-4">
+            <span className="flex gap-3">
               {locales.map((code) => (
                 <a
                   key={code}
                   href={localePath(pathname, code)}
                   hrefLang={code}
+                  lang={code}
+                  onClick={() => {
+                    document.cookie =
+                      "mai_lang=" +
+                      code +
+                      "; Path=/; Max-Age=31536000; SameSite=Lax" +
+                      (location.protocol === "https:" ? "; Secure" : "");
+                  }}
                   aria-current={code === locale ? "true" : undefined}
                   className={
                     code === locale
@@ -76,10 +84,10 @@ export function SiteHeader({
         </div>
       </div>
 
-      <div className="container-x flex h-20 items-center justify-between gap-6">
+      <div className="container-x flex h-20 items-center justify-between gap-3">
         <Logo light />
 
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {mainLinks.map((link) => (
             <SiteLink
               key={t(link.label)}
@@ -104,7 +112,7 @@ export function SiteHeader({
               ) : (
                 <MenuIcon className="h-4 w-4" />
               )}
-              Menu
+              {t("Menu")}
             </button>
           </PopoverTrigger>
 

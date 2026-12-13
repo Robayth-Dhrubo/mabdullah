@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/ethical-recruitment")({
 });
 
 export function EthicalPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const commitments = useLocalized(rawCommitments);
   return (
     <PageShell
@@ -58,16 +61,15 @@ export function EthicalPage() {
             title="Tell us, and tell us in writing."
           />
           <p className="mt-6 text-base leading-relaxed text-ink-foreground/75">
-            If a candidate has been charged something they should not have been,
-            sent on terms they did not agree to, or left without an answer, the
-            office wants to know. Write to us or call, and keep a copy of what
-            you send. A complaint we never hear is one we cannot fix.
+            {tr(
+              "If a candidate has been charged something they should not have been, sent on terms they did not agree to, or left without an answer, the office wants to know. Write to us or call, and keep a copy of what you send. A complaint we never hear is one we cannot fix.",
+            )}
           </p>
           <a
-            href="/contact"
+            href={localPath("/contact")}
             className="mt-7 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
           >
-            Office contacts <ArrowUpRight className="h-4 w-4" />
+            {tr("Office contacts")} <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </Section>
@@ -75,9 +77,9 @@ export function EthicalPage() {
       <Section>
         <div className="max-w-3xl">
           <NoteBand tone="sample">
-            Reviewed by the company before launch. These commitments must match
-            what the office actually does — a published promise the business
-            cannot keep is worse than no promise.
+            {tr(
+              "Reviewed by the company before launch. These commitments must match what the office actually does — a published promise the business cannot keep is worse than no promise.",
+            )}
           </NoteBand>
         </div>
       </Section>

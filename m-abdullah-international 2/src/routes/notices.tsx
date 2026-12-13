@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale } from "@/lib/i18n";
 import { noticesLoader } from "@/lib/page-loaders";
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/notices")({
 const ALL = "All";
 
 export function NoticesPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const locale = useLocale();
   const { notices, sample: noticesAreSample } = usePageData<LoaderData>();
   const [kind, setKind] = useState(ALL);
@@ -59,8 +62,9 @@ export function NoticesPage() {
             {noticesAreSample ? (
               <div className="mb-10">
                 <NoteBand tone="sample">
-                  Sample notices, shown so the page can be reviewed. Real
-                  announcements replace them once the company begins publishing.
+                  {tr(
+                    "Sample notices, shown so the page can be reviewed. Real announcements replace them once the company begins publishing.",
+                  )}
                 </NoteBand>
               </div>
             ) : null}
@@ -78,7 +82,7 @@ export function NoticesPage() {
                       : "bg-card text-ink hover:border-primary/40"
                   }`}
                 >
-                  {option}
+                  {tr(option)}
                 </button>
               ))}
             </div>
@@ -91,7 +95,7 @@ export function NoticesPage() {
                 >
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                      {notice.kind}
+                      {tr(notice.kind)}
                     </span>
                     {notice.country ? (
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -115,15 +119,15 @@ export function NoticesPage() {
                         locale,
                       )}
                     >
-                      {notice.title}
+                      {tr(notice.title)}
                     </a>
                   </h2>
                   <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                    {notice.body}
+                    {tr(notice.body)}
                   </p>
                   {notice.relatedJob ? (
                     <Link
-                      to="/jobs/$slug"
+                      to={localPath("/jobs/$slug") as "/jobs/$slug"}
                       params={{ slug: notice.relatedJob.slug }}
                       className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                     >
@@ -142,18 +146,20 @@ export function NoticesPage() {
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border bg-card px-8 py-7">
           <div>
             <p className="font-display text-xl font-semibold text-ink">
-              Applied already?
+              {tr("Applied already?")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Check where your application stands with the reference number we
-              gave you.
+              {tr(
+                "Check where your application stands with the reference number we gave you.",
+              )}
             </p>
           </div>
           <a
-            href="/status"
+            href={localPath("/status")}
             className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
           >
-            Check application status <ArrowUpRight className="h-4 w-4" />
+            {tr("Check application status")}{" "}
+            <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </Section>

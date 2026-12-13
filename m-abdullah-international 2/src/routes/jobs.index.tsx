@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { jobs_indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/jobs/")({
 const ALL = "All";
 
 export function JobsPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const { jobs, sample: jobsAreSample } = usePageData<LoaderData>();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState(ALL);
@@ -56,14 +59,22 @@ export function JobsPage() {
     () =>
       activeJobs.filter(
         (job) =>
-          [job.title, job.category, job.country, job.summary]
+          [
+            job.title,
+            job.category,
+            job.country,
+            job.summary,
+            tr(job.title),
+            tr(job.category),
+            tr(job.country),
+          ]
             .join(" ")
             .toLowerCase()
             .includes(search.trim().toLowerCase()) &&
           (country === ALL || job.country === country) &&
           (category === ALL || job.category === category),
       ),
-    [activeJobs, country, category, search],
+    [activeJobs, country, category, search, tr],
   );
 
   return (
@@ -81,9 +92,9 @@ export function JobsPage() {
         {jobsAreSample ? (
           <div className="mb-10">
             <NoteBand tone="sample">
-              The circulars below are sample entries that show how a live
-              vacancy is published. Real circulars replace them once the company
-              supplies them — nothing here is open for application.
+              {tr(
+                "The circulars below are sample entries that show how a live vacancy is published. Real circulars replace them once the company supplies them — nothing here is open for application.",
+              )}
             </NoteBand>
           </div>
         ) : null}
@@ -95,13 +106,13 @@ export function JobsPage() {
         ) : (
           <>
             <label className="mb-6 block max-w-xl font-semibold">
-              Search jobs
+              {tr("Search jobs")}
               <input
                 className="mt-2 w-full rounded-xl border px-4 py-3 font-normal"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Job title, trade or country"
+                placeholder={tr("Job title, trade or country")}
               />
             </label>
             <div className="flex flex-col gap-6 border-b pb-8 sm:flex-row sm:items-end sm:justify-between">
@@ -120,8 +131,8 @@ export function JobsPage() {
                 />
               </div>
               <p className="shrink-0 text-sm text-muted-foreground">
-                {filtered.length} of {activeJobs.length}{" "}
-                {jobsAreSample ? "examples" : "active"}
+                {filtered.length} {tr("of")} {activeJobs.length}{" "}
+                {tr(jobsAreSample ? "examples" : "active")}
               </p>
             </div>
 
@@ -134,11 +145,12 @@ export function JobsPage() {
             ) : (
               <div className="mt-10 rounded-2xl border bg-card p-10 text-center">
                 <p className="font-display text-xl font-semibold text-ink">
-                  No circular matches that combination.
+                  {tr("No circular matches that combination.")}
                 </p>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Clear the filters, or submit your CV and we will contact you
-                  when something in your trade opens.
+                  {tr(
+                    "Clear the filters, or submit your CV and we will contact you when something in your trade opens.",
+                  )}
                 </p>
                 <button
                   type="button"
@@ -149,7 +161,7 @@ export function JobsPage() {
                   }}
                   className="mt-6 font-semibold text-primary hover:underline"
                 >
-                  Clear filters
+                  {tr("Clear filters")}
                 </button>
               </div>
             )}
@@ -168,7 +180,7 @@ export function JobsPage() {
             {archivedJobs.map((job) => (
               <Link
                 key={job.slug}
-                to="/jobs/$slug"
+                to={localPath("/jobs/$slug") as "/jobs/$slug"}
                 params={{ slug: job.slug }}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 transition-colors hover:border-primary/30"
               >
@@ -180,10 +192,10 @@ export function JobsPage() {
                   />
                   <div>
                     <p className="font-display text-base font-semibold text-ink">
-                      {job.title}
+                      {tr(job.title)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {job.country} · {job.category}
+                      {tr(job.country)} · {tr(job.category)}
                     </p>
                   </div>
                 </div>
@@ -197,16 +209,16 @@ export function JobsPage() {
       <Section>
         <div className="flex flex-wrap gap-6">
           <a
-            href="/apply"
+            href={localPath("/apply")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Submit your CV <ArrowUpRight className="h-4 w-4" />
+            {tr("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
           </a>
           <a
-            href="/notices"
+            href={localPath("/notices")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Interview announcements <ArrowUpRight className="h-4 w-4" />
+            {tr("Interview announcements")} <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </Section>
@@ -225,9 +237,10 @@ function FilterRow({
   value: string;
   onChange: (next: string) => void;
 }) {
+  const tr = useTranslate();
   return (
     <div>
-      <p className="eyebrow mb-3 text-muted-foreground">{label}</p>
+      <p className="eyebrow mb-3 text-muted-foreground">{tr(label)}</p>
       <div className="flex flex-wrap gap-2">
         {[ALL, ...options].map((option) => (
           <button
@@ -241,7 +254,7 @@ function FilterRow({
                 : "bg-card text-ink hover:border-primary/40"
             }`}
           >
-            {option}
+            {tr(option)}
           </button>
         ))}
       </div>
@@ -250,9 +263,11 @@ function FilterRow({
 }
 
 function JobCard({ job, sample }: { job: Job; sample: boolean }) {
+  const tr = useTranslate();
+  const localPath = useLocalPath();
   return (
     <Link
-      to="/jobs/$slug"
+      to={localPath("/jobs/$slug") as "/jobs/$slug"}
       params={{ slug: job.slug }}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/30"
     >
@@ -267,28 +282,28 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
         />
         <div className="absolute inset-0 bg-card-overlay" />
         <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
-          <Flag country={job.country} size={20} /> {job.country}
+          <Flag country={job.country} size={20} /> {tr(job.country)}
         </p>
       </div>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-            {job.category}
+            {tr(job.category)}
           </span>
           <JobStatusBadge status={job.status} sample={sample} />
         </div>
         <h3 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
-          {job.title}
+          {tr(job.title)}
         </h3>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {job.summary}
+          {tr(job.summary)}
         </p>
         <div className="mt-auto flex items-center justify-between border-t pt-5 text-sm">
           <span className="text-muted-foreground">
-            {job.vacancies} vacancies
+            {job.vacancies} {tr("vacancies")}
           </span>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
-            View circular <ArrowUpRight className="h-4 w-4" />
+            {tr("View circular")} <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
       </div>
