@@ -193,14 +193,18 @@ export function ContactPage() {
           </div>
 
           <div className="rounded-2xl border bg-card p-8 md:p-10">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              {tr("Send an enquiry")}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {tr(
-                "For a specific job circular, submit your CV instead — it reaches the recruitment desk with your trade and documents attached.",
-              )}
-            </p>
+            {!demo && (
+              <>
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  {tr("Send an enquiry")}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {tr(
+                    "For a specific job circular, submit your CV instead — it reaches the recruitment desk with your trade and documents attached.",
+                  )}
+                </p>
+              </>
+            )}
             {sent ? (
               <div className="mt-8 rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">

@@ -64,8 +64,16 @@ export function ApplyPage() {
     <PageShell
       breadcrumb="Home / Submit your CV"
       eyebrow="Submit your CV"
-      title="Register once. We match you as circulars open."
-      intro="Apply to a specific circular, or register generally and we will contact you when something in your trade comes up."
+      title={
+        demo
+          ? "Application demo"
+          : "Register once. We match you as circulars open."
+      }
+      intro={
+        demo
+          ? "Use the sample profile below to get a reference number. No personal documents are needed."
+          : "Apply to a specific circular, or register generally and we will contact you when something in your trade comes up."
+      }
     >
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
@@ -321,7 +329,11 @@ export function ApplyPage() {
             <div className="rounded-2xl border bg-card p-7">
               <ShieldCheck className="h-7 w-7 text-primary" strokeWidth={1.5} />
               <h2 className="mt-4 font-display text-lg font-semibold text-ink">
-                {tr("What happens to your CV")}
+                {tr(
+                  demo
+                    ? "How live applications work"
+                    : "What happens to your CV",
+                )}
               </h2>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
                 <li>{tr("It is stored privately and never published.")}</li>
@@ -346,22 +358,24 @@ export function ApplyPage() {
                 "Submitting a CV is free. Nobody is authorised to charge you for registering with us, and no payment is ever required to be considered for a circular.",
               )}
             </NoteBand>
-            <div className="rounded-2xl border bg-card p-7">
-              <p className="font-display text-base font-semibold text-ink">
-                {tr("Prefer to apply in person?")}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {tr(
-                  "Bring your CV, passport and any trade certificates to either office. We will register you there.",
-                )}
-              </p>
-              <a
-                href={localPath("/contact")}
-                className="mt-4 inline-flex font-semibold text-primary hover:underline"
-              >
-                {tr("Office addresses")}
-              </a>
-            </div>
+            {!demo && (
+              <div className="rounded-2xl border bg-card p-7">
+                <p className="font-display text-base font-semibold text-ink">
+                  {tr("Prefer to apply in person?")}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {tr(
+                    "Bring your CV, passport and any trade certificates to either office. We will register you there.",
+                  )}
+                </p>
+                <a
+                  href={localPath("/contact")}
+                  className="mt-4 inline-flex font-semibold text-primary hover:underline"
+                >
+                  {tr("Office addresses")}
+                </a>
+              </div>
+            )}
           </aside>
         </div>
       </Section>

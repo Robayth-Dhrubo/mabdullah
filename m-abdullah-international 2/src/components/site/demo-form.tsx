@@ -82,7 +82,15 @@ export function DemoForm({
             onClick={async () => {
               setBusy(true);
               try {
-                setResult(await submitExample({ data: { kind } }));
+                const response = await submitExample({ data: { kind } });
+                if (response.ok && response.reference) {
+                  try {
+                    sessionStorage.setItem("mai_demo_ref", response.reference);
+                  } catch {
+                    // The reference stays visible for manual entry when storage is blocked.
+                  }
+                }
+                setResult(response);
               } catch {
                 setResult({ ok: false, message: "Please try again later." });
               } finally {

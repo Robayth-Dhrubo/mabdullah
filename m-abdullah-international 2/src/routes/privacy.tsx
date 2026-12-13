@@ -144,7 +144,7 @@ export function PrivacyPage() {
                         className="flex items-start gap-2.5 text-base text-muted-foreground"
                       >
                         <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                        {item}
+                        {tr(item)}
                       </li>
                     ))}
                   </ul>

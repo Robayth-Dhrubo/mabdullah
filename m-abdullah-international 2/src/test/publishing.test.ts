@@ -1,14 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { publishedCopy, pageChange, pageFields } from "@/server/page-copy";
 import { localizedCopy } from "@/lib/i18n";
-import { dictionaryFor, correct, reviewSources } from "@/server/translate";
+import {
+  baseCopy,
+  dictionaryFor,
+  correct,
+  reviewSources,
+} from "@/server/translate";
 import {
   approvedLink,
   mediaInputSchema,
   noticeInputSchema,
   storyInputSchema,
 } from "@/lib/schemas";
-import { rolePermissions } from "@/lib/domain";
+import { stageLabel, stageExplanation, rolePermissions } from "@/lib/domain";
 import { MemoryRepository } from "@/server/repository-memory";
 
 describe("Publishing and permissions", () => {
@@ -125,4 +130,34 @@ describe("Publishing and permissions", () => {
     expect(rolePermissions.translation_reviewer.notices).toBe(false);
     expect(rolePermissions.recruitment_officer.staff).toBe(false);
   });
+});
+
+describe("Public language coverage", () => {
+  it("keeps the Bangla and Arabic source phrases in sync", () => {
+    expect(Object.keys(baseCopy("bn")).sort()).toEqual(
+      Object.keys(baseCopy("ar")).sort(),
+    );
+  });
+
+  it.each(["bn", "ar"])(
+    "covers status explanations, privacy details and the demo in %s",
+    (locale) => {
+      const dictionary = baseCopy(locale);
+      for (const phrase of [
+        ...Object.values(stageLabel),
+        ...Object.values(stageExplanation),
+        "Your present address",
+        "Your name, phone number, WhatsApp number and email address",
+        "Demo · Fictional data only",
+        "This demo accepts only fictional details. Real CV uploads are closed.",
+        "Enter the reference number from a sample application.",
+        "Application demo",
+        "Employer request demo",
+        "Submit demo",
+      ]) {
+        expect(dictionary[phrase]?.trim(), phrase).toBeTruthy();
+        expect(dictionary[phrase], phrase).not.toEqual(phrase);
+      }
+    },
+  );
 });

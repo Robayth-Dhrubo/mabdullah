@@ -170,7 +170,7 @@ export function JobDetailPage() {
                 />
                 <Stat label="Published" value={job.publishedOn} />
               </dl>
-              {job.status === "closed" ? (
+              {!jobsAreSample && job.status === "closed" ? (
                 <p className="mt-7 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
                   {tr(
                     "This circular is closed. Submit your CV and we will contact you when something in your trade opens.",

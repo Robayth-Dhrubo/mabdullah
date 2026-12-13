@@ -57,8 +57,16 @@ export function RequestManpowerPage() {
     <PageShell
       breadcrumb="Home / For employers / Request manpower"
       eyebrow="Request manpower"
-      title="Send the requirement. We'll tell you what's realistic."
-      intro="The more precise the brief, the more useful our answer. Salary and terms stay between us until you approve what we publish."
+      title={
+        demo
+          ? "Employer request demo"
+          : "Send the requirement. We'll tell you what's realistic."
+      }
+      intro={
+        demo
+          ? "Preview a fictional request for five workers. No employer will be contacted."
+          : "The more precise the brief, the more useful our answer. Salary and terms stay between us until you approve what we publish."
+      }
     >
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">

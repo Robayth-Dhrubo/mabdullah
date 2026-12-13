@@ -112,10 +112,9 @@ function SettingsAdminPage() {
                 <a href="/privacy" target="_blank" className="underline">
                   privacy notice
                 </a>{" "}
-                and arrange record deletion with the office before opening
-                intake. The current notice specifies a one-day review. Check for
-                demo records and remove them manually before opening public
-                submissions.
+                and agree on a review schedule before opening intake. Demo
+                records are kept until the owner removes them. No automatic
+                deletion is scheduled.
               </p>
               <label className="flex items-start gap-3">
                 <input

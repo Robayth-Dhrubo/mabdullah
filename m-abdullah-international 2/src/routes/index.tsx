@@ -150,7 +150,7 @@ function Hero() {
   const { demo } = useSiteSettings();
   const locale = useLocale();
   return (
-    <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-ink pb-20 pt-40">
+    <section className="relative isolate flex min-h-[92svh] items-end overflow-hidden bg-ink pb-20 pt-40">
       <img
         src={hero}
         alt="Bangladeshi skilled workers on a Gulf construction site at sunset"
@@ -165,26 +165,26 @@ function Hero() {
             <span className="h-px w-10 bg-cyan" />{" "}
             {tr("Overseas employment from Bangladesh")}
           </p>
-          <h1 className="text-5xl font-medium leading-[1.02] !text-ink-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="text-[clamp(2.4rem,11.8vw,3.25rem)] font-medium leading-[1.08] !text-ink-foreground sm:text-6xl lg:text-7xl">
             {tr("Your trusted partner for")}{" "}
             <em className="text-brand-gradient not-italic">{tr("overseas")}</em>{" "}
             {tr("employment.")}
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-foreground/80">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-foreground/90 sm:text-lg">
             {tr(
               "Established in 2016, M Abdullah International connects Bangladeshi candidates with verified recruitment opportunities across the Gulf, Europe and Asia.",
             )}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href={localePath("/jobs", locale)}
-              className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand sm:min-h-14 px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
             >
               {tr("View latest jobs")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href={localePath("/apply", locale)}
-              className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink-foreground/60 sm:min-h-14 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10"
             >
               {tr(demo ? "Try the application demo" : "Submit your CV")}
             </a>
@@ -211,13 +211,18 @@ function ProofStrip() {
     <section className="border-b bg-card">
       <div className="container-x grid grid-cols-2 gap-px py-10 lg:grid-cols-4 lg:py-14">
         {proofs.map(({ icon: Icon, k, v }) => (
-          <div key={k} className="flex items-start gap-4 p-4">
+          <div
+            key={k}
+            className="flex min-w-0 flex-col items-start gap-2 p-2 sm:flex-row sm:gap-4 sm:p-4"
+          >
             <Icon
               className="mt-1 h-6 w-6 shrink-0 text-primary"
               strokeWidth={1.5}
             />
             <div className="min-w-0">
-              <p className="font-display text-2xl text-ink">{tr(k)}</p>
+              <p className="font-display text-xl text-ink [overflow-wrap:anywhere] sm:text-2xl">
+                {tr(k)}
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">{tr(v)}</p>
             </div>
           </div>
@@ -422,7 +427,7 @@ function Jobs() {
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-card-overlay" />
-                <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
+                <p className="absolute bottom-4 start-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
                   <Flag country={j.country} size={20} /> {tr(j.country)}
                 </p>
               </div>
@@ -593,7 +598,7 @@ function Countries() {
                   <span
                     className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.isTarget ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}
                   >
-                    {tr(c.region)}
+                    {tr(c.isTarget ? "Target market" : c.region)}
                   </span>
                   <Flag country={c.name} size={i < 2 ? 44 : 36} />
                 </div>
@@ -671,7 +676,7 @@ function Training() {
               </span>
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href={localePath("/training", locale)}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
@@ -735,7 +740,7 @@ function Process() {
                 {tr(s)}
               </p>
               {i === steps.length - 1 && (
-                <Plane className="absolute right-6 top-7 h-8 w-8 text-ink" />
+                <Plane className="absolute end-6 top-7 h-8 w-8 text-ink" />
               )}
             </li>
           ))}
@@ -852,13 +857,13 @@ function ContactCta() {
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <a
                 href={localePath("/contact", locale)}
-                className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand sm:min-h-14 px-7 font-semibold text-accent-foreground"
               >
                 <Phone className="h-4 w-4" /> {tr("Contact us")}
               </a>
               <a
                 href={localePath("/for-employers", locale)}
-                className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink-foreground/60 sm:min-h-14 px-7 font-semibold text-ink-foreground"
               >
                 <MessageCircle className="h-4 w-4" />{" "}
                 {tr("Hiring from Bangladesh?")}

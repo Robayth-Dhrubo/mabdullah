@@ -16,9 +16,25 @@ export async function reviewSources(locale: string) {
     repository().listMedia(),
   ]);
   const publicText = [
-    ...jobs.flatMap((j) => [j.title, j.summary]),
+    ...jobs.flatMap((j) => [
+      j.title,
+      j.summary,
+      ...j.benefits,
+      ...j.documents,
+      ...j.qualifications,
+      j.experience,
+      j.hours,
+      j.contract,
+      j.interview,
+    ]),
     ...notices.flatMap((n) => [n.title, n.body]),
-    ...courses.flatMap((c) => [c.title, c.description]),
+    ...courses.flatMap((c) => [
+      c.title,
+      c.description,
+      ...c.skills,
+      c.eligibility,
+      c.registration,
+    ]),
     ...media.flatMap((m) => [m.caption, m.alt]),
   ];
   return [

@@ -42,11 +42,21 @@ export function SiteHeader({
       }
     >
       <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
-        <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
-          <span className="truncate">
-            {settings.demo
-              ? t("Demo · Fictional data only")
-              : company.licenceLine}
+        <div className="container-x flex min-h-9 items-center justify-between gap-3 text-xs text-ink-foreground/75">
+          <span className="min-w-0 py-1 text-[11px] sm:text-xs">
+            {settings.demo ? (
+              t("Demo · Fictional data only")
+            ) : (
+              <>
+                <span className="sm:hidden" dir="ltr">
+                  {company.licence}
+                </span>
+                <span className="hidden sm:inline">
+                  {t("Licensed overseas recruitment")} ·{" "}
+                  <bdi>{company.licence}</bdi>
+                </span>
+              </>
+            )}
           </span>
           <div className="flex shrink-0 items-center gap-3 sm:gap-7">
             <SiteLink
@@ -165,7 +175,10 @@ export function SiteHeader({
                 to="/apply"
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground"
               >
-                {t("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
+                {t(
+                  settings.demo ? "Try the application demo" : "Submit your CV",
+                )}{" "}
+                <ArrowUpRight className="h-4 w-4" />
               </SiteLink>
               {whatsapp ? (
                 <a

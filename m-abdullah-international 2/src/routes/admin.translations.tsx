@@ -160,7 +160,9 @@ function Row({
   entry: { source: string; translated: string; reviewed: boolean };
 }) {
   const [value, setValue] = useState(entry.translated);
+  const router = useRouter();
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const dirty = value !== entry.translated;
 
   return (
@@ -177,7 +179,11 @@ function Row({
           {entry.reviewed ? " · corrected" : ""}
         </p>
         <div className="mt-1 flex gap-2">
-          <Input
+          <textarea
+            rows={entry.source.length > 80 ? 4 : 2}
+            maxLength={8000}
+            className="w-full min-w-0 rounded-md border bg-background p-2 text-sm"
+            disabled={saving}
             value={value}
             onChange={(event) => {
               setValue(event.target.value);
@@ -189,17 +195,25 @@ function Row({
           {dirty ? (
             <button
               type="button"
+              disabled={saving || !value.trim()}
               onClick={() => {
+                setSaving(true);
                 void saveCorrection({
                   data: {
                     locale,
                     source: entry.source,
                     corrected: value,
                   },
-                }).then((result) => {
-                  setSaved(result.ok);
-                  if (!result.ok) window.alert(result.message);
-                });
+                })
+                  .then((result) => {
+                    setSaved(result.ok);
+                    if (!result.ok) window.alert(result.message);
+                    else void router.invalidate();
+                  })
+                  .catch(() =>
+                    window.alert("Could not confirm the correction."),
+                  )
+                  .finally(() => setSaving(false));
               }}
               className="shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
             >
