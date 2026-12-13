@@ -77,3 +77,17 @@ describe("Fictional submissions", () => {
     ]);
   });
 });
+
+import { matchesInvitation } from "@/server/first-staff";
+it("rejects unrelated and expired staff links", async () => {
+  expect(
+    await matchesInvitation("0".repeat(64), "test@example.invalid", 0),
+  ).toBe(false);
+  expect(
+    await matchesInvitation(
+      "0".repeat(64),
+      "test@example.invalid",
+      Date.parse("2026-12-16"),
+    ),
+  ).toBe(false);
+});

@@ -271,14 +271,12 @@ export const adminCvLink = createServerFn({ method: "POST" })
         };
       }
       if (repository().persistent) {
-        const { error } = await serviceClient()
-          .from("audit_log")
-          .insert({
-            actor: actor.id,
-            action: "cv.request",
-            entity: "applications",
-            entity_id: data.id,
-          });
+        const { error } = await serviceClient().from("audit_log").insert({
+          actor: actor.id,
+          action: "cv.request",
+          entity: "applications",
+          entity_id: data.id,
+        });
         if (error)
           return {
             url: null,
@@ -538,3 +536,19 @@ export const adminSetStaffRole = createServerFn({ method: "POST" })
       );
     }),
   );
+
+export const acceptStaffInvitation = createServerFn({ method: "POST" })
+  .validator((value: unknown) => value)
+  .handler(async ({ data }): Promise<WriteResult> => {
+    try {
+      const { activateFirstStaff } = await import("@/server/first-staff");
+      if (await activateFirstStaff(data)) return { ok: true };
+    } catch {
+      /* Do not expose account details or authentication errors. */
+    }
+    return {
+      ok: false,
+      message:
+        "Unable to activate. Check the invitation, email address and password, or sign in if already activated.",
+    };
+  });
