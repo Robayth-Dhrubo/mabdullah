@@ -6,7 +6,7 @@ import { useSiteSettings } from "@/lib/use-settings";
 import { useT } from "@/lib/i18n";
 
 /** Shared footer. Link columns come from `site-nav.ts`, same as the menu. */
-export function SiteFooter() {
+export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
   const tr = useTranslate();
   const settings = useSiteSettings();
   const translate = useT();
@@ -18,14 +18,18 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t bg-card">
-      <div className="container-x grid grid-cols-1 gap-12 py-16 md:grid-cols-5">
-        <div className="md:col-span-2">
-          <Logo />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            {tr("Licensed overseas manpower recruitment from Bangladesh.")}{" "}
-            {company.licence} {tr("· Established")} {company.established}.
-          </p>
-        </div>
+      <div
+        className={`container-x grid grid-cols-1 gap-12 py-16 ${compact ? "sm:grid-cols-3" : "md:grid-cols-5"}`}
+      >
+        {!compact && (
+          <div className="md:col-span-2">
+            <Logo />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {tr("Licensed overseas manpower recruitment from Bangladesh.")}{" "}
+              {company.licence} {tr("· Established")} {company.established}.
+            </p>
+          </div>
+        )}
         {footerColumns.map((column) => (
           <div key={translate(column.heading)}>
             <p className="eyebrow mb-4 text-ink">{translate(column.heading)}</p>

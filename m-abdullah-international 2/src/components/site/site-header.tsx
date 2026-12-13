@@ -48,6 +48,10 @@ export function SiteHeader({
           <span className="min-w-0 py-1 text-[11px] sm:text-xs">
             {settings.demo ? (
               t("Demo · Fictional data only")
+            ) : overlay ? (
+              <SiteLink to="/status" className="hover:underline">
+                {t("Check your status")}
+              </SiteLink>
             ) : (
               <>
                 <span className="sm:hidden" dir="ltr">

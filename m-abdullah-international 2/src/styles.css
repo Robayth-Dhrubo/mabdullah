@@ -131,12 +131,10 @@
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @utility animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@utility animate-marquee { animation: marquee 40s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-marquee { animation: none; }
+  .animate-rise { animation: none; }
 }
 
 /* Bangla pages: Hind Siliguri for body text, Noto Serif Bengali for display.
@@ -159,11 +157,8 @@
 .font-arabic, .font-arabic :is(.font-display,h1,h2,h3){font-family:Tahoma,Arial,sans-serif;}
 [dir=rtl] :is(a[href^="tel:"],a[href^="mailto:"],input[type=email],input[type=tel],#reference){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] .text-left{text-align:start}
-[dir=rtl] .animate-marquee{direction:ltr}
 [dir=rtl] #countries h3, [lang=bn] #countries h3{overflow-wrap:anywhere}
 @media (max-width:520px){
- #countries .grid{grid-template-columns:1fr}
- #countries .grid>a{aspect-ratio:5/4}
  header .container-x{padding-inline:1rem}
  header button{padding-inline:1rem}
  main :is(input,select,textarea){max-width:100%;min-width:0}
