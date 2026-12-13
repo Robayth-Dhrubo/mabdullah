@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useState } from "react";
 import { ArrowUpRight, Menu as MenuIcon, MessageCircle, X } from "lucide-react";
 
@@ -29,6 +30,7 @@ export function SiteHeader({
   const whatsapp = whatsappLink(settings);
   const locale = useLocale();
   const t = useT();
+  const ready = useFormReady();
   const pathname = useRouterState({
     select: (state) => state.location.pathname + state.location.searchStr,
   });
@@ -113,7 +115,8 @@ export function SiteHeader({
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
+              disabled={!ready}
+              aria-label={t(open ? "Close menu" : "Open menu")}
               aria-expanded={open}
               className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-card px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
             >

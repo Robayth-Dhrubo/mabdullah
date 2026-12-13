@@ -62,8 +62,8 @@ export function ApplyPage() {
 
   return (
     <PageShell
-      breadcrumb="Home / Submit your CV"
-      eyebrow="Submit your CV"
+      breadcrumb={demo ? "Home / Application demo" : "Home / Submit your CV"}
+      eyebrow={demo ? "For candidates" : "Submit your CV"}
       title={
         demo
           ? "Application demo"

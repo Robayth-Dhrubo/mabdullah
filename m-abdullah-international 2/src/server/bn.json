@@ -804,5 +804,8 @@
   "Enter the reference number from a sample application.": "নমুনা আবেদনের রেফারেন্স নম্বরটি লিখুন।",
   "This demo accepts only fictional details. Real CV uploads are closed.": "এই ডেমোতে শুধু কাল্পনিক তথ্য ব্যবহার করা যায়। প্রকৃত সিভি আপলোড বন্ধ আছে।",
   "Try the sample application to see how tracking works. The example jobs are fictional.": "আবেদনের অবস্থা কীভাবে দেখতে হয় তা জানতে নমুনা আবেদনটি ব্যবহার করুন। উদাহরণ হিসেবে দেখানো চাকরিগুলো কাল্পনিক।",
-  "Sample application saved for staff review.": "কর্মীদের পর্যালোচনার জন্য নমুনা আবেদনটি সংরক্ষণ করা হয়েছে।"
+  "Sample application saved for staff review.": "কর্মীদের পর্যালোচনার জন্য নমুনা আবেদনটি সংরক্ষণ করা হয়েছে।",
+  "Home / Application demo": "হোম / আবেদনের ডেমো",
+  "Open menu": "মেনু খুলুন",
+  "Close menu": "মেনু বন্ধ করুন"
 }

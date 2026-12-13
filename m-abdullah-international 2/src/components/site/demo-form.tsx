@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useState } from "react";
 import { submitExample, type SubmitResult } from "@/api/public";
 import { SiteLink } from "./site-link";
@@ -8,6 +9,7 @@ export function DemoForm({
   kind: "application" | "candidate" | "employer";
 }) {
   const t = useT();
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult>();
   const fields =
@@ -77,7 +79,7 @@ export function DemoForm({
         <>
           <button
             type="button"
-            disabled={busy}
+            disabled={!ready || busy}
             className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
             onClick={async () => {
               setBusy(true);

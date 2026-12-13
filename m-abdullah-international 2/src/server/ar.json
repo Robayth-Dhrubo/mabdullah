@@ -248,7 +248,7 @@
   "Home": "الرئيسية",
   "Menu": "القائمة",
   "Demo · Fictional data only": "عرض تجريبي · بيانات وهمية",
-  "For candidates": "للمرشحين",
+  "For candidates": "للمتقدمين",
   "Important notices": "تنبيهات مهمة",
   "Pre-departure checklist": "قائمة ما قبل السفر",
   "Services & destinations": "الخدمات والوجهات",
@@ -804,5 +804,8 @@
   "Enter the reference number from a sample application.": "أدخل الرقم المرجعي للطلب التجريبي.",
   "This demo accepts only fictional details. Real CV uploads are closed.": "تقبل هذه النسخة التجريبية بيانات وهمية فقط. لا يمكن رفع سير ذاتية حقيقية.",
   "Try the sample application to see how tracking works. The example jobs are fictional.": "جرّب تقديم طلب تجريبي لتتعرف على كيفية متابعة حالته. الوظائف المعروضة كأمثلة وهمية.",
-  "Sample application saved for staff review.": "تم حفظ الطلب التجريبي ليُراجعه الموظفون."
+  "Sample application saved for staff review.": "تم حفظ الطلب التجريبي ليُراجعه الموظفون.",
+  "Home / Application demo": "الرئيسية / تجربة تقديم طلب",
+  "Open menu": "فتح القائمة",
+  "Close menu": "إغلاق القائمة"
 }
