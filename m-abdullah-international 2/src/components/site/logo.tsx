@@ -35,7 +35,7 @@ export function Logo({ light = false }: { light?: boolean }) {
             International
           </span>
         </span>
-        <span className="col-span-2 font-sans text-xs font-semibold leading-snug @max-[16.75rem]:text-balance @min-[18rem]:text-[0.8125rem] @min-[21.75rem]:col-span-1">
+        <span className="col-span-2 font-sans text-xs font-semibold leading-snug @min-[18rem]:text-[0.8125rem] @min-[21.75rem]:col-span-1">
           Govt. Approved Recruiting Agent{" "}
           <span className="whitespace-nowrap">(RL No-2205)</span>
         </span>

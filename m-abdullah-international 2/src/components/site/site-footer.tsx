@@ -49,7 +49,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
                 {account.label}
               </a>
             ))}
-            <span>{company.city}</span>
+            <span>{tr(company.city)}</span>
           </div>
         </div>
       </div>

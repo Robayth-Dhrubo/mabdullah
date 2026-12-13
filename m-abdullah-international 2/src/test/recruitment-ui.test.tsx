@@ -12,6 +12,7 @@ import { jobs } from "@/lib/jobs";
 import { usePageData } from "@/lib/page-data";
 import { MemoryRepository } from "@/server/repository-memory";
 import { baseCopy } from "@/server/translate";
+import { CountriesPage } from "@/routes/countries";
 import { Index } from "@/routes/index";
 import { JobsPage } from "@/routes/jobs.index";
 import { JobDetailPage } from "@/routes/jobs.$slug";
@@ -128,3 +129,16 @@ it.each([
     );
   },
 );
+
+it("links every listed destination to its detail page, including those outside the featured set", async () => {
+  const destinations = await new MemoryRepository().adminListDestinations();
+  settings.destinations = destinations;
+  render(<CountriesPage />);
+  const directory = screen.getByRole("main");
+  for (const country of destinations) {
+    expect(
+      within(directory).getByRole("link", { name: country.name }),
+    ).toHaveAttribute("href", "/countries/" + country.slug);
+  }
+  expect(directory).not.toHaveTextContent(/target market/i);
+});

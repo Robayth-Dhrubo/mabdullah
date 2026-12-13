@@ -46,6 +46,7 @@ function flagFor(country: string): string | undefined {
 /**
  * Flag badge shown over a country photograph, as in the Figma designs: a small
  * 4:3 flag with a hairline white edge so it reads against a bright image.
+ * The localized country name beside each flag is its accessible label.
  *
  * `size` is the badge width; height follows the 4:3 ratio.
  */
@@ -64,7 +65,7 @@ export function Flag({
   return (
     <img
       src={src}
-      alt={`Flag of ${country}`}
+      alt=""
       width={size}
       height={Math.round(size * 0.75)}
       style={{ width: size, height: Math.round(size * 0.75) }}

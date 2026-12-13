@@ -100,7 +100,7 @@ export function NoticesPage() {
                     {notice.country ? (
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
                         <Flag
-                          country={tr(notice.country)}
+                          country={notice.country}
                           size={18}
                           className="!ring-border"
                         />

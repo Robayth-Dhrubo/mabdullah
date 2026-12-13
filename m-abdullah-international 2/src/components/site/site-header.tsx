@@ -128,7 +128,7 @@ export function SiteHeader({
             dir={locale === "ar" ? "rtl" : "ltr"}
             aria-label={t("Menu")}
             collisionPadding={12}
-            sideOffset={10}
+            sideOffset={26}
             className="w-[min(42rem,calc(100vw-2rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain rounded-2xl p-0"
           >
             <div

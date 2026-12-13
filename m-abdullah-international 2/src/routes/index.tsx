@@ -102,9 +102,11 @@ function Hero() {
     <section className="relative isolate flex min-h-[clamp(30rem,63svh,38rem)] items-end overflow-hidden bg-ink pb-10 pt-44 sm:min-h-[clamp(32rem,72svh,45rem)] sm:pb-16 sm:pt-48">
       <img
         src={hero}
-        alt="Bangladeshi skilled workers on a Gulf construction site at sunset"
+        alt={tr(
+          "Bangladeshi skilled workers on a Gulf construction site at sunset",
+        )}
         fetchPriority="high"
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-[56%_center] sm:object-center"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[56%_center] sm:object-[50%_22%]"
         width={1920}
         height={1088}
       />
@@ -118,21 +120,21 @@ function Hero() {
             <BadgeCheck className="size-5" />
             {tr("BAIRA member")}
           </a>
-          <h1 className="text-balance text-[clamp(2.1rem,10.1vw,3.25rem)] font-medium leading-[1.1] !text-ink-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="text-balance sm:text-wrap text-[clamp(2.1rem,10.1vw,3.25rem)] font-medium leading-[1.1] !text-ink-foreground sm:text-6xl lg:text-7xl">
             {tr("Your trusted partner for")}{" "}
             <em className="text-brand-gradient not-italic">{tr("overseas")}</em>{" "}
             {tr("employment.")}
           </h1>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-2.5 min-[360px]:gap-3">
             <a
               href="#job-circulars"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand sm:min-h-14 px-5 sm:px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand sm:min-h-14 px-3 min-[360px]:px-5 sm:px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
             >
               {tr("Find jobs")} <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href={localePath("/request-manpower", locale)}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink-foreground/70 bg-ink/35 px-5 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink/65 sm:min-h-14 sm:px-7"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink-foreground/70 bg-ink/35 px-3 min-[360px]:px-5 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink/65 sm:min-h-14 sm:px-7"
             >
               {tr("Hire workers")}
             </a>
@@ -261,7 +263,7 @@ function Jobs() {
                     <Flag country={job.country} size={24} /> {tr(job.country)}
                     {!sample && <JobStatusBadge status={job.status} />}
                   </div>
-                  <h3 className="mt-2 text-lg font-medium leading-snug group-hover:text-primary sm:text-xl">
+                  <h3 className="mt-2 text-pretty text-lg font-medium leading-snug group-hover:text-primary sm:text-xl">
                     {tr(job.title)}
                   </h3>
                   {!sample && job.deadline && (
@@ -362,7 +364,7 @@ function Countries() {
             <a
               key={c.name}
               href={localePath("/countries/" + c.slug, locale)}
-              className="group relative isolate aspect-[5/4] min-h-32 overflow-hidden rounded-2xl sm:aspect-[4/3] xl:aspect-[4/5]"
+              className="group relative isolate aspect-[5/4] w-full min-h-32 overflow-hidden rounded-2xl sm:aspect-[4/3] xl:aspect-[4/5]"
             >
               <img
                 src={c.img}
@@ -400,7 +402,9 @@ function Training() {
         <div className="relative">
           <img
             src={training}
-            alt="Trainees learning welding and electrical work at Raabed Technical Training Center"
+            alt={tr(
+              "Trainees learning welding and electrical work at Raabed Technical Training Center",
+            )}
             loading="lazy"
             width={1600}
             height={1104}

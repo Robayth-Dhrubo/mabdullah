@@ -35,7 +35,6 @@ export function CountriesPage() {
   const targetMarkets = useLocalized(destinations.filter((c) => c.isTarget));
   return (
     <PageShell
-      breadcrumb="Home / Countries"
       eyebrow="Countries we work in"
       title="Where our candidates build their careers."
       intro="Opportunities vary by destination. Always check the specific job circular for terms, eligibility and deadlines."
@@ -62,7 +61,7 @@ export function CountriesPage() {
                 >
                   <img
                     src={country.img}
-                    alt={`${country.name} landmark`}
+                    alt=""
                     loading="lazy"
                     width={800}
                     height={1000}
@@ -105,11 +104,11 @@ export function CountriesPage() {
             {targetMarkets.map((market) => (
               <article
                 key={market.name}
-                className="flex flex-col overflow-hidden rounded-2xl border bg-card sm:flex-row"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card sm:flex-row"
               >
                 <img
                   src={market.img}
-                  alt={`${market.name} landmark`}
+                  alt=""
                   loading="lazy"
                   width={600}
                   height={400}
@@ -122,7 +121,15 @@ export function CountriesPage() {
                     className="!ring-border"
                   />
                   <h3 className="font-display text-2xl font-semibold text-ink">
-                    {tr(market.name)}
+                    <a
+                      className="inline-flex items-center gap-2 after:absolute after:inset-0 group-hover:text-primary focus-visible:underline"
+                      href={localPath(
+                        "/countries/" + encodeURIComponent(market.slug),
+                      )}
+                    >
+                      {tr(market.name)}{" "}
+                      <ArrowUpRight className="size-5 text-primary" />
+                    </a>
                   </h3>
                 </div>
               </article>
