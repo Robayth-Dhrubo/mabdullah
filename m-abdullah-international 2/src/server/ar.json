@@ -803,5 +803,12 @@
   "Open menu": "فتح القائمة",
   "Close menu": "إغلاق القائمة",
   "BAIRA member": "عضو في BAIRA",
-  "View sample jobs": "تصفّح نماذج الوظائف"
+  "View sample jobs": "تصفّح نماذج الوظائف",
+  "Find jobs": "ابحث عن عمل",
+  "Hire workers": "اطلب عمالة",
+  "Company profile": "نبذة عن الشركة",
+  "Sample jobs": "وظائف تجريبية",
+  "Sample CV": "نموذج سيرة ذاتية",
+  "These jobs are examples only. Applications are closed.": "هذه الوظائف أمثلة فقط ولا نقبل طلبات توظيف لها.",
+  "This is an example. No applications are being accepted for this job.": "هذا إعلان تجريبي. لا نقبل طلبات توظيف لهذه الوظيفة."
 }

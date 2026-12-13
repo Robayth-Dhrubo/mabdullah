@@ -19,23 +19,23 @@ export function Logo({ light = false }: { light?: boolean }) {
       dir="ltr"
       lang="en"
       translate="no"
-      className={`@container block w-[20rem] min-w-0 max-w-full ${light ? "text-ink-foreground drop-shadow-sm" : "text-ink"}`}
+      className={`@container block w-[22rem] min-w-0 max-w-full ${light ? "text-ink-foreground drop-shadow-sm" : "text-ink"}`}
     >
-      <span className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 @min-[19.75rem]:gap-y-0">
+      <span className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1 @min-[21.75rem]:gap-y-0">
         <img
           src={logoUrl}
           alt=""
-          className="size-10 @min-[19.75rem]:row-span-2 @min-[19.75rem]:size-11"
+          className="size-10 @min-[21.75rem]:row-span-2 @min-[21.75rem]:size-11"
           width={44}
           height={44}
         />
-        <span className="font-display text-lg font-semibold leading-tight @min-[19.75rem]:text-xl">
+        <span className="font-display text-lg font-semibold leading-tight @min-[21.75rem]:text-xl">
           M Abdullah{" "}
-          <span className="@max-[19.75rem]:block @max-[19.75rem]:font-sans @max-[19.75rem]:text-[0.6rem] @max-[19.75rem]:font-bold @max-[19.75rem]:uppercase @max-[19.75rem]:tracking-[0.22em]">
+          <span className="@max-[21.75rem]:block @max-[21.75rem]:font-sans @max-[21.75rem]:text-[0.6875rem] @max-[21.75rem]:font-bold @max-[21.75rem]:uppercase @max-[21.75rem]:tracking-[0.16em]">
             International
           </span>
         </span>
-        <span className="col-span-2 font-sans text-[10px] font-semibold leading-tight @max-[16rem]:tracking-[-0.015em] @min-[16rem]:text-[11px] @min-[19.75rem]:col-span-1">
+        <span className="col-span-2 font-sans text-xs font-semibold leading-snug @max-[16.75rem]:text-balance @min-[18rem]:text-[0.8125rem] @min-[21.75rem]:col-span-1">
           Govt. Approved Recruiting Agent{" "}
           <span className="whitespace-nowrap">(RL No-2205)</span>
         </span>

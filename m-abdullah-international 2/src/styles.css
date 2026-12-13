@@ -53,7 +53,7 @@
   --secondary: oklch(0.96 0.012 175);
   --secondary-foreground: oklch(0.27 0.04 235);
   --muted: oklch(0.965 0.006 180);
-  --muted-foreground: oklch(0.52 0.025 230);
+  --muted-foreground: oklch(0.47 0.025 230);
   --accent: oklch(0.67 0.17 145);
   --accent-foreground: oklch(0.2 0.04 235);
   --destructive: oklch(0.577 0.245 27.325);
@@ -112,9 +112,9 @@
 }
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 @utility container-x {
@@ -135,6 +135,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 /* Bangla pages: Hind Siliguri for body text, Noto Serif Bengali for display.
@@ -160,7 +161,6 @@
 [dir=rtl] #countries h3, [lang=bn] #countries h3{overflow-wrap:anywhere}
 @media (max-width:520px){
  header .container-x{padding-inline:1rem}
- header button{padding-inline:1rem}
  main :is(input,select,textarea){max-width:100%;min-width:0}
  main :is(section,article,form,fieldset,.grid>*){min-width:0;overflow-wrap:anywhere}
 }
@@ -171,12 +171,22 @@
   background-image: linear-gradient(120deg, #68ee98, #6ce5f1);
   padding-inline: 0 0.06em;
 }
-[dir=rtl] .lucide-arrow-right { transform: scaleX(-1) }
+[dir=rtl] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right) { transform: scaleX(-1) }
 @media (max-width: 767px) {
   .bg-hero-overlay {
-    background-image: linear-gradient(180deg, rgb(5 26 35 / 55%), rgb(4 24 34 / 62%) 35%, rgb(3 23 33 / 89%));
+    background-image: linear-gradient(180deg, rgb(5 26 35 / 56%), rgb(4 24 34 / 67%) 35%, rgb(3 23 33 / 89%));
   }
   header button { min-height: 44px }
   .container-x :is(h1,h2,h3,p,a,button) { overflow-wrap: anywhere }
   .container-x .eyebrow { line-height: 1.5 }
 }
+
+
+/* Keep the English wordmark consistent when the page changes language. */
+header [translate="no"] .font-display,
+footer [translate="no"] .font-display { font-family: var(--font-display); line-height: 1.25; }
+:is(header, footer, main, [data-radix-popper-content-wrapper]) :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }

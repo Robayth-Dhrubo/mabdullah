@@ -7,20 +7,22 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { NavGroup } from "./nav-group";
 import { Logo } from "@/components/site/logo";
 import { SiteLink } from "@/components/site/site-link";
-import { company, mainLinks, menuColumns } from "@/lib/site-nav";
+import { mainLinks, menuColumns } from "@/lib/site-nav";
 import { localeNames, localePath, locales, useLocale, useT } from "@/lib/i18n";
 import { useRouterState } from "@tanstack/react-router";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
-/**
- * Site header: a thin utility bar, four candidate links, and a Menu dropdown
- * holding everything else. Mirrors the Figma frame "A1 Navigation & menu".
- *
- * `overlay` sits transparently on top of a page's hero photograph; `solid`
- * gives the header its own dark band for pages without one.
- */
+const shortcuts = [
+  { to: "/jobs", label: "Job circulars" },
+  { to: "/apply", label: "Submit your CV" },
+  { to: "/request-manpower", label: "Hire workers" },
+  { to: "/contact", label: "Contact us" },
+];
+const shortcutPaths = shortcuts.map(({ to }) => to);
+
 export function SiteHeader({
   variant = "solid",
 }: {
@@ -40,38 +42,30 @@ export function SiteHeader({
   return (
     <header
       className={
-        overlay ? "absolute inset-x-0 top-0 z-30" : "relative z-30 bg-ink"
+        overlay
+          ? "absolute inset-x-0 top-0 z-30 bg-linear-to-b from-ink/75 to-transparent"
+          : "relative z-30 bg-ink"
       }
     >
       <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
-        <div className="container-x flex min-h-9 items-center justify-between gap-3 text-xs text-ink-foreground/75">
-          <span className="min-w-0 py-1 text-[11px] sm:text-xs">
+        <div className="container-x flex min-h-11 items-center justify-between gap-1 text-[0.8125rem] text-ink-foreground sm:gap-4 sm:text-sm">
+          <span className="min-w-0 text-balance py-1 leading-tight">
             {settings.demo ? (
               t("Demo · Fictional data only")
-            ) : overlay ? (
+            ) : (
               <SiteLink to="/status" className="hover:underline">
                 {t("Check your status")}
               </SiteLink>
-            ) : (
-              <>
-                <span className="sm:hidden" dir="ltr">
-                  {company.licence}
-                </span>
-                <span className="hidden sm:inline">
-                  {t("Licensed overseas recruitment")} ·{" "}
-                  <bdi>{company.licence}</bdi>
-                </span>
-              </>
             )}
           </span>
           <div className="flex shrink-0 items-center gap-3 sm:gap-7">
             <SiteLink
               to="/for-employers"
-              className="hidden sm:inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
+              className="hidden min-h-11 items-center gap-1 hover:underline sm:inline-flex"
             >
               {t("For employers")} <ArrowUpRight className="h-3 w-3" />
             </SiteLink>
-            <span className="flex gap-3">
+            <span className="flex items-center gap-0.5 sm:gap-2">
               {locales.map((code) => (
                 <a
                   key={code}
@@ -86,11 +80,7 @@ export function SiteHeader({
                       (location.protocol === "https:" ? "; Secure" : "");
                   }}
                   aria-current={code === locale ? "true" : undefined}
-                  className={
-                    code === locale
-                      ? "font-semibold text-ink-foreground"
-                      : "text-ink-foreground/70 transition-colors hover:text-ink-foreground"
-                  }
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 font-medium hover:underline aria-current:font-bold aria-current:underline aria-current:decoration-cyan aria-current:decoration-2 aria-current:underline-offset-[6px]"
                 >
                   {localeNames[code]}
                 </a>
@@ -100,7 +90,7 @@ export function SiteHeader({
         </div>
       </div>
 
-      <div className="container-x flex h-20 items-center justify-between gap-3">
+      <div className="container-x flex min-h-20 items-center justify-between gap-2 py-3 sm:gap-4">
         <Logo light />
 
         <nav className="hidden items-center gap-5 lg:flex">
@@ -108,7 +98,7 @@ export function SiteHeader({
             <SiteLink
               key={t(link.label)}
               to={link.to}
-              className="text-sm font-medium text-ink-foreground/80 transition-colors hover:text-ink-foreground"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-foreground hover:underline underline-offset-4"
             >
               {t(link.label)}
             </SiteLink>
@@ -122,21 +112,24 @@ export function SiteHeader({
               disabled={!ready}
               aria-label={t(open ? "Close menu" : "Open menu")}
               aria-expanded={open}
-              className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-card px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
+              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-full bg-card min-[420px]:px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
             >
               {open ? (
-                <X className="h-4 w-4" />
+                <X className="size-5" />
               ) : (
-                <MenuIcon className="h-4 w-4" />
+                <MenuIcon className="size-5" />
               )}
-              {t("Menu")}
+              <span className="hidden min-[420px]:inline">{t("Menu")}</span>
             </button>
           </PopoverTrigger>
 
           <PopoverContent
-            align="end"
+            align={locale === "ar" ? "start" : "end"}
+            dir={locale === "ar" ? "rtl" : "ltr"}
+            aria-label={t("Menu")}
+            collisionPadding={12}
             sideOffset={10}
-            className="w-[min(40rem,calc(100vw-2rem))] max-h-[min(75dvh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-2xl p-0"
+            className="w-[min(42rem,calc(100vw-2rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain rounded-2xl p-0"
           >
             <div
               onClick={(event) => {
@@ -146,63 +139,47 @@ export function SiteHeader({
                 )
                   setOpen(false);
               }}
-              className="grid gap-10 p-7 sm:grid-cols-2"
+              className="px-5 py-2 sm:p-6"
             >
-              {menuColumns.map((column, i) => (
-                <div key={i} className="space-y-6">
-                  {column.map((group) => (
-                    <div key={t(group.heading)}>
-                      <p className="eyebrow mb-3 text-muted-foreground">
-                        {t(group.heading)}
-                      </p>
-                      <ul className="space-y-1.5">
-                        {group.links.map((link) => (
-                          <li key={t(link.label)}>
-                            <SiteLink
-                              to={link.to}
-                              className={
-                                link.to
-                                  ? "block text-[0.95rem] font-medium text-ink transition-colors hover:text-primary"
-                                  : "block text-[0.95rem] font-medium text-muted-foreground/70"
-                              }
-                            >
-                              {t(link.label)}
-                            </SiteLink>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 border-t bg-secondary/60 px-7 py-4">
-              <SiteLink
-                to="/apply"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-accent-foreground"
-              >
-                {t(
-                  settings.demo ? "Try the application demo" : "Submit your CV",
-                )}{" "}
-                <ArrowUpRight className="h-4 w-4" />
-              </SiteLink>
-              {whatsapp ? (
+              <div className="pb-2 sm:hidden">
+                {shortcuts.map(({ to, label }) => (
+                  <SiteLink
+                    key={to}
+                    to={to}
+                    className="flex min-h-11 items-center justify-between gap-2 font-semibold text-primary"
+                  >
+                    {t(
+                      settings.demo && to === "/apply"
+                        ? "Application demo"
+                        : label,
+                    )}
+                    <ArrowUpRight className="size-4" />
+                  </SiteLink>
+                ))}
+              </div>
+              <div className="sm:grid sm:grid-cols-2 sm:gap-x-6">
+                {menuColumns.map((column) => (
+                  <div key={column[0]?.heading} className="sm:space-y-5">
+                    {column.map((group) => (
+                      <NavGroup
+                        key={group.heading}
+                        group={group}
+                        demo={settings.demo}
+                        shortcuts={shortcutPaths}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {whatsapp && (
                 <a
                   href={whatsapp}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-5 font-semibold text-primary"
                 >
-                  <MessageCircle className="h-4 w-4" /> {t("WhatsApp us")}
+                  <MessageCircle className="size-4" /> {t("WhatsApp us")}
                 </a>
-              ) : (
-                <SiteLink
-                  to="/contact"
-                  className="inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold text-ink"
-                >
-                  <MessageCircle className="h-4 w-4" /> {t("Call the office")}
-                </SiteLink>
               )}
             </div>
           </PopoverContent>

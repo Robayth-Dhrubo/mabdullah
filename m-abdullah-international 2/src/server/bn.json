@@ -803,5 +803,12 @@
   "Open menu": "মেনু খুলুন",
   "Close menu": "মেনু বন্ধ করুন",
   "BAIRA member": "বায়রার সদস্য",
-  "View sample jobs": "নমুনা চাকরির বিজ্ঞপ্তি দেখুন"
+  "View sample jobs": "নমুনা চাকরির বিজ্ঞপ্তি দেখুন",
+  "Find jobs": "চাকরি খুঁজুন",
+  "Hire workers": "কর্মী নিন",
+  "Company profile": "প্রতিষ্ঠানের বিস্তারিত",
+  "Sample jobs": "নমুনা চাকরি",
+  "Sample CV": "নমুনা সিভি",
+  "These jobs are examples only. Applications are closed.": "এগুলো শুধু নমুনা বিজ্ঞপ্তি। এখানে আবেদন নেওয়া হচ্ছে না।",
+  "This is an example. No applications are being accepted for this job.": "এটি একটি নমুনা বিজ্ঞপ্তি। এই পদের জন্য আবেদন নেওয়া হচ্ছে না।"
 }

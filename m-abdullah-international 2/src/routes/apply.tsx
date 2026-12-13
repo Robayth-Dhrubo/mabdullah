@@ -62,13 +62,7 @@ export function ApplyPage() {
 
   return (
     <PageShell
-      breadcrumb={demo ? "Home / Application demo" : "Home / Submit your CV"}
-      eyebrow={demo ? "For candidates" : "Submit your CV"}
-      title={
-        demo
-          ? "Application demo"
-          : "Register once. We match you as circulars open."
-      }
+      title={demo ? "Application demo" : "Submit your CV"}
       intro={
         demo
           ? "Use the sample profile below to get a reference number. No personal documents are needed."
@@ -76,8 +70,8 @@ export function ApplyPage() {
       }
     >
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <div className="rounded-2xl border bg-card p-8 md:p-10">
+        <div className="grid items-start gap-7 lg:gap-12 lg:grid-cols-[1.4fr_1fr]">
+          <div className="min-w-0 rounded-2xl border bg-card p-5 sm:p-8 lg:p-10">
             {reference ? (
               <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">

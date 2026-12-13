@@ -18,7 +18,7 @@ export function DemoForm({
           ["Full name", "Demo Candidate"],
           ["Trade", "Construction"],
           ["Work experience", "Two years"],
-          ["Upload your CV", "demo.pdf"],
+          ["Sample CV", "demo.pdf"],
         ]
       : kind === "candidate"
         ? [
@@ -31,26 +31,21 @@ export function DemoForm({
             ["Headcount", "5"],
           ];
   return (
-    <div className="space-y-5 pt-3">
-      <p className="eyebrow text-primary">{t("Interactive demo")}</p>
-      <h2 className="font-display text-2xl font-semibold">
-        {t(
-          kind === "application"
-            ? "Try a sample application"
-            : kind === "candidate"
-              ? "Try a sample enquiry"
-              : "Try a sample request",
-        )}
-      </h2>
-      <p className="text-sm leading-relaxed text-muted-foreground">
+    <div className="space-y-4">
+      {kind === "candidate" && (
+        <h2 className="font-display text-2xl font-semibold">
+          {t("Try a sample enquiry")}
+        </h2>
+      )}
+      <p className="text-[0.95rem] leading-relaxed text-muted-foreground">
         {t(
           "Only fictional details are used. This test saves an example for staff review. No real application or message will be sent.",
         )}
       </p>
-      <dl className="divide-y rounded-xl bg-secondary px-5">
+      <dl className="divide-y rounded-xl bg-secondary px-4">
         {fields.map(([key, val]) => (
           <div
-            className="flex flex-wrap justify-between gap-2 py-4 text-sm"
+            className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3 text-sm sm:text-base"
             key={key}
           >
             <dt className="text-muted-foreground">{t(key!)}</dt>
@@ -80,7 +75,7 @@ export function DemoForm({
           <button
             type="button"
             disabled={!ready || busy}
-            className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
+            className="w-full rounded-full bg-primary px-6 py-3 hover:bg-primary/90 sm:w-auto font-semibold text-primary-foreground disabled:opacity-60"
             onClick={async () => {
               setBusy(true);
               try {

@@ -82,7 +82,7 @@ export function Section({
         ? "bg-secondary/50"
         : "bg-background";
   return (
-    <section id={id} className={`py-20 md:py-24 ${background}`}>
+    <section id={id} className={`py-8 sm:py-12 lg:py-16 ${background}`}>
       <div className="container-x">{children}</div>
     </section>
   );

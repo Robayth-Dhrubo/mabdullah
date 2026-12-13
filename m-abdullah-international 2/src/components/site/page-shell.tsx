@@ -19,7 +19,7 @@ export function PageShell({
   breadcrumb,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   intro?: string;
   breadcrumb?: string;
@@ -29,22 +29,24 @@ export function PageShell({
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
-      <section className="bg-ink pb-16 pt-12">
-        <div className="container-x">
-          {breadcrumb ? (
-            <p className="mb-5 text-xs text-ink-foreground/60">
-              {breadcrumb ? t(breadcrumb) : breadcrumb}
-            </p>
-          ) : null}
-          {eyebrow && <p className="eyebrow text-brand">{t(eyebrow)}</p>}
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight text-ink-foreground sm:text-5xl">
-            {title ? t(title) : title}
+      <section className="bg-ink pb-7 pt-4 sm:pb-10 sm:pt-7 lg:pb-12">
+        <div className="container-x space-y-3">
+          {breadcrumb &&
+            breadcrumb.split(" / ").at(-1)?.toLowerCase() !==
+              eyebrow?.toLowerCase() && (
+              <p className="hidden text-sm text-ink-foreground/85 sm:block">
+                {t(breadcrumb)}
+              </p>
+            )}
+          {eyebrow && <p className="eyebrow text-cyan">{t(eyebrow)}</p>}
+          <h1 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ink-foreground sm:text-4xl lg:text-5xl">
+            {t(title)}
           </h1>
-          {intro ? (
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-foreground/75">
-              {intro ? t(intro) : intro}
+          {intro && (
+            <p className="max-w-2xl text-base leading-relaxed text-ink-foreground/90">
+              {t(intro)}
             </p>
-          ) : null}
+          )}
         </div>
       </section>
       <main className="flex-1">{children}</main>

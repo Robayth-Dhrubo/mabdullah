@@ -53,6 +53,14 @@ export const menuColumns: MenuGroup[][] = [
   ],
   [
     {
+      heading: "For employers",
+      links: [
+        { label: "Why work with us", to: "/for-employers" },
+        { label: "Request Manpower", to: "/request-manpower" },
+        { label: "Ethical Recruitment", to: "/ethical-recruitment" },
+      ],
+    },
+    {
       heading: "The company",
       links: [
         { label: "About Us", to: "/about" },
@@ -61,14 +69,6 @@ export const menuColumns: MenuGroup[][] = [
         { label: "Photo & Video Gallery", to: "/gallery" },
         { label: "Related Businesses", to: "/related-businesses" },
         { label: "Contact Us", to: "/contact" },
-      ],
-    },
-    {
-      heading: "For employers",
-      links: [
-        { label: "Why work with us", to: "/for-employers" },
-        { label: "Request Manpower", to: "/request-manpower" },
-        { label: "Ethical Recruitment", to: "/ethical-recruitment" },
       ],
     },
   ],

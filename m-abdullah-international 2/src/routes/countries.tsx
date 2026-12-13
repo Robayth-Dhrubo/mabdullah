@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { NoteBand, Section } from "@/components/site/section";
 export const Route = createFileRoute("/countries")({
   head: () => ({
     meta: [
@@ -48,15 +48,17 @@ export function CountriesPage() {
 
         return (
           <Section key={region} tone={index % 2 === 1 ? "surface" : "default"}>
-            <SectionHead
-              eyebrow={region}
-              title={region + " · " + list.length}
-            />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="text-3xl font-semibold">
+              {region}{" "}
+              <span className="text-xl text-muted-foreground">
+                ({list.length})
+              </span>
+            </h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((country) => (
                 <article
                   key={country.name}
-                  className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl"
+                  className="group relative isolate min-h-52 overflow-hidden rounded-2xl sm:min-h-64"
                 >
                   <img
                     src={country.img}
@@ -67,17 +69,14 @@ export function CountriesPage() {
                     className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 -z-10 bg-card-overlay" />
-                  <div className="flex h-full flex-col justify-between p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="rounded-full bg-ink-foreground/15 px-3 py-1 text-[0.68rem] font-semibold text-ink-foreground backdrop-blur-md">
-                        {country.region}
-                      </span>
+                  <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-ink/75 to-transparent p-5">
+                    <div className="flex justify-end">
                       <Flag country={country.name} size={40} />
                     </div>
                     <div>
                       <h3 className="font-display text-2xl font-semibold !text-ink-foreground">
                         <a
-                          className="hover:underline"
+                          className="after:absolute after:inset-0 hover:underline focus-visible:underline"
                           href={localePath(
                             "/countries/" + encodeURIComponent(country.slug),
                             locale,
@@ -87,7 +86,7 @@ export function CountriesPage() {
                         </a>
                       </h3>
                       {country.trades.length ? (
-                        <p className="mt-2 text-sm text-ink-foreground/75">
+                        <p className="mt-2 text-sm text-ink-foreground">
                           {country.trades.join(" · ")}
                         </p>
                       ) : null}

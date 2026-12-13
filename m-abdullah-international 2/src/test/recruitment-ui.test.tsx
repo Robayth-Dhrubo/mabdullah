@@ -1,0 +1,130 @@
+import type { ReactNode } from "react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { LocaleProvider, locales, localePath } from "@/lib/i18n";
+import { jobs } from "@/lib/jobs";
+import { usePageData } from "@/lib/page-data";
+import { MemoryRepository } from "@/server/repository-memory";
+import { baseCopy } from "@/server/translate";
+import { Index } from "@/routes/index";
+import { JobsPage } from "@/routes/jobs.index";
+import { JobDetailPage } from "@/routes/jobs.$slug";
+
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  useRouterState: () => "/",
+  Link: ({
+    to,
+    params,
+    children,
+  }: {
+    to: string;
+    params?: { slug: string };
+    children: ReactNode;
+  }) => <a href={params ? to.replace("$slug", params.slug) : to}>{children}</a>,
+}));
+vi.mock("@/lib/page-data", () => ({ usePageData: vi.fn() }));
+const settings = vi.hoisted(() => ({
+  demo: true,
+  destinations: [] as unknown[],
+}));
+vi.mock("@/lib/use-settings", () => ({
+  useSiteSettings: () => settings,
+  whatsappLink: () => null,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+it.each(locales)(
+  "keeps the %s homepage short with localized routes for both audiences",
+  async (locale) => {
+    settings.destinations =
+      await new MemoryRepository().adminListDestinations();
+    vi.mocked(usePageData).mockReturnValue({
+      jobs: jobs.slice(0, 2),
+      sample: true,
+      notices: [],
+    });
+    const dictionary = baseCopy(locale);
+    render(
+      <LocaleProvider locale={locale} dictionary={dictionary}>
+        <Index />
+      </LocaleProvider>,
+    );
+    const main = screen.getByRole("main");
+    expect(main.children[1]?.id).toBe("job-circulars");
+    expect(main.querySelectorAll("#countries a")).toHaveLength(7);
+    expect(main.querySelectorAll("#countries h3")).toHaveLength(6);
+    expect(main.querySelector('a[href*="related-businesses"]')).toBeNull();
+    expect(
+      within(main).getByRole("link", {
+        name: dictionary["Hire workers"] || "Hire workers",
+      }),
+    ).toHaveAttribute("href", localePath("/request-manpower", locale));
+    expect(main.querySelector('a[href="#job-circulars"]')).toHaveTextContent(
+      dictionary["Find jobs"] || "Find jobs",
+    );
+    expect(screen.getAllByText(/RL No-2205/)).toHaveLength(1);
+    const toggle = screen.getByRole("button", {
+      name: dictionary["Company"] || "Company",
+    });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const group = document.getElementById(
+      toggle.getAttribute("aria-controls")!,
+    )!;
+    expect(
+      group.querySelector('a[href$="related-businesses"]'),
+    ).toHaveAttribute("href", localePath("/related-businesses", locale));
+  },
+);
+
+it("keeps closed jobs in the archive and clears combined search filters", () => {
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  render(<JobsPage />);
+  expect(screen.queryByRole("option", { name: "Qatar" })).toBeNull();
+  expect(screen.queryByRole("option", { name: "Hospitality" })).toBeNull();
+  expect(screen.getByText(jobs[2]!.title)).toBeInTheDocument();
+  const country = screen.getByRole("combobox", { name: "Destination" });
+  const trade = screen.getByRole("combobox", { name: "Trade" });
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(country, { target: { value: "Saudi Arabia" } });
+  fireEvent.change(trade, { target: { value: "Construction" } });
+  expect(screen.getByRole("status")).toHaveTextContent("1 of 2");
+  fireEvent.change(search, { target: { value: "drivers" } });
+  expect(screen.getByRole("status")).toHaveTextContent("0 of 2");
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByRole("status")).toHaveTextContent("2 of 2");
+  expect(search).toHaveValue("");
+  expect(country).toHaveValue("All");
+  expect(trade).toHaveValue("All");
+});
+
+it.each([
+  [true, "open", "/apply"],
+  [false, "closed", "/apply"],
+  [false, "open", "/apply?job=" + jobs[0]!.slug],
+  [false, "closing-soon", "/apply?job=" + jobs[0]!.slug],
+] as const)(
+  "shows one job summary and respects eligibility (sample %s, %s)",
+  (sample, status, path) => {
+    const job = { ...jobs[0]!, status };
+    vi.mocked(usePageData).mockReturnValue({ job, sample, others: [] });
+    render(<JobDetailPage />);
+    expect(screen.getAllByText(job.summary)).toHaveLength(1);
+    const main = screen.getByRole("main");
+    expect(main.querySelector('a[href^="/apply"]')).toHaveAttribute(
+      "href",
+      path,
+    );
+  },
+);

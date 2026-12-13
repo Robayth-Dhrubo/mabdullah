@@ -55,13 +55,7 @@ export function RequestManpowerPage() {
 
   return (
     <PageShell
-      breadcrumb="Home / For employers / Request manpower"
-      eyebrow="Request manpower"
-      title={
-        demo
-          ? "Employer request demo"
-          : "Send the requirement. We'll tell you what's realistic."
-      }
+      title={demo ? "Employer request demo" : "Request manpower"}
       intro={
         demo
           ? "Preview a fictional request for five workers. No employer will be contacted."
@@ -69,8 +63,8 @@ export function RequestManpowerPage() {
       }
     >
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-2xl border bg-card p-8 md:p-10">
+        <div className="grid items-start gap-7 lg:gap-12 lg:grid-cols-[1.3fr_1fr]">
+          <div className="min-w-0 rounded-2xl border bg-card p-5 sm:p-8 lg:p-10">
             {sent ? (
               <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">

@@ -3,14 +3,13 @@ import { EmptySection } from "@/components/site/empty-section";
 import { jobs_indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { getJobs } from "@/api/public";
+import { Section, SectionHead } from "@/components/site/section";
 import type { Job } from "@/lib/domain";
 
 export const Route = createFileRoute("/jobs/")({
@@ -47,12 +46,12 @@ export function JobsPage() {
     [jobs],
   );
   const jobCountries = useMemo(
-    () => [...new Set(jobs.map((job) => job.country))].sort(),
-    [jobs],
+    () => [...new Set(activeJobs.map((job) => job.country))].sort(),
+    [activeJobs],
   );
   const jobCategoriesInUse = useMemo(
-    () => [...new Set(jobs.map((job) => job.category))].sort(),
-    [jobs],
+    () => [...new Set(activeJobs.map((job) => job.category))].sort(),
+    [activeJobs],
   );
 
   const filtered = useMemo(
@@ -67,6 +66,7 @@ export function JobsPage() {
             tr(job.title),
             tr(job.category),
             tr(job.country),
+            tr(job.summary),
           ]
             .join(" ")
             .toLowerCase()
@@ -79,25 +79,14 @@ export function JobsPage() {
 
   return (
     <PageShell
-      breadcrumb="Home / Job circulars"
-      eyebrow="Job circulars"
       title={jobsAreSample ? "Sample job circulars" : "Current job circulars"}
       intro={
         jobsAreSample
-          ? "Explore the information included in a job circular."
+          ? "These jobs are examples only. Applications are closed."
           : "Review the requirements and closing date before applying."
       }
     >
       <Section>
-        {jobsAreSample ? (
-          <div className="mb-10">
-            <NoteBand tone="sample">
-              {tr(
-                "The circulars below are sample entries that show how a live vacancy is published. Real circulars replace them once the company supplies them — nothing here is open for application.",
-              )}
-            </NoteBand>
-          </div>
-        ) : null}
         {!activeJobs.length ? (
           <EmptySection
             title="No open vacancies"
@@ -105,53 +94,46 @@ export function JobsPage() {
           />
         ) : (
           <>
-            <label className="mb-6 block max-w-xl font-semibold">
-              {tr("Search jobs")}
-              <input
-                className="mt-2 w-full rounded-xl border px-4 py-3 font-normal"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={tr("Job title, trade or country")}
+            <div
+              role="search"
+              aria-label={tr("Search jobs")}
+              className="grid grid-cols-2 items-end gap-3 md:grid-cols-[2fr_1fr_1fr] md:gap-5"
+            >
+              <label className="col-span-2 text-sm font-semibold md:col-span-1">
+                {tr("Search jobs")}
+                <span className="relative mt-1.5 block">
+                  <Search
+                    aria-hidden="true"
+                    className="absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <input
+                    className="h-12 w-full rounded-xl border border-ink/25 bg-card ps-11 pe-3 text-base font-normal placeholder:text-muted-foreground"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={tr("Job title, trade or country")}
+                  />
+                </span>
+              </label>
+              <JobFilter
+                label="Destination"
+                options={jobCountries}
+                value={country}
+                onChange={setCountry}
               />
-            </label>
-            <div className="flex flex-col gap-6 border-b pb-8 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-wrap gap-8">
-                <FilterRow
-                  label="Destination"
-                  options={jobCountries}
-                  value={country}
-                  onChange={setCountry}
-                />
-                <FilterRow
-                  label="Trade"
-                  options={jobCategoriesInUse}
-                  value={category}
-                  onChange={setCategory}
-                />
-              </div>
-              <p className="shrink-0 text-sm text-muted-foreground">
+              <JobFilter
+                label="Trade"
+                options={jobCategoriesInUse}
+                value={category}
+                onChange={setCategory}
+              />
+            </div>
+            <div className="mt-3 flex min-h-11 items-center justify-between gap-2 text-sm">
+              <p role="status" className="text-muted-foreground">
                 {filtered.length} {tr("of")} {activeJobs.length}{" "}
                 {tr(jobsAreSample ? "examples" : "active")}
               </p>
-            </div>
-
-            {filtered.length ? (
-              <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((job) => (
-                  <JobCard key={job.slug} job={job} sample={jobsAreSample} />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-10 rounded-2xl border bg-card p-10 text-center">
-                <p className="font-display text-xl font-semibold text-ink">
-                  {tr("No circular matches that combination.")}
-                </p>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {tr(
-                    "Clear the filters, or submit your CV and we will contact you when something in your trade opens.",
-                  )}
-                </p>
+              {(search || country !== ALL || category !== ALL) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -159,14 +141,27 @@ export function JobsPage() {
                     setCountry(ALL);
                     setCategory(ALL);
                   }}
-                  className="mt-6 font-semibold text-primary hover:underline"
+                  className="min-h-11 font-semibold text-primary hover:underline"
                 >
                   {tr("Clear filters")}
                 </button>
+              )}
+            </div>
+            {filtered.length ? (
+              <div className="mt-2 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((job) => (
+                  <JobCard key={job.slug} job={job} sample={jobsAreSample} />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-2 rounded-2xl border bg-card p-8 text-center">
+                <p className="font-display text-xl font-semibold text-ink">
+                  {tr("No circular matches that combination.")}
+                </p>
               </div>
             )}
           </>
-        )}{" "}
+        )}
       </Section>
 
       {archivedJobs.length ? (
@@ -212,7 +207,8 @@ export function JobsPage() {
             href={localPath("/apply")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            {tr("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
+            {tr(jobsAreSample ? "Try the application demo" : "Submit your CV")}{" "}
+            <ArrowUpRight className="h-4 w-4" />
           </a>
           <a
             href={localPath("/notices")}
@@ -226,7 +222,7 @@ export function JobsPage() {
   );
 }
 
-function FilterRow({
+function JobFilter({
   label,
   options,
   value,
@@ -239,26 +235,20 @@ function FilterRow({
 }) {
   const tr = useTranslate();
   return (
-    <div>
-      <p className="eyebrow mb-3 text-muted-foreground">{tr(label)}</p>
-      <div className="flex flex-wrap gap-2">
+    <label className="min-w-0 text-sm font-semibold">
+      {tr(label)}
+      <select
+        className="mt-1.5 block h-12 w-full truncate rounded-xl border border-ink/25 bg-card px-3 text-base font-normal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
         {[ALL, ...options].map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => onChange(option)}
-            aria-pressed={value === option}
-            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-              value === option
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-ink hover:border-primary/40"
-            }`}
-          >
+          <option key={option} value={option}>
             {tr(option)}
-          </button>
+          </option>
         ))}
-      </div>
-    </div>
+      </select>
+    </label>
   );
 }
 
@@ -271,34 +261,34 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
       params={{ slug: job.slug }}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/30"
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className="relative aspect-[5/2] sm:aspect-[2/1] overflow-hidden">
         <img
           src={job.img}
-          alt={job.country}
+          alt=""
           loading="lazy"
           width={800}
           height={500}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-card-overlay" />
-        <p className="absolute bottom-4 left-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
+        <p className="absolute bottom-4 start-5 flex items-center gap-2 text-sm font-semibold text-ink-foreground">
           <Flag country={job.country} size={20} /> {tr(job.country)}
         </p>
       </div>
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
             {tr(job.category)}
           </span>
           <JobStatusBadge status={job.status} sample={sample} />
         </div>
-        <h3 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
+        <h2 className="mt-3 font-display text-xl font-semibold leading-snug text-ink group-hover:text-primary">
           {tr(job.title)}
-        </h3>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        </h2>
+        <p className="mt-2 mb-4 text-[0.95rem] leading-relaxed text-muted-foreground">
           {tr(job.summary)}
         </p>
-        <div className="mt-auto flex items-center justify-between border-t pt-5 text-sm">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
           <span className="text-muted-foreground">
             {job.vacancies} {tr("vacancies")}
           </span>
