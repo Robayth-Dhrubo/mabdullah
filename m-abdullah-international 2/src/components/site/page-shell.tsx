@@ -36,7 +36,7 @@ export function PageShell({
               {breadcrumb ? t(breadcrumb) : breadcrumb}
             </p>
           ) : null}
-          <p className="eyebrow text-brand">{eyebrow ? t(eyebrow) : eyebrow}</p>
+          {eyebrow && <p className="eyebrow text-brand">{t(eyebrow)}</p>}
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight text-ink-foreground sm:text-5xl">
             {title ? t(title) : title}
           </h1>

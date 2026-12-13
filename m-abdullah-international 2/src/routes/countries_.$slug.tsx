@@ -42,12 +42,10 @@ export function CountryDetail() {
           src={country.img}
           alt={country.name}
         />
-        {country.isTarget ? (
-          <p>{t("Target market")}</p>
-        ) : (
-          <h2>{t("Trades")}</h2>
+        {!country.isTarget && <h2>{t("Trades")}</h2>}
+        {country.trades.length > 0 && (
+          <p>{country.trades.map(t).join(" · ")}</p>
         )}
-        <p>{country.trades.map(t).join(" · ")}</p>
         <h2>{t("Open job circulars")}</h2>
         {jobs.length ? (
           <ul>

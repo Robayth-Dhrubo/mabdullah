@@ -102,12 +102,7 @@ export function CountriesPage() {
 
       {targetMarkets.length ? (
         <Section tone="surface">
-          <SectionHead
-            eyebrow="Target markets"
-            title="Markets we are working towards."
-            intro="These are not active destinations. We list them openly so nobody mistakes an ambition for an opportunity."
-          />
-          <div className="mt-8 space-y-5">
+          <div className="space-y-5">
             {targetMarkets.map((market) => (
               <article
                 key={market.name}
@@ -122,25 +117,14 @@ export function CountriesPage() {
                   className="h-48 w-full object-cover sm:h-auto sm:w-64"
                 />
                 <div className="flex flex-1 flex-col justify-center gap-3 p-7">
-                  <div className="flex items-center gap-3">
-                    <Flag
-                      country={market.name}
-                      size={36}
-                      className="!ring-border"
-                    />
-                    <span className="rounded-full bg-gold/15 px-3 py-1 text-[0.68rem] font-semibold text-ink">
-                      {tr("Additional target market")}
-                    </span>
-                  </div>
+                  <Flag
+                    country={market.name}
+                    size={36}
+                    className="!ring-border"
+                  />
                   <h3 className="font-display text-2xl font-semibold text-ink">
                     {tr(market.name)}
                   </h3>
-                  <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    {tr(market.name)}{" "}
-                    {tr(
-                      "is a target market, not an active destination. Opportunities will be listed here once operations and vacancies are verified.",
-                    )}
-                  </p>
                 </div>
               </article>
             ))}

@@ -161,7 +161,12 @@ async function publicDestinations() {
   const rows = await repository().adminListDestinations();
   return rows
     .filter((c) => c.active || c.isTarget)
-    .map((c) => ({ ...c, img: countryImage(c.slug) }));
+    .map((c) => ({
+      ...c,
+      // Older destination records stored a status label in the region field.
+      region: c.region === "Target market" ? "" : c.region,
+      img: countryImage(c.slug),
+    }));
 }
 export const getDestinations = createServerFn({ method: "GET" }).handler(() =>
   publicDestinations(),

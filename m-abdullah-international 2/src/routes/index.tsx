@@ -594,12 +594,12 @@ function Countries() {
               />
               <div className="absolute inset-0 -z-10 bg-card-overlay" />
               <div className="flex h-full flex-col justify-between p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <span
-                    className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold backdrop-blur-md ${c.isTarget ? "bg-gold/90 text-ink" : "bg-ink-foreground/15 text-ink-foreground"}`}
-                  >
-                    {tr(c.isTarget ? "Target market" : c.region)}
-                  </span>
+                <div className="flex items-start justify-end gap-2">
+                  {c.region && (
+                    <span className="me-auto rounded-full bg-ink-foreground/15 px-3 py-1 text-[0.68rem] font-semibold text-ink-foreground backdrop-blur-md">
+                      {tr(c.region)}
+                    </span>
+                  )}
                   <Flag country={c.name} size={i < 2 ? 44 : 36} />
                 </div>
                 <div className="flex items-end justify-between gap-2">
