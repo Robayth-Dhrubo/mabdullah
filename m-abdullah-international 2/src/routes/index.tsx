@@ -23,11 +23,13 @@ import {
 } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
-import { countries } from "@/lib/countries";
+import { countries, countrySlug } from "@/lib/countries";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
-import logo from "@/assets/mabdullah-logo.png.asset.json";
+import logo from "@/assets/mabdullah-logo.png";
+import { JobStatusBadge } from "@/components/site/job-status";
+import { useLocale, localePath } from "@/lib/i18n";
 import hero from "@/assets/hero-workforce-v2.jpg";
 import training from "@/assets/training-workshop.jpg";
 import fastfly from "@/assets/business-fastfly.jpg";
@@ -157,6 +159,7 @@ export function Index() {
 }
 
 function Hero() {
+  const locale = useLocale();
   return (
     <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-ink pb-20 pt-40">
       <img
@@ -185,13 +188,13 @@ function Hero() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
-              href="/jobs"
+              href={localePath("/jobs", locale)}
               className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5"
             >
               View latest jobs <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="/apply"
+              href={localePath("/apply", locale)}
               className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground backdrop-blur-sm transition-colors hover:bg-ink-foreground/10"
             >
               Submit your CV
@@ -199,9 +202,9 @@ function Hero() {
           </div>
         </div>
       </div>
-      <div className="absolute bottom-20 right-0 hidden w-[400px] lg:block">
+      <div className="absolute bottom-20 right-0 hidden w-[400px] xl:block">
         <div className="mr-8 rounded-2xl bg-card/95 p-6 shadow-lift backdrop-blur">
-          <p className="eyebrow text-primary">Now recruiting for</p>
+          <p className="eyebrow text-primary">Recruitment destinations</p>
           <p className="mt-2 font-display text-2xl text-ink">
             Saudi Arabia · UAE · Qatar · Europe
           </p>
@@ -243,6 +246,7 @@ function SectionHead({
   body?: string;
   action?: { label: string; href: string };
 }) {
+  const locale = useLocale();
   return (
     <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
       <div className="max-w-2xl">
@@ -258,7 +262,7 @@ function SectionHead({
       </div>
       {action && (
         <a
-          href={action.href}
+          href={localePath(action.href, locale)}
           className="group inline-flex shrink-0 items-center gap-2 font-semibold text-primary"
         >
           {action.label}
@@ -370,9 +374,10 @@ function About() {
 }
 
 function Jobs() {
-  const { jobs: live } = usePageData<LoaderData>();
+  const { jobs: live, sample } = usePageData<LoaderData>();
   const jobs = live.slice(0, 3);
 
+  const locale = useLocale();
   return (
     <section
       id="job-circulars"
@@ -390,14 +395,20 @@ function Jobs() {
       <div className="container-x">
         <SectionHead
           eyebrow="Latest job circulars"
-          title="Verified opportunities, published openly."
+          title={
+            sample
+              ? "Sample job circulars"
+              : jobs.length
+                ? "Current vacancies"
+                : "No vacancies at present"
+          }
           action={{ label: "View all jobs", href: "/jobs" }}
         />
         <div className="grid gap-6 md:grid-cols-3">
           {jobs.map((j) => (
             <Link
               key={j.slug}
-              to="/jobs/$slug"
+              to={locale === "bn" ? "/bn/jobs/$slug" : "/jobs/$slug"}
               params={{ slug: j.slug }}
               className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-glow"
             >
@@ -418,13 +429,7 @@ function Jobs() {
                   <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
                     {j.category}
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-accent">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                    </span>
-                    Open
-                  </span>
+                  <JobStatusBadge status={j.status} sample={sample} />
                 </div>
                 <h3 className="mb-8 mt-5 text-2xl font-medium leading-snug">
                   {j.title}
@@ -504,6 +509,7 @@ function Services() {
 }
 
 function Countries() {
+  const locale = useLocale();
   return (
     <section id="countries" className="bg-ink py-24 md:py-32">
       <div className="container-x">
@@ -519,7 +525,7 @@ function Countries() {
             </p>
           </div>
           <a
-            href="/countries"
+            href={localePath("/countries", locale)}
             className="group inline-flex shrink-0 items-center gap-2 font-semibold text-cyan"
           >
             All destinations{" "}
@@ -530,7 +536,7 @@ function Countries() {
           {countries.map((c, i) => (
             <a
               key={c.name}
-              href="/countries"
+              href={localePath("/countries/" + countrySlug(c.name), locale)}
               className={`group relative isolate overflow-hidden rounded-2xl ${i === 0 || i === 1 ? "lg:row-span-2 aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"}`}
             >
               <img
@@ -582,6 +588,7 @@ function Training() {
     "Scaffolding",
     "Painting",
   ];
+  const locale = useLocale();
   return (
     <section id="training" className="py-24 md:py-32">
       <div className="container-x grid items-center gap-14 lg:grid-cols-2">
@@ -624,13 +631,13 @@ function Training() {
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
-              href="/training"
+              href={localePath("/training", locale)}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
             >
               Training opportunities <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="/notices"
+              href={localePath("/notices", locale)}
               className="inline-flex h-12 items-center gap-2 rounded-full border px-6 font-semibold text-ink"
             >
               View notices
@@ -643,6 +650,7 @@ function Training() {
 }
 
 function Process() {
+  const locale = useLocale();
   return (
     <section className="relative isolate overflow-hidden bg-ink py-24 md:py-32">
       <img
@@ -690,7 +698,7 @@ function Process() {
           ))}
         </ol>
         <a
-          href="/process"
+          href={localePath("/process", locale)}
           className="group mt-12 inline-flex items-center gap-2 font-semibold text-cyan"
         >
           Recruitment process & FAQs{" "}
@@ -769,6 +777,7 @@ function Businesses() {
 }
 
 function ContactCta() {
+  const locale = useLocale();
   return (
     <section id="contact" className="pb-24 md:pb-32">
       <div className="container-x">
@@ -778,7 +787,7 @@ function ContactCta() {
         >
           <div className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-gradient opacity-30 blur-3xl" />
           <img
-            src={logo.url}
+            src={logo}
             alt=""
             aria-hidden
             className="absolute -bottom-10 right-10 -z-10 hidden h-64 w-64 rounded-3xl opacity-10 md:block"
@@ -795,13 +804,13 @@ function ContactCta() {
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <a
-                href="/contact"
+                href={localePath("/contact", locale)}
                 className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-accent-foreground"
               >
                 <Phone className="h-4 w-4" /> Contact us
               </a>
               <a
-                href="/for-employers"
+                href={localePath("/for-employers", locale)}
                 className="inline-flex h-14 items-center gap-2 rounded-full border border-ink-foreground/30 px-7 font-semibold text-ink-foreground"
               >
                 <MessageCircle className="h-4 w-4" /> Hiring from Bangladesh?

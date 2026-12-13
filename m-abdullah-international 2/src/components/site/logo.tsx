@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 
 import logoUrl from "@/assets/mabdullah-logo.png";
@@ -13,7 +14,10 @@ import logoUrl from "@/assets/mabdullah-logo.png";
  */
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-3">
+    <Link
+      to={useLocale() === "bn" ? "/bn" : "/"}
+      className="flex min-w-0 items-center gap-3"
+    >
       <img
         src={logoUrl}
         alt="M Abdullah International logo"

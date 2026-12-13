@@ -32,7 +32,8 @@ export const Route = createFileRoute("/jobs/$slug")({
 export function JobDetailPage() {
   const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
   const applyPath = localePath("/apply", useLocale());
-  const canApply = !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
+  const canApply =
+    !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
   const related = others.filter((other) => other.slug !== job.slug);
 
   return (
@@ -141,7 +142,7 @@ export function JobDetailPage() {
                   size={36}
                   className="!ring-border"
                 />
-                <JobStatusBadge status={job.status} />
+                <JobStatusBadge sample={jobsAreSample} status={job.status} />
               </div>
               <dl className="mt-6 space-y-4 text-sm">
                 <Stat label="Destination" value={job.country} />
@@ -160,7 +161,11 @@ export function JobDetailPage() {
                 </p>
               ) : null}
               <a
-                href={canApply ? `${applyPath}?job=${encodeURIComponent(job.slug)}` : applyPath}
+                href={
+                  canApply
+                    ? `${applyPath}?job=${encodeURIComponent(job.slug)}`
+                    : applyPath
+                }
                 className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
               >
                 {canApply ? "Apply with your CV" : "Register your CV"}
@@ -190,7 +195,7 @@ export function JobDetailPage() {
       {related.length ? (
         <Section tone="surface">
           <h2 className="font-display text-2xl font-semibold text-ink">
-            Other open circulars
+            {jobsAreSample ? "Other examples" : "Other open circulars"}
           </h2>
           <div className="mt-8 space-y-4">
             {related.map((other) => (
@@ -215,7 +220,7 @@ export function JobDetailPage() {
                     </p>
                   </div>
                 </div>
-                <JobStatusBadge status={other.status} />
+                <JobStatusBadge sample={jobsAreSample} status={other.status} />
               </Link>
             ))}
           </div>

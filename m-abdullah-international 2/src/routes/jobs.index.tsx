@@ -64,8 +64,12 @@ export function JobsPage() {
     <PageShell
       breadcrumb="Home / Job circulars"
       eyebrow="Job circulars"
-      title="Every vacancy we are recruiting for."
-      intro="If a job is not on this page, we are not recruiting for it. Check any circular shown to you elsewhere against this list before you pay anyone."
+      title={jobsAreSample ? "Sample job circulars" : "Current job circulars"}
+      intro={
+        jobsAreSample
+          ? "Explore the information included in a job circular."
+          : "Review the requirements and closing date before applying."
+      }
     >
       <Section>
         {jobsAreSample ? (
@@ -94,14 +98,15 @@ export function JobsPage() {
             />
           </div>
           <p className="shrink-0 text-sm text-muted-foreground">
-            {filtered.length} of {activeJobs.length} active
+            {filtered.length} of {activeJobs.length}{" "}
+            {jobsAreSample ? "examples" : "active"}
           </p>
         </div>
 
         {filtered.length ? (
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((job) => (
-              <JobCard key={job.slug} job={job} />
+              <JobCard key={job.slug} job={job} sample={jobsAreSample} />
             ))}
           </div>
         ) : (
@@ -157,7 +162,7 @@ export function JobsPage() {
                     </p>
                   </div>
                 </div>
-                <JobStatusBadge status={job.status} />
+                <JobStatusBadge status={job.status} sample={jobsAreSample} />
               </Link>
             ))}
           </div>
@@ -219,7 +224,7 @@ function FilterRow({
   );
 }
 
-function JobCard({ job }: { job: Job }) {
+function JobCard({ job, sample }: { job: Job; sample: boolean }) {
   return (
     <Link
       to="/jobs/$slug"
@@ -245,7 +250,7 @@ function JobCard({ job }: { job: Job }) {
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
             {job.category}
           </span>
-          <JobStatusBadge status={job.status} />
+          <JobStatusBadge status={job.status} sample={sample} />
         </div>
         <h3 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
           {job.title}

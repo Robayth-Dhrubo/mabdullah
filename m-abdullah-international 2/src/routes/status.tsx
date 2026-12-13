@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
@@ -58,6 +59,7 @@ const stages = [
 export function StatusPage() {
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
+  const { intakeEnabled } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -70,38 +72,59 @@ export function StatusPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <form
-              className="rounded-2xl border bg-card p-8"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setBusy(true);
-                void lookupStatus({ data: { reference } })
-                  .then(setAnswer)
-                  .finally(() => setBusy(false));
-              }}
-            >
-              <Label htmlFor="reference">Reference number</Label>
-              <Input
-                id="reference"
-                name="reference"
-                value={reference}
-                onChange={(event) => {
-                  setReference(event.target.value);
-                  setAnswer(null);
+            <fieldset disabled={!intakeEnabled} className="min-w-0">
+              {!intakeEnabled && (
+                <p
+                  role="status"
+                  className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
+                >
+                  Online service is currently unavailable. Please{" "}
+                  <a className="font-semibold underline" href="/contact">
+                    contact the office by phone
+                  </a>
+                  .
+                </p>
+              )}
+              <form
+                className="rounded-2xl border bg-card p-8"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setBusy(true);
+                  void lookupStatus({ data: { reference } })
+                    .then(setAnswer)
+                    .catch(() =>
+                      setAnswer({
+                        found: false,
+                        message:
+                          "Could not check the reference. Please try again.",
+                      }),
+                    )
+                    .finally(() => setBusy(false));
                 }}
-                placeholder="For example MAI-2026-00142"
-                className="mt-2"
-                autoComplete="off"
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
               >
-                <Search className="h-4 w-4" />
-                {busy ? "Checking…" : "Check status"}
-              </button>
-            </form>
+                <Label htmlFor="reference">Reference number</Label>
+                <Input
+                  id="reference"
+                  name="reference"
+                  value={reference}
+                  onChange={(event) => {
+                    setReference(event.target.value);
+                    setAnswer(null);
+                  }}
+                  placeholder="For example MAI-2026-00142"
+                  className="mt-2"
+                  autoComplete="off"
+                />
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                >
+                  <Search className="h-4 w-4" />
+                  {busy ? "Checking…" : "Check status"}
+                </button>
+              </form>
+            </fieldset>
 
             {answer?.found ? (
               <div className="mt-6 rounded-2xl border border-brand/40 bg-brand/10 p-8">
