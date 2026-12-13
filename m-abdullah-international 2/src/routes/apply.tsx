@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -50,6 +51,7 @@ export function ApplyPage() {
   const [consented, setConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { intakeEnabled } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -82,193 +84,217 @@ export function ApplyPage() {
                 </a>
               </div>
             ) : (
-              <form
-                className="space-y-8"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  form.set("consent", consented ? "true" : "false");
-                  setBusy(true);
-                  setError(null);
-                  setFieldErrors({});
-                  void submitApplication({ data: form })
-                    .then((result) => {
-                      if (result.ok) setReference(result.reference ?? null);
-                      else {
-                        setError(result.message);
-                        setFieldErrors(result.fieldErrors ?? {});
-                      }
-                    })
-                    .finally(() => setBusy(false));
-                }}
-              >
-                <fieldset className="space-y-6">
-                  <legend className="font-display text-xl font-semibold text-ink">
-                    About you
-                  </legend>
-                  <TextField
-                    id="fullName"
-                    label="Full name"
-                    hint="Exactly as it appears in your passport."
-                    required
-                    autoComplete="name"
-                  />
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <TextField
-                      id="phone"
-                      label="Phone number"
-                      type="tel"
-                      required
-                      autoComplete="tel"
-                    />
-                    <TextField
-                      id="whatsapp"
-                      label="WhatsApp number"
-                      type="tel"
-                      hint="If it is the same, repeat it."
-                    />
-                  </div>
-                  <TextField
-                    id="email"
-                    label="Email address"
-                    type="email"
-                    autoComplete="email"
-                  />
-                  <TextAreaField
-                    id="presentAddress"
-                    label="Present address"
-                    rows={3}
-                    required
-                  />
-                </fieldset>
-
-                <fieldset className="space-y-6">
-                  <legend className="font-display text-xl font-semibold text-ink">
-                    What you are applying for
-                  </legend>
-                  <SelectField
-                    id="jobSlug"
-                    label="Job circular"
-                    placeholder="General registration — no specific circular"
-                    key={selectedJob}
-                    defaultValue={selectedJob}
-                    options={jobs.map((job) => ({
-                      value: job.slug,
-                      label: `${job.title} — ${job.country}`,
-                    }))}
-                    hint="Leave this as general registration if no open circular fits you."
-                  />
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <SelectField
-                      id="countrySlug"
-                      label="Preferred destination"
-                      options={countries.map((country) => ({
-                        value: slugify(country.name),
-                        label: country.name,
-                      }))}
-                      required
-                    />
-                    <SelectField
-                      id="categorySlug"
-                      label="Preferred job category"
-                      options={jobCategories.map((category) => ({
-                        value: slugify(category),
-                        label: category,
-                      }))}
-                      required
-                    />
-                  </div>
-                </fieldset>
-
-                <fieldset className="space-y-6">
-                  <legend className="font-display text-xl font-semibold text-ink">
-                    Your background
-                  </legend>
-                  <TextAreaField
-                    id="education"
-                    label="Educational qualifications"
-                    rows={3}
-                    required
-                  />
-                  <TextAreaField
-                    id="experience"
-                    label="Work experience"
-                    rows={4}
-                    required
-                    placeholder="Trade, years, where you worked and what you did."
-                  />
-                  <TextField
-                    id="languages"
-                    label="Language skills"
-                    placeholder="For example Bangla, Hindi, basic English"
-                  />
-                  <SelectField
-                    id="passportStatus"
-                    label="Passport status"
-                    options={passportOptions}
-                    required
-                    hint="We record the status only. Do not upload your passport here."
-                  />
-                  <Field
-                    id="cv"
-                    label="Upload your CV"
-                    hint="PDF or Word, up to 5 MB. Your CV is seen only by our recruitment staff and is never published."
-                    required
+              <fieldset disabled={!intakeEnabled} className="min-w-0">
+                {!intakeEnabled && (
+                  <p
+                    role="status"
+                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
                   >
-                    <Input
-                      id="cv"
-                      name="cv"
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      required
-                      className="cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
-                    />
-                  </Field>
-                </fieldset>
-
-                <div className="flex items-start gap-3 rounded-2xl border bg-secondary/60 p-5">
-                  <Checkbox
-                    id="consent"
-                    checked={consented}
-                    onCheckedChange={(value) => setConsented(value === true)}
-                    className="mt-0.5"
-                  />
-                  <label
-                    htmlFor="consent"
-                    className="text-sm leading-relaxed text-ink"
-                  >
-                    I agree that M Abdullah International may hold my details
-                    and my CV to consider me for overseas employment, and may
-                    share them with an employer when I am put forward for a
-                    specific job. I have read the{" "}
-                    <a href="/privacy" className="text-primary hover:underline">
-                      privacy policy
+                    Online service is currently unavailable. Please{" "}
+                    <a className="font-semibold underline" href="/contact">
+                      contact the office by phone
                     </a>
                     .
-                  </label>
-                </div>
-
-                {error ? (
-                  <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                    <p>{error}</p>
-                    {Object.entries(fieldErrors).length > 0 ? (
-                      <ul className="mt-2 space-y-1">
-                        {Object.entries(fieldErrors).map(([field, problem]) => (
-                          <li key={field}>{problem}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={!consented || busy}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  </p>
+                )}
+                <form
+                  className="space-y-8"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = new FormData(event.currentTarget);
+                    form.set("consent", consented ? "true" : "false");
+                    setBusy(true);
+                    setError(null);
+                    setFieldErrors({});
+                    void submitApplication({ data: form })
+                      .then((result) => {
+                        if (result.ok) setReference(result.reference ?? null);
+                        else {
+                          setError(result.message);
+                          setFieldErrors(result.fieldErrors ?? {});
+                        }
+                      })
+                      .catch(() =>
+                        setError(
+                          "Could not confirm your submission. Please contact the office before resending.",
+                        ),
+                      )
+                      .finally(() => setBusy(false));
+                  }}
                 >
-                  {busy ? "Sending…" : "Submit application"}
-                </button>
-              </form>
+                  <fieldset className="space-y-6">
+                    <legend className="font-display text-xl font-semibold text-ink">
+                      About you
+                    </legend>
+                    <TextField
+                      id="fullName"
+                      label="Full name"
+                      hint="Exactly as it appears in your passport."
+                      required
+                      autoComplete="name"
+                    />
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <TextField
+                        id="phone"
+                        label="Phone number"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                      />
+                      <TextField
+                        id="whatsapp"
+                        label="WhatsApp number"
+                        type="tel"
+                        hint="If it is the same, repeat it."
+                      />
+                    </div>
+                    <TextField
+                      id="email"
+                      label="Email address"
+                      type="email"
+                      autoComplete="email"
+                    />
+                    <TextAreaField
+                      id="presentAddress"
+                      label="Present address"
+                      rows={3}
+                      required
+                    />
+                  </fieldset>
+
+                  <fieldset className="space-y-6">
+                    <legend className="font-display text-xl font-semibold text-ink">
+                      What you are applying for
+                    </legend>
+                    <SelectField
+                      id="jobSlug"
+                      label="Job circular"
+                      placeholder="General registration — no specific circular"
+                      key={selectedJob}
+                      defaultValue={selectedJob}
+                      options={jobs.map((job) => ({
+                        value: job.slug,
+                        label: `${job.title} — ${job.country}`,
+                      }))}
+                      hint="Leave this as general registration if no open circular fits you."
+                    />
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <SelectField
+                        id="countrySlug"
+                        label="Preferred destination"
+                        options={countries.map((country) => ({
+                          value: slugify(country.name),
+                          label: country.name,
+                        }))}
+                        required
+                      />
+                      <SelectField
+                        id="categorySlug"
+                        label="Preferred job category"
+                        options={jobCategories.map((category) => ({
+                          value: slugify(category),
+                          label: category,
+                        }))}
+                        required
+                      />
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="space-y-6">
+                    <legend className="font-display text-xl font-semibold text-ink">
+                      Your background
+                    </legend>
+                    <TextAreaField
+                      id="education"
+                      label="Educational qualifications"
+                      rows={3}
+                      required
+                    />
+                    <TextAreaField
+                      id="experience"
+                      label="Work experience"
+                      rows={4}
+                      required
+                      placeholder="Trade, years, where you worked and what you did."
+                    />
+                    <TextField
+                      id="languages"
+                      label="Language skills"
+                      placeholder="For example Bangla, Hindi, basic English"
+                    />
+                    <SelectField
+                      id="passportStatus"
+                      label="Passport status"
+                      options={passportOptions}
+                      required
+                      hint="We record the status only. Do not upload your passport here."
+                    />
+                    <Field
+                      id="cv"
+                      label="Upload your CV"
+                      hint="PDF or Word, up to 5 MB. Your CV is seen only by our recruitment staff and is never published."
+                      required
+                    >
+                      <Input
+                        id="cv"
+                        name="cv"
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        required
+                        className="cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
+                      />
+                    </Field>
+                  </fieldset>
+
+                  <div className="flex items-start gap-3 rounded-2xl border bg-secondary/60 p-5">
+                    <Checkbox
+                      id="consent"
+                      checked={consented}
+                      onCheckedChange={(value) => setConsented(value === true)}
+                      className="mt-0.5"
+                    />
+                    <label
+                      htmlFor="consent"
+                      className="text-sm leading-relaxed text-ink"
+                    >
+                      I agree that M Abdullah International may hold my details
+                      and my CV to consider me for overseas employment, and may
+                      share them with an employer when I am put forward for a
+                      specific job. I have read the{" "}
+                      <a
+                        href="/privacy"
+                        className="text-primary hover:underline"
+                      >
+                        privacy policy
+                      </a>
+                      .
+                    </label>
+                  </div>
+
+                  {error ? (
+                    <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                      <p>{error}</p>
+                      {Object.entries(fieldErrors).length > 0 ? (
+                        <ul className="mt-2 space-y-1">
+                          {Object.entries(fieldErrors).map(
+                            ([field, problem]) => (
+                              <li key={field}>{problem}</li>
+                            ),
+                          )}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={!consented || busy}
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {busy ? "Sending…" : "Submit application"}
+                  </button>
+                </form>
+              </fieldset>
             )}
           </div>
 

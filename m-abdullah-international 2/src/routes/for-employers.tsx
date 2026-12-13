@@ -3,12 +3,16 @@ import { ArrowUpRight } from "lucide-react";
 
 import heroImg from "@/assets/hero-workforce-v2.jpg";
 import { Flag } from "@/components/site/flag";
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { Section, SectionHead } from "@/components/site/section";
-import { credentials, profile } from "@/lib/company";
-import { activeCountries } from "@/lib/countries";
-import { reasons } from "@/lib/employers";
-import { workerCategories } from "@/lib/services";
+import {
+  credentials as rawCredentials,
+  profile as rawProfile,
+} from "@/lib/company";
+import { activeCountries as rawActiveCountries } from "@/lib/countries";
+import { reasons as rawReasons } from "@/lib/employers";
+import { workerCategories as rawWorkerCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/for-employers")({
   head: () => ({
@@ -25,6 +29,11 @@ export const Route = createFileRoute("/for-employers")({
 });
 
 export function EmployersPage() {
+  const credentials = useLocalized(rawCredentials);
+  const profile = useLocalized(rawProfile);
+  const activeCountries = useLocalized(rawActiveCountries);
+  const reasons = useLocalized(rawReasons);
+  const workerCategories = useLocalized(rawWorkerCategories);
   return (
     <PageShell
       breadcrumb="Home / For employers"

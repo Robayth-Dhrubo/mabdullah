@@ -1,3 +1,4 @@
+import { useLocale, localePath } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -18,6 +19,7 @@ export function SiteLink({
   className?: string;
   children: ReactNode;
 }) {
+  const locale = useLocale();
   if (!to) {
     return (
       <span
@@ -31,7 +33,7 @@ export function SiteLink({
   }
 
   return (
-    <Link to={to as "/"} className={className}>
+    <Link to={localePath(to, locale) as "/"} className={className}>
       {children}
     </Link>
   );

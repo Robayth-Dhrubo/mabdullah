@@ -117,7 +117,10 @@ export const getGallery = createServerFn({ method: "GET" }).handler(
 );
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
-  async (): Promise<SettingsInput> => repository().getSettings(),
+  async (): Promise<SettingsInput & { intakeEnabled: boolean }> => ({
+    ...(await repository().getSettings()),
+    intakeEnabled: intakeAvailable(),
+  }),
 );
 
 // ------------------------------------------------------------------ writes
@@ -128,7 +131,8 @@ function intakeAvailable(): boolean {
 
 const intakeUnavailable = {
   ok: false,
-  message: "Online submissions are temporarily unavailable. Please call the office.",
+  message:
+    "Online submissions are temporarily unavailable. Please call the office.",
 } as const;
 
 export const submitApplication = createServerFn({ method: "POST" })
@@ -144,7 +148,8 @@ export const submitApplication = createServerFn({ method: "POST" })
         if (!job || (job.status !== "open" && job.status !== "closing-soon")) {
           return {
             ok: false,
-            message: "That circular is no longer accepting applications. Select an open circular or register generally.",
+            message:
+              "That circular is no longer accepting applications. Select an open circular or register generally.",
             fieldErrors: { jobSlug: "Select an open circular" },
           };
         }

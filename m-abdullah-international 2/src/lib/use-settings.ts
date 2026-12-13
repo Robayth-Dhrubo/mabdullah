@@ -6,8 +6,10 @@ import type { SettingsInput } from "@/lib/schemas";
  * Office details the dashboard controls. Loaded once at the root, so any
  * component can read them without fetching again.
  */
-export function useSiteSettings(): SettingsInput {
-  return useLoaderData({ from: "__root__" }) as SettingsInput;
+export function useSiteSettings(): SettingsInput & { intakeEnabled: boolean } {
+  return useLoaderData({ from: "__root__" }) as SettingsInput & {
+    intakeEnabled: boolean;
+  };
 }
 
 /** A wa.me link, or null when no number has been confirmed yet. */

@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -7,11 +8,12 @@ import {
   TextField,
 } from "@/components/site/form-field";
 import { submitManpowerRequest } from "@/api/public";
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { activeCountries } from "@/lib/countries";
-import { demandSteps } from "@/lib/employers";
-import { workerCategories } from "@/lib/services";
+import { activeCountries as rawActiveCountries } from "@/lib/countries";
+import { demandSteps as rawDemandSteps } from "@/lib/employers";
+import { workerCategories as rawWorkerCategories } from "@/lib/services";
 import { slugify } from "@/lib/utils";
 
 export const Route = createFileRoute("/request-manpower")({
@@ -36,8 +38,12 @@ const timelines = [
 ];
 
 export function RequestManpowerPage() {
+  const activeCountries = useLocalized(rawActiveCountries);
+  const demandSteps = useLocalized(rawDemandSteps);
+  const workerCategories = useLocalized(rawWorkerCategories);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { intakeEnabled } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -61,149 +67,173 @@ export function RequestManpowerPage() {
                 </p>
               </div>
             ) : (
-              <form
-                className="space-y-8"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  const text = (key: string) => String(form.get(key) ?? "");
-                  setBusy(true);
-                  setError(null);
-                  void submitManpowerRequest({
-                    data: {
-                      company: text("company"),
-                      contactName: text("contactName"),
-                      position: text("position"),
-                      email: text("email"),
-                      phone: text("phone"),
-                      countrySlug: text("countrySlug") || undefined,
-                      categorySlug: text("categorySlug"),
-                      headcount: Number(text("headcount") || 0),
-                      timeline: text("timeline"),
-                      roles: text("roles"),
-                      terms: text("terms"),
-                      message: text("message"),
-                    },
-                  })
-                    .then((result) => {
-                      if (result.ok) setSent(true);
-                      else setError(result.message);
-                    })
-                    .finally(() => setBusy(false));
-                }}
-              >
-                <fieldset className="space-y-6">
-                  <legend className="font-display text-xl font-semibold text-ink">
-                    Your company
-                  </legend>
-                  <TextField
-                    id="company"
-                    label="Company name"
-                    required
-                    autoComplete="organization"
-                  />
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <TextField
-                      id="contactName"
-                      label="Contact person"
-                      required
-                      autoComplete="name"
-                    />
-                    <TextField
-                      id="position"
-                      label="Position"
-                      autoComplete="organization-title"
-                    />
-                  </div>
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <TextField
-                      id="email"
-                      label="Email address"
-                      type="email"
-                      required
-                      autoComplete="email"
-                    />
-                    <TextField
-                      id="phone"
-                      label="Phone or WhatsApp"
-                      type="tel"
-                      required
-                      autoComplete="tel"
-                    />
-                  </div>
-                  <SelectField
-                    id="countrySlug"
-                    label="Country of operation"
-                    options={activeCountries.map((country) => ({
-                      value: slugify(country.name),
-                      label: country.name,
-                    }))}
-                    hint="If your country is not listed, use the message field — we may still be able to help."
-                  />
-                </fieldset>
-
-                <fieldset className="space-y-6">
-                  <legend className="font-display text-xl font-semibold text-ink">
-                    The requirement
-                  </legend>
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <SelectField
-                      id="categorySlug"
-                      label="Trade group"
-                      options={workerCategories.map((category) => ({
-                        value: slugify(category.name),
-                        label: category.name,
-                      }))}
-                      required
-                    />
-                    <TextField
-                      id="headcount"
-                      label="Headcount"
-                      type="number"
-                      required
-                      placeholder="For example 40"
-                    />
-                  </div>
-                  <SelectField
-                    id="timeline"
-                    label="When do you need them on site?"
-                    options={timelines}
-                    required
-                  />
-                  <TextAreaField
-                    id="roles"
-                    label="Roles and skills required"
-                    rows={4}
-                    required
-                    placeholder="Specific trades, certificates, years of experience, any licence requirements."
-                  />
-                  <TextAreaField
-                    id="terms"
-                    label="Salary, benefits and contract terms"
-                    rows={4}
-                    required
-                    placeholder="Monthly salary and currency, accommodation, food, transport, working hours, overtime, contract length."
-                  />
-                  <TextAreaField id="message" label="Anything else" rows={3} />
-                </fieldset>
-
-                {error ? (
-                  <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                    {error}
+              <fieldset disabled={!intakeEnabled} className="min-w-0">
+                {!intakeEnabled && (
+                  <p
+                    role="status"
+                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
+                  >
+                    Online service is currently unavailable. Please{" "}
+                    <a className="font-semibold underline" href="/contact">
+                      contact the office by phone
+                    </a>
+                    .
                   </p>
-                ) : null}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                )}
+                <form
+                  className="space-y-8"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = new FormData(event.currentTarget);
+                    const text = (key: string) => String(form.get(key) ?? "");
+                    setBusy(true);
+                    setError(null);
+                    void submitManpowerRequest({
+                      data: {
+                        company: text("company"),
+                        contactName: text("contactName"),
+                        position: text("position"),
+                        email: text("email"),
+                        phone: text("phone"),
+                        countrySlug: text("countrySlug") || undefined,
+                        categorySlug: text("categorySlug"),
+                        headcount: Number(text("headcount") || 0),
+                        timeline: text("timeline"),
+                        roles: text("roles"),
+                        terms: text("terms"),
+                        message: text("message"),
+                      },
+                    })
+                      .then((result) => {
+                        if (result.ok) setSent(true);
+                        else setError(result.message);
+                      })
+                      .catch(() =>
+                        setError(
+                          "Could not confirm your submission. Please contact the office before resending.",
+                        ),
+                      )
+                      .finally(() => setBusy(false));
+                  }}
                 >
-                  {busy ? "Sending…" : "Send requirement"}
-                </button>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  We use what you send to answer your requirement and nothing
-                  else. Terms you share are not published without your approval.
-                </p>
-              </form>
+                  <fieldset className="space-y-6">
+                    <legend className="font-display text-xl font-semibold text-ink">
+                      Your company
+                    </legend>
+                    <TextField
+                      id="company"
+                      label="Company name"
+                      required
+                      autoComplete="organization"
+                    />
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <TextField
+                        id="contactName"
+                        label="Contact person"
+                        required
+                        autoComplete="name"
+                      />
+                      <TextField
+                        id="position"
+                        label="Position"
+                        autoComplete="organization-title"
+                      />
+                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <TextField
+                        id="email"
+                        label="Email address"
+                        type="email"
+                        required
+                        autoComplete="email"
+                      />
+                      <TextField
+                        id="phone"
+                        label="Phone or WhatsApp"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                      />
+                    </div>
+                    <SelectField
+                      id="countrySlug"
+                      label="Country of operation"
+                      options={activeCountries.map((country) => ({
+                        value: slugify(country.name),
+                        label: country.name,
+                      }))}
+                      hint="If your country is not listed, use the message field — we may still be able to help."
+                    />
+                  </fieldset>
+
+                  <fieldset className="space-y-6">
+                    <legend className="font-display text-xl font-semibold text-ink">
+                      The requirement
+                    </legend>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <SelectField
+                        id="categorySlug"
+                        label="Trade group"
+                        options={workerCategories.map((category) => ({
+                          value: slugify(category.name),
+                          label: category.name,
+                        }))}
+                        required
+                      />
+                      <TextField
+                        id="headcount"
+                        label="Headcount"
+                        type="number"
+                        required
+                        placeholder="For example 40"
+                      />
+                    </div>
+                    <SelectField
+                      id="timeline"
+                      label="When do you need them on site?"
+                      options={timelines}
+                      required
+                    />
+                    <TextAreaField
+                      id="roles"
+                      label="Roles and skills required"
+                      rows={4}
+                      required
+                      placeholder="Specific trades, certificates, years of experience, any licence requirements."
+                    />
+                    <TextAreaField
+                      id="terms"
+                      label="Salary, benefits and contract terms"
+                      rows={4}
+                      required
+                      placeholder="Monthly salary and currency, accommodation, food, transport, working hours, overtime, contract length."
+                    />
+                    <TextAreaField
+                      id="message"
+                      label="Anything else"
+                      rows={3}
+                    />
+                  </fieldset>
+
+                  {error ? (
+                    <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                      {error}
+                    </p>
+                  ) : null}
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                  >
+                    {busy ? "Sending…" : "Send requirement"}
+                  </button>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    We use what you send to answer your requirement and nothing
+                    else. Terms you share are not published without your
+                    approval.
+                  </p>
+                </form>
+              </fieldset>
             )}
           </div>
 

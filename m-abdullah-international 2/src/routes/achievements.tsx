@@ -1,8 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { credentials, profile } from "@/lib/company";
+import {
+  credentials as rawCredentials,
+  profile as rawProfile,
+} from "@/lib/company";
 
 export const Route = createFileRoute("/achievements")({
   head: () => ({
@@ -18,9 +22,9 @@ export const Route = createFileRoute("/achievements")({
   component: AchievementsPage,
 });
 
-const highlights = [
-  { value: String(profile.established), label: "Year established" },
-  { value: profile.licence, label: "Government recruitment licence" },
+const rawHighlights = [
+  { value: String(rawProfile.established), label: "Year established" },
+  { value: rawProfile.licence, label: "Government recruitment licence" },
   { value: "BAIRA", label: "Industry membership" },
   { value: "Raabed", label: "Own technical training centre" },
 ];
@@ -79,6 +83,9 @@ const awards = [
 ];
 
 export function AchievementsPage() {
+  const credentials = useLocalized(rawCredentials);
+  const profile = useLocalized(rawProfile);
+  const highlights = useLocalized(rawHighlights);
   return (
     <PageShell
       breadcrumb="Home / Achievements"

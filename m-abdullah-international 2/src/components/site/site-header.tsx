@@ -29,7 +29,7 @@ export function SiteHeader({
   const locale = useLocale();
   const t = useT();
   const pathname = useRouterState({
-    select: (state) => state.location.pathname,
+    select: (state) => state.location.pathname + state.location.searchStr,
   });
   const [open, setOpen] = useState(false);
   const overlay = variant === "overlay";
@@ -43,10 +43,10 @@ export function SiteHeader({
       <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
         <div className="container-x flex h-9 items-center justify-between text-xs text-ink-foreground/75">
           <span className="truncate">{company.licenceLine}</span>
-          <div className="hidden items-center gap-7 sm:flex">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-7">
             <SiteLink
               to="/for-employers"
-              className="inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
+              className="hidden sm:inline-flex items-center gap-1 text-ink-foreground/85 transition-colors hover:text-ink-foreground"
             >
               {t("For employers")} <ArrowUpRight className="h-3 w-3" />
             </SiteLink>
@@ -106,9 +106,18 @@ export function SiteHeader({
           <PopoverContent
             align="end"
             sideOffset={10}
-            className="w-[min(40rem,calc(100vw-2rem))] overflow-hidden rounded-2xl p-0"
+            className="w-[min(40rem,calc(100vw-2rem))] max-h-[min(75dvh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-2xl p-0"
           >
-            <div className="grid gap-10 p-7 sm:grid-cols-2">
+            <div
+              onClick={(event) => {
+                if (
+                  event.target instanceof Element &&
+                  event.target.closest("a")
+                )
+                  setOpen(false);
+              }}
+              className="grid gap-10 p-7 sm:grid-cols-2"
+            >
               {menuColumns.map((column, i) => (
                 <div key={i} className="space-y-6">
                   {column.map((group) => (

@@ -8,13 +8,18 @@ import {
   TextField,
 } from "@/components/site/form-field";
 import { submitEnquiry } from "@/api/public";
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { countries } from "@/lib/countries";
+import { countries as rawCountries } from "@/lib/countries";
 import { slugify } from "@/lib/utils";
-import { emails, offices, phones } from "@/lib/contact";
+import {
+  emails as rawEmails,
+  offices as rawOffices,
+  phones as rawPhones,
+} from "@/lib/contact";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
-import { jobCategories } from "@/lib/services";
+import { jobCategories as rawJobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -33,6 +38,11 @@ export const Route = createFileRoute("/contact")({
 const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 export function ContactPage() {
+  const countries = useLocalized(rawCountries);
+  const emails = useLocalized(rawEmails);
+  const offices = useLocalized(rawOffices);
+  const phones = useLocalized(rawPhones);
+  const jobCategories = useLocalized(rawJobCategories);
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
   const maps = [settings.mapsMain, settings.mapsSecond];
@@ -52,6 +62,7 @@ export function ContactPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { intakeEnabled } = useSiteSettings();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -215,101 +226,123 @@ export function ContactPage() {
                 </p>
               </div>
             ) : (
-              <form
-                className="mt-8 space-y-6"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  const text = (key: string) => String(form.get(key) ?? "");
-                  setBusy(true);
-                  setError(null);
-                  setFieldErrors({});
-                  void submitEnquiry({
-                    data: {
-                      name: text("name"),
-                      phone: text("phone"),
-                      email: text("email"),
-                      countrySlug: text("country")
-                        ? slugify(text("country"))
-                        : undefined,
-                      categorySlug: text("category")
-                        ? slugify(text("category"))
-                        : undefined,
-                      message: text("message"),
-                    },
-                  })
-                    .then((result) => {
-                      if (result.ok) setSent(true);
-                      else {
-                        setError(result.message);
-                        setFieldErrors(result.fieldErrors ?? {});
-                      }
-                    })
-                    .finally(() => setBusy(false));
-                }}
-              >
-                <TextField
-                  id="name"
-                  label="Full name"
-                  required
-                  autoComplete="name"
-                />
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <TextField
-                    id="phone"
-                    label="Phone number"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                  />
-                  <TextField
-                    id="email"
-                    label="Email address"
-                    type="email"
-                    autoComplete="email"
-                  />
-                </div>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <SelectField
-                    id="country"
-                    label="Country of interest"
-                    options={countries.map((country) => country.name)}
-                  />
-                  <SelectField
-                    id="category"
-                    label="Job category"
-                    options={jobCategories}
-                  />
-                </div>
-                <TextAreaField
-                  id="message"
-                  label="Message"
-                  required
-                  placeholder="Tell us your trade, your experience and what you are looking for."
-                />
-                {error ? (
-                  <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                    {error}
-                    {Object.values(fieldErrors).length > 0
-                      ? ` ${Object.values(fieldErrors).join(" ")}`
-                      : ""}
+              <fieldset disabled={!intakeEnabled} className="min-w-0">
+                {!intakeEnabled && (
+                  <p
+                    role="status"
+                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
+                  >
+                    Online service is currently unavailable. Please{" "}
+                    <a
+                      className="font-semibold underline"
+                      href={phones[0] ? tel(phones[0].number) : "#offices"}
+                    >
+                      call the office
+                    </a>
+                    .
                   </p>
-                ) : null}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                )}
+                <form
+                  className="mt-8 space-y-6"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = new FormData(event.currentTarget);
+                    const text = (key: string) => String(form.get(key) ?? "");
+                    setBusy(true);
+                    setError(null);
+                    setFieldErrors({});
+                    void submitEnquiry({
+                      data: {
+                        name: text("name"),
+                        phone: text("phone"),
+                        email: text("email"),
+                        countrySlug: text("country")
+                          ? slugify(text("country"))
+                          : undefined,
+                        categorySlug: text("category")
+                          ? slugify(text("category"))
+                          : undefined,
+                        message: text("message"),
+                      },
+                    })
+                      .then((result) => {
+                        if (result.ok) setSent(true);
+                        else {
+                          setError(result.message);
+                          setFieldErrors(result.fieldErrors ?? {});
+                        }
+                      })
+                      .catch(() =>
+                        setError(
+                          "Could not confirm your submission. Please contact the office before resending.",
+                        ),
+                      )
+                      .finally(() => setBusy(false));
+                  }}
                 >
-                  {busy ? "Sending…" : "Send enquiry"}
-                </button>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  We use what you send only to answer your enquiry. See the{" "}
-                  <a href="/privacy" className="text-primary hover:underline">
-                    privacy policy
-                  </a>
-                  .
-                </p>
-              </form>
+                  <TextField
+                    id="name"
+                    label="Full name"
+                    required
+                    autoComplete="name"
+                  />
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <TextField
+                      id="phone"
+                      label="Phone number"
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                    />
+                    <TextField
+                      id="email"
+                      label="Email address"
+                      type="email"
+                      autoComplete="email"
+                    />
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <SelectField
+                      id="country"
+                      label="Country of interest"
+                      options={countries.map((country) => country.name)}
+                    />
+                    <SelectField
+                      id="category"
+                      label="Job category"
+                      options={jobCategories}
+                    />
+                  </div>
+                  <TextAreaField
+                    id="message"
+                    label="Message"
+                    required
+                    placeholder="Tell us your trade, your experience and what you are looking for."
+                  />
+                  {error ? (
+                    <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                      {error}
+                      {Object.values(fieldErrors).length > 0
+                        ? ` ${Object.values(fieldErrors).join(" ")}`
+                        : ""}
+                    </p>
+                  ) : null}
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                  >
+                    {busy ? "Sending…" : "Send enquiry"}
+                  </button>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    We use what you send only to answer your enquiry. See the{" "}
+                    <a href="/privacy" className="text-primary hover:underline">
+                      privacy policy
+                    </a>
+                    .
+                  </p>
+                </form>
+              </fieldset>
             )}
           </div>
         </div>

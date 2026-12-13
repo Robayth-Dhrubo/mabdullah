@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { checklist } from "@/lib/process";
+import { checklist as rawChecklist } from "@/lib/process";
 
 export const Route = createFileRoute("/checklist")({
   head: () => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/checklist")({
 });
 
 export function ChecklistPage() {
+  const checklist = useLocalized(rawChecklist);
   return (
     <PageShell
       breadcrumb="Home / Pre-departure checklist"

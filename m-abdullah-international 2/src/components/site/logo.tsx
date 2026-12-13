@@ -1,15 +1,27 @@
+import { useLocale } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 
-import logo from "@/assets/mabdullah-logo.png.asset.json";
+import logoUrl from "@/assets/mabdullah-logo.png";
 
-/** Wordmark and mark, light on dark headers, dark on light surfaces. */
+/**
+ * Wordmark and mark, light on dark headers, dark on light surfaces.
+ *
+ * The mark is bundled from src/assets, so it is hashed and served with the
+ * rest of the build. It used to be read from src/assets/*.asset.json, which is
+ * only a pointer to Lovable's asset host and 404s on any other host — that was
+ * the broken logo on Vercel. The unused pointer file is left in place because
+ * Lovable maintains it.
+ */
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-3">
+    <Link
+      to={useLocale() === "bn" ? "/bn" : "/"}
+      className="flex min-w-0 items-center gap-3"
+    >
       <img
-        src={logo.url}
+        src={logoUrl}
         alt="M Abdullah International logo"
-        className="h-11 w-11 shrink-0 rounded-lg"
+        className="h-11 w-11 shrink-0"
         width={44}
         height={44}
       />

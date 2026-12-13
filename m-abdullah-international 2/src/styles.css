@@ -120,9 +120,14 @@
 @utility container-x {
   margin-inline: auto;
   width: 100%;
+  /* Up to a large laptop the content column behaves as the design was drawn.
+     Past that it grows with the viewport instead of stranding the page in the
+     middle of a wide monitor, and stops at 1600 so a line of body text never
+     gets tiring to read. Nothing narrows at any size. */
   max-width: 1240px;
   padding-inline: 1.25rem;
   @media (min-width: 768px) { padding-inline: 2rem; }
+  @media (min-width: 1440px) { max-width: min(92vw, 1600px); }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }

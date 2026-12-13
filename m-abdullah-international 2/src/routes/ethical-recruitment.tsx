@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { commitments } from "@/lib/employers";
+import { commitments as rawCommitments } from "@/lib/employers";
 
 export const Route = createFileRoute("/ethical-recruitment")({
   head: () => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/ethical-recruitment")({
 });
 
 export function EthicalPage() {
+  const commitments = useLocalized(rawCommitments);
   return (
     <PageShell
       breadcrumb="Home / Ethical recruitment"

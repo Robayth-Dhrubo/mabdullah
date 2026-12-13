@@ -3,9 +3,13 @@ import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
 import { ImageIcon } from "lucide-react";
 
+import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { awaitedMedia, galleryCategories } from "@/lib/media";
+import {
+  awaitedMedia as rawAwaitedMedia,
+  galleryCategories as rawGalleryCategories,
+} from "@/lib/media";
 import { getGallery } from "@/api/public";
 import { slugify } from "@/lib/utils";
 
@@ -25,6 +29,8 @@ export const Route = createFileRoute("/gallery")({
 });
 
 export function GalleryPage() {
+  const awaitedMedia = useLocalized(rawAwaitedMedia);
+  const galleryCategories = useLocalized(rawGalleryCategories);
   const assets = usePageData<LoaderData>();
 
   // Group what the office has uploaded under the category headings, matching
