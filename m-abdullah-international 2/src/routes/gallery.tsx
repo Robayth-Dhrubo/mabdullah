@@ -1,3 +1,4 @@
+import { useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { useT } from "@/lib/i18n";
 import { galleryLoader } from "@/lib/page-loaders";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/gallery")({
 });
 
 export function GalleryPage() {
+  const localPath = useLocalPath();
   const t = useT();
   const assets = usePageData<LoaderData>();
   const groups = Array.from(new Set(assets.map((a) => a.category)));
@@ -46,7 +48,7 @@ export function GalleryPage() {
           <EmptySection
             title="No gallery items yet"
             body="Explore the trades and facilities at our training centre."
-            href="/training"
+            href={localPath("/training")}
             label="Training center"
           />
         )}

@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { trainingLoader } from "@/lib/page-loaders";
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/training")({
 });
 
 export function TrainingPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const locale = useLocale();
   const centre = useLocalized(rawCentre);
   const coursePromise = useLocalized(rawCoursePromise);
@@ -110,12 +113,12 @@ export function TrainingPage() {
                       locale,
                     )}
                   >
-                    {course.title}
+                    {tr(course.title)}
                   </a>
                 </h3>
                 {course.description ? (
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {course.description}
+                    {tr(course.description)}
                   </p>
                 ) : null}
                 {course.skills.length > 0 ? (
@@ -144,7 +147,9 @@ export function TrainingPage() {
                     .filter(([, value]) => Boolean(value))
                     .map(([label, value]) => (
                       <div key={label} className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">{label}</dt>
+                        <dt className="text-muted-foreground">
+                          {tr(label ?? "")}
+                        </dt>
                         <dd className="text-right font-medium text-ink">
                           {value}
                         </dd>
@@ -165,7 +170,7 @@ export function TrainingPage() {
           <EmptySection
             title="No open training intakes"
             body="Ask the training centre about the next intake, eligibility and fees."
-            href="/contact"
+            href={localPath("/contact")}
             label="Contact the office"
           />
         </Section>

@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/for-employers")({
 });
 
 export function EmployersPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const credentials = useLocalized(rawCredentials);
   const profile = useLocalized(rawProfile);
   const activeCountries = useLocalized(rawActiveCountries);
@@ -101,7 +104,7 @@ export function EmployersPage() {
               className="inline-flex items-center gap-2.5 rounded-full border bg-card px-4 py-2 text-sm font-medium text-ink"
             >
               <Flag country={country.name} size={20} className="!ring-border" />
-              {country.name}
+              {tr(country.name)}
             </span>
           ))}
         </div>
@@ -134,7 +137,7 @@ export function EmployersPage() {
                     </p>
                     {credential.heldBy ? (
                       <p className="text-xs text-muted-foreground">
-                        Held by {credential.heldBy}
+                        {tr("Held by")} {credential.heldBy}
                       </p>
                     ) : null}
                   </div>
@@ -145,24 +148,24 @@ export function EmployersPage() {
 
           <div className="rounded-2xl border bg-ink p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold !text-ink-foreground">
-              Tell us what you need
+              {tr("Tell us what you need")}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-ink-foreground/75">
-              Send the trades, the headcount and the timeline. We will tell you
-              what we can realistically supply and by when — including when the
-              answer is that we cannot.
+              {tr(
+                "Send the trades, the headcount and the timeline. We will tell you what we can realistically supply and by when — including when the answer is that we cannot.",
+              )}
             </p>
             <a
-              href="/request-manpower"
+              href={localPath("/request-manpower")}
               className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 font-semibold text-ink"
             >
-              Request manpower <ArrowUpRight className="h-4 w-4" />
+              {tr("Request manpower")} <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
-              href="/ethical-recruitment"
+              href={localPath("/ethical-recruitment")}
               className="mt-4 block text-sm font-semibold text-brand hover:underline"
             >
-              How we recruit, and what we will not do
+              {tr("How we recruit, and what we will not do")}
             </a>
           </div>
         </div>
@@ -172,10 +175,11 @@ export function EmployersPage() {
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
+  const tr = useTranslate();
   return (
     <div className="rounded-2xl border bg-card px-6 py-5">
       <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
+        {tr(label)}
       </dt>
       <dd className="mt-1.5 font-display text-2xl font-semibold text-ink">
         {value}

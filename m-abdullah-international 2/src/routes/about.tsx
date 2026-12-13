@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check } from "lucide-react";
 
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/about")({
 });
 
 export function AboutPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const credentials = useLocalized(rawCredentials);
   const leadership = useLocalized(rawLeadership);
   const mission = useLocalized(rawMission);
@@ -54,9 +57,9 @@ export function AboutPage() {
               {profile.intro}
             </p>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              Our workforce spans construction, hospitality, manufacturing,
-              healthcare support and agriculture — electricians, welders,
-              masons, drivers, cleaners, nurses, cooks and more.
+              {tr(
+                "Our workforce spans construction, hospitality, manufacturing, healthcare support and agriculture — electricians, welders, masons, drivers, cleaners, nurses, cooks and more.",
+              )}
             </p>
             <dl className="mt-10 overflow-hidden rounded-2xl border">
               {[
@@ -72,7 +75,7 @@ export function AboutPage() {
                     i % 2 === 0 ? "bg-secondary/50" : "bg-card"
                   }`}
                 >
-                  <dt className="text-muted-foreground">{label}</dt>
+                  <dt className="text-muted-foreground">{tr(label ?? "")}</dt>
                   <dd className="text-right font-semibold text-ink">{value}</dd>
                 </div>
               ))}
@@ -96,13 +99,13 @@ export function AboutPage() {
         />
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <div className="rounded-3xl bg-ink p-9">
-            <p className="eyebrow mb-4 text-cyan">Our vision</p>
+            <p className="eyebrow mb-4 text-cyan">{tr("Our vision")}</p>
             <p className="text-lg leading-relaxed text-ink-foreground/85">
               {vision}
             </p>
           </div>
           <div className="rounded-3xl border bg-card p-9">
-            <p className="eyebrow mb-4 text-primary">Our mission</p>
+            <p className="eyebrow mb-4 text-primary">{tr("Our mission")}</p>
             <ul className="space-y-4">
               {mission.map((item) => (
                 <li
@@ -153,10 +156,10 @@ export function AboutPage() {
           ))}
         </div>
         <Link
-          to="/team"
+          to={localPath("/team") as "/team"}
           className="mt-8 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
         >
-          Meet the whole team <ArrowUpRight className="h-4 w-4" />
+          {tr("Meet the whole team")} <ArrowUpRight className="h-4 w-4" />
         </Link>
       </Section>
 
@@ -209,7 +212,7 @@ export function AboutPage() {
                     </span>
                     {item.heldBy ? (
                       <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-ink">
-                        Held by {item.heldBy}
+                        {tr("Held by")} {item.heldBy}
                       </span>
                     ) : null}
                   </div>
@@ -221,10 +224,9 @@ export function AboutPage() {
             </ul>
             <div className="mt-6">
               <NoteBand>
-                IATA and ATAB accreditation belongs to Fast Fly, our travel
-                sister concern, not to the recruitment agency. We keep the two
-                separate so nobody is misled about which company holds which
-                credential.
+                {tr(
+                  "IATA and ATAB accreditation belongs to Fast Fly, our travel sister concern, not to the recruitment agency. We keep the two separate so nobody is misled about which company holds which credential.",
+                )}
               </NoteBand>
             </div>
           </div>

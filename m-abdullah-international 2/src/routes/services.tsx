@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/services")({
 });
 
 export function ServicesPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const services = useLocalized(rawServices);
   const workerCategories = useLocalized(rawWorkerCategories);
   return (
@@ -92,22 +95,22 @@ export function ServicesPage() {
 
       <Section>
         <NoteBand>
-          Recruitment capacity changes with employer demand and with government
-          approvals. Before advertising a particular position, check the job
-          circulars page — that is the only place a live vacancy appears.
+          {tr(
+            "Recruitment capacity changes with employer demand and with government approvals. Before advertising a particular position, check the job circulars page — that is the only place a live vacancy appears.",
+          )}
         </NoteBand>
         <div className="mt-8 flex flex-wrap gap-6">
           <a
-            href="/jobs"
+            href={localPath("/jobs")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Current job circulars <ArrowUpRight className="h-4 w-4" />
+            {tr("Current job circulars")} <ArrowUpRight className="h-4 w-4" />
           </a>
           <a
-            href="/for-employers"
+            href={localPath("/for-employers")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Hiring from Bangladesh? <ArrowUpRight className="h-4 w-4" />
+            {tr("Hiring from Bangladesh?")} <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </Section>

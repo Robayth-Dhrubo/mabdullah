@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
@@ -39,6 +40,8 @@ export const Route = createFileRoute("/contact")({
 const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 export function ContactPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const emails = useLocalized(rawEmails);
   const offices = useLocalized(rawOffices);
   const phones = useLocalized(rawPhones);
@@ -88,7 +91,7 @@ export function ContactPage() {
                             rel="noreferrer noopener"
                             className="mt-2 inline-flex text-sm font-semibold text-primary hover:underline"
                           >
-                            Open in Google Maps
+                            {tr("Open in Google Maps")}
                           </a>
                         ) : null}
                       </div>
@@ -100,7 +103,7 @@ export function ContactPage() {
 
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
-                Phone
+                {tr("Phone")}
               </h2>
               <ul className="mt-5 space-y-3">
                 {phones.map((phone) => (
@@ -141,7 +144,7 @@ export function ContactPage() {
                       className="h-4 w-4 text-muted-foreground"
                       strokeWidth={1.5}
                     />
-                    Message us on WhatsApp
+                    {tr("Message us on WhatsApp")}
                   </a>
                 ) : null}
                 {settings.openingHours ? (
@@ -158,7 +161,7 @@ export function ContactPage() {
 
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
-                Email
+                {tr("Email")}
               </h2>
               <ul className="mt-5 space-y-3">
                 {emails.map((email) => (
@@ -189,20 +192,22 @@ export function ContactPage() {
 
           <div className="rounded-2xl border bg-card p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold text-ink">
-              Send an enquiry
+              {tr("Send an enquiry")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              For a specific job circular, submit your CV instead — it reaches
-              the recruitment desk with your trade and documents attached.
+              {tr(
+                "For a specific job circular, submit your CV instead — it reaches the recruitment desk with your trade and documents attached.",
+              )}
             </p>
             {sent ? (
               <div className="mt-8 rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">
-                  Thank you — your enquiry is with the office
+                  {tr("Thank you — your enquiry is with the office")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
-                  Somebody will get back to you on the number you gave. If it is
-                  urgent, call the office directly rather than waiting.
+                  {tr(
+                    "Somebody will get back to you on the number you gave. If it is urgent, call the office directly rather than waiting.",
+                  )}
                 </p>
               </div>
             ) : demo ? (
@@ -214,12 +219,12 @@ export function ContactPage() {
                     role="status"
                     className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
                   >
-                    Online service is currently unavailable. Please{" "}
+                    {tr("Online service is currently unavailable. Please")}{" "}
                     <a
                       className="font-semibold underline"
                       href={phones[0] ? tel(phones[0].number) : "#offices"}
                     >
-                      call the office
+                      {tr("call the office")}
                     </a>
                     .
                   </p>
@@ -319,10 +324,15 @@ export function ContactPage() {
                       className="mt-1"
                     />
                     <span>
-                      I agree to the use of my information to answer this
-                      enquiry under the{" "}
-                      <a className="underline" href="/privacy" target="_blank">
-                        privacy policy
+                      {tr(
+                        "I agree to the use of my information to answer this enquiry under the",
+                      )}{" "}
+                      <a
+                        className="underline"
+                        href={localPath("/privacy")}
+                        target="_blank"
+                      >
+                        {tr("privacy policy")}
                       </a>
                       .
                     </span>
@@ -332,12 +342,17 @@ export function ContactPage() {
                     disabled={busy}
                     className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
                   >
-                    {busy ? "Sending…" : "Send enquiry"}
+                    {tr(busy ? "Sending…" : "Send enquiry")}
                   </button>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    We use what you send only to answer your enquiry. See the{" "}
-                    <a href="/privacy" className="text-primary hover:underline">
-                      privacy policy
+                    {tr(
+                      "We use what you send only to answer your enquiry. See the",
+                    )}{" "}
+                    <a
+                      href={localPath("/privacy")}
+                      className="text-primary hover:underline"
+                    >
+                      {tr("privacy policy")}
                     </a>
                     .
                   </p>

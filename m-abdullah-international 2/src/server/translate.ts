@@ -1,3 +1,33 @@
+import bn from "./bn.json";
+import ar from "./ar.json";
+import pageStrings from "./page-strings.json";
+import { translatableStrings } from "@/lib/strings";
+import { repository } from "./db";
+export function baseCopy(locale: string): Record<string, string> {
+  return locale === "bn" ? bn : locale === "ar" ? ar : {};
+}
+export async function reviewSources(locale: string) {
+  const [jobs, notices, courses, media] = await Promise.all([
+    repository().listJobs({ includeClosed: true }),
+    repository().listNotices(),
+    repository().listCourses(),
+    repository().listMedia(),
+  ]);
+  const publicText = [
+    ...jobs.flatMap((j) => [j.title, j.summary]),
+    ...notices.flatMap((n) => [n.title, n.body]),
+    ...courses.flatMap((c) => [c.title, c.description]),
+    ...media.flatMap((m) => [m.caption, m.alt]),
+  ];
+  return [
+    ...new Set([
+      ...Object.keys(baseCopy(locale)),
+      ...pageStrings,
+      ...translatableStrings(),
+      ...publicText,
+    ]),
+  ].filter((v): v is string => Boolean(v && !isProtected(v)));
+}
 /**
  * Automatic English to Bangla translation, cached and correctable.
  *
@@ -52,15 +82,16 @@ export async function dictionaryFor(
   locale: string,
 ): Promise<Record<string, string>> {
   if (locale === "en") return {};
-  if (!hasDatabase) return memoryDictionary(locale);
+  const builtIn = baseCopy(locale);
+  if (!hasDatabase) return { ...builtIn, ...memoryDictionary(locale) };
 
   const { data, error } = await serviceClient()
     .from("translations")
     .select("source, translated, corrected")
     .eq("locale", locale);
-  if (error) return {};
+  if (error) return builtIn;
 
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = { ...builtIn };
   for (const row of data ?? []) {
     const value =
       (row.corrected as string | null) ?? (row.translated as string);
@@ -101,12 +132,13 @@ export async function correct(
     memory(locale).set(source, corrected);
     return;
   }
-  await serviceClient()
+  const { error } = await serviceClient()
     .from("translations")
     .upsert(
       { locale, source, translated: corrected, corrected },
       { onConflict: "locale,source" },
     );
+  if (error) throw error;
 }
 
 /**
@@ -140,7 +172,12 @@ export async function translateMissing(
   for (let i = 0; i < todo.length; i += 100) {
     const batch = todo.slice(i, i + 100);
     const translated = await callProvider(batch, locale);
-    if (!translated) break;
+    if (!translated || translated.length !== batch.length)
+      return {
+        added,
+        skipped,
+        error: "The translation service did not complete the batch.",
+      };
 
     const rows = batch.map((source, index) => ({
       locale,

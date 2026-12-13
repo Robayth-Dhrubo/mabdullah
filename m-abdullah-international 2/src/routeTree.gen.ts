@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApplyRouteImport } from './routes/apply'
+import { Route as ArRouteImport } from './routes/ar'
 import { Route as BnRouteImport } from './routes/bn'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -44,6 +45,26 @@ import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminStoriesRouteImport } from './routes/admin.stories'
 import { Route as AdminTrainingRouteImport } from './routes/admin.training'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
+import { Route as ArIndexRouteImport } from './routes/ar.index'
+import { Route as ArAboutRouteImport } from './routes/ar.about'
+import { Route as ArAchievementsRouteImport } from './routes/ar.achievements'
+import { Route as ArApplyRouteImport } from './routes/ar.apply'
+import { Route as ArChecklistRouteImport } from './routes/ar.checklist'
+import { Route as ArContactRouteImport } from './routes/ar.contact'
+import { Route as ArCountriesRouteImport } from './routes/ar.countries'
+import { Route as ArEthicalRecruitmentRouteImport } from './routes/ar.ethical-recruitment'
+import { Route as ArForEmployersRouteImport } from './routes/ar.for-employers'
+import { Route as ArGalleryRouteImport } from './routes/ar.gallery'
+import { Route as ArNoticesRouteImport } from './routes/ar.notices'
+import { Route as ArPrivacyRouteImport } from './routes/ar.privacy'
+import { Route as ArProcessRouteImport } from './routes/ar.process'
+import { Route as ArRelatedBusinessesRouteImport } from './routes/ar.related-businesses'
+import { Route as ArRequestManpowerRouteImport } from './routes/ar.request-manpower'
+import { Route as ArServicesRouteImport } from './routes/ar.services'
+import { Route as ArStatusRouteImport } from './routes/ar.status'
+import { Route as ArSuccessStoriesRouteImport } from './routes/ar.success-stories'
+import { Route as ArTeamRouteImport } from './routes/ar.team'
+import { Route as ArTrainingRouteImport } from './routes/ar.training'
 import { Route as BnIndexRouteImport } from './routes/bn.index'
 import { Route as BnAboutRouteImport } from './routes/bn.about'
 import { Route as BnAchievementsRouteImport } from './routes/bn.achievements'
@@ -70,6 +91,12 @@ import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as NoticesSlugRouteImport } from './routes/notices_.$slug'
 import { Route as SuccessStoriesSlugRouteImport } from './routes/success-stories_.$slug'
 import { Route as TrainingSlugRouteImport } from './routes/training_.$slug'
+import { Route as ArCountriesSlugRouteImport } from './routes/ar.countries_.$slug'
+import { Route as ArJobsIndexRouteImport } from './routes/ar.jobs.index'
+import { Route as ArJobsSlugRouteImport } from './routes/ar.jobs.$slug'
+import { Route as ArNoticesSlugRouteImport } from './routes/ar.notices_.$slug'
+import { Route as ArSuccessStoriesSlugRouteImport } from './routes/ar.success-stories_.$slug'
+import { Route as ArTrainingSlugRouteImport } from './routes/ar.training_.$slug'
 import { Route as BnCountriesSlugRouteImport } from './routes/bn.countries_.$slug'
 import { Route as BnJobsIndexRouteImport } from './routes/bn.jobs.index'
 import { Route as BnJobsSlugRouteImport } from './routes/bn.jobs.$slug'
@@ -100,6 +127,11 @@ const AdminRoute = AdminRouteImport.update({
 const ApplyRoute = ApplyRouteImport.update({
   id: '/apply',
   path: '/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArRoute = ArRouteImport.update({
+  id: '/ar',
+  path: '/ar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BnRoute = BnRouteImport.update({
@@ -252,6 +284,106 @@ const AdminTranslationsRoute = AdminTranslationsRouteImport.update({
   path: '/translations',
   getParentRoute: () => AdminRoute,
 } as any)
+const ArIndexRoute = ArIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArAboutRoute = ArAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArAchievementsRoute = ArAchievementsRouteImport.update({
+  id: '/achievements',
+  path: '/achievements',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArApplyRoute = ArApplyRouteImport.update({
+  id: '/apply',
+  path: '/apply',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArChecklistRoute = ArChecklistRouteImport.update({
+  id: '/checklist',
+  path: '/checklist',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArContactRoute = ArContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArCountriesRoute = ArCountriesRouteImport.update({
+  id: '/countries',
+  path: '/countries',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArEthicalRecruitmentRoute = ArEthicalRecruitmentRouteImport.update({
+  id: '/ethical-recruitment',
+  path: '/ethical-recruitment',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArForEmployersRoute = ArForEmployersRouteImport.update({
+  id: '/for-employers',
+  path: '/for-employers',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArGalleryRoute = ArGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArNoticesRoute = ArNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArPrivacyRoute = ArPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArProcessRoute = ArProcessRouteImport.update({
+  id: '/process',
+  path: '/process',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArRelatedBusinessesRoute = ArRelatedBusinessesRouteImport.update({
+  id: '/related-businesses',
+  path: '/related-businesses',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArRequestManpowerRoute = ArRequestManpowerRouteImport.update({
+  id: '/request-manpower',
+  path: '/request-manpower',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArServicesRoute = ArServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArStatusRoute = ArStatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArSuccessStoriesRoute = ArSuccessStoriesRouteImport.update({
+  id: '/success-stories',
+  path: '/success-stories',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArTeamRoute = ArTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArTrainingRoute = ArTrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
+  getParentRoute: () => ArRoute,
+} as any)
 const BnIndexRoute = BnIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -382,6 +514,36 @@ const TrainingSlugRoute = TrainingSlugRouteImport.update({
   path: '/training/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArCountriesSlugRoute = ArCountriesSlugRouteImport.update({
+  id: '/countries_/$slug',
+  path: '/countries/$slug',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArJobsIndexRoute = ArJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArJobsSlugRoute = ArJobsSlugRouteImport.update({
+  id: '/jobs/$slug',
+  path: '/jobs/$slug',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArNoticesSlugRoute = ArNoticesSlugRouteImport.update({
+  id: '/notices_/$slug',
+  path: '/notices/$slug',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArSuccessStoriesSlugRoute = ArSuccessStoriesSlugRouteImport.update({
+  id: '/success-stories_/$slug',
+  path: '/success-stories/$slug',
+  getParentRoute: () => ArRoute,
+} as any)
+const ArTrainingSlugRoute = ArTrainingSlugRouteImport.update({
+  id: '/training_/$slug',
+  path: '/training/$slug',
+  getParentRoute: () => ArRoute,
+} as any)
 const BnCountriesSlugRoute = BnCountriesSlugRouteImport.update({
   id: '/countries_/$slug',
   path: '/countries/$slug',
@@ -419,6 +581,7 @@ export interface FileRoutesByFullPath {
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
+  '/ar': typeof ArRouteWithChildren
   '/bn': typeof BnRouteWithChildren
   '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
@@ -448,6 +611,25 @@ export interface FileRoutesByFullPath {
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
+  '/ar/about': typeof ArAboutRoute
+  '/ar/achievements': typeof ArAchievementsRoute
+  '/ar/apply': typeof ArApplyRoute
+  '/ar/checklist': typeof ArChecklistRoute
+  '/ar/contact': typeof ArContactRoute
+  '/ar/countries': typeof ArCountriesRoute
+  '/ar/ethical-recruitment': typeof ArEthicalRecruitmentRoute
+  '/ar/for-employers': typeof ArForEmployersRoute
+  '/ar/gallery': typeof ArGalleryRoute
+  '/ar/notices': typeof ArNoticesRoute
+  '/ar/privacy': typeof ArPrivacyRoute
+  '/ar/process': typeof ArProcessRoute
+  '/ar/related-businesses': typeof ArRelatedBusinessesRoute
+  '/ar/request-manpower': typeof ArRequestManpowerRoute
+  '/ar/services': typeof ArServicesRoute
+  '/ar/status': typeof ArStatusRoute
+  '/ar/success-stories': typeof ArSuccessStoriesRoute
+  '/ar/team': typeof ArTeamRoute
+  '/ar/training': typeof ArTrainingRoute
   '/bn/about': typeof BnAboutRoute
   '/bn/achievements': typeof BnAchievementsRoute
   '/bn/apply': typeof BnApplyRoute
@@ -473,13 +655,20 @@ export interface FileRoutesByFullPath {
   '/success-stories/$slug': typeof SuccessStoriesSlugRoute
   '/training/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/ar/': typeof ArIndexRoute
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/ar/countries/$slug': typeof ArCountriesSlugRoute
+  '/ar/jobs/$slug': typeof ArJobsSlugRoute
+  '/ar/notices/$slug': typeof ArNoticesSlugRoute
+  '/ar/success-stories/$slug': typeof ArSuccessStoriesSlugRoute
+  '/ar/training/$slug': typeof ArTrainingSlugRoute
   '/bn/countries/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
   '/bn/notices/$slug': typeof BnNoticesSlugRoute
   '/bn/success-stories/$slug': typeof BnSuccessStoriesSlugRoute
   '/bn/training/$slug': typeof BnTrainingSlugRoute
+  '/ar/jobs/': typeof ArJobsIndexRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -515,6 +704,25 @@ export interface FileRoutesByTo {
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
+  '/ar/about': typeof ArAboutRoute
+  '/ar/achievements': typeof ArAchievementsRoute
+  '/ar/apply': typeof ArApplyRoute
+  '/ar/checklist': typeof ArChecklistRoute
+  '/ar/contact': typeof ArContactRoute
+  '/ar/countries': typeof ArCountriesRoute
+  '/ar/ethical-recruitment': typeof ArEthicalRecruitmentRoute
+  '/ar/for-employers': typeof ArForEmployersRoute
+  '/ar/gallery': typeof ArGalleryRoute
+  '/ar/notices': typeof ArNoticesRoute
+  '/ar/privacy': typeof ArPrivacyRoute
+  '/ar/process': typeof ArProcessRoute
+  '/ar/related-businesses': typeof ArRelatedBusinessesRoute
+  '/ar/request-manpower': typeof ArRequestManpowerRoute
+  '/ar/services': typeof ArServicesRoute
+  '/ar/status': typeof ArStatusRoute
+  '/ar/success-stories': typeof ArSuccessStoriesRoute
+  '/ar/team': typeof ArTeamRoute
+  '/ar/training': typeof ArTrainingRoute
   '/bn/about': typeof BnAboutRoute
   '/bn/achievements': typeof BnAchievementsRoute
   '/bn/apply': typeof BnApplyRoute
@@ -540,13 +748,20 @@ export interface FileRoutesByTo {
   '/success-stories/$slug': typeof SuccessStoriesSlugRoute
   '/training/$slug': typeof TrainingSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/ar': typeof ArIndexRoute
   '/bn': typeof BnIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/ar/countries/$slug': typeof ArCountriesSlugRoute
+  '/ar/jobs/$slug': typeof ArJobsSlugRoute
+  '/ar/notices/$slug': typeof ArNoticesSlugRoute
+  '/ar/success-stories/$slug': typeof ArSuccessStoriesSlugRoute
+  '/ar/training/$slug': typeof ArTrainingSlugRoute
   '/bn/countries/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
   '/bn/notices/$slug': typeof BnNoticesSlugRoute
   '/bn/success-stories/$slug': typeof BnSuccessStoriesSlugRoute
   '/bn/training/$slug': typeof BnTrainingSlugRoute
+  '/ar/jobs': typeof ArJobsIndexRoute
   '/bn/jobs': typeof BnJobsIndexRoute
 }
 export interface FileRoutesById {
@@ -556,6 +771,7 @@ export interface FileRoutesById {
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRouteWithChildren
   '/apply': typeof ApplyRoute
+  '/ar': typeof ArRouteWithChildren
   '/bn': typeof BnRouteWithChildren
   '/checklist': typeof ChecklistRoute
   '/contact': typeof ContactRoute
@@ -585,6 +801,25 @@ export interface FileRoutesById {
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
+  '/ar/about': typeof ArAboutRoute
+  '/ar/achievements': typeof ArAchievementsRoute
+  '/ar/apply': typeof ArApplyRoute
+  '/ar/checklist': typeof ArChecklistRoute
+  '/ar/contact': typeof ArContactRoute
+  '/ar/countries': typeof ArCountriesRoute
+  '/ar/ethical-recruitment': typeof ArEthicalRecruitmentRoute
+  '/ar/for-employers': typeof ArForEmployersRoute
+  '/ar/gallery': typeof ArGalleryRoute
+  '/ar/notices': typeof ArNoticesRoute
+  '/ar/privacy': typeof ArPrivacyRoute
+  '/ar/process': typeof ArProcessRoute
+  '/ar/related-businesses': typeof ArRelatedBusinessesRoute
+  '/ar/request-manpower': typeof ArRequestManpowerRoute
+  '/ar/services': typeof ArServicesRoute
+  '/ar/status': typeof ArStatusRoute
+  '/ar/success-stories': typeof ArSuccessStoriesRoute
+  '/ar/team': typeof ArTeamRoute
+  '/ar/training': typeof ArTrainingRoute
   '/bn/about': typeof BnAboutRoute
   '/bn/achievements': typeof BnAchievementsRoute
   '/bn/apply': typeof BnApplyRoute
@@ -610,13 +845,20 @@ export interface FileRoutesById {
   '/success-stories_/$slug': typeof SuccessStoriesSlugRoute
   '/training_/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/ar/': typeof ArIndexRoute
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/ar/countries_/$slug': typeof ArCountriesSlugRoute
+  '/ar/jobs/$slug': typeof ArJobsSlugRoute
+  '/ar/notices_/$slug': typeof ArNoticesSlugRoute
+  '/ar/success-stories_/$slug': typeof ArSuccessStoriesSlugRoute
+  '/ar/training_/$slug': typeof ArTrainingSlugRoute
   '/bn/countries_/$slug': typeof BnCountriesSlugRoute
   '/bn/jobs/$slug': typeof BnJobsSlugRoute
   '/bn/notices_/$slug': typeof BnNoticesSlugRoute
   '/bn/success-stories_/$slug': typeof BnSuccessStoriesSlugRoute
   '/bn/training_/$slug': typeof BnTrainingSlugRoute
+  '/ar/jobs/': typeof ArJobsIndexRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
 }
 export interface FileRouteTypes {
@@ -627,6 +869,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin'
     | '/apply'
+    | '/ar'
     | '/bn'
     | '/checklist'
     | '/contact'
@@ -656,6 +899,25 @@ export interface FileRouteTypes {
     | '/admin/stories'
     | '/admin/training'
     | '/admin/translations'
+    | '/ar/about'
+    | '/ar/achievements'
+    | '/ar/apply'
+    | '/ar/checklist'
+    | '/ar/contact'
+    | '/ar/countries'
+    | '/ar/ethical-recruitment'
+    | '/ar/for-employers'
+    | '/ar/gallery'
+    | '/ar/notices'
+    | '/ar/privacy'
+    | '/ar/process'
+    | '/ar/related-businesses'
+    | '/ar/request-manpower'
+    | '/ar/services'
+    | '/ar/status'
+    | '/ar/success-stories'
+    | '/ar/team'
+    | '/ar/training'
     | '/bn/about'
     | '/bn/achievements'
     | '/bn/apply'
@@ -681,13 +943,20 @@ export interface FileRouteTypes {
     | '/success-stories/$slug'
     | '/training/$slug'
     | '/admin/'
+    | '/ar/'
     | '/bn/'
     | '/jobs/'
+    | '/ar/countries/$slug'
+    | '/ar/jobs/$slug'
+    | '/ar/notices/$slug'
+    | '/ar/success-stories/$slug'
+    | '/ar/training/$slug'
     | '/bn/countries/$slug'
     | '/bn/jobs/$slug'
     | '/bn/notices/$slug'
     | '/bn/success-stories/$slug'
     | '/bn/training/$slug'
+    | '/ar/jobs/'
     | '/bn/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -723,6 +992,25 @@ export interface FileRouteTypes {
     | '/admin/stories'
     | '/admin/training'
     | '/admin/translations'
+    | '/ar/about'
+    | '/ar/achievements'
+    | '/ar/apply'
+    | '/ar/checklist'
+    | '/ar/contact'
+    | '/ar/countries'
+    | '/ar/ethical-recruitment'
+    | '/ar/for-employers'
+    | '/ar/gallery'
+    | '/ar/notices'
+    | '/ar/privacy'
+    | '/ar/process'
+    | '/ar/related-businesses'
+    | '/ar/request-manpower'
+    | '/ar/services'
+    | '/ar/status'
+    | '/ar/success-stories'
+    | '/ar/team'
+    | '/ar/training'
     | '/bn/about'
     | '/bn/achievements'
     | '/bn/apply'
@@ -748,13 +1036,20 @@ export interface FileRouteTypes {
     | '/success-stories/$slug'
     | '/training/$slug'
     | '/admin'
+    | '/ar'
     | '/bn'
     | '/jobs'
+    | '/ar/countries/$slug'
+    | '/ar/jobs/$slug'
+    | '/ar/notices/$slug'
+    | '/ar/success-stories/$slug'
+    | '/ar/training/$slug'
     | '/bn/countries/$slug'
     | '/bn/jobs/$slug'
     | '/bn/notices/$slug'
     | '/bn/success-stories/$slug'
     | '/bn/training/$slug'
+    | '/ar/jobs'
     | '/bn/jobs'
   id:
     | '__root__'
@@ -763,6 +1058,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin'
     | '/apply'
+    | '/ar'
     | '/bn'
     | '/checklist'
     | '/contact'
@@ -792,6 +1088,25 @@ export interface FileRouteTypes {
     | '/admin/stories'
     | '/admin/training'
     | '/admin/translations'
+    | '/ar/about'
+    | '/ar/achievements'
+    | '/ar/apply'
+    | '/ar/checklist'
+    | '/ar/contact'
+    | '/ar/countries'
+    | '/ar/ethical-recruitment'
+    | '/ar/for-employers'
+    | '/ar/gallery'
+    | '/ar/notices'
+    | '/ar/privacy'
+    | '/ar/process'
+    | '/ar/related-businesses'
+    | '/ar/request-manpower'
+    | '/ar/services'
+    | '/ar/status'
+    | '/ar/success-stories'
+    | '/ar/team'
+    | '/ar/training'
     | '/bn/about'
     | '/bn/achievements'
     | '/bn/apply'
@@ -817,13 +1132,20 @@ export interface FileRouteTypes {
     | '/success-stories_/$slug'
     | '/training_/$slug'
     | '/admin/'
+    | '/ar/'
     | '/bn/'
     | '/jobs/'
+    | '/ar/countries_/$slug'
+    | '/ar/jobs/$slug'
+    | '/ar/notices_/$slug'
+    | '/ar/success-stories_/$slug'
+    | '/ar/training_/$slug'
     | '/bn/countries_/$slug'
     | '/bn/jobs/$slug'
     | '/bn/notices_/$slug'
     | '/bn/success-stories_/$slug'
     | '/bn/training_/$slug'
+    | '/ar/jobs/'
     | '/bn/jobs/'
   fileRoutesById: FileRoutesById
 }
@@ -833,6 +1155,7 @@ export interface RootRouteChildren {
   AchievementsRoute: typeof AchievementsRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApplyRoute: typeof ApplyRoute
+  ArRoute: typeof ArRouteWithChildren
   BnRoute: typeof BnRouteWithChildren
   ChecklistRoute: typeof ChecklistRoute
   ContactRoute: typeof ContactRoute
@@ -893,6 +1216,13 @@ declare module '@tanstack/react-router' {
       path: '/apply'
       fullPath: '/apply'
       preLoaderRoute: typeof ApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ar': {
+      id: '/ar'
+      path: '/ar'
+      fullPath: '/ar'
+      preLoaderRoute: typeof ArRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bn': {
@@ -1105,6 +1435,146 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTranslationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/ar/': {
+      id: '/ar/'
+      path: '/'
+      fullPath: '/ar/'
+      preLoaderRoute: typeof ArIndexRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/about': {
+      id: '/ar/about'
+      path: '/about'
+      fullPath: '/ar/about'
+      preLoaderRoute: typeof ArAboutRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/achievements': {
+      id: '/ar/achievements'
+      path: '/achievements'
+      fullPath: '/ar/achievements'
+      preLoaderRoute: typeof ArAchievementsRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/apply': {
+      id: '/ar/apply'
+      path: '/apply'
+      fullPath: '/ar/apply'
+      preLoaderRoute: typeof ArApplyRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/checklist': {
+      id: '/ar/checklist'
+      path: '/checklist'
+      fullPath: '/ar/checklist'
+      preLoaderRoute: typeof ArChecklistRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/contact': {
+      id: '/ar/contact'
+      path: '/contact'
+      fullPath: '/ar/contact'
+      preLoaderRoute: typeof ArContactRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/countries': {
+      id: '/ar/countries'
+      path: '/countries'
+      fullPath: '/ar/countries'
+      preLoaderRoute: typeof ArCountriesRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/ethical-recruitment': {
+      id: '/ar/ethical-recruitment'
+      path: '/ethical-recruitment'
+      fullPath: '/ar/ethical-recruitment'
+      preLoaderRoute: typeof ArEthicalRecruitmentRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/for-employers': {
+      id: '/ar/for-employers'
+      path: '/for-employers'
+      fullPath: '/ar/for-employers'
+      preLoaderRoute: typeof ArForEmployersRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/gallery': {
+      id: '/ar/gallery'
+      path: '/gallery'
+      fullPath: '/ar/gallery'
+      preLoaderRoute: typeof ArGalleryRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/notices': {
+      id: '/ar/notices'
+      path: '/notices'
+      fullPath: '/ar/notices'
+      preLoaderRoute: typeof ArNoticesRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/privacy': {
+      id: '/ar/privacy'
+      path: '/privacy'
+      fullPath: '/ar/privacy'
+      preLoaderRoute: typeof ArPrivacyRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/process': {
+      id: '/ar/process'
+      path: '/process'
+      fullPath: '/ar/process'
+      preLoaderRoute: typeof ArProcessRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/related-businesses': {
+      id: '/ar/related-businesses'
+      path: '/related-businesses'
+      fullPath: '/ar/related-businesses'
+      preLoaderRoute: typeof ArRelatedBusinessesRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/request-manpower': {
+      id: '/ar/request-manpower'
+      path: '/request-manpower'
+      fullPath: '/ar/request-manpower'
+      preLoaderRoute: typeof ArRequestManpowerRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/services': {
+      id: '/ar/services'
+      path: '/services'
+      fullPath: '/ar/services'
+      preLoaderRoute: typeof ArServicesRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/status': {
+      id: '/ar/status'
+      path: '/status'
+      fullPath: '/ar/status'
+      preLoaderRoute: typeof ArStatusRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/success-stories': {
+      id: '/ar/success-stories'
+      path: '/success-stories'
+      fullPath: '/ar/success-stories'
+      preLoaderRoute: typeof ArSuccessStoriesRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/team': {
+      id: '/ar/team'
+      path: '/team'
+      fullPath: '/ar/team'
+      preLoaderRoute: typeof ArTeamRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/training': {
+      id: '/ar/training'
+      path: '/training'
+      fullPath: '/ar/training'
+      preLoaderRoute: typeof ArTrainingRouteImport
+      parentRoute: typeof ArRoute
+    }
     '/bn/': {
       id: '/bn/'
       path: '/'
@@ -1287,6 +1757,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrainingSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ar/countries_/$slug': {
+      id: '/ar/countries_/$slug'
+      path: '/countries/$slug'
+      fullPath: '/ar/countries/$slug'
+      preLoaderRoute: typeof ArCountriesSlugRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/jobs/': {
+      id: '/ar/jobs/'
+      path: '/jobs'
+      fullPath: '/ar/jobs/'
+      preLoaderRoute: typeof ArJobsIndexRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/jobs/$slug': {
+      id: '/ar/jobs/$slug'
+      path: '/jobs/$slug'
+      fullPath: '/ar/jobs/$slug'
+      preLoaderRoute: typeof ArJobsSlugRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/notices_/$slug': {
+      id: '/ar/notices_/$slug'
+      path: '/notices/$slug'
+      fullPath: '/ar/notices/$slug'
+      preLoaderRoute: typeof ArNoticesSlugRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/success-stories_/$slug': {
+      id: '/ar/success-stories_/$slug'
+      path: '/success-stories/$slug'
+      fullPath: '/ar/success-stories/$slug'
+      preLoaderRoute: typeof ArSuccessStoriesSlugRouteImport
+      parentRoute: typeof ArRoute
+    }
+    '/ar/training_/$slug': {
+      id: '/ar/training_/$slug'
+      path: '/training/$slug'
+      fullPath: '/ar/training/$slug'
+      preLoaderRoute: typeof ArTrainingSlugRouteImport
+      parentRoute: typeof ArRoute
+    }
     '/bn/countries_/$slug': {
       id: '/bn/countries_/$slug'
       path: '/countries/$slug'
@@ -1366,6 +1878,66 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ArRouteChildren {
+  ArAboutRoute: typeof ArAboutRoute
+  ArAchievementsRoute: typeof ArAchievementsRoute
+  ArApplyRoute: typeof ArApplyRoute
+  ArChecklistRoute: typeof ArChecklistRoute
+  ArContactRoute: typeof ArContactRoute
+  ArCountriesRoute: typeof ArCountriesRoute
+  ArEthicalRecruitmentRoute: typeof ArEthicalRecruitmentRoute
+  ArForEmployersRoute: typeof ArForEmployersRoute
+  ArGalleryRoute: typeof ArGalleryRoute
+  ArNoticesRoute: typeof ArNoticesRoute
+  ArPrivacyRoute: typeof ArPrivacyRoute
+  ArProcessRoute: typeof ArProcessRoute
+  ArRelatedBusinessesRoute: typeof ArRelatedBusinessesRoute
+  ArRequestManpowerRoute: typeof ArRequestManpowerRoute
+  ArServicesRoute: typeof ArServicesRoute
+  ArStatusRoute: typeof ArStatusRoute
+  ArSuccessStoriesRoute: typeof ArSuccessStoriesRoute
+  ArTeamRoute: typeof ArTeamRoute
+  ArTrainingRoute: typeof ArTrainingRoute
+  ArIndexRoute: typeof ArIndexRoute
+  ArCountriesSlugRoute: typeof ArCountriesSlugRoute
+  ArJobsSlugRoute: typeof ArJobsSlugRoute
+  ArNoticesSlugRoute: typeof ArNoticesSlugRoute
+  ArSuccessStoriesSlugRoute: typeof ArSuccessStoriesSlugRoute
+  ArTrainingSlugRoute: typeof ArTrainingSlugRoute
+  ArJobsIndexRoute: typeof ArJobsIndexRoute
+}
+
+const ArRouteChildren: ArRouteChildren = {
+  ArAboutRoute: ArAboutRoute,
+  ArAchievementsRoute: ArAchievementsRoute,
+  ArApplyRoute: ArApplyRoute,
+  ArChecklistRoute: ArChecklistRoute,
+  ArContactRoute: ArContactRoute,
+  ArCountriesRoute: ArCountriesRoute,
+  ArEthicalRecruitmentRoute: ArEthicalRecruitmentRoute,
+  ArForEmployersRoute: ArForEmployersRoute,
+  ArGalleryRoute: ArGalleryRoute,
+  ArNoticesRoute: ArNoticesRoute,
+  ArPrivacyRoute: ArPrivacyRoute,
+  ArProcessRoute: ArProcessRoute,
+  ArRelatedBusinessesRoute: ArRelatedBusinessesRoute,
+  ArRequestManpowerRoute: ArRequestManpowerRoute,
+  ArServicesRoute: ArServicesRoute,
+  ArStatusRoute: ArStatusRoute,
+  ArSuccessStoriesRoute: ArSuccessStoriesRoute,
+  ArTeamRoute: ArTeamRoute,
+  ArTrainingRoute: ArTrainingRoute,
+  ArIndexRoute: ArIndexRoute,
+  ArCountriesSlugRoute: ArCountriesSlugRoute,
+  ArJobsSlugRoute: ArJobsSlugRoute,
+  ArNoticesSlugRoute: ArNoticesSlugRoute,
+  ArSuccessStoriesSlugRoute: ArSuccessStoriesSlugRoute,
+  ArTrainingSlugRoute: ArTrainingSlugRoute,
+  ArJobsIndexRoute: ArJobsIndexRoute,
+}
+
+const ArRouteWithChildren = ArRoute._addFileChildren(ArRouteChildren)
+
 interface BnRouteChildren {
   BnAboutRoute: typeof BnAboutRoute
   BnAchievementsRoute: typeof BnAchievementsRoute
@@ -1432,6 +2004,7 @@ const rootRouteChildren: RootRouteChildren = {
   AchievementsRoute: AchievementsRoute,
   AdminRoute: AdminRouteWithChildren,
   ApplyRoute: ApplyRoute,
+  ArRoute: ArRouteWithChildren,
   BnRoute: BnRouteWithChildren,
   ChecklistRoute: ChecklistRoute,
   ContactRoute: ContactRoute,

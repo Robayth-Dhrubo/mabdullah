@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/related-businesses")({
 });
 
 export function RelatedBusinessesPage() {
+  const tr = useTranslate();
   const relatedBusinesses = useLocalized(rawRelatedBusinesses);
   return (
     <PageShell
@@ -58,7 +60,9 @@ export function RelatedBusinessesPage() {
 
                 <div className="mt-7 grid gap-7 sm:grid-cols-2">
                   <div>
-                    <p className="eyebrow text-muted-foreground">Services</p>
+                    <p className="eyebrow text-muted-foreground">
+                      {tr("Services")}
+                    </p>
                     <ul className="mt-3 space-y-2">
                       {business.services.map((service) => (
                         <li
@@ -73,7 +77,7 @@ export function RelatedBusinessesPage() {
                   </div>
                   <div>
                     <p className="eyebrow text-muted-foreground">
-                      Its own credentials
+                      {tr("Its own credentials")}
                     </p>
                     <ul className="mt-3 space-y-2">
                       {business.credentials.map((credential) => (
@@ -110,17 +114,15 @@ export function RelatedBusinessesPage() {
                 strokeWidth={1.75}
               />
               <p className="text-sm leading-relaxed text-ink">
-                A travel agency accreditation is not a recruitment licence, and
-                a UAE technical services licence does not authorise recruitment
-                anywhere. Presenting them together would overstate what each
-                company is permitted to do — so this page keeps them apart.
+                {tr(
+                  "A travel agency accreditation is not a recruitment licence, and a UAE technical services licence does not authorise recruitment anywhere. Presenting them together would overstate what each company is permitted to do — so this page keeps them apart.",
+                )}
               </p>
             </div>
             <NoteBand>
-              Recruitment enquiries go to M Abdullah International under RL No.
-              2205. Travel and ticketing enquiries go to Fast Fly. Construction
-              and maintenance work in the UAE goes to Mahbub Technical Services
-              Est.
+              {tr(
+                "Recruitment enquiries go to M Abdullah International under RL No. 2205. Travel and ticketing enquiries go to Fast Fly. Construction and maintenance work in the UAE goes to Mahbub Technical Services Est.",
+              )}
             </NoteBand>
           </div>
         </div>

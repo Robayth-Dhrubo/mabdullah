@@ -1,3 +1,4 @@
+import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { success_storiesLoader } from "@/lib/page-loaders";
@@ -27,6 +28,8 @@ export const Route = createFileRoute("/success-stories")({
 });
 
 export function StoriesPage() {
+  const localPath = useLocalPath();
+  const tr = useTranslate();
   const locale = useLocale();
   const storyFields = useLocalized(rawStoryFields);
   const successStories = usePageData<LoaderData>();
@@ -48,7 +51,7 @@ export function StoriesPage() {
               >
                 <Quote className="h-7 w-7 text-primary/40" strokeWidth={1.5} />
                 <p className="mt-4 text-base leading-relaxed text-ink">
-                  {story.story}
+                  {tr(story.story)}
                 </p>
                 <div className="mt-6 flex items-center gap-3 border-t pt-5">
                   <Flag
@@ -82,7 +85,7 @@ export function StoriesPage() {
           <EmptySection
             title="No published stories yet"
             body="Learn how candidates prepare for interviews, training and departure."
-            href="/process"
+            href={localPath("/process")}
             label="Recruitment process"
           />
         </Section>

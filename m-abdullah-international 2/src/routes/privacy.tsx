@@ -1,3 +1,4 @@
+import { useT as useTranslate } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -97,6 +98,7 @@ const clauses: Clause[] = [
 ];
 
 export function PrivacyPage() {
+  const tr = useTranslate();
   const { intakeEnabled } = useSiteSettings();
   return (
     <PageShell
@@ -109,22 +111,23 @@ export function PrivacyPage() {
         <div className="max-w-3xl">
           {!intakeEnabled && (
             <NoteBand>
-              Demo mode uses fictional details only. Please contact the office
-              before sending documents.
+              {tr(
+                "Demo mode uses fictional details only. Please contact the office before sending documents.",
+              )}
             </NoteBand>
           )}
           <div className="mt-12 space-y-10">
             {clauses.map((clause) => (
               <section key={clause.heading}>
                 <h2 className="font-display text-xl font-semibold text-ink">
-                  {clause.heading}
+                  {tr(clause.heading)}
                 </h2>
                 {clause.paragraphs.map((paragraph) => (
                   <p
                     key={paragraph}
                     className="mt-4 text-base leading-relaxed text-muted-foreground"
                   >
-                    {paragraph}
+                    {tr(paragraph)}
                   </p>
                 ))}
                 {clause.list ? (

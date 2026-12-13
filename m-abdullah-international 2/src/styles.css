@@ -151,3 +151,21 @@
 .font-bangla h3 {
   font-family: "Noto Serif Bengali", "Hind Siliguri", var(--font-display);
 }
+
+/* Allow joined Arabic and Bangla glyphs to keep their natural spacing. */
+:is(.font-arabic,.font-bangla) :is(h1,h2,h3,.eyebrow,.font-display){
+ letter-spacing:normal;line-height:1.32;
+}
+.font-arabic, .font-arabic :is(.font-display,h1,h2,h3){font-family:Tahoma,Arial,sans-serif;}
+[dir=rtl] :is(a[href^="tel:"],a[href^="mailto:"],input[type=email],input[type=tel],#reference){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .text-left{text-align:start}
+[dir=rtl] .animate-marquee{direction:ltr}
+[dir=rtl] #countries h3, [lang=bn] #countries h3{overflow-wrap:anywhere}
+@media (max-width:520px){
+ #countries .grid{grid-template-columns:1fr}
+ #countries .grid>a{aspect-ratio:5/4}
+ header .container-x{padding-inline:1rem}
+ header button{padding-inline:1rem}
+ main :is(input,select,textarea){max-width:100%;min-width:0}
+ main :is(section,article,form,fieldset,.grid>*){min-width:0;overflow-wrap:anywhere}
+}

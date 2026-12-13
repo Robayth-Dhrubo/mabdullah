@@ -1,4 +1,4 @@
-import { useLocale } from "@/lib/i18n";
+import { useLocale, localePath } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 
 import logoUrl from "@/assets/mabdullah-logo.png";
@@ -15,7 +15,8 @@ import logoUrl from "@/assets/mabdullah-logo.png";
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link
-      to={useLocale() === "bn" ? "/bn" : "/"}
+      to={localePath("/", useLocale()) as "/"}
+      dir="ltr"
       className="flex min-w-0 items-center gap-3"
     >
       <img
