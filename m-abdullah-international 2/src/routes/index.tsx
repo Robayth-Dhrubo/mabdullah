@@ -3,7 +3,6 @@ import { indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { getJobs } from "@/api/public";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,23 +34,6 @@ import hero from "@/assets/hero-workforce-v2.jpg";
 import training from "@/assets/training-workshop.jpg";
 import fastfly from "@/assets/business-fastfly.jpg";
 import mahbub from "@/assets/business-mahbub.jpg";
-import saudi from "@/assets/country-saudi.jpg";
-import uae from "@/assets/country-uae.jpg";
-import kuwait from "@/assets/country-kuwait.jpg";
-import oman from "@/assets/country-oman.jpg";
-import qatar from "@/assets/country-qatar.jpg";
-import bahrain from "@/assets/country-bahrain.jpg";
-import jordan from "@/assets/country-jordan.jpg";
-import libya from "@/assets/country-libya.jpg";
-import serbia from "@/assets/country-serbia.jpg";
-import albania from "@/assets/country-albania.jpg";
-import romania from "@/assets/country-romania.jpg";
-import lithuania from "@/assets/country-lithuania.jpg";
-import italy from "@/assets/country-italy.jpg";
-import kyrgyzstan from "@/assets/country-kyrgyzstan.jpg";
-import malaysia from "@/assets/country-malaysia.jpg";
-import seychelles from "@/assets/country-seychelles.jpg";
-
 export const Route = createFileRoute("/")({
   loader: indexLoader,
   head: () => ({
@@ -388,8 +370,7 @@ function About() {
 
 function Jobs() {
   const tr = useTranslate();
-  const { jobs: live, sample } = usePageData<LoaderData>();
-  const jobs = live.slice(0, 3);
+  const { jobs, sample, notices } = usePageData<LoaderData>();
 
   const locale = useLocale();
   return (
@@ -457,7 +438,7 @@ function Jobs() {
                 </h3>
                 <div className="mt-auto flex items-center justify-between border-t pt-5">
                   <span className="text-xs text-muted-foreground">
-                    {j.deadline ?? "Ask the office"}
+                    {tr(j.deadline ?? "Ask the office")}
                   </span>
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                     {tr("View details")}{" "}
@@ -468,6 +449,38 @@ function Jobs() {
             </Link>
           ))}
         </div>
+        {notices.length > 0 && (
+          <section className="mt-14 rounded-2xl border bg-card px-6 py-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
+              <h2 className="text-2xl font-semibold">
+                {tr(sample ? "Sample notices" : "Important notices")}
+              </h2>
+              <a
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
+                href={localePath("/notices", locale)}
+              >
+                {tr("View notices")}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+            {notices.map((item) => (
+              <a
+                key={item.id}
+                href={localePath(
+                  "/notices/" + encodeURIComponent(item.id),
+                  locale,
+                )}
+                className="group flex items-center gap-3 border-t py-4 hover:text-primary"
+              >
+                <span className="hidden w-36 shrink-0 text-sm text-muted-foreground sm:block">
+                  {tr(item.kind)}
+                </span>
+                <span className="flex-1 font-semibold">{tr(item.title)}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
+              </a>
+            ))}
+          </section>
+        )}
       </div>
     </section>
   );

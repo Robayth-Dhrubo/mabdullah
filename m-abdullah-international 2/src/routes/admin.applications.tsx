@@ -79,9 +79,9 @@ function ApplicationsAdminPage() {
           strokeWidth={1.75}
         />
         <p className="text-sm leading-relaxed text-muted-foreground">
-          A CV link opens for five minutes and then stops working, so a copied
-          link cannot be passed on. Download a candidate's CV only when you are
-          working on their application, and never email it outside the office.
+          A CV link expires in five minutes. Anyone with the link can use it
+          during that time. Keep links private and download a CV only when
+          reviewing the application.
         </p>
       </div>
     </AdminPage>
@@ -116,10 +116,16 @@ function ApplicationRow({
   };
 
   const openCv = () => {
-    void adminCvLink({ data: { id: application.id } }).then((result) => {
-      if (result.url) window.open(result.url, "_blank", "noopener");
-      else setMessage(result.message ?? null);
-    });
+    void adminCvLink({ data: { id: application.id } })
+      .then((result) => {
+        if (result.url) {
+          const download = document.createElement("a");
+          download.href = result.url;
+          download.rel = "noreferrer";
+          download.click();
+        } else setMessage(result.message ?? null);
+      })
+      .catch(() => setMessage("Unable to open the CV. Try again."));
   };
 
   return (

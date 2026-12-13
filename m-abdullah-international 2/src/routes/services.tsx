@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/lib/use-settings";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
@@ -5,10 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import {
-  services as rawServices,
-  workerCategories as rawWorkerCategories,
-} from "@/lib/services";
+import { services as rawServices } from "@/lib/services";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -28,7 +26,7 @@ export function ServicesPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
   const services = useLocalized(rawServices);
-  const workerCategories = useLocalized(rawWorkerCategories);
+  const workerCategories = useLocalized(useSiteSettings().trades);
   return (
     <PageShell
       breadcrumb="Home / Services"
@@ -71,11 +69,11 @@ export function ServicesPage() {
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {workerCategories.map((category) => (
             <article
-              key={category.name}
+              key={tr(category.name)}
               className="rounded-2xl border bg-card p-7"
             >
               <h3 className="font-display text-lg font-semibold text-ink">
-                {category.name}
+                {tr(category.name)}
               </h3>
               <ul className="mt-4 space-y-2">
                 {category.roles.map((role) => (

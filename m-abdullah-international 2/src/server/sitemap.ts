@@ -5,7 +5,7 @@
  * deploy, so it is built per request and cached for an hour at the edge.
  */
 
-import { countries, countrySlug } from "@/lib/countries";
+import { intakeApproved } from "@/lib/publication";
 import { publicPaths, changeFrequency, siteUrl } from "@/lib/sitemap";
 
 import { repository } from "./db";
@@ -29,12 +29,18 @@ export async function buildSitemap(origin: string): Promise<string> {
     entry(origin, path, changeFrequency[path]),
   );
 
-  for (const country of countries) {
-    urls.push(entry(origin, "/countries/" + countrySlug(country.name)));
-  }
   const repo = repository();
-  const published =
-    repo.persistent && (await repo.getSettings()).intakeApproved;
+  const [destinations, settings] = await Promise.all([
+    repo.adminListDestinations(),
+    repo.getSettings(),
+  ]);
+  for (const country of destinations) {
+    if (country.active || country.isTarget)
+      urls.push(
+        entry(origin, "/countries/" + encodeURIComponent(country.slug)),
+      );
+  }
+  const published = repo.persistent && intakeApproved(settings);
   if (published) {
     const sections = await Promise.allSettled([
       repo

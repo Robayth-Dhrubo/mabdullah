@@ -39,6 +39,7 @@ function SettingsAdminPage() {
     >
       <Panel>
         <form
+          method="post"
           className="space-y-6 p-8"
           onSubmit={(event) => {
             event.preventDefault();

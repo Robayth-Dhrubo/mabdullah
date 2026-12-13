@@ -383,6 +383,9 @@ export class SupabaseRepository implements Repository {
       id: row.id,
       category: row.category,
       url: row.file_path,
+      ...(row.video_url?.startsWith("https://")
+        ? { videoUrl: row.video_url as string }
+        : {}),
       alt: row.alt_text ?? "",
       ...(row.caption ? { caption: row.caption as string } : {}),
     }));
@@ -545,6 +548,7 @@ export class SupabaseRepository implements Repository {
       documents: input.documents,
       interview_details: input.interview,
       deadline: input.deadline || null,
+      poster_path: input.posterUrl || null,
       // A draft has no publication date; publishing sets one.
       published_at: input.status === "draft" ? null : new Date().toISOString(),
       updated_by: actor?.id ?? null,
@@ -586,6 +590,7 @@ export class SupabaseRepository implements Repository {
   ): Promise<Notice> {
     const row = {
       kind: NOTICE_IN[input.kind],
+      attachment_path: input.attachmentUrl || null,
       title: input.title,
       body: input.body,
       country_id: await this.idForSlug("countries", input.countrySlug),
@@ -707,6 +712,7 @@ export class SupabaseRepository implements Repository {
       .update({ handled, handled_by: actor?.id ?? null })
       .eq("id", id);
     if (error) throw error;
+    await this.audit(actor, "enquiry.handled", "enquiries", id, { handled });
   }
 
   // ----------------------------------------------------------- admin content
@@ -746,6 +752,12 @@ export class SupabaseRepository implements Repository {
       : this.db.from("training_courses").insert(row);
     const { data, error } = await query.select("*").single();
     if (error) throw error;
+    await this.audit(
+      actor,
+      id ? "course.update" : "course.create",
+      "training_courses",
+      data.id,
+    );
     return toCourse(data);
   }
 
@@ -778,6 +790,7 @@ export class SupabaseRepository implements Repository {
   async saveStory(actor: Actor, input: StoryInput, id?: string): Promise<void> {
     const row = {
       display_name: input.displayName,
+      media_path: input.mediaUrl || null,
       country_id: await this.idForSlug("countries", input.countrySlug),
       occupation: input.occupation,
       story: input.story,
@@ -790,6 +803,12 @@ export class SupabaseRepository implements Repository {
       ? await this.db.from("success_stories").update(row).eq("id", id)
       : await this.db.from("success_stories").insert(row);
     if (error) throw error;
+    await this.audit(
+      actor,
+      id ? "story.update" : "story.create",
+      "success_stories",
+      id ?? null,
+    );
   }
 
   async deleteStory(actor: Actor, id: string): Promise<void> {
@@ -824,6 +843,9 @@ export class SupabaseRepository implements Repository {
       id: row.id,
       category: row.category,
       url: row.file_path,
+      ...(row.video_url?.startsWith("https://")
+        ? { videoUrl: row.video_url as string }
+        : {}),
       alt: row.alt_text ?? "",
       ...(row.caption ? { caption: row.caption as string } : {}),
       published: Boolean(row.published),
@@ -852,6 +874,7 @@ export class SupabaseRepository implements Repository {
       category: meta.category,
       alt_text: meta.alt,
       caption: meta.caption || null,
+      video_url: meta.videoUrl || null,
       published: meta.published,
       uploaded_by: actor?.id ?? null,
     };
@@ -863,6 +886,12 @@ export class SupabaseRepository implements Repository {
           .from("media_assets")
           .insert({ ...row, file_path: filePath ?? "" });
     if (error) throw error;
+    await this.audit(
+      actor,
+      id ? "media.update" : "media.create",
+      "media_assets",
+      id ?? null,
+    );
   }
 
   async deleteMedia(actor: Actor, id: string): Promise<void> {
@@ -1019,28 +1048,26 @@ export class SupabaseRepository implements Repository {
 
     const nowIso = new Date().toISOString();
     const [
-      openJobs,
-      closingSoon,
+      jobs,
       newApplications,
       unhandledEnquiries,
       liveNotices,
       unpublishedStories,
     ] = await Promise.all([
-      count("jobs", (q) => q.eq("status", "open")),
-      count("jobs", (q) => q.eq("status", "closing_soon")),
+      this.listJobs({ includeClosed: false }),
       count("applications", (q) => q.eq("stage", "received")),
       count("enquiries", (q) => q.eq("handled", false)),
       count("notices", (q) =>
         q
-          .not("published_at", "is", null)
+          .lte("published_at", nowIso)
           .or(`expires_at.is.null,expires_at.gt.${nowIso}`),
       ),
       count("success_stories", (q) => q.eq("published", false)),
     ]);
 
     return {
-      openJobs,
-      closingSoon,
+      openJobs: jobs.filter((j) => j.status === "open").length,
+      closingSoon: jobs.filter((j) => j.status === "closing-soon").length,
       newApplications,
       unhandledEnquiries,
       liveNotices,

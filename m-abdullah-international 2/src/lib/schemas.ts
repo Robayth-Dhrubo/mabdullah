@@ -117,7 +117,46 @@ const lines = z
       .filter(Boolean),
   );
 
+export const approvedLink = z
+  .union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .max(500)
+      .url()
+      .startsWith("https://", "Use a full https:// link.")
+      .refine((url) => {
+        try {
+          const parsed = new URL(url);
+          return (
+            !parsed.username && !parsed.password && Boolean(parsed.hostname)
+          );
+        } catch {
+          return false;
+        }
+      }, "Use a public link without login details."),
+  ])
+  .optional();
+
+export const mediaInputSchema = z.object({
+  category: z.enum([
+    "office",
+    "management",
+    "recruitment",
+    "training_centre",
+    "training_session",
+    "events",
+    "success",
+  ]),
+  alt: requiredText("An image description", 300),
+  caption: trimmed(600).optional(),
+  videoUrl: approvedLink,
+  published: z.boolean(),
+});
+
 export const jobInputSchema = z.object({
+  posterUrl: approvedLink,
   slug,
   title: requiredText("A job title", 200),
   countrySlug: requiredText("A destination", 80),
@@ -143,6 +182,7 @@ export const jobInputSchema = z.object({
 export type JobInput = z.infer<typeof jobInputSchema>;
 
 export const noticeInputSchema = z.object({
+  attachmentUrl: approvedLink,
   kind: z.enum([
     "Interview",
     "Recruitment update",
@@ -184,6 +224,7 @@ export type CourseInput = z.infer<typeof courseInputSchema>;
 
 export const storyInputSchema = z
   .object({
+    mediaUrl: approvedLink,
     displayName: requiredText("The name to display", 120),
     countrySlug: trimmed(80).optional(),
     occupation: trimmed(160).default(""),
@@ -251,22 +292,16 @@ export const loginSchema = z.object({
 });
 
 /** Office contact details, editable without a deploy. */
-const link = z
-  .union([
-    z.literal(""),
-    z.string().trim().max(500).url().startsWith("https://"),
-  ])
-  .optional();
 export const settingsSchema = z.object({
   retention: trimmed(600).optional(),
   intakeApproved: z.boolean().optional(),
   whatsapp: trimmed(32).optional(),
   openingHours: trimmed(300).optional(),
-  mapsMain: link,
-  mapsSecond: link,
-  facebook: link,
-  linkedin: link,
-  youtube: link,
+  mapsMain: approvedLink,
+  mapsSecond: approvedLink,
+  facebook: approvedLink,
+  linkedin: approvedLink,
+  youtube: approvedLink,
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

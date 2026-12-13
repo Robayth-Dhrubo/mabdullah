@@ -6,7 +6,7 @@ import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MediaCategory } from "@/lib/domain";
-import { awaitedMedia } from "@/lib/media";
+
 import { adminDeleteMedia, adminGetMedia, adminSaveMedia } from "@/api/admin";
 
 export const Route = createFileRoute("/admin/media")({
@@ -27,6 +27,7 @@ const categories: { value: MediaCategory; label: string }[] = [
 function MediaAdminPage() {
   const assets = Route.useLoaderData();
   const router = useRouter();
+  const [editing, setEditing] = useState<(typeof assets)[number] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -37,10 +38,15 @@ function MediaAdminPage() {
     >
       <Panel>
         <form
+          method="post"
+          key={editing?.id ?? "new"}
+          id="media-form"
           className="space-y-6 p-8"
           onSubmit={(event) => {
             event.preventDefault();
-            const form = new FormData(event.currentTarget);
+            const target = event.currentTarget;
+            const form = new FormData(target);
+            if (editing) form.set("id", editing.id);
             const selected = form.get("file");
             if (selected instanceof File && selected.size > 4 * 1024 * 1024) {
               setMessage("Choose an image up to 4 MB.");
@@ -54,24 +60,39 @@ function MediaAdminPage() {
             setMessage(null);
             void adminSaveMedia({ data: form })
               .then((result) => {
-                setMessage(result.ok ? "Uploaded." : result.message);
+                setMessage(
+                  result.ok
+                    ? "Saved."
+                    : Object.values(result.fieldErrors ?? {})[0] ||
+                        result.message,
+                );
                 if (result.ok) {
-                  event.currentTarget?.reset();
+                  target.reset();
+                  setEditing(null);
                   void router.invalidate();
                 }
               })
+              .catch(() =>
+                setMessage(
+                  "Could not confirm the upload. Check the gallery before retrying.",
+                ),
+              )
               .finally(() => setBusy(false));
           }}
         >
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <Label htmlFor="file">Image</Label>
+              <Label htmlFor="file">
+                {editing
+                  ? "Replacement image (optional)"
+                  : "Photo or video cover"}
+              </Label>
               <Input
                 id="file"
                 name="file"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                required
+                required={!editing}
                 className="mt-2 cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
               />
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -83,6 +104,7 @@ function MediaAdminPage() {
               <select
                 id="category"
                 name="category"
+                defaultValue={editing?.category ?? "office"}
                 className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
               >
                 {categories.map((category) => (
@@ -96,7 +118,14 @@ function MediaAdminPage() {
 
           <div>
             <Label htmlFor="alt">What the photograph shows</Label>
-            <Input id="alt" name="alt" required className="mt-2" />
+            <Input
+              id="alt"
+              name="alt"
+              defaultValue={editing?.alt}
+              required
+              maxLength={300}
+              className="mt-2"
+            />
             <p className="mt-1.5 text-xs text-muted-foreground">
               Read aloud to visitors who cannot see the image, so describe it
               plainly: "Trainees welding in the centre workshop".
@@ -105,15 +134,38 @@ function MediaAdminPage() {
 
           <div>
             <Label htmlFor="caption">Caption</Label>
-            <Input id="caption" name="caption" className="mt-2" />
+            <Input
+              id="caption"
+              name="caption"
+              defaultValue={editing?.caption}
+              maxLength={600}
+              className="mt-2"
+            />
           </div>
 
+          <div>
+            <Label htmlFor="videoUrl">Approved video link (optional)</Label>
+            <Input
+              id="videoUrl"
+              type="url"
+              name="videoUrl"
+              defaultValue={editing?.videoUrl}
+              maxLength={500}
+              placeholder="https://"
+              className="mt-2"
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              This opens the video on its host. Upload only media cleared for
+              public use. Hiding an item removes it from the gallery, but its
+              image URL remains public.
+            </p>
+          </div>
           <div className="flex items-center gap-3">
             <input
               id="published"
               name="published"
               type="checkbox"
-              defaultChecked
+              defaultChecked={editing?.published ?? true}
               className="h-4 w-4 rounded border-input"
             />
             <Label htmlFor="published">Show in the public gallery</Label>
@@ -125,9 +177,26 @@ function MediaAdminPage() {
               disabled={busy}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-7 font-semibold text-primary-foreground disabled:opacity-60"
             >
-              <Upload className="h-4 w-4" /> {busy ? "Uploading…" : "Upload"}
+              <Upload className="h-4 w-4" />{" "}
+              {busy ? "Saving…" : editing ? "Save changes" : "Upload"}
             </button>
-            {message ? <p className="text-sm text-primary">{message}</p> : null}
+            {editing && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setEditing(null);
+                  setMessage(null);
+                }}
+              >
+                Cancel
+              </button>
+            )}
+            {message ? (
+              <p role="status" className="text-sm text-primary">
+                {message}
+              </p>
+            ) : null}
           </div>
         </form>
       </Panel>
@@ -136,7 +205,7 @@ function MediaAdminPage() {
         {assets.length === 0 ? (
           <EmptyState
             title="Nothing uploaded yet"
-            body="The gallery shows a placeholder for each category until the first photographs arrive."
+            body="Approved photos and linked videos will appear here."
           />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -173,10 +242,36 @@ function MediaAdminPage() {
                     </span>
                     <button
                       type="button"
+                      disabled={busy}
+                      className="text-sm font-semibold text-primary"
                       onClick={() => {
-                        if (!confirm("Delete this photograph?")) return;
+                        setEditing(asset);
+                        setMessage(null);
+                        document
+                          .getElementById("media-form")
+                          ?.scrollIntoView({ block: "start" });
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !confirm(
+                            "Remove this entry from the gallery? The image file will remain in public storage.",
+                          )
+                        )
+                          return;
                         void adminDeleteMedia({ data: { id: asset.id } }).then(
-                          () => router.invalidate(),
+                          (result) => {
+                            if (!result.ok) {
+                              setMessage(result.message);
+                              return;
+                            }
+                            if (editing?.id === asset.id) setEditing(null);
+                            void router.invalidate();
+                          },
                         );
                       }}
                       aria-label="Delete photograph"
@@ -190,23 +285,6 @@ function MediaAdminPage() {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="mt-8 rounded-2xl border bg-card p-7">
-        <p className="font-display text-base font-semibold text-ink">
-          Still to be supplied by the company
-        </p>
-        <ul className="mt-4 space-y-2">
-          {awaitedMedia.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2.5 text-sm text-muted-foreground"
-            >
-              <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-              {item}
-            </li>
-          ))}
-        </ul>
       </div>
     </AdminPage>
   );

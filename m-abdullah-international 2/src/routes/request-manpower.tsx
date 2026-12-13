@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -49,6 +50,7 @@ export function RequestManpowerPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { demo, intakeEnabled } = useSiteSettings();
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -75,7 +77,7 @@ export function RequestManpowerPage() {
             ) : demo ? (
               <DemoForm kind="employer" />
             ) : (
-              <fieldset disabled={!intakeEnabled} className="min-w-0">
+              <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (
                   <p
                     role="status"
@@ -92,6 +94,7 @@ export function RequestManpowerPage() {
                   </p>
                 )}
                 <form
+                  method="post"
                   className="space-y-8"
                   onSubmit={(event) => {
                     event.preventDefault();

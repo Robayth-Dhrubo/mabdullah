@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
@@ -64,6 +65,7 @@ export function StatusPage() {
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
   const { intakeEnabled: active, demo } = useSiteSettings();
   const intakeEnabled = active || demo;
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -76,7 +78,7 @@ export function StatusPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <fieldset disabled={!intakeEnabled} className="min-w-0">
+            <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
               {!intakeEnabled && (
                 <p
                   role="status"
@@ -93,6 +95,7 @@ export function StatusPage() {
                 </p>
               )}
               <form
+                method="post"
                 className="rounded-2xl border bg-card p-8"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -118,7 +121,8 @@ export function StatusPage() {
                     setReference(event.target.value);
                     setAnswer(null);
                   }}
-                  placeholder="For example MAI-2026-ACDEF349HJKT"
+                  dir="ltr"
+                  placeholder="MAI-2026-ACDEF349HJKT"
                   className="mt-2"
                   autoComplete="off"
                 />
@@ -135,18 +139,21 @@ export function StatusPage() {
 
             {answer?.found ? (
               <div className="mt-6 rounded-2xl border border-brand/40 bg-brand/10 p-8">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                <p
+                  dir="ltr"
+                  className="break-all text-xs uppercase tracking-wide text-muted-foreground"
+                >
                   {answer.reference}
                 </p>
                 <p className="mt-2 font-display text-2xl font-semibold text-ink">
-                  {stageLabel[answer.stage]}
+                  {tr(stageLabel[answer.stage])}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
-                  {stageExplanation[answer.stage]}
+                  {tr(stageExplanation[answer.stage])}
                 </p>
                 {answer.jobTitle ? (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    {tr("Applied for:")} {answer.jobTitle}
+                    {tr("Applied for:")} {tr(answer.jobTitle)}
                   </p>
                 ) : null}
               </div>
@@ -156,7 +163,7 @@ export function StatusPage() {
                   {tr("Not found")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {answer.message}
+                  {tr(answer.message)}
                 </p>
                 <ul className="mt-5 space-y-1.5">
                   {phones

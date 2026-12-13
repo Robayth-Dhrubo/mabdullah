@@ -34,6 +34,17 @@ const LocaleContext = createContext<LocaleValue>({
   dictionary: {},
 });
 
+// A change to English invalidates the old translation. Until the new phrase
+// is reviewed, show the revised English instead of a stale translation.
+export function localizedCopy(dictionary: Dictionary, changes: Dictionary) {
+  const out = { ...dictionary };
+  for (const [source, value] of Object.entries(changes)) {
+    out[source] = Object.hasOwn(dictionary, value)
+      ? dictionary[value] || value
+      : value;
+  }
+  return out;
+}
 export function LocaleProvider({
   locale,
   dictionary,
@@ -43,17 +54,25 @@ export function LocaleProvider({
   dictionary: Dictionary;
   children: ReactNode;
 }) {
+  const parent = useContext(LocaleContext);
+  const effective = useMemo(
+    () =>
+      locale === "en"
+        ? dictionary
+        : localizedCopy(dictionary, parent.dictionary),
+    [locale, dictionary, parent],
+  );
   const value = useMemo(
     () => ({
       locale,
       dictionary: {
         ...Object.fromEntries(
-          Object.entries(dictionary).map(([k, v]) => [k.toLowerCase(), v]),
+          Object.entries(effective).map(([k, v]) => [k.toLowerCase(), v]),
         ),
-        ...dictionary,
+        ...effective,
       },
     }),
-    [locale, dictionary],
+    [locale, effective],
   );
   return createElement(LocaleContext.Provider, { value }, children);
 }
@@ -123,6 +142,7 @@ const PASSTHROUGH_KEYS = new Set([
   "imageUrl",
   "mediaUrl",
   "posterUrl",
+  "videoUrl",
   "attachmentUrl",
   "code",
   "email",

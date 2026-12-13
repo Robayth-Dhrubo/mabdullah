@@ -98,6 +98,7 @@ export type MediaCategory =
   | "success";
 
 export type MediaAsset = {
+  videoUrl?: string;
   id: string;
   category: MediaCategory;
   url: string;
@@ -222,12 +223,14 @@ export const rolePermissions: Record<
   {
     candidates: boolean;
     jobs: boolean;
+    notices: boolean;
     content: boolean;
     staff: boolean;
     translations: boolean;
   }
 > = {
   super_admin: {
+    notices: true,
     candidates: true,
     jobs: true,
     content: true,
@@ -235,6 +238,7 @@ export const rolePermissions: Record<
     translations: true,
   },
   recruitment_officer: {
+    notices: true,
     candidates: true,
     jobs: true,
     content: false,
@@ -242,6 +246,7 @@ export const rolePermissions: Record<
     translations: false,
   },
   content_editor: {
+    notices: true,
     candidates: false,
     jobs: false,
     content: true,
@@ -249,6 +254,7 @@ export const rolePermissions: Record<
     translations: false,
   },
   translation_reviewer: {
+    notices: false,
     candidates: false,
     jobs: false,
     content: false,

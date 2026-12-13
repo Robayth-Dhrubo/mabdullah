@@ -1,3 +1,4 @@
+import { publishedCopy } from "./page-copy";
 import bn from "./bn.json";
 import ar from "./ar.json";
 import pageStrings from "./page-strings.json";
@@ -7,7 +8,8 @@ export function baseCopy(locale: string): Record<string, string> {
   return locale === "bn" ? bn : locale === "ar" ? ar : {};
 }
 export async function reviewSources(locale: string) {
-  const [jobs, notices, courses, media] = await Promise.all([
+  const [copy, jobs, notices, courses, media] = await Promise.all([
+    dictionaryFor("en"),
     repository().listJobs({ includeClosed: true }),
     repository().listNotices(),
     repository().listCourses(),
@@ -25,8 +27,11 @@ export async function reviewSources(locale: string) {
       ...pageStrings,
       ...translatableStrings(),
       ...publicText,
+      ...Object.values(copy),
     ]),
-  ].filter((v): v is string => Boolean(v && !isProtected(v)));
+  ].filter((v): v is string =>
+    Boolean(v && !isProtected(v) && !Object.hasOwn(copy, v)),
+  );
 }
 /**
  * Automatic English to Bangla translation, cached and correctable.
@@ -81,9 +86,10 @@ export type Entry = {
 export async function dictionaryFor(
   locale: string,
 ): Promise<Record<string, string>> {
-  if (locale === "en") return {};
+  const select = (dict: Record<string, string>) =>
+    locale === "en" ? publishedCopy(dict) : dict;
   const builtIn = baseCopy(locale);
-  if (!hasDatabase) return { ...builtIn, ...memoryDictionary(locale) };
+  if (!hasDatabase) return select({ ...builtIn, ...memoryDictionary(locale) });
 
   const { data, error } = await serviceClient()
     .from("translations")
@@ -97,7 +103,7 @@ export async function dictionaryFor(
       (row.corrected as string | null) ?? (row.translated as string);
     if (value) out[row.source as string] = value;
   }
-  return out;
+  return select(out);
 }
 
 export async function listEntries(locale: string): Promise<Entry[]> {
@@ -122,7 +128,7 @@ export async function listEntries(locale: string): Promise<Entry[]> {
   }));
 }
 
-/** A reviewer's correction.永 beats the machine: it is never overwritten. */
+/** A reviewer's correction takes precedence over automatic translation. */
 export async function correct(
   locale: string,
   source: string,

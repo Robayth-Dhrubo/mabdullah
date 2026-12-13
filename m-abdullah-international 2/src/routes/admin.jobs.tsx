@@ -105,6 +105,12 @@ const fields: FieldSpec[] = [
     hint: "One per line.",
   },
   { kind: "text", name: "interview", label: "Interview or trade test details" },
+  {
+    kind: "text",
+    name: "posterUrl",
+    label: "Approved circular link",
+    hint: "Optional public HTTPS link to the approved document.",
+  },
   { kind: "date", name: "deadline", label: "Closing date" },
 ];
 
@@ -232,6 +238,7 @@ function JobsAdminPage() {
               ? { status: "draft", vacancies: 0 }
               : {
                   title: editing.title,
+                  posterUrl: editing.posterUrl ?? "",
                   slug: editing.slug,
                   countrySlug: editing.countrySlug,
                   categorySlug:

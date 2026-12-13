@@ -60,12 +60,12 @@ export function AchievementsPage() {
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {credentials.map((item) => (
             <article
-              key={item.name}
+              key={tr(item.name)}
               className="overflow-hidden rounded-2xl border bg-card"
             >
               <div className="p-5">
                 <h3 className="font-display text-lg font-semibold text-ink">
-                  {item.name}
+                  {tr(item.name)}
                 </h3>
                 <p className="mt-1 text-sm font-medium text-primary">
                   {item.detail}

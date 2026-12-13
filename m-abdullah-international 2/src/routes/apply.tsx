@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -56,6 +57,7 @@ export function ApplyPage() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { demo, intakeEnabled, destinations, trades } = useSiteSettings();
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -91,7 +93,7 @@ export function ApplyPage() {
             ) : demo ? (
               <DemoForm kind="application" />
             ) : (
-              <fieldset disabled={!intakeEnabled} className="min-w-0">
+              <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (
                   <p
                     role="status"
@@ -108,6 +110,7 @@ export function ApplyPage() {
                   </p>
                 )}
                 <form
+                  method="post"
                   className="space-y-8"
                   onSubmit={(event) => {
                     event.preventDefault();

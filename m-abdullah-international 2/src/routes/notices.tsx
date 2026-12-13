@@ -100,15 +100,15 @@ export function NoticesPage() {
                     {notice.country ? (
                       <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
                         <Flag
-                          country={notice.country}
+                          country={tr(notice.country)}
                           size={18}
                           className="!ring-border"
                         />
-                        {notice.country}
+                        {tr(notice.country)}
                       </span>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      {notice.publishedOn}
+                      {tr(notice.publishedOn)}
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
@@ -131,7 +131,7 @@ export function NoticesPage() {
                       params={{ slug: notice.relatedJob.slug }}
                       className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                     >
-                      {notice.relatedJob.label}{" "}
+                      {tr(notice.relatedJob.label)}{" "}
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   ) : null}

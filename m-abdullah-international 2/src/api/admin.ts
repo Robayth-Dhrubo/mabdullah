@@ -1,3 +1,7 @@
+import { rolePermissions } from "@/lib/domain";
+import { z } from "zod";
+import { pageFields, pageChange } from "@/server/page-copy";
+import { correct, dictionaryFor } from "@/server/translate";
 import { validUpload } from "@/server/file-check";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import { serviceClient } from "@/server/supabase";
@@ -20,7 +24,6 @@ import type {
   Enquiry,
   Job,
   MediaAsset,
-  MediaCategory,
   Notice,
   StaffMember,
   StaffRole,
@@ -28,6 +31,7 @@ import type {
   TradeGroup,
 } from "@/lib/domain";
 import {
+  mediaInputSchema,
   courseInputSchema,
   destinationInputSchema,
   jobInputSchema,
@@ -158,8 +162,17 @@ export const adminSignOut = createServerFn({ method: "POST" }).handler(
 
 export const getStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<DashboardStats> => {
-    await guard();
-    return repository().stats();
+    const staff = await guard();
+    const allowed = rolePermissions[staff.role];
+    const stats = await repository().stats();
+    return {
+      newApplications: allowed.candidates ? stats.newApplications : 0,
+      unhandledEnquiries: allowed.candidates ? stats.unhandledEnquiries : 0,
+      openJobs: allowed.jobs ? stats.openJobs : 0,
+      closingSoon: allowed.jobs ? stats.closingSoon : 0,
+      liveNotices: allowed.notices ? stats.liveNotices : 0,
+      unpublishedStories: allowed.content ? stats.unpublishedStories : 0,
+    };
   },
 );
 
@@ -193,7 +206,7 @@ export const adminDeleteJob = createServerFn({ method: "POST" })
 
 export const adminGetNotices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Notice[]> => {
-    await guard("jobs");
+    await guard("notices");
     return repository().adminListNotices();
   },
 );
@@ -201,7 +214,7 @@ export const adminGetNotices = createServerFn({ method: "GET" }).handler(
 export const adminSaveNotice = createServerFn({ method: "POST" })
   .validator((input: { id?: string; values: unknown }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("jobs", async (staff) => {
+    attempt("notices", async (staff) => {
       const values = noticeInputSchema.parse(data.values);
       await repository().saveNotice(actorFor(staff), values, data.id);
     }),
@@ -210,7 +223,7 @@ export const adminSaveNotice = createServerFn({ method: "POST" })
 export const adminDeleteNotice = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("jobs", async (staff) => {
+    attempt("notices", async (staff) => {
       await repository().deleteNotice(actorFor(staff), data.id);
     }),
   );
@@ -381,6 +394,32 @@ export const adminDeleteStory = createServerFn({ method: "POST" })
     }),
   );
 
+export const adminGetPages = createServerFn({ method: "GET" }).handler(
+  async () => {
+    await guard("content");
+    const current = await dictionaryFor("en");
+    return pageFields.map((field) => ({
+      ...field,
+      value: current[field.source] ?? field.source,
+    }));
+  },
+);
+export const adminPublishPage = createServerFn({ method: "POST" })
+  .validator((input: { id: string; value: string }) => input)
+  .handler(async ({ data }) =>
+    attempt("content", async (staff) => {
+      const { id, value } = pageChange.parse(data);
+      await correct("en", id, value);
+      if (repository().persistent)
+        await serviceClient().from("audit_log").insert({
+          actor: staff.id,
+          action: "page.publish",
+          entity: "pages",
+          entity_id: id,
+        });
+    }),
+  );
+
 export const adminGetSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<SettingsInput & { canApprove: boolean }> => {
     const staff = await guard("content");
@@ -488,12 +527,13 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
 
       await repository().saveMedia(
         actorFor(staff),
-        {
-          category: String(form.get("category") ?? "office") as MediaCategory,
-          alt: String(form.get("alt") ?? ""),
-          caption: String(form.get("caption") ?? "") || undefined,
+        mediaInputSchema.parse({
+          category: form.get("category"),
+          alt: form.get("alt"),
+          caption: form.get("caption") || "",
+          videoUrl: form.get("videoUrl") || "",
           published: form.get("published") === "true",
-        },
+        }),
         upload,
         id,
       );
@@ -510,6 +550,27 @@ export const adminDeleteMedia = createServerFn({ method: "POST" })
 
 // ------------------------------------------------------------------ staff
 
+type LogEntry = {
+  id: number;
+  action: string;
+  entity: string;
+  actor: string | null;
+  created_at: string;
+};
+export const adminAuditLog = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LogEntry[]> => {
+    await guard("staff");
+    if (!repository().persistent) return [];
+    const { data, error } = await serviceClient()
+      .from("audit_log")
+      .select("id,action,entity,actor,created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error("Could not load the audit history.");
+    return data ?? [];
+  },
+);
+
 export const adminGetStaff = createServerFn({ method: "GET" }).handler(
   async (): Promise<StaffMember[]> => {
     await guard("staff");
@@ -518,7 +579,20 @@ export const adminGetStaff = createServerFn({ method: "GET" }).handler(
 );
 
 export const adminSetStaffRole = createServerFn({ method: "POST" })
-  .validator((input: { id: string; role: StaffRole; active: boolean }) => input)
+  .validator((input: { id: string; role: StaffRole; active: boolean }) =>
+    z
+      .object({
+        id: z.string().min(1).max(64),
+        role: z.enum([
+          "super_admin",
+          "recruitment_officer",
+          "content_editor",
+          "translation_reviewer",
+        ]),
+        active: z.boolean(),
+      })
+      .parse(input),
+  )
   .handler(async ({ data }): Promise<WriteResult> =>
     attempt("staff", async (staff) => {
       if (

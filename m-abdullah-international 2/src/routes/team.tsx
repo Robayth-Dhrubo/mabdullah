@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { useLocalized } from "@/lib/i18n";
+import { useLocalized, useT } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/team")({
 });
 
 export function TeamPage() {
+  const tr = useT();
   const departments = useLocalized(rawDepartments);
   const leadership = useLocalized(rawLeadership);
   return (
@@ -68,7 +69,7 @@ export function TeamPage() {
           {departments.map((department) => (
             <div key={department.name}>
               <p className="eyebrow mb-5 text-muted-foreground">
-                {department.name}
+                {tr(department.name)}
               </p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {department.roles.map((role) => (

@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { Link } from "@tanstack/react-router";
 import {
   Briefcase,
@@ -25,7 +26,7 @@ type Item = {
   permission: keyof (typeof rolePermissions)["super_admin"] | null;
 };
 
-const items: Item[] = [
+export const adminItems: Item[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, permission: null },
   {
     to: "/admin/applications",
@@ -49,7 +50,7 @@ const items: Item[] = [
     to: "/admin/notices",
     label: "Notices",
     icon: FileText,
-    permission: "jobs",
+    permission: "notices",
   },
   {
     to: "/admin/destinations",
@@ -71,8 +72,14 @@ const items: Item[] = [
   },
   {
     to: "/admin/media",
-    label: "Photographs",
+    label: "Photos and video",
     icon: ImageIcon,
+    permission: "content",
+  },
+  {
+    to: "/admin/pages",
+    label: "Page content",
+    icon: FileText,
     permission: "content",
   },
   {
@@ -86,6 +93,12 @@ const items: Item[] = [
     label: "Translations",
     icon: Languages,
     permission: "translations",
+  },
+  {
+    to: "/admin/audit",
+    label: "Audit history",
+    icon: FileText,
+    permission: "staff",
   },
   {
     to: "/admin/staff",
@@ -108,13 +121,18 @@ export function AdminShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
-  const allowed = items.filter(
+  const ready = useFormReady();
+  const allowed = adminItems.filter(
     (item) =>
       item.permission === null || rolePermissions[staff.role][item.permission],
   );
 
   return (
-    <div className="min-h-dvh bg-surface">
+    <div
+      data-staff-ready={ready}
+      inert={!ready}
+      className="min-h-dvh bg-surface"
+    >
       <header className="border-b bg-ink">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>

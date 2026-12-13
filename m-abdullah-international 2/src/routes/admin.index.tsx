@@ -1,3 +1,6 @@
+import { rolePermissions } from "@/lib/domain";
+import { useSiteSettings } from "@/lib/use-settings";
+import { adminItems } from "@/components/admin/shell";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowUpRight } from "lucide-react";
 
@@ -11,6 +14,9 @@ export const Route = createFileRoute("/admin/")({
 
 function OverviewPage() {
   const stats = Route.useLoaderData();
+  const { session } = Route.useRouteContext();
+  const permissions = rolePermissions[session.staff!.role];
+  const { demo } = useSiteSettings();
 
   const tiles = [
     {
@@ -49,14 +55,37 @@ function OverviewPage() {
       to: "/admin/stories",
       urgent: false,
     },
-  ];
+  ].filter((tile) => {
+    const permission = adminItems.find(
+      (item) => item.to === tile.to,
+    )?.permission;
+    return permission && permissions[permission];
+  });
 
   return (
     <AdminPage
       title="Overview"
       intro="What needs attention today. Everything here links to the page where you can act on it."
     >
+      {demo && (
+        <p className="mb-6 rounded-xl bg-secondary p-5 text-sm" role="status">
+          <strong>Demo mode.</strong> The public job board and notices use
+          examples. The three forms accept fictional submissions only. Test
+          records stay in the dashboard until the owner removes them. Published
+          page text and gallery media are visible to everyone.
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {permissions.translations && (
+          <Link
+            className="group rounded-2xl border bg-card p-6"
+            to="/admin/translations"
+          >
+            <p className="text-sm text-muted-foreground">Languages</p>
+            <p className="mt-2 text-xl font-semibold">Review translations</p>
+            <p className="mt-4 text-sm text-primary">Bangla and Arabic</p>
+          </Link>
+        )}
         {tiles.map((tile) => (
           <Link
             key={tile.label}
@@ -78,21 +107,23 @@ function OverviewPage() {
         ))}
       </div>
 
-      <div className="mt-8 flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold/10 p-6">
-        <AlertTriangle
-          className="mt-0.5 h-5 w-5 shrink-0 text-gold"
-          strokeWidth={1.75}
-        />
-        <div className="text-sm leading-relaxed text-ink">
-          <p className="font-semibold">Before you publish anything</p>
-          <p className="mt-1">
-            A circular goes live under licence RL No. 2205. Publish only salary
-            figures, employer names and deadlines the company has approved —
-            leave a field empty rather than guessing, and candidates will be
-            told to ask the office.
-          </p>
+      {permissions.jobs && (
+        <div className="mt-8 flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold/10 p-6">
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0 text-gold"
+            strokeWidth={1.75}
+          />
+          <div className="text-sm leading-relaxed text-ink">
+            <p className="font-semibold">Before you publish anything</p>
+            <p className="mt-1">
+              A circular goes live under licence RL No. 2205. Publish only
+              salary figures, employer names and deadlines the company has
+              approved — leave a field empty rather than guessing, and
+              candidates will be told to ask the office.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </AdminPage>
   );
 }

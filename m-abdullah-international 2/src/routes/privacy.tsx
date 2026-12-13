@@ -99,7 +99,7 @@ const clauses: Clause[] = [
 
 export function PrivacyPage() {
   const tr = useTranslate();
-  const { intakeEnabled } = useSiteSettings();
+  const { intakeEnabled, retention } = useSiteSettings();
   return (
     <PageShell
       breadcrumb="Home / Privacy"
@@ -127,7 +127,13 @@ export function PrivacyPage() {
                     key={paragraph}
                     className="mt-4 text-base leading-relaxed text-muted-foreground"
                   >
-                    {tr(paragraph)}
+                    {tr(
+                      clause.heading === "How long we keep it" &&
+                        intakeEnabled &&
+                        retention
+                        ? retention
+                        : paragraph,
+                    )}
                   </p>
                 ))}
                 {clause.list ? (

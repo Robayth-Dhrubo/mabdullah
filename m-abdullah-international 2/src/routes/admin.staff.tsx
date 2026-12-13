@@ -18,9 +18,9 @@ const whatEachRoleSees: Record<StaffRole, string> = {
   recruitment_officer:
     "Candidate applications and CVs, job circulars and notices.",
   content_editor:
-    "Training, stories, gallery and contact details. No candidate data.",
+    "Pages, notices, training, stories, gallery and contact details. No candidate data.",
   translation_reviewer:
-    "Translations only, once localisation is built. No candidate data.",
+    "Bangla and Arabic translations only. No candidate data.",
 };
 
 function StaffAdminPage() {
@@ -39,7 +39,7 @@ function StaffAdminPage() {
   return (
     <AdminPage
       title="Staff and roles"
-      intro="Who can sign in, and what each of them can reach. Accounts are created in Supabase Auth; the role is set here."
+      intro="Manage access for staff members linked to Supabase Auth accounts."
     >
       {staff.length === 0 ? (
         <EmptyState

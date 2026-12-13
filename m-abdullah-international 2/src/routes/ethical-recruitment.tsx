@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { Section, SectionHead } from "@/components/site/section";
 import { commitments as rawCommitments } from "@/lib/employers";
 
 export const Route = createFileRoute("/ethical-recruitment")({
@@ -71,16 +71,6 @@ export function EthicalPage() {
           >
             {tr("Office contacts")} <ArrowUpRight className="h-4 w-4" />
           </a>
-        </div>
-      </Section>
-
-      <Section>
-        <div className="max-w-3xl">
-          <NoteBand tone="sample">
-            {tr(
-              "Reviewed by the company before launch. These commitments must match what the office actually does — a published promise the business cannot keep is worse than no promise.",
-            )}
-          </NoteBand>
         </div>
       </Section>
     </PageShell>

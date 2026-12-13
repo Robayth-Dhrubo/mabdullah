@@ -11,9 +11,8 @@ import {
   credentials as rawCredentials,
   profile as rawProfile,
 } from "@/lib/company";
-import { activeCountries as rawActiveCountries } from "@/lib/countries";
+import { useSiteSettings } from "@/lib/use-settings";
 import { reasons as rawReasons } from "@/lib/employers";
-import { workerCategories as rawWorkerCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/for-employers")({
   head: () => ({
@@ -34,9 +33,10 @@ export function EmployersPage() {
   const tr = useTranslate();
   const credentials = useLocalized(rawCredentials);
   const profile = useLocalized(rawProfile);
-  const activeCountries = useLocalized(rawActiveCountries);
+  const { destinations, trades: workerCategories } = useSiteSettings();
+  const activeCountries = destinations.filter((c) => !c.isTarget);
   const reasons = useLocalized(rawReasons);
-  const workerCategories = useLocalized(rawWorkerCategories);
+
   return (
     <PageShell
       breadcrumb="Home / For employers"
@@ -120,12 +120,12 @@ export function EmployersPage() {
             <ul className="mt-8 space-y-4">
               {credentials.map((credential) => (
                 <li
-                  key={credential.name}
+                  key={tr(credential.name)}
                   className="flex flex-wrap items-baseline justify-between gap-3 rounded-2xl border bg-card px-6 py-5"
                 >
                   <div>
                     <p className="font-display text-base font-semibold text-ink">
-                      {credential.name}
+                      {tr(credential.name)}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {credential.issuer}

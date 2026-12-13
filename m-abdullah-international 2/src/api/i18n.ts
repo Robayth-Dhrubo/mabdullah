@@ -11,7 +11,7 @@ const language = z.enum(["bn", "ar"]);
 import { createServerFn } from "@tanstack/react-start";
 
 import type { Dictionary } from "@/lib/i18n";
-import { translatableStrings } from "@/lib/strings";
+
 import { requireStaff } from "@/server/auth";
 import {
   correct,
@@ -75,7 +75,10 @@ export const runTranslation = createServerFn({ method: "POST" })
     } catch {
       return { ok: false, message: "Your role cannot manage translations." };
     }
-    const result = await translateMissing(data.locale, translatableStrings());
+    const result = await translateMissing(
+      data.locale,
+      await reviewSources(data.locale),
+    );
     if (result.error) return { ok: false, message: result.error };
     return {
       ok: true,

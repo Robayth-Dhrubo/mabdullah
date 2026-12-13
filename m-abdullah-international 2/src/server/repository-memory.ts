@@ -268,6 +268,7 @@ export class MemoryRepository implements Repository {
     const row: Job = {
       id: jobId ?? nextId(),
       slug: input.slug,
+      ...(input.posterUrl ? { posterUrl: input.posterUrl } : {}),
       title: input.title,
       country: input.countrySlug,
       countrySlug: input.countrySlug,
@@ -320,6 +321,7 @@ export class MemoryRepository implements Repository {
     const row: Notice = {
       id: noticeId ?? nextId(),
       kind: input.kind,
+      ...(input.attachmentUrl ? { attachmentUrl: input.attachmentUrl } : {}),
       title: input.title,
       body: input.body,
       publishedOn: nowIso(),
@@ -437,6 +439,7 @@ export class MemoryRepository implements Repository {
     const row: StoryRow = {
       id: storyId ?? nextId(),
       name: input.displayName,
+      ...(input.mediaUrl ? { mediaUrl: input.mediaUrl } : {}),
       country: input.countrySlug ?? "",
       occupation: input.occupation,
       story: input.story,
@@ -471,6 +474,7 @@ export class MemoryRepository implements Repository {
     const row: MediaAsset = {
       id: mediaId ?? nextId(),
       category: meta.category,
+      ...(meta.videoUrl ? { videoUrl: meta.videoUrl } : {}),
       url: file ? "" : "",
       alt: meta.alt,
       ...(meta.caption ? { caption: meta.caption } : {}),

@@ -1,3 +1,4 @@
+import { dictionaryFor } from "@/server/translate";
 import { MemoryRepository } from "@/server/repository-memory";
 import { saveExample } from "@/server/demo";
 import { z } from "zod";
@@ -91,6 +92,22 @@ async function catalog() {
     ? { repo: repository(), sample: false }
     : { repo: new MemoryRepository(), sample: true };
 }
+export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const { repo, sample } = await catalog();
+    const [jobs, notices] = await Promise.all([
+      repo.listJobs({ includeClosed: false }),
+      repo.listNotices(),
+    ]);
+    return {
+      sample,
+      jobs: jobs.slice(0, 3),
+      notices: notices
+        .slice(0, 3)
+        .map(({ id, title, kind }) => ({ id, title, kind })),
+    };
+  },
+);
 export const getJobs = createServerFn({ method: "GET" })
   .validator((input: { includeClosed?: boolean } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<{ jobs: Job[]; sample: boolean }> => {
@@ -151,13 +168,15 @@ export const getDestinations = createServerFn({ method: "GET" }).handler(() =>
 );
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
   async () => {
-    const [settings, destinations, trades] = await Promise.all([
+    const [settings, destinations, trades, copy] = await Promise.all([
       repository().getSettings(),
       publicDestinations(),
       repository().adminListTradeGroups(),
+      dictionaryFor("en"),
     ]);
     return {
       ...settings,
+      copy,
       destinations,
       trades,
       demo: repository().persistent && !intakeApproved(settings),

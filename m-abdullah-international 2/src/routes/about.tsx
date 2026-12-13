@@ -206,7 +206,7 @@ export function AboutPage() {
               {credentials.map((item) => (
                 <li key={item.name} className="rounded-2xl border bg-card p-5">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="font-semibold text-ink">{item.name}</h3>
+                    <h3 className="font-semibold text-ink">{tr(item.name)}</h3>
                     <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
                       {item.detail}
                     </span>

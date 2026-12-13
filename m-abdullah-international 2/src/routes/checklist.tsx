@@ -43,9 +43,10 @@ export function ChecklistPage() {
                     key={item}
                     className="flex items-start gap-4 rounded-2xl border bg-card px-6 py-5"
                   >
-                    <span
-                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-primary/40"
-                      aria-hidden
+                    <input
+                      type="checkbox"
+                      aria-label={item}
+                      className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
                     />
                     <p className="text-base leading-relaxed text-ink">{item}</p>
                   </li>

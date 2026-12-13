@@ -43,6 +43,7 @@ export type JobFilter = {
 };
 
 export type MediaMeta = {
+  videoUrl?: string | undefined;
   category: MediaCategory;
   alt: string;
   caption?: string | undefined;

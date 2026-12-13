@@ -42,7 +42,7 @@ export function JobDetailPage() {
   return (
     <PageShell
       breadcrumb={`Home / Job circulars / ${job.country}`}
-      eyebrow={`${job.country} · ${job.category}`}
+      eyebrow={`${tr(job.country)} · ${tr(job.category)}`}
       title={job.title}
       intro={job.summary}
     >
@@ -70,6 +70,16 @@ export function JobDetailPage() {
               <p className="text-base leading-relaxed text-muted-foreground">
                 {tr(job.summary)}
               </p>
+              {job.posterUrl?.startsWith("https://") && (
+                <a
+                  href={job.posterUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex font-semibold text-primary underline"
+                >
+                  {tr("View original circular")}
+                </a>
+              )}
               {job.employer ? (
                 <p className="mt-4 text-sm text-muted-foreground">
                   {tr("Employer:")}{" "}
@@ -97,11 +107,11 @@ export function JobDetailPage() {
               <ul className="mt-5 space-y-2.5">
                 {job.benefits.map((benefit) => (
                   <li
-                    key={benefit}
+                    key={tr(benefit)}
                     className="flex items-start gap-2.5 text-sm text-muted-foreground"
                   >
                     <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                    {benefit}
+                    {tr(benefit)}
                   </li>
                 ))}
               </ul>
@@ -111,11 +121,11 @@ export function JobDetailPage() {
               <ul className="space-y-2.5">
                 {job.qualifications.map((item) => (
                   <li
-                    key={item}
+                    key={tr(item)}
                     className="flex items-start gap-2.5 text-sm text-muted-foreground"
                   >
                     <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                    {item}
+                    {tr(item)}
                   </li>
                 ))}
               </ul>
@@ -129,11 +139,11 @@ export function JobDetailPage() {
               <ul className="space-y-2.5">
                 {job.documents.map((item) => (
                   <li
-                    key={item}
+                    key={tr(item)}
                     className="flex items-start gap-2.5 text-sm text-muted-foreground"
                   >
                     <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                    {item}
+                    {tr(item)}
                   </li>
                 ))}
               </ul>
@@ -175,11 +185,13 @@ export function JobDetailPage() {
                 }
                 className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
               >
-                {jobsAreSample
-                  ? "Try the application demo"
-                  : canApply
-                    ? "Apply with your CV"
-                    : "Register your CV"}
+                {tr(
+                  jobsAreSample
+                    ? "Try the application demo"
+                    : canApply
+                      ? "Apply with your CV"
+                      : "Register your CV",
+                )}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a
@@ -195,7 +207,9 @@ export function JobDetailPage() {
               </p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {tr(
-                  "This circular is published under recruitment licence RL No. 2205. Nobody is authorised to collect money for it outside our offices. Ask for a receipt for every payment you make.",
+                  jobsAreSample
+                    ? "This example is for review only. Do not pay or travel in response to it."
+                    : "This circular is published under recruitment licence RL No. 2205. Nobody is authorised to collect money for it outside our offices. Ask for a receipt for every payment you make.",
                 )}
               </p>
             </div>
@@ -224,10 +238,10 @@ export function JobDetailPage() {
                   />
                   <div>
                     <p className="font-display text-base font-semibold text-ink">
-                      {other.title}
+                      {tr(other.title)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {other.country} · {other.category}
+                      {tr(other.country)} · {tr(other.category)}
                     </p>
                   </div>
                 </div>
@@ -242,9 +256,12 @@ export function JobDetailPage() {
 }
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
+  const tr = useTranslate();
   return (
     <section>
-      <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
+      <h2 className="font-display text-xl font-semibold text-ink">
+        {tr(title)}
+      </h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -255,7 +272,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 py-4">
       <dt className="text-sm text-muted-foreground">{tr(label)}</dt>
-      <dd className="text-sm font-medium text-ink">{value}</dd>
+      <dd className="text-sm font-medium text-ink">{tr(value)}</dd>
     </div>
   );
 }
@@ -267,7 +284,7 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-xs uppercase tracking-wide text-muted-foreground">
         {tr(label)}
       </dt>
-      <dd className="mt-1 font-medium text-ink">{value}</dd>
+      <dd className="mt-1 font-medium text-ink">{tr(value)}</dd>
     </div>
   );
 }

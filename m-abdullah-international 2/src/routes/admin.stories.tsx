@@ -41,6 +41,12 @@ const fields: FieldSpec[] = [
       label: country.name,
     })),
   },
+  {
+    kind: "text",
+    name: "mediaUrl",
+    label: "Approved photo or video link",
+    hint: "Optional HTTPS link covered by written consent.",
+  },
   { kind: "text", name: "occupation", label: "Occupation" },
   {
     kind: "textarea",
@@ -221,6 +227,7 @@ function StoriesAdminPage() {
               ? {}
               : {
                   displayName: editing.name,
+                  mediaUrl: editing.mediaUrl ?? "",
                   countrySlug: editing.countrySlug ?? "",
                   consentNote: editing.consentNote ?? "",
                   occupation: editing.occupation,

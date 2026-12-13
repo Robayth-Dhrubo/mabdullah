@@ -35,6 +35,11 @@ export function StoryDetail() {
           {t(item.occupation)} · {t(item.country)}
         </p>
         <p className="whitespace-pre-line">{t(item.story)}</p>
+        {item.mediaUrl?.startsWith("https://") && (
+          <a href={item.mediaUrl} target="_blank" rel="noopener noreferrer">
+            {t("View photo or video")}
+          </a>
+        )}
         <p>
           <a href={localePath("/success-stories", locale)}>
             {t("Back to " + "Success Stories")}

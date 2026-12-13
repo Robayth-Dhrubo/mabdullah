@@ -1,3 +1,4 @@
+import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { DemoForm } from "@/components/site/demo-form";
 import { createFileRoute } from "@tanstack/react-router";
@@ -54,6 +55,7 @@ export function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { demo, intakeEnabled, destinations, trades } = settings;
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -213,7 +215,7 @@ export function ContactPage() {
             ) : demo ? (
               <DemoForm kind="candidate" />
             ) : (
-              <fieldset disabled={!intakeEnabled} className="min-w-0">
+              <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (
                   <p
                     role="status"
@@ -230,6 +232,7 @@ export function ContactPage() {
                   </p>
                 )}
                 <form
+                  method="post"
                   className="mt-8 space-y-6"
                   onSubmit={(event) => {
                     event.preventDefault();

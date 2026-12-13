@@ -33,9 +33,15 @@ export function NoticeDetail() {
   return (
     <PageShell title={item.title} eyebrow={item.kind}>
       <article className="container-x max-w-3xl space-y-6 py-14 text-ink [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:text-xl [&_dt]:font-semibold [&_ul]:list-inside [&_ul]:list-disc">
-        {sample && <p>{t("Sample notice")}</p>}
+        {sample && (
+          <p className="rounded-xl bg-secondary p-4">
+            {t(
+              "This example is for review only. Do not pay or travel in response to it.",
+            )}
+          </p>
+        )}
         <p>
-          {item.publishedOn} · {t(item.country ?? "All destinations")}
+          {t(item.publishedOn)} · {t(item.country ?? "All destinations")}
         </p>
         <p className="whitespace-pre-line">{t(item.body)}</p>
         {item.relatedJob && (
@@ -43,8 +49,15 @@ export function NoticeDetail() {
             {t(item.relatedJob.label)}
           </a>
         )}
-        {item.attachmentUrl && /^https?:\/\//i.test(item.attachmentUrl) && (
-          <a href={item.attachmentUrl}>{t("View original notice")}</a>
+        {item.attachmentUrl?.startsWith("https://") && (
+          <a
+            className="block"
+            href={item.attachmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("View original notice")}
+          </a>
         )}
         <p>
           <a href={localePath("/notices", locale)}>

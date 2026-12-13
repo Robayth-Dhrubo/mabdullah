@@ -4,18 +4,10 @@ import { useT } from "@/lib/i18n";
 import { galleryLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
-import { ImageIcon } from "lucide-react";
+import { useSiteSettings } from "@/lib/use-settings";
 
-import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import {
-  awaitedMedia as rawAwaitedMedia,
-  galleryCategories as rawGalleryCategories,
-} from "@/lib/media";
-import { getGallery } from "@/api/public";
-import { slugify } from "@/lib/utils";
-
+import { Section } from "@/components/site/section";
 export const Route = createFileRoute("/gallery")({
   loader: galleryLoader,
   head: () => ({
@@ -35,6 +27,11 @@ export function GalleryPage() {
   const localPath = useLocalPath();
   const t = useT();
   const assets = usePageData<LoaderData>();
+  const { demo, destinations } = useSiteSettings();
+  const samples =
+    demo && !assets.length
+      ? destinations.filter((c) => !c.isTarget && c.img).slice(0, 6)
+      : [];
   const groups = Array.from(new Set(assets.map((a) => a.category)));
   return (
     <PageShell
@@ -44,7 +41,38 @@ export function GalleryPage() {
       intro="Explore recruitment, training and life at our offices."
     >
       <Section>
-        {!assets.length && (
+        {samples.length > 0 && (
+          <section>
+            <h2 className="mb-2 font-display text-2xl font-semibold">
+              {t("Destination gallery")}
+            </h2>
+            <p className="mb-7 text-sm text-muted-foreground">
+              {t(
+                "Demo images of destinations. Select a photo to explore the country.",
+              )}
+            </p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {samples.map((c) => (
+                <a
+                  href={localPath("/countries/" + c.slug)}
+                  key={c.slug}
+                  className="group overflow-hidden rounded-2xl border bg-card"
+                >
+                  <img
+                    src={c.img}
+                    alt=""
+                    className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <span className="block p-5 font-semibold text-primary">
+                    {t(c.name)}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+        {!assets.length && !samples.length && (
           <EmptySection
             title="No gallery items yet"
             body="Explore the trades and facilities at our training centre."
@@ -65,7 +93,11 @@ export function GalleryPage() {
                     key={a.id}
                     className="overflow-hidden rounded-2xl border bg-card"
                   >
-                    <a href={a.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={a.videoUrl || a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <img
                         src={a.url}
                         alt={t(a.alt)}
@@ -75,6 +107,16 @@ export function GalleryPage() {
                     </a>
                     <figcaption className="p-5 text-sm">
                       {t(a.caption || a.alt)}
+                      {a.videoUrl && (
+                        <a
+                          href={a.videoUrl}
+                          className="mt-3 block font-semibold text-primary underline"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t("Watch video")}
+                        </a>
+                      )}
                     </figcaption>
                   </figure>
                 ))}

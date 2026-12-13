@@ -83,7 +83,7 @@ export function TrainingPage() {
           {tradeAreas.map((area) => (
             <article key={area.name} className="rounded-2xl border bg-card p-6">
               <h3 className="font-display text-lg font-semibold text-ink">
-                {area.name}
+                {tr(area.name)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {area.body}

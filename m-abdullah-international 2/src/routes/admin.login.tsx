@@ -1,4 +1,5 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useFormReady } from "@/lib/use-form-ready";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,6 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 function LoginPage() {
-  const router = useRouter();
   const [token, setToken] = useState("");
   const [activated, setActivated] = useState(false);
   useEffect(() => {
@@ -33,6 +33,7 @@ function LoginPage() {
     }
   }, []);
   const [error, setError] = useState<string | null>(null);
+  const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -52,12 +53,12 @@ function LoginPage() {
             just created.
           </p>
         )}
-        {token && (
-          <h1 className="mt-6 font-display text-2xl">
-            Activate your administrator account
-          </h1>
-        )}
+        <h1 className="mt-6 font-display text-2xl">
+          {token ? "Activate your administrator account" : "Staff sign in"}
+        </h1>
+        <noscript>Please enable JavaScript to sign in.</noscript>
         <form
+          method="post"
           key={token ? "activate" : "login"}
           className="mt-8 space-y-5 rounded-2xl border bg-card p-8"
           onSubmit={(event) => {
@@ -99,8 +100,7 @@ function LoginPage() {
             })
               .then((result) => {
                 if (result.ok) {
-                  void router.invalidate();
-                  void router.navigate({ to: "/admin" });
+                  window.location.replace("/admin");
                 } else {
                   setError(result.message);
                 }
@@ -116,6 +116,7 @@ function LoginPage() {
           <div>
             <Label htmlFor="email">Email address</Label>
             <Input
+              disabled={!ready}
               id="email"
               name="email"
               type="email"
@@ -127,6 +128,7 @@ function LoginPage() {
           <div>
             <Label htmlFor="password">Password</Label>
             <Input
+              disabled={!ready}
               id="password"
               name="password"
               type="password"
@@ -142,6 +144,7 @@ function LoginPage() {
               <p className="mb-3 text-sm">Use at least 12 characters.</p>
               <Label htmlFor="confirmation">Confirm password</Label>
               <Input
+                disabled={!ready}
                 type="password"
                 name="confirmation"
                 id="confirmation"
@@ -153,14 +156,17 @@ function LoginPage() {
             </div>
           )}
           {error ? (
-            <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
               {error}
             </p>
           ) : null}
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={!ready || busy}
             className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
           >
             {busy ? "Please wait…" : token ? "Activate account" : "Sign in"}

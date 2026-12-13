@@ -9,6 +9,7 @@
 import { notFound } from "@tanstack/react-router";
 
 import {
+  getHomeUpdates,
   getCourses,
   getGallery,
   getJobBySlug,
@@ -17,7 +18,7 @@ import {
   getStories,
 } from "@/api/public";
 
-export const indexLoader = () => getJobs({ data: { includeClosed: false } });
+export const indexLoader = () => getHomeUpdates();
 
 export const jobs_indexLoader = () =>
   getJobs({ data: { includeClosed: true } });

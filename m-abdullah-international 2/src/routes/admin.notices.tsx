@@ -57,6 +57,12 @@ const fields: FieldSpec[] = [
     hint: "The web address of the circular, if this notice is about one.",
   },
   {
+    kind: "text",
+    name: "attachmentUrl",
+    label: "Approved attachment link",
+    hint: "Optional public HTTPS link to the approved document.",
+  },
+  {
     kind: "checkbox",
     name: "publish",
     label: "Publish on the chosen day, or now if blank",
@@ -197,6 +203,7 @@ function NoticesAdminPage() {
               : {
                   kind: editing.kind,
                   title: editing.title,
+                  attachmentUrl: editing.attachmentUrl ?? "",
                   body: editing.body,
                   jobSlug: editing.relatedJob?.slug ?? "",
                   publish: Boolean(editing.publishOn),
