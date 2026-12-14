@@ -81,7 +81,7 @@ function coordinates([lon, lat]: Point): Point {
 }
 
 /** Keep the original frame until a published hub needs more room. All layers
- * share one uniform scale so each arrow still meets its pin after zooming out. */
+ * share one uniform scale so each route still meets its pin after zooming out. */
 export function routeLayout(
   destinations: Pick<
     Destination,

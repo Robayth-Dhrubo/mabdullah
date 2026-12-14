@@ -88,14 +88,12 @@ it.each(locales)(
     expect(map.querySelectorAll("a[href]")).toHaveLength(15);
     const routes = map.closest(".route-map")!;
     expect(routes).toHaveAttribute("data-running", "true");
-    fireEvent.click(
-      within(main).getByRole("button", { name: t("Pause route animation") }),
-    );
-    expect(routes).toHaveAttribute("data-running", "false");
-    fireEvent.click(
-      within(main).getByRole("button", { name: t("Play route animation") }),
-    );
-    expect(routes).toHaveAttribute("data-running", "true");
+    expect(routes.querySelector(".motion-toggle")).toBeNull();
+    expect(
+      map.querySelector(
+        ".route-arrow, .route-arrival, .route-pulse, #current-tip",
+      ),
+    ).toBeNull();
     expect(map.querySelector('a[href$="saudi-arabia"]')).toHaveAttribute(
       "href",
       localePath("/countries/saudi-arabia", locale),
@@ -179,7 +177,7 @@ it.each(locales)(
   },
 );
 
-it("sends each staggered arrow from Dhaka along its track to its own linked marker", async () => {
+it("sends a soft strand of light from Dhaka to each linked marker", async () => {
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
@@ -193,15 +191,19 @@ it("sends each staggered arrow from Dhaka along its track to its own linked mark
   expect(
     screen.getByRole("button", { name: /Europe 5 destinations/i }),
   ).toHaveStyle({ top: (15 / 820) * 100 + "%" });
-  const origin = map.querySelector(".route-pulse")!;
+  const origin = map.querySelector(".route-origin")!;
   const flows = map.querySelectorAll<SVGGElement>(".route-flow");
   expect(flows).toHaveLength(15);
+  const sweeps = map.querySelectorAll('[attributeName="gradientTransform"]');
+  expect(sweeps).toHaveLength(15);
   expect(
-    new Set([...flows].map((flow) => flow.style.getPropertyValue("--phase")))
-      .size,
+    new Set([...sweeps].map((sweep) => sweep.getAttribute("begin"))).size,
   ).toBe(15);
+  const stops = map.querySelectorAll("#fiber-stops stop");
+  expect(stops[0]).toHaveAttribute("stop-opacity", "0");
+  expect(stops[stops.length - 1]).toHaveAttribute("stop-opacity", "0");
   for (const flow of flows) {
-    const id = flow.querySelector(".route-trail use")!.getAttribute("href")!;
+    const id = flow.querySelector("use")!.getAttribute("href")!;
     const curve = map.querySelector(id)!.getAttribute("d")!;
     const slug = id.slice("#arc-".length);
     const marker = map.querySelector(
@@ -219,12 +221,35 @@ it("sends each staggered arrow from Dhaka along its track to its own linked mark
       ),
     ).toBe(true);
     expect(curve.endsWith(" " + x + " " + y)).toBe(true);
-    expect(
-      flow.querySelector<SVGGElement>(".route-arrow")!.style.offsetPath,
-    ).toContain(curve);
-    expect(flow.querySelector(".route-arrival")).toHaveAttribute("cx", x);
-    expect(flow.querySelector(".route-arrival")).toHaveAttribute("cy", y);
+    const gradient = flow.querySelector("#fiber-" + slug)!;
+    expect(flow).toHaveAttribute("stroke", "url(#fiber-" + slug + ")");
+    expect(gradient).toHaveAttribute("href", "#fiber-stops");
+    expect(gradient).toHaveAttribute("x1", origin.getAttribute("cx"));
+    expect(gradient).toHaveAttribute("y1", origin.getAttribute("cy"));
+    expect(gradient).toHaveAttribute("x2", x);
+    expect(gradient).toHaveAttribute("y2", y);
   }
+});
+
+it("keeps the map and all its links still when reduced motion is requested", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [],
+    sample: false,
+    notices: [],
+  });
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    ...preference,
+    matches: true,
+  });
+  render(<Index />);
+  const map = screen.getByRole("group", {
+    name: "Map of recruitment routes from Dhaka to each destination",
+  });
+  expect(map.querySelector(".route-flow")).toBeNull();
+  expect(map.querySelectorAll('path[id^="arc-"]')).toHaveLength(15);
+  expect(map.querySelectorAll("a[href]")).toHaveLength(15);
 });
 
 it("can add a suggested country through the dashboard without typing a key or coordinates", async () => {

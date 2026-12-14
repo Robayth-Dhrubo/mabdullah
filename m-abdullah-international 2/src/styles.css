@@ -134,6 +134,7 @@
 @utility animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 /* Keep the camera move and the passing sunlight behind the page content. */
+.motion-toggle { display: none; }
 @keyframes hero-camera {
   from { transform: scale(1); }
   to { transform: scale(1.095) translate(-1.35%, 1.1%); }
@@ -240,42 +241,13 @@
   }
 }
 
-/* One cycle for all three parts of each route. The arrow arrives at 36%. */
-@keyframes route-pulse {
-  from { transform: scale(1); opacity: .8; }
-  to { transform: scale(3.4); opacity: 0; }
-}
-@keyframes route-current {
-  0% { stroke-dashoffset: 100; offset-distance: 0%; opacity: 0; }
-  3%, 34% { opacity: 1; }
-  36%, 100% { stroke-dashoffset: 0; offset-distance: 100%; }
-  38%, 100% { opacity: 0; }
-}
-@keyframes route-arrival {
-  0%, 34% { opacity: 0; transform: scale(.75); }
-  36% { opacity: 1; transform: scale(1.15); }
-  47%, 100% { opacity: 0; transform: scale(3.25); }
-}
-.route-flow, .motion-toggle { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (offset-path: path("M0 0L1 1")) {
-    .route-toggle { display: grid; }
-    .route-flow { display: inline; }
-    .route-pulse, .route-arrival { transform-box: fill-box; transform-origin: center; }
-    .route-pulse { animation: route-pulse 2.6s ease-out infinite; }
-    .route-arrow { offset-anchor: 0 0; offset-rotate: auto; }
-    .route-flow > * { animation: route-current 8s linear calc(-8s * var(--phase)) infinite; }
-    .route-flow > .route-arrival { animation-name: route-arrival; }
-    .route-map[data-running="false"] :is(.route-flow > *, .route-pulse) { animation-play-state: paused; }
-    @media (max-width: 47.99rem) {
-      .route-arrow > use { transform: scale(1.8); }
-      .route-trail > use { stroke-width: 5; }
-      .route-arrival { stroke-width: 3.5; }
-    }
-  }
+/* A thin core stays visible when the map is scaled down on phones. */
+@media (max-width: 47.99rem) {
+  .route-flow > use:last-child { stroke-width: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .route-flow { display: none; }
   .animate-rise { animation: none; }
   html { scroll-behavior: auto; }
 }

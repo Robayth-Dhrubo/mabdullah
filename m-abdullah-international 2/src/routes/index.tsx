@@ -28,7 +28,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
@@ -113,22 +113,34 @@ export function Index() {
 
 /* -------------------------------------------------------------------- hero */
 
-function useSectionMotion<T extends HTMLElement>(enabled = true) {
+function useMotionInView<T extends HTMLElement>(enabled = true) {
   const target = useRef<T>(null);
-  const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
   useEffect(() => {
     if (!target.current || !enabled) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) setInView(entry.isIntersecting);
-    });
-    observer.observe(target.current);
-    return () => observer.disconnect();
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = typeof IntersectionObserver === "undefined";
+    const sync = () => setInView(visible && !preference.matches);
+    const observer = visible
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          visible = !!entry?.isIntersecting;
+          sync();
+        });
+    observer?.observe(target.current);
+    preference.addEventListener("change", sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      preference.removeEventListener("change", sync);
+    };
   }, [enabled]);
+  return { target, inView: enabled && inView };
+}
+
+function useSectionMotion<T extends HTMLElement>() {
+  const { target, inView } = useMotionInView<T>();
+  const [paused, setPaused] = useState(false);
   return {
     target,
     running: inView && !paused,
@@ -659,12 +671,14 @@ function at([x, y]: [number, number]) {
   };
 }
 
-/** The track, light trail and arrow all follow the same curve away from Dhaka. */
+/** A feathered band of light travels along the route, fading at both ends. */
 function RouteArc({
   slug,
   origin,
   point,
   index,
+  count,
+  running,
   highlighted,
   dimmed,
 }: {
@@ -672,13 +686,20 @@ function RouteArc({
   origin: Point;
   point: Point;
   index: number;
+  count: number;
+  running: boolean;
   highlighted: boolean;
   dimmed: boolean;
 }) {
-  const curve = routeTo(origin, point);
   const id = "arc-" + slug;
-  // Space neighbours apart in time, even when the published list changes.
-  const phase = (index * 0.382 + 0.15) % 1;
+  const dx = point[0] - origin[0];
+  const dy = point[1] - origin[1];
+  // Start and finish fully outside the line so there's no flash on repeat.
+  const start = -0.36 * dx + " " + -0.36 * dy;
+  const end = dx + " " + dy;
+  // Space neighbouring countries apart. Keep only a few strands lit as the map grows.
+  const phase = (index * 0.381966 + 0.15) % 1;
+  const period = Math.max(15, count * 2.25);
   return (
     <g
       aria-hidden="true"
@@ -687,57 +708,49 @@ function RouteArc({
       className="transition-opacity duration-300"
     >
       <defs>
-        <path id={id} d={curve} pathLength={100} />
+        <path id={id} d={routeTo(origin, point)} />
       </defs>
       <use
         href={"#" + id}
         fill="none"
         stroke={"url(#route-" + slug + ")"}
         strokeLinecap="round"
-        strokeWidth={highlighted ? 3.2 : 1.7}
-        opacity={highlighted || dimmed ? 1 : 0.6}
+        strokeWidth={highlighted ? 2.25 : 1.5}
+        opacity={highlighted || dimmed ? 0.8 : 0.45}
       />
-      <g
-        className="route-flow"
-        style={{ "--phase": phase.toFixed(3) } as CSSProperties}
-      >
-        {/* Normalized dashes end together so the comet tapers around bends. */}
-        <g className="route-trail" fill="none" stroke="#45f9e2">
-          <use
-            href={"#" + id}
-            strokeDasharray="0 81 19 100"
-            opacity=".35"
-            strokeWidth="2.2"
-          />
-          <use
-            href={"#" + id}
-            strokeDasharray="0 88 12 100"
-            opacity=".7"
-            strokeWidth="2.8"
-          />
-          <use
-            href={"#" + id}
-            strokeDasharray="0 94 6 100"
-            stroke="#bafff3"
-            strokeWidth="3"
-          />
-        </g>
+      {running && (
         <g
-          className="route-arrow"
-          style={{ offsetPath: 'path("' + curve + '")' }}
-        >
-          <use href="#current-tip" />
-        </g>
-        <circle
-          className="route-arrival"
-          cx={point[0]}
-          cy={point[1]}
-          r="8"
+          className="route-flow"
           fill="none"
-          stroke="#64ffdd"
-          strokeWidth="2"
-        />
-      </g>
+          stroke={"url(#fiber-" + slug + ")"}
+          strokeLinecap="round"
+        >
+          <defs>
+            <linearGradient
+              id={"fiber-" + slug}
+              href="#fiber-stops"
+              gradientUnits="userSpaceOnUse"
+              x1={origin[0]}
+              y1={origin[1]}
+              x2={point[0]}
+              y2={point[1]}
+              gradientTransform={"translate(" + start + ")"}
+            >
+              <animateTransform
+                attributeName="gradientTransform"
+                type="translate"
+                values={start + ";" + end + ";" + end}
+                keyTimes={"0;" + (7.65 / period).toFixed(5) + ";1"}
+                dur={period + "s"}
+                begin={(-phase * period).toFixed(3) + "s"}
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+          </defs>
+          <use href={"#" + id} strokeWidth="4.5" opacity=".09" />
+          <use href={"#" + id} strokeWidth="1.8" opacity=".56" />
+        </g>
+      )}
     </g>
   );
 }
@@ -754,7 +767,9 @@ function GlobalReach() {
   const live = destinations.filter((d) => d.active && !d.isTarget);
   const { plotted, project, scale, world, dotTransform, origin } =
     routeLayout(destinations);
-  const motion = useSectionMotion<HTMLDivElement>(plotted.length > 0);
+  const { target, inView } = useMotionInView<HTMLDivElement>(
+    plotted.length > 0,
+  );
   function selectRegion(id: FilterId) {
     setFilter(id);
     setExpanded(false);
@@ -910,9 +925,9 @@ function GlobalReach() {
         {/* Map */}
         <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(ellipse_at_70%_45%,rgba(84,190,200,0.12),transparent_60%)] p-3 sm:p-6">
           <div
-            ref={motion.target}
+            ref={target}
             className="route-map relative aspect-[1500/820] w-full"
-            data-running={motion.running}
+            data-running={inView}
             dir="ltr"
             onMouseLeave={() => setActive(null)}
           >
@@ -937,25 +952,19 @@ function GlobalReach() {
               )}
             >
               <defs>
-                <radialGradient id="current-glow">
-                  <stop stopColor="#bafffc" stopOpacity=".94" />
-                  <stop offset=".36" stopColor="#14f7d6" stopOpacity=".5" />
-                  <stop offset="1" stopColor="#0be6c5" stopOpacity="0" />
-                </radialGradient>
-                <g id="current-tip">
-                  <ellipse cx="-10" rx="30" ry="19" fill="url(#current-glow)" />
-                  <path
-                    d="M2 0 -15 -7 -11 0 -15 7Z"
-                    fill="#edfffc"
-                    stroke="#a3fff1"
-                    strokeWidth="1.3"
-                    strokeLinejoin="round"
-                  />
-                </g>
+                <linearGradient id="fiber-stops">
+                  <stop offset="0" stopColor="#68c7bd" stopOpacity="0" />
+                  <stop offset=".055" stopColor="#68c7bd" stopOpacity=".09" />
+                  <stop offset=".13" stopColor="#71cfc3" stopOpacity=".62" />
+                  <stop offset=".18" stopColor="#83d8ca" />
+                  <stop offset=".23" stopColor="#71cfc3" stopOpacity=".62" />
+                  <stop offset=".305" stopColor="#68c7bd" stopOpacity=".09" />
+                  <stop offset=".36" stopColor="#68c7bd" stopOpacity="0" />
+                </linearGradient>
                 <radialGradient id="dhaka-glow">
                   <stop
                     offset="0"
-                    style={{ stopColor: "var(--brand)", stopOpacity: 0.45 }}
+                    style={{ stopColor: "var(--brand)", stopOpacity: 0.16 }}
                   />
                   <stop
                     offset="1"
@@ -1073,12 +1082,12 @@ function GlobalReach() {
                         name === "Bangladesh" ? "var(--brand)" : "var(--cyan)",
                       opacity:
                         name === "Bangladesh"
-                          ? 1
+                          ? 0.75
                           : active
                             ? isOn(liveNames.get(name) ?? name)
                               ? 1
                               : 0.3
-                            : 0.7,
+                            : 0.55,
                       transition: "opacity 300ms",
                     }}
                   />
@@ -1087,7 +1096,7 @@ function GlobalReach() {
               <circle
                 cx={origin[0]}
                 cy={origin[1]}
-                r="150"
+                r="110"
                 fill="url(#dhaka-glow)"
               />
 
@@ -1124,6 +1133,8 @@ function GlobalReach() {
                   origin={origin}
                   point={point}
                   index={index}
+                  count={plotted.length}
+                  running={inView}
                   highlighted={isOn(name)}
                   dimmed={!!active && !isOn(name)}
                 />
@@ -1153,7 +1164,7 @@ function GlobalReach() {
                     cx={x}
                     cy={y}
                     r="5"
-                    style={{ fill: isOn(name) ? "var(--cyan)" : "white" }}
+                    style={{ fill: isOn(name) ? "var(--cyan)" : "#b6d4d4" }}
                     stroke="var(--ink)"
                     strokeWidth="1.5"
                   />
@@ -1162,35 +1173,15 @@ function GlobalReach() {
 
               {/* Dhaka */}
               <circle
-                cx={origin[0]}
-                cy={origin[1]}
-                r="9"
-                fill="none"
-                strokeWidth="2.5"
-                style={{ stroke: "var(--brand)" }}
-                className="route-pulse"
-              />
-              <circle
+                className="route-origin"
                 cx={origin[0]}
                 cy={origin[1]}
                 r="9"
                 style={{ fill: "var(--brand)" }}
-                stroke="white"
-                strokeWidth="2.5"
+                stroke="#bbddce"
+                strokeWidth="2"
               />
             </svg>
-
-            {plotted.length > 0 && (
-              <MotionToggle
-                motion={motion}
-                className="route-toggle right-0 top-0"
-                label={tr(
-                  motion.paused
-                    ? "Play route animation"
-                    : "Pause route animation",
-                )}
-              />
-            )}
 
             {/* Labels */}
             <div className="pointer-events-none absolute inset-0 hidden md:block">
@@ -1242,7 +1233,7 @@ function GlobalReach() {
               <span
                 style={at(origin)}
                 className={
-                  "absolute flex items-center gap-2 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-accent-foreground shadow-lg " +
+                  "absolute flex items-center gap-2 whitespace-nowrap rounded-full border border-[#448977] bg-[#17483e] px-3 py-1.5 text-xs font-bold text-[#c3e8d8] shadow-lg " +
                   (origin[0] > 1120 ||
                   plotted.some(
                     ({ point: [x, y] }) =>
