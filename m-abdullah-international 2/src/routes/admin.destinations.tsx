@@ -10,6 +10,12 @@ import {
 import { toPayload } from "@/components/admin/to-payload";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Flag } from "@/components/site/flag";
+import {
+  countryHub,
+  destinationRegions,
+  mapCountryNames,
+} from "@/lib/destination-map";
+import { slugify } from "@/lib/utils";
 import type { Destination, TradeGroup } from "@/lib/domain";
 import {
   adminDeleteDestination,
@@ -28,7 +34,14 @@ export const Route = createFileRoute("/admin/destinations")({
 });
 
 const destinationFields: FieldSpec[] = [
-  { kind: "text", name: "name", label: "Country name", required: true },
+  {
+    kind: "text",
+    name: "name",
+    label: "Country name",
+    required: true,
+    suggestions: mapCountryNames,
+    hint: "Choose a country from the list to draw its route from Dhaka automatically. For a custom name, use the two-letter country code as the key.",
+  },
   {
     kind: "text",
     name: "slug",
@@ -41,14 +54,7 @@ const destinationFields: FieldSpec[] = [
     name: "region",
     label: "Region",
     required: true,
-    options: [
-      { value: "Gulf", label: "Gulf" },
-      { value: "Middle East", label: "Middle East" },
-      { value: "North Africa", label: "North Africa" },
-      { value: "Europe", label: "Europe" },
-      { value: "Asia", label: "Asia" },
-      { value: "Africa", label: "Africa" },
-    ],
+    options: destinationRegions.map((label) => ({ value: label, label })),
   },
   {
     kind: "lines",
@@ -64,7 +70,7 @@ const destinationFields: FieldSpec[] = [
   {
     kind: "checkbox",
     name: "isTarget",
-    label: "Target market, not an active destination",
+    label: "Planning only",
     hint: "Keeps it out of the active list. Never present an ambition as an opening.",
   },
 ];
@@ -141,12 +147,19 @@ function DestinationsAdminPage() {
                     <p className="text-sm text-muted-foreground">
                       {destination.region} · {destination.trades.length} trades
                     </p>
+                    {destination.active &&
+                      !destination.isTarget &&
+                      !countryHub(destination.name, destination.slug) && (
+                        <p className="text-sm text-amber-800">
+                          No map location found. Check the country name.
+                        </p>
+                      )}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   {destination.isTarget ? (
                     <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-ink">
-                      Target market
+                      Planning only
                     </span>
                   ) : destination.active ? (
                     <span className="rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-ink">
@@ -230,7 +243,19 @@ function DestinationsAdminPage() {
       {editing ? (
         <Editor
           title={editing === "new" ? "New destination" : "Edit destination"}
-          fields={destinationFields}
+          fields={
+            editing !== "new"
+              ? destinationFields
+              : destinationFields.map((field) =>
+                  field.name === "slug"
+                    ? {
+                        ...field,
+                        required: false,
+                        hint: "Leave blank to create a key from the country name, or enter a unique lowercase key.",
+                      }
+                    : field,
+                )
+          }
           initial={
             editing === "new"
               ? { region: "Gulf", active: true, isTarget: false }
@@ -247,6 +272,21 @@ function DestinationsAdminPage() {
           fieldErrors={fieldErrors}
           busy={busy}
           onSubmit={(values: EditorValues) => {
+            const name = String(values["name"] ?? "").trim();
+            const slug =
+              String(values["slug"] ?? "").trim() ||
+              (editing === "new" ? slugify(name) : "");
+            if (
+              values["active"] &&
+              !values["isTarget"] &&
+              !countryHub(name, slug)
+            ) {
+              setFieldErrors({
+                name: "Choose a recognized country or supply its ISO code as the key to show an active route.",
+              });
+              setError(null);
+              return;
+            }
             setBusy(true);
             setError(null);
             void adminSaveDestination({
@@ -254,6 +294,7 @@ function DestinationsAdminPage() {
                 ...(editing !== "new" ? { id: editing.id } : {}),
                 values: {
                   ...toPayload(values, ["trades"]),
+                  slug,
                   active: values["active"] === true,
                   isTarget: values["isTarget"] === true,
                 },

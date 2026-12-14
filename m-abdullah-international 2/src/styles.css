@@ -133,6 +133,113 @@
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @utility animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
+/* Keep the camera move and the passing sunlight behind the page content. */
+@keyframes hero-camera {
+  from { transform: scale(1); }
+  to { transform: scale(1.095) translate(-1.35%, 1.1%); }
+}
+@keyframes hero-sunlight {
+  0%, 100% { opacity: .22; transform: translate3d(7%, -4%, 0); }
+  45% { opacity: .88; transform: translate3d(-12%, 4%, 0); }
+  72% { opacity: .48; transform: translate3d(-5%, 1%, 0); }
+}
+@keyframes hero-dust {
+  from { opacity: 0; transform: translate3d(2%, 12%, 0); }
+  22%, 65% { opacity: .72; }
+  to { opacity: 0; transform: translate3d(-8%, -18%, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero .hero-toggle { display: grid; }
+  .home-hero > img {
+    transform-origin: 50% 30%;
+    animation: hero-camera 13s ease-in-out infinite alternate;
+  }
+  .hero-atmosphere::before, .hero-atmosphere::after {
+    content: "";
+    position: absolute;
+    inset: -10% -14% 0 43%;
+  }
+  .hero-atmosphere::before {
+    background:
+      radial-gradient(ellipse at 83% 32%, rgb(255 198 115 / 44%), transparent 46%),
+      linear-gradient(113deg, transparent 36%, rgb(255 227 174 / 15%) 45%, transparent 54%);
+    animation: hero-sunlight 10s ease-in-out infinite;
+  }
+  .hero-atmosphere::after {
+    background:
+      radial-gradient(circle at 25% 47%, #ffe3ae 0.8px, transparent 2px),
+      radial-gradient(circle at 51% 23%, #fff2cd 0.6px, transparent 1.6px),
+      radial-gradient(circle at 73% 43%, #ffcb86 1.2px, transparent 3px),
+      radial-gradient(circle at 80% 59%, #ffcf92 0.9px, transparent 2px),
+      radial-gradient(circle at 58% 72%, #fff8d8 0.7px, transparent 2px),
+      radial-gradient(circle at 77% 88%, #ffddad 1.1px, transparent 3px),
+      radial-gradient(circle at 36% 38%, #fff2dc 0.6px, transparent 1.7px);
+    animation: hero-dust 9s linear -3s infinite;
+  }
+  .home-hero[data-running="false"] > img,
+  .home-hero[data-running="false"] .hero-atmosphere::before,
+  .home-hero[data-running="false"] .hero-atmosphere::after { animation-play-state: paused; }
+  @media (max-width: 47.99rem) {
+    .home-hero .hero-toggle { inset-block: 8rem auto; inset-inline-end: 1.25rem; }
+    .hero-atmosphere { height: 63%; }
+  }
+}
+
+/* The same colour connects each shortcut, timeline marker and practical tip. */
+#process [data-phase="ocean"] {
+  --phase-ink: #08638a;
+  --phase-wash: #e5f5fc;
+  --phase-line: #3a9ecc;
+}
+#process [data-phase="amber"] {
+  --phase-ink: #924d09;
+  --phase-wash: #fff1d6;
+  --phase-line: #e59935;
+}
+#process [data-phase="jade"] {
+  --phase-ink: #086743;
+  --phase-wash: #e2f6eb;
+  --phase-line: #25ab76;
+}
+#process .phase-link, .journey-track article {
+  color: var(--phase-ink);
+  border-color: color-mix(in srgb, var(--phase-line) 32%, white);
+  background: linear-gradient(110deg, var(--phase-wash), white 115%);
+  transition: border-color .25s, box-shadow .25s;
+}
+#process .phase-link:hover, .journey-track article:hover, .journey-track li:target article {
+  border-color: var(--phase-line);
+  box-shadow: 0 12px 36px -20px color-mix(in srgb, var(--phase-ink) 40%, transparent);
+}
+.phase-number, .phase-pin { background: var(--phase-ink); }
+.phase-pin { box-shadow: 0 0 0 6px var(--phase-wash), 0 0 0 9px white; }
+.phase-tag { background: color-mix(in srgb, var(--phase-line) 13%, white); }
+.phase-tip { border-color: color-mix(in srgb, var(--phase-line) 25%, transparent); }
+.journey-track::before {
+  content: "";
+  position: absolute;
+  inset-block: 3rem 0;
+  inset-inline-start: calc(1.5rem - 1px);
+  width: 2px;
+  background: linear-gradient(#3a9ecc 0 30%, #e59935 43% 55%, #25ab76 70%, #25ab7633 100%);
+}
+@media (min-width: 48rem) {
+  .journey-track::before { inset-inline-start: calc(50% - 1px); }
+}
+@keyframes journey-marker {
+  from { transform: scale(.82); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .journey-track .phase-pin {
+      animation: journey-marker linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+
 /* One cycle for all three parts of each route. The arrow arrives at 36%. */
 @keyframes route-pulse {
   from { transform: scale(1); opacity: .8; }
@@ -149,7 +256,7 @@
   36% { opacity: 1; transform: scale(1.15); }
   47%, 100% { opacity: 0; transform: scale(3.25); }
 }
-.route-flow, .route-toggle { display: none; }
+.route-flow, .motion-toggle { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (offset-path: path("M0 0L1 1")) {
     .route-toggle { display: grid; }

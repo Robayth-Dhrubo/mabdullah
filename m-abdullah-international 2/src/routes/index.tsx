@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -38,6 +39,8 @@ import hero from "@/assets/hero-workforce-v2.jpg";
 import logo from "@/assets/mabdullah-logo.png";
 import consultation from "@/assets/recruitment-consultation.jpg";
 import mapLand from "@/assets/route-map-land.svg";
+import worldLand from "@/assets/route-map-world.svg";
+import { routeLayout, routeTo, type Point } from "@/lib/destination-map";
 import training from "@/assets/training-workshop.jpg";
 import { emails, phones } from "@/lib/contact";
 import type { JobStatus } from "@/lib/domain";
@@ -110,17 +113,72 @@ export function Index() {
 
 /* -------------------------------------------------------------------- hero */
 
+function useSectionMotion<T extends HTMLElement>(enabled = true) {
+  const target = useRef<T>(null);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    if (!target.current || !enabled) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) setInView(entry.isIntersecting);
+    });
+    observer.observe(target.current);
+    return () => observer.disconnect();
+  }, [enabled]);
+  return {
+    target,
+    running: inView && !paused,
+    paused,
+    toggle: () => setPaused((value) => !value),
+  };
+}
+
+function MotionToggle({
+  motion,
+  label,
+  className,
+}: {
+  motion: Pick<ReturnType<typeof useSectionMotion>, "paused" | "toggle">;
+  label: string;
+  className: string;
+}) {
+  const Icon = motion.paused ? Play : Pause;
+  return (
+    <button
+      type="button"
+      className={
+        "motion-toggle absolute size-10 place-items-center rounded-full border border-white/25 bg-ink/65 text-white/90 transition-colors hover:border-cyan hover:text-cyan " +
+        className
+      }
+      aria-label={label}
+      title={label}
+      onClick={motion.toggle}
+    >
+      <Icon className="size-4" aria-hidden />
+    </button>
+  );
+}
+
 function Hero() {
   const tr = useTranslate();
   const locale = useLocale();
   const number = useNumber();
   const { destinations } = useSiteSettings();
   const { jobs, sample } = usePageData<LoaderData>();
-  const live = destinations.filter((d) => !d.isTarget);
+  const live = destinations.filter((d) => d.active && !d.isTarget);
   const featured = jobs[0];
+  const motion = useSectionMotion<HTMLElement>();
 
   return (
-    <section className="home-hero relative isolate flex min-h-[min(100svh,58rem)] items-center overflow-hidden bg-ink text-ink-foreground">
+    <section
+      ref={motion.target}
+      data-running={motion.running}
+      className="home-hero relative isolate flex min-h-[min(100svh,58rem)] items-center overflow-hidden bg-ink text-ink-foreground"
+    >
       <img
         src={hero}
         alt={tr(
@@ -132,6 +190,19 @@ function Hero() {
         className="absolute inset-0 -z-20 h-full w-full -scale-x-100 object-cover object-[30%_center] rtl:scale-x-100 lg:object-center"
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/80 to-ink/40 md:bg-linear-to-r md:from-ink md:via-ink/85 md:to-ink/10 rtl:md:bg-linear-to-l" />
+      <span
+        className="hero-atmosphere pointer-events-none absolute inset-0 -z-20 overflow-hidden rtl:-scale-x-100"
+        aria-hidden="true"
+      />
+      <MotionToggle
+        motion={motion}
+        label={tr(
+          motion.paused
+            ? "Play background animation"
+            : "Pause background animation",
+        )}
+        className="hero-toggle bottom-5 end-5 z-10 sm:bottom-7 sm:end-8"
+      />
       <div className="absolute inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/80 to-transparent" />
 
       <div className="container-x grid items-end gap-12 pb-12 pt-44 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-48">
@@ -189,7 +260,11 @@ function Hero() {
                     number(live.length),
                   )}
                 </span>
-                {tr("Gulf, Europe and Asia")}
+                {live.some(
+                  (d) => d.region.includes("America") || d.region === "Oceania",
+                )
+                  ? tr("International network")
+                  : tr("Gulf, Europe and Asia")}
               </p>
             </div>
             <p className="text-sm leading-tight text-white/65">
@@ -418,25 +493,6 @@ function Introduction() {
 
 type Placement = "left" | "right" | "top" | "bottom";
 
-/** Main hub per destination, matched to the destination names in the data. */
-const hubs: Record<string, [number, number]> = {
-  "Saudi Arabia": [46.7, 24.7],
-  "United Arab Emirates": [55.3, 25.2],
-  Qatar: [51.5, 25.3],
-  Kuwait: [48, 29.4],
-  Oman: [58.4, 23.6],
-  Bahrain: [50.6, 26.2],
-  Jordan: [35.9, 31.95],
-  Libya: [13.2, 32.9],
-  Italy: [12.5, 41.9],
-  Romania: [26.1, 44.4],
-  Serbia: [20.5, 44.8],
-  Lithuania: [25.3, 54.7],
-  Albania: [19.8, 41.3],
-  Kyrgyzstan: [74.6, 42.9],
-  Malaysia: [101.7, 3.1],
-};
-
 /** Permanent map labels; Gulf and European states share a callout instead. */
 const placements: Record<string, Placement> = {
   Libya: "bottom",
@@ -451,16 +507,6 @@ const placementClass: Record<Placement, string> = {
   top: "-translate-x-1/2 -translate-y-[calc(100%+0.75rem)]",
   bottom: "-translate-x-1/2 translate-y-3",
 };
-
-const GULF = new Set([
-  "Saudi Arabia",
-  "United Arab Emirates",
-  "Qatar",
-  "Kuwait",
-  "Oman",
-  "Bahrain",
-]);
-const EUROPE = new Set(["Italy", "Romania", "Serbia", "Lithuania", "Albania"]);
 
 type SamplePosting = {
   title: string;
@@ -583,19 +629,28 @@ const regionFilters = [
   {
     id: "mena",
     label: "Middle East & Africa",
-    regions: ["Middle East", "North Africa"],
+    regions: ["Middle East", "North Africa", "Africa"],
   },
-  { id: "asia", label: "Asia", regions: ["Central Asia", "Southeast Asia"] },
+  {
+    id: "asia",
+    label: "Asia",
+    regions: [
+      "Central Asia",
+      "Southeast Asia",
+      "South Asia",
+      "East Asia",
+      "Asia",
+    ],
+  },
+  {
+    id: "americas",
+    label: "Americas",
+    regions: ["North America", "South America", "Americas"],
+  },
+  { id: "oceania", label: "Oceania", regions: ["Oceania"] },
 ] as const;
 
 type FilterId = (typeof regionFilters)[number]["id"];
-
-function project([lon, lat]: [number, number]): [number, number] {
-  return [
-    (lon - MAP_VIEW.lonMin) * MAP_VIEW.scale,
-    (MAP_VIEW.latMax - lat) * MAP_VIEW.scale,
-  ];
-}
 
 function at([x, y]: [number, number]) {
   return {
@@ -604,55 +659,23 @@ function at([x, y]: [number, number]) {
   };
 }
 
-const DHAKA = project([90.4, 23.8]);
-
-/** Clustered destinations are grouped under a ringed callout. */
-const callouts = [
-  {
-    id: "gulf",
-    label: "The Gulf",
-    members: GULF,
-    center: project([51.5, 25.8]),
-    radius: 92,
-    card: project([57, 13]),
-    cardClass: "-translate-x-1/2",
-    lineTo: project([57, 13]),
-    from: [0, 1] as const,
-  },
-  {
-    id: "europe",
-    label: "Europe",
-    members: EUROPE,
-    center: project([19.5, 47]),
-    radius: 118,
-    card: project([-17.5, 66.5]),
-    cardClass: "",
-    lineTo: [200, 95] as [number, number],
-    from: [-0.71, -0.71] as const,
-  },
-] as const;
-
-function routeTo([x2, y2]: [number, number]) {
-  const [x1, y1] = DHAKA;
-  const lift = Math.hypot(x2 - x1, y2 - y1) * 0.28;
-  return `M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`;
-}
-
 /** The track, light trail and arrow all follow the same curve away from Dhaka. */
 function RouteArc({
   slug,
+  origin,
   point,
   index,
   highlighted,
   dimmed,
 }: {
   slug: string;
-  point: [number, number];
+  origin: Point;
+  point: Point;
   index: number;
   highlighted: boolean;
   dimmed: boolean;
 }) {
-  const curve = routeTo(point);
+  const curve = routeTo(origin, point);
   const id = "arc-" + slug;
   // Space neighbours apart in time, even when the published list changes.
   const phase = (index * 0.382 + 0.15) % 1;
@@ -728,42 +751,96 @@ function GlobalReach() {
   const [active, setActive] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterId>("all");
   const [expanded, setExpanded] = useState(false);
-  const map = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(false);
-  const hasRoutes = destinations.some((d) => !d.isTarget && hubs[d.name]);
-
-  useEffect(() => {
-    if (!map.current || !hasRoutes) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) setInView(entry.isIntersecting);
-    });
-    observer.observe(map.current);
-    return () => observer.disconnect();
-  }, [hasRoutes]);
-
+  const live = destinations.filter((d) => d.active && !d.isTarget);
+  const { plotted, project, scale, world, dotTransform, origin } =
+    routeLayout(destinations);
+  const motion = useSectionMotion<HTMLDivElement>(plotted.length > 0);
   function selectRegion(id: FilterId) {
     setFilter(id);
     setExpanded(false);
     setActive(null);
   }
 
-  const live = destinations.filter((d) => !d.isTarget);
-  const liveNames = new Set(live.map((d) => d.name));
-  const plotted = live.flatMap((d) => {
-    const hub = hubs[d.name];
-    return hub ? [{ name: d.name, slug: d.slug, point: project(hub) }] : [];
+  const liveNames = new Map(plotted.map((d) => [d.canonical, d.name]));
+  // Regional membership comes from the same records as the posting filters.
+  const callouts = [
+    {
+      id: "gulf",
+      region: "Gulf",
+      label: "The Gulf",
+      center: project([51.5, 25.8]),
+      radius: 92 * scale,
+      card: project([57, 13]),
+      cardClass: "-translate-x-1/2",
+      from: [0, 1],
+    },
+    {
+      id: "europe",
+      region: "Europe",
+      label: "Europe",
+      center: project([19.5, 47]),
+      radius: 118 * scale,
+      card: project([-17.5, 66.5]),
+      cardClass: "",
+      from: [-0.71, -0.71],
+    },
+  ] as const;
+  // Reserve the card footprint at the narrowest desktop breakpoint. A new
+  // destination always takes priority over a regional label.
+  const groups = callouts.flatMap((c) => {
+    const places = plotted.filter((d) => d.region === c.region);
+    if (!places.length) return [];
+    const cardPositions: Point[] =
+      c.id === "europe"
+        ? [c.card, [25, 15], [25, 560]]
+        : [c.card, [770, 560], [1280, 560]];
+    const cardHeight = places.length > 6 ? 245 : 210;
+    const card = cardPositions.find(([left, top]) => {
+      const x = c.id === "gulf" ? left - 185 : left;
+      return (
+        x >= 0 &&
+        x + 370 <= 1500 &&
+        top + cardHeight <= 820 &&
+        !plotted.some(
+          ({ point: [px, py] }) =>
+            px > x - 14 &&
+            px < x + 384 &&
+            py > top - 14 &&
+            py < top + cardHeight,
+        )
+      );
+    });
+    if (!card) return [];
+    const lineTo: Point =
+      c.id === "europe" ? [card[0] + 175, card[1] + 80] : card;
+    return [{ ...c, card, lineTo, places }];
   });
   const isOn = (name: string) =>
     active === name ||
-    callouts.some((c) => c.id === active && c.members.has(name));
-  const groups = callouts
-    .map((c) => ({ ...c, places: live.filter((d) => c.members.has(d.name)) }))
-    .filter((c) => c.places.length > 0);
+    groups.some(
+      (c) => c.id === active && c.places.some((d) => d.name === name),
+    );
+  const continents = new Set(
+    live.map((d) => {
+      if (d.region.includes("Africa")) return "Africa";
+      if (
+        d.region.includes("Asia") ||
+        d.region === "Gulf" ||
+        d.region === "Middle East"
+      )
+        return "Asia";
+      return d.region;
+    }),
+  );
+  const reachTitle =
+    live.length === 1
+      ? "From Dhaka to one country."
+      : continents.size === 3
+        ? "From Dhaka to {count} countries across three continents."
+        : "From Dhaka to {count} countries.";
+  const hasWorldwideRoutes = Array.from(continents).some(
+    (c) => !["Africa", "Asia", "Europe"].includes(c),
+  );
 
   const postings: Posting[] = live.map((d) => {
     const job = jobs.find((j) => j.country === d.name);
@@ -793,12 +870,20 @@ function GlobalReach() {
     };
   });
   if (!live.length) return null;
-  const chosen = regionFilters.find((f) => f.id === filter)!;
-  const visible = chosen.regions.length
-    ? postings.filter((p) =>
-        (chosen.regions as readonly string[]).includes(p.region),
-      )
-    : postings;
+  const filters = regionFilters
+    .map(({ id, label, regions }) => ({
+      id,
+      label,
+      items: regions.length
+        ? postings.filter((p) =>
+            (regions as readonly string[]).includes(p.region),
+          )
+        : postings,
+    }))
+    .filter((f) => f.items.length);
+  // A dashboard edit may remove the last country in the selected region.
+  const chosen = filters.find((f) => f.id === filter) ?? filters[0]!;
+  const visible = chosen.items;
 
   return (
     <section
@@ -810,14 +895,14 @@ function GlobalReach() {
           <div className="md:col-span-7">
             <p className="eyebrow text-cyan">{tr("Global reach")}</p>
             <h2 className="mt-5 text-balance text-[clamp(2.25rem,4.6vw,4rem)] font-normal leading-[1.04] !text-white">
-              {tr(
-                "From Dhaka to {count} countries across three continents.",
-              ).replace("{count}", number(live.length))}
+              {tr(reachTitle).replace("{count}", number(live.length))}
             </h2>
           </div>
           <p className="text-lg leading-relaxed text-white/60 md:col-span-5">
             {tr(
-              "Our network runs from two offices in Dhaka to employers across the Gulf, Europe and Asia, with a representative on the ground in the GCC.",
+              hasWorldwideRoutes
+                ? "Our Dhaka offices connect candidates in Bangladesh with overseas employers. Select a destination to see its recruitment details."
+                : "Our network runs from two offices in Dhaka to employers across the Gulf, Europe and Asia, with a representative on the ground in the GCC.",
             )}
           </p>
         </div>
@@ -825,22 +910,24 @@ function GlobalReach() {
         {/* Map */}
         <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(ellipse_at_70%_45%,rgba(84,190,200,0.12),transparent_60%)] p-3 sm:p-6">
           <div
-            ref={map}
+            ref={motion.target}
             className="route-map relative aspect-[1500/820] w-full"
-            data-running={inView && !paused}
+            data-running={motion.running}
             dir="ltr"
             onMouseLeave={() => setActive(null)}
           >
-            <img
-              src={mapLand}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              width="1500"
-              height="820"
-              draggable={false}
-              className="absolute inset-0 h-full w-full select-none"
-            />
+            {!world && (
+              <img
+                src={mapLand}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                width="1500"
+                height="820"
+                draggable={false}
+                className="absolute inset-0 h-full w-full select-none"
+              />
+            )}
             <svg
               viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`}
               className="absolute inset-0 h-full w-full"
@@ -880,8 +967,8 @@ function GlobalReach() {
                     key={slug}
                     id={`route-${slug}`}
                     gradientUnits="userSpaceOnUse"
-                    x1={DHAKA[0]}
-                    y1={DHAKA[1]}
+                    x1={origin[0]}
+                    y1={origin[1]}
                     x2={point[0]}
                     y2={point[1]}
                   >
@@ -891,6 +978,14 @@ function GlobalReach() {
                 ))}
               </defs>
 
+              {world && (
+                <image
+                  href={worldLand}
+                  {...world}
+                  aria-hidden="true"
+                  pointerEvents="none"
+                />
+              )}
               {/* Graticule */}
               <g stroke="white" strokeOpacity="0.06" strokeDasharray="2 8">
                 {[0, 20, 40, 60, 80, 100, 120].map((lon) => {
@@ -968,6 +1063,7 @@ function GlobalReach() {
                 .map(([name, d]) => (
                   <path
                     key={name}
+                    transform={dotTransform}
                     d={d}
                     fill="none"
                     strokeWidth="5.6"
@@ -979,7 +1075,7 @@ function GlobalReach() {
                         name === "Bangladesh"
                           ? 1
                           : active
-                            ? isOn(name)
+                            ? isOn(liveNames.get(name) ?? name)
                               ? 1
                               : 0.3
                             : 0.7,
@@ -989,8 +1085,8 @@ function GlobalReach() {
                 ))}
 
               <circle
-                cx={DHAKA[0]}
-                cy={DHAKA[1]}
+                cx={origin[0]}
+                cy={origin[1]}
                 r="150"
                 fill="url(#dhaka-glow)"
               />
@@ -1025,6 +1121,7 @@ function GlobalReach() {
                 <RouteArc
                   key={slug}
                   slug={slug}
+                  origin={origin}
                   point={point}
                   index={index}
                   highlighted={isOn(name)}
@@ -1065,8 +1162,8 @@ function GlobalReach() {
 
               {/* Dhaka */}
               <circle
-                cx={DHAKA[0]}
-                cy={DHAKA[1]}
+                cx={origin[0]}
+                cy={origin[1]}
                 r="9"
                 fill="none"
                 strokeWidth="2.5"
@@ -1074,8 +1171,8 @@ function GlobalReach() {
                 className="route-pulse"
               />
               <circle
-                cx={DHAKA[0]}
-                cy={DHAKA[1]}
+                cx={origin[0]}
+                cy={origin[1]}
                 r="9"
                 style={{ fill: "var(--brand)" }}
                 stroke="white"
@@ -1084,30 +1181,44 @@ function GlobalReach() {
             </svg>
 
             {plotted.length > 0 && (
-              <button
-                type="button"
-                className="route-toggle absolute top-0 right-0 grid size-10 place-items-center rounded-full border border-white/15 bg-ink/90 text-white/80 transition-colors hover:border-cyan hover:text-cyan"
-                aria-label={tr(
-                  paused ? "Play route animation" : "Pause route animation",
+              <MotionToggle
+                motion={motion}
+                className="route-toggle right-0 top-0"
+                label={tr(
+                  motion.paused
+                    ? "Play route animation"
+                    : "Pause route animation",
                 )}
-                title={tr(
-                  paused ? "Play route animation" : "Pause route animation",
-                )}
-                onClick={() => setPaused((value) => !value)}
-              >
-                {paused ? (
-                  <Play className="size-4" aria-hidden />
-                ) : (
-                  <Pause className="size-4" aria-hidden />
-                )}
-              </button>
+              />
             )}
 
             {/* Labels */}
             <div className="pointer-events-none absolute inset-0 hidden md:block">
-              {plotted.map(({ name, slug, point }) => {
+              {plotted.map(({ name, slug, point, canonical }) => {
+                const [x, y] = point;
+                const preferred = placements[canonical];
+                const nearby = plotted.some(
+                  (other) =>
+                    other.slug !== slug &&
+                    Math.abs(other.point[0] - x) < 195 &&
+                    Math.abs(other.point[1] - y) < 105,
+                );
+                // Show distant additions by name. Crowded pins reveal their
+                // label on hover or focus, in the direction with space.
+                const reveal =
+                  active === name ||
+                  (!nearby && !Object.hasOwn(countryDots, canonical));
                 const placement =
-                  placements[name] ?? (active === name ? "top" : undefined);
+                  (nearby && preferred === "right" ? undefined : preferred) ??
+                  (reveal
+                    ? x < 180
+                      ? "right"
+                      : x > 1320
+                        ? "left"
+                        : y < 110
+                          ? "bottom"
+                          : "top"
+                    : undefined);
                 if (!placement) return null;
                 return (
                   <a
@@ -1119,18 +1230,29 @@ function GlobalReach() {
                     onMouseLeave={() => setActive(null)}
                     className={`pointer-events-auto absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-lg transition-colors ${placementClass[placement]} ${
                       isOn(name)
-                        ? "border-cyan bg-cyan text-ink"
+                        ? "z-10 border-cyan bg-cyan text-ink"
                         : "border-white/15 bg-ink/90 text-white"
                     }`}
                   >
-                    <Flag country={name} size={16} />
+                    <Flag country={canonical} size={16} />
                     {tr(name)}
                   </a>
                 );
               })}
               <span
-                style={at(DHAKA)}
-                className="absolute flex translate-x-5 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-accent-foreground shadow-lg"
+                style={at(origin)}
+                className={
+                  "absolute flex items-center gap-2 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-accent-foreground shadow-lg " +
+                  (origin[0] > 1120 ||
+                  plotted.some(
+                    ({ point: [x, y] }) =>
+                      x > origin[0] &&
+                      x - origin[0] < 365 &&
+                      Math.abs(y - origin[1]) < 48,
+                  )
+                    ? "-translate-x-1/2 translate-y-5"
+                    : "translate-x-5 -translate-y-1/2")
+                }
               >
                 {tr("Dhaka")}{" "}
                 <span className="font-medium opacity-75">
@@ -1168,9 +1290,14 @@ function GlobalReach() {
                     )}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1">
-                    {places.map((d) => (
-                      <Flag key={d.slug} country={d.name} size={18} />
+                    {places.slice(0, 6).map((d) => (
+                      <Flag key={d.slug} country={d.canonical} size={18} />
                     ))}
+                    {places.length > 6 && (
+                      <span className="text-[10px]">
+                        +{number(places.length - 6)}
+                      </span>
+                    )}
                   </span>
                 </button>
               ))}
@@ -1216,14 +1343,9 @@ function GlobalReach() {
             role="group"
             aria-label={tr("Filter by region")}
           >
-            {regionFilters.map((f) => {
-              const count = f.regions.length
-                ? postings.filter((p) =>
-                    (f.regions as readonly string[]).includes(p.region),
-                  ).length
-                : postings.length;
-              if (!count) return null;
-              const selected = filter === f.id;
+            {filters.map((f) => {
+              const count = f.items.length;
+              const selected = chosen.id === f.id;
               return (
                 <button
                   key={f.id}
@@ -1598,9 +1720,9 @@ const stepTips = [
 ];
 
 const phases = [
-  { label: "Find and check", from: 0, to: 2 },
-  { label: "Apply and assess", from: 3, to: 4 },
-  { label: "Prepare and travel", from: 5, to: 6 },
+  { label: "Find and check", from: 0, to: 2, tone: "ocean" },
+  { label: "Apply and assess", from: 3, to: 4, tone: "amber" },
+  { label: "Prepare and travel", from: 5, to: 6, tone: "jade" },
 ];
 
 function phaseOf(index: number) {
@@ -1629,59 +1751,69 @@ function Journey() {
           </div>
           <ol className="grid gap-3 md:col-span-5">
             {phases.map((phase, i) => (
-              <li
-                key={phase.label}
-                className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-[#f7f6f2] px-5 py-4"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
-                  {number(i + 1)}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink">{tr(phase.label)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {tr("Steps")}{" "}
-                    <bdi dir="ltr">
-                      {number(phase.from + 1, 2)}–{number(phase.to + 1, 2)}
-                    </bdi>
-                  </p>
-                </div>
+              <li key={phase.label} data-phase={phase.tone}>
+                <a
+                  className="phase-link group flex items-center gap-4 rounded-2xl border px-5 py-4"
+                  href={"#process-step-" + (phase.from + 1)}
+                >
+                  <span className="phase-number grid size-10 shrink-0 place-items-center rounded-full font-display text-lg text-white">
+                    {number(i + 1)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-bold">{tr(phase.label)}</span>
+                    <span className="block text-sm text-ink/70">
+                      {tr("Steps")}{" "}
+                      <bdi dir="ltr">
+                        {number(phase.from + 1, 2)}–{number(phase.to + 1, 2)}
+                      </bdi>
+                    </span>
+                  </span>
+                  <ArrowDown
+                    className="ms-auto size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
+                    aria-hidden
+                  />
+                </a>
               </li>
             ))}
           </ol>
         </div>
 
-        <ol className="relative mt-20 before:absolute before:inset-y-0 before:start-6 before:w-px before:bg-linear-to-b before:from-primary/60 before:via-ink/10 before:to-primary/60 md:before:start-1/2">
+        <ol className="journey-track relative mt-20">
           {steps.map((step, i) => {
             const Icon = stepIcons[i] ?? Check;
+            const phase = phaseOf(i);
             return (
               <li
+                id={"process-step-" + (i + 1)}
                 key={step.title}
-                className={`relative pb-8 last:pb-0 md:grid md:grid-cols-2 md:gap-20 md:pb-0 ${i > 0 ? "md:-mt-16" : ""}`}
+                data-phase={phase.tone}
+                className={`relative scroll-mt-12 pb-8 last:pb-0 md:grid md:grid-cols-2 md:gap-20 md:pb-0 ${i > 0 ? "md:-mt-16" : ""}`}
               >
-                <span className="absolute start-6 top-6 z-10 grid size-12 -translate-x-1/2 place-items-center rounded-full border-2 border-primary bg-white text-primary shadow-soft rtl:translate-x-1/2 md:start-1/2">
-                  <Icon className="size-5" strokeWidth={1.75} />
+                <span className="phase-pin absolute start-6 top-6 z-10 grid size-12 -translate-x-1/2 place-items-center rounded-full text-white rtl:translate-x-1/2 md:start-1/2">
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 </span>
                 <article
-                  className={`ms-16 rounded-[1.5rem] border border-ink/10 bg-[#f7f6f2] p-6 transition-colors hover:border-primary/30 hover:bg-white sm:p-7 md:ms-0 ${
-                    i % 2 ? "md:col-start-2" : "md:col-start-1"
-                  }`}
+                  className={`ms-16 rounded-[1.5rem] border p-6 sm:p-7 md:ms-0 ${i % 2 ? "md:col-start-2" : "md:col-start-1"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                    <span className="phase-caption text-xs font-bold uppercase tracking-[0.14em]">
                       {tr("Step")} {number(i + 1, 2)}
                     </span>
-                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                      {tr(phaseOf(i).label)}
+                    <span className="phase-tag rounded-full px-3 py-1 text-xs font-semibold">
+                      {tr(phase.label)}
                     </span>
                   </div>
                   <h3 className="mt-4 font-display text-2xl font-normal leading-snug">
                     {tr(step.title)}
                   </h3>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">
+                  <p className="mt-3 leading-relaxed text-ink/75">
                     {tr(step.body)}
                   </p>
-                  <p className="mt-5 flex items-start gap-2 border-t border-ink/10 pt-4 text-sm font-medium text-ink">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{" "}
+                  <p className="phase-tip mt-5 flex items-start gap-2 border-t pt-4 text-sm font-semibold">
+                    <CheckCircle2
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden
+                    />{" "}
                     {tr(stepTips[i] ?? "")}
                   </p>
                 </article>

@@ -1,18 +1,30 @@
-import type { ReactNode } from "react";
+import type { ReactNode, ComponentType } from "react";
 import {
   cleanup,
   fireEvent,
   render,
   screen,
   within,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { LocaleProvider, locales, localePath } from "@/lib/i18n";
 import { jobs } from "@/lib/jobs";
+import {
+  countryHub,
+  routeLayout,
+  mapCountryNames,
+} from "@/lib/destination-map";
+import { hubs } from "@/lib/destination-hubs";
+import { countryImage } from "@/lib/countries";
+import { slugify } from "@/lib/utils";
 import { usePageData } from "@/lib/page-data";
 import { MemoryRepository } from "@/server/repository-memory";
 import { baseCopy } from "@/server/translate";
 import { CountriesPage } from "@/routes/countries";
+import { Route as DestinationsAdmin } from "@/routes/admin.destinations";
+import { adminSaveDestination } from "@/api/admin";
+import { destinationInputSchema } from "@/lib/schemas";
 import { Index } from "@/routes/index";
 import { JobsPage } from "@/routes/jobs.index";
 import { JobDetailPage } from "@/routes/jobs.$slug";
@@ -20,6 +32,7 @@ import { JobDetailPage } from "@/routes/jobs.$slug";
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useRouterState: () => "/",
+  useRouter: () => ({ invalidate: vi.fn() }),
   Link: ({
     to,
     params,
@@ -30,6 +43,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
     children: ReactNode;
   }) => <a href={params ? to.replace("$slug", params.slug) : to}>{children}</a>,
 }));
+vi.mock("@/api/admin", () => ({ adminSaveDestination: vi.fn() }));
 vi.mock("@/lib/page-data", () => ({ usePageData: vi.fn() }));
 const settings = vi.hoisted(() => ({
   demo: true,
@@ -43,6 +57,8 @@ vi.mock("@/lib/use-settings", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 it.each(locales)(
@@ -84,7 +100,34 @@ it.each(locales)(
       "href",
       localePath("/countries/saudi-arabia", locale),
     );
+    const hero = main.querySelector(".home-hero")!;
+    expect(hero).toHaveAttribute("data-running", "true");
+    fireEvent.click(
+      within(main).getByRole("button", {
+        name: t("Pause background animation"),
+      }),
+    );
+    expect(hero).toHaveAttribute("data-running", "false");
+    expect(routes).toHaveAttribute("data-running", "true");
+    fireEvent.click(
+      within(main).getByRole("button", {
+        name: t("Play background animation"),
+      }),
+    );
+    expect(hero).toHaveAttribute("data-running", "true");
+
     expect(main.querySelectorAll("#process article")).toHaveLength(7);
+    const shortcuts = main.querySelectorAll("#process .phase-link");
+    expect([...shortcuts].map((link) => link.getAttribute("href"))).toEqual([
+      "#process-step-1",
+      "#process-step-4",
+      "#process-step-6",
+    ]);
+    expect(
+      [...main.querySelectorAll(".journey-track li")].map((step) =>
+        step.getAttribute("data-phase"),
+      ),
+    ).toEqual(["ocean", "ocean", "ocean", "amber", "amber", "jade", "jade"]);
     expect(main.querySelector('a[href*="related-businesses"]')).toBeNull();
     expect(main.querySelector('a[href$="/request-manpower"]')).toHaveAttribute(
       "href",
@@ -147,6 +190,9 @@ it("sends each staggered arrow from Dhaka along its track to its own linked mark
   const map = screen.getByRole("group", {
     name: "Map of recruitment routes from Dhaka to each destination",
   });
+  expect(
+    screen.getByRole("button", { name: /Europe 5 destinations/i }),
+  ).toHaveStyle({ top: (15 / 820) * 100 + "%" });
   const origin = map.querySelector(".route-pulse")!;
   const flows = map.querySelectorAll<SVGGElement>(".route-flow");
   expect(flows).toHaveLength(15);
@@ -179,6 +225,150 @@ it("sends each staggered arrow from Dhaka along its track to its own linked mark
     expect(flow.querySelector(".route-arrival")).toHaveAttribute("cx", x);
     expect(flow.querySelector(".route-arrival")).toHaveAttribute("cy", y);
   }
+});
+
+it("can add a suggested country through the dashboard without typing a key or coordinates", async () => {
+  // Radix sizes checkboxes with the browser's ResizeObserver.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  vi.spyOn(DestinationsAdmin, "useLoaderData").mockReturnValue({
+    destinations: [],
+    trades: [],
+  });
+  const save = vi.mocked(adminSaveDestination).mockResolvedValue({ ok: true });
+  const Admin = DestinationsAdmin.options.component as ComponentType;
+  render(<Admin />);
+  fireEvent.click(screen.getByRole("button", { name: "New destination" }));
+  const country = screen.getByLabelText(/Country name/);
+  expect(country).toHaveAttribute("list", "field-name-suggestions");
+  expect(
+    document.querySelector('datalist option[value="Japan"]'),
+  ).toBeInTheDocument();
+  fireEvent.change(country, { target: { value: "Japnn" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(save).not.toHaveBeenCalled();
+  expect(screen.getByText(/Choose a recognized country/)).toBeInTheDocument();
+  fireEvent.change(country, { target: { value: "Japan" } });
+  fireEvent.change(screen.getByLabelText(/Region/), {
+    target: { value: "East Asia" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull(),
+  );
+  const values = destinationInputSchema.parse(
+    save.mock.calls[0]![0].data.values,
+  );
+  expect(values).toMatchObject({
+    name: "Japan",
+    slug: "japan",
+    region: "East Asia",
+    active: true,
+    isTarget: false,
+  });
+  expect(routeLayout([values]).plotted[0]?.canonical).toBe("Japan");
+});
+
+it("fits every suggested country and resolves international names, abbreviations and custom display names", () => {
+  const destinations = mapCountryNames.map((name) => ({
+    name,
+    slug: slugify(name),
+    region: "Asia",
+    active: true,
+    isTarget: false,
+  }));
+  const { plotted, world } = routeLayout(destinations);
+  expect(world).not.toBeNull();
+  expect(plotted).toHaveLength(hubs.length - 1);
+  for (const {
+    point: [x, y],
+    name,
+    canonical,
+  } of plotted) {
+    expect(canonical).toBe(name);
+    expect(x).toBeGreaterThan(25);
+    expect(x).toBeLessThan(1475);
+    expect(y).toBeGreaterThan(25);
+    expect(y).toBeLessThan(795);
+  }
+  for (const [code, iso3, name] of hubs) {
+    if (code === "BD") continue;
+    expect(countryHub(code)?.name).toBe(name);
+    expect(countryHub(iso3)?.name).toBe(name);
+    expect(countryHub(slugify(name))?.name).toBe(name);
+  }
+  expect(countryHub(" turkey  ")?.code).toBe("TR");
+  expect(countryHub("U.K.")?.code).toBe("GB");
+  expect(countryHub("U.S.A.")?.code).toBe("US");
+  expect(countryHub("জাপান", "jp")?.code).toBe("JP");
+  expect(countryHub("not a destination")).toBeUndefined();
+  expect(countryImage("japan")).not.toEqual(countryImage("saudi-arabia"));
+});
+
+it("adds active destinations outside the original map, reacts to status changes and updates the region filters", async () => {
+  const original = await new MemoryRepository().adminListDestinations();
+  expect(routeLayout(original).world).toBeNull();
+  const added = [
+    ["Japan", "East Asia"],
+    ["Canada", "North America"],
+    ["Australia", "Oceania"],
+    ["Germany", "Europe"],
+    ["Singapore", "Asia"],
+    ["New Zealand", "Oceania"],
+  ].map(([name, region]) => ({
+    name: name!,
+    slug: slugify(name!),
+    region: region!,
+    img: countryImage(name!),
+    active: true,
+    isTarget: false,
+    trades: [],
+  }));
+  settings.destinations = [...original, ...added];
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [],
+    sample: false,
+    notices: [],
+  });
+  const { rerender } = render(<Index />);
+  const map = screen.getByRole("group", {
+    name: "Map of recruitment routes from Dhaka to each destination",
+  });
+  expect(map.querySelector("image")).toBeInTheDocument();
+  expect(map.querySelectorAll(".route-flow")).toHaveLength(21);
+  expect(map.querySelector('a[href="/countries/seychelles"]')).toBeNull();
+  for (const { slug } of added) {
+    expect(map.querySelector("#arc-" + slug)).toBeInTheDocument();
+    expect(
+      map.querySelector('a[href="/countries/' + slug + '"]'),
+    ).toBeInTheDocument();
+  }
+  const filters = screen.getByRole("group", { name: "Filter by region" });
+  expect(filters).toHaveTextContent("Europe 6");
+  expect(filters).toHaveTextContent("Asia 4");
+  fireEvent.click(within(filters).getByText("Oceania"));
+  expect(document.querySelectorAll("#destination-postings h4")).toHaveLength(2);
+  expect(
+    document.querySelector(
+      '#destination-postings a[href="/countries/australia"]',
+    ),
+  ).toBeInTheDocument();
+  settings.destinations = [
+    ...original,
+    ...added.map((d) => ({ ...d, active: false })),
+  ];
+  rerender(<Index />);
+  expect(map.querySelectorAll(".route-flow")).toHaveLength(15);
+  expect(map.querySelector("image")).toBeNull();
+  expect(document.querySelectorAll("#destination-postings h4")).toHaveLength(
+    15,
+  );
 });
 
 it("keeps closed jobs in the archive and clears combined search filters", () => {

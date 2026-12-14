@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 export type FieldSpec =
   | {
       kind: "text";
+      suggestions?: string[];
       name: string;
       label: string;
       hint?: string;
@@ -183,20 +184,34 @@ export function Editor({
                             ))}
                           </select>
                         ) : (
-                          <Input
-                            id={id}
-                            type={
-                              field.kind === "number"
-                                ? "number"
-                                : field.kind === "date"
-                                  ? "date"
-                                  : "text"
-                            }
-                            value={String(values[field.name] ?? "")}
-                            onChange={(event) =>
-                              set(field.name, event.target.value)
-                            }
-                          />
+                          <>
+                            <Input
+                              id={id}
+                              list={
+                                field.kind === "text" && field.suggestions
+                                  ? id + "-suggestions"
+                                  : undefined
+                              }
+                              type={
+                                field.kind === "number"
+                                  ? "number"
+                                  : field.kind === "date"
+                                    ? "date"
+                                    : "text"
+                              }
+                              value={String(values[field.name] ?? "")}
+                              onChange={(event) =>
+                                set(field.name, event.target.value)
+                              }
+                            />
+                            {field.kind === "text" && field.suggestions && (
+                              <datalist id={id + "-suggestions"}>
+                                {field.suggestions.map((label) => (
+                                  <option key={label} value={label} />
+                                ))}
+                              </datalist>
+                            )}
+                          </>
                         )}
                       </div>
                       {field.hint ? (

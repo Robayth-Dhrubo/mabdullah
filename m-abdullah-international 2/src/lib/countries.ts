@@ -1,3 +1,4 @@
+import airport from "@/assets/departure-hall.jpg";
 import albania from "@/assets/country-albania.jpg";
 import bahrain from "@/assets/country-bahrain.jpg";
 import italy from "@/assets/country-italy.jpg";
@@ -164,10 +165,9 @@ export function countryByName(name: string): Country | undefined {
 }
 
 /**
- * The destination photograph. Falls back to the bundled image when the database
- * has no uploaded one, so a page never renders a broken frame.
+ * A neutral airport scene avoids showing a different country for a new route.
  */
 export function countryImage(slugOrName: string): string {
   const match = countryBySlug(slugOrName) ?? countryByName(slugOrName);
-  return match?.img ?? countries[0]!.img;
+  return match?.img ?? airport;
 }
