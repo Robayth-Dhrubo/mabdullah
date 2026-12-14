@@ -697,9 +697,9 @@ function RouteArc({
   // Start and finish fully outside the line so there's no flash on repeat.
   const start = -0.36 * dx + " " + -0.36 * dy;
   const end = dx + " " + dy;
-  // Space neighbouring countries apart. Keep only a few strands lit as the map grows.
+  // Keep about five lights in transit. A focused route repeats without a long gap.
   const phase = (index * 0.381966 + 0.15) % 1;
-  const period = Math.max(15, count * 2.25);
+  const period = highlighted ? 8 : Math.max(8, count * 1.2);
   return (
     <g
       aria-hidden="true"
@@ -708,14 +708,19 @@ function RouteArc({
       className="transition-opacity duration-300"
     >
       <defs>
-        <path id={id} d={routeTo(origin, point)} />
+        <path
+          id={id}
+          d={routeTo(origin, point)}
+          vectorEffect="non-scaling-stroke"
+        />
       </defs>
       <use
         href={"#" + id}
         fill="none"
         stroke={"url(#route-" + slug + ")"}
         strokeLinecap="round"
-        strokeWidth={highlighted ? 2.25 : 1.5}
+        className="route-track"
+        strokeWidth={highlighted ? 2 : 1.25}
         opacity={highlighted || dimmed ? 0.8 : 0.45}
       />
       {running && (
@@ -747,8 +752,31 @@ function RouteArc({
               />
             </linearGradient>
           </defs>
-          <use href={"#" + id} strokeWidth="4.5" opacity=".09" />
-          <use href={"#" + id} strokeWidth="1.8" opacity=".56" />
+          {/* The halo follows the same curve as the core, without a point or flash. */}
+          <use
+            href={"#" + id}
+            className="fiber-halo"
+            strokeWidth="13"
+            opacity=".08"
+          />
+          <use
+            href={"#" + id}
+            className="fiber-glow"
+            strokeWidth="7"
+            opacity=".16"
+          />
+          <use
+            href={"#" + id}
+            className="fiber-edge"
+            strokeWidth="4"
+            opacity=".26"
+          />
+          <use
+            href={"#" + id}
+            className="fiber-core"
+            strokeWidth="2.25"
+            opacity=".94"
+          />
         </g>
       )}
     </g>
@@ -953,13 +981,15 @@ function GlobalReach() {
             >
               <defs>
                 <linearGradient id="fiber-stops">
-                  <stop offset="0" stopColor="#68c7bd" stopOpacity="0" />
-                  <stop offset=".055" stopColor="#68c7bd" stopOpacity=".09" />
-                  <stop offset=".13" stopColor="#71cfc3" stopOpacity=".62" />
-                  <stop offset=".18" stopColor="#83d8ca" />
-                  <stop offset=".23" stopColor="#71cfc3" stopOpacity=".62" />
-                  <stop offset=".305" stopColor="#68c7bd" stopOpacity=".09" />
-                  <stop offset=".36" stopColor="#68c7bd" stopOpacity="0" />
+                  <stop offset="0" stopColor="#1bc6b8" stopOpacity="0" />
+                  <stop offset=".05" stopColor="#1bc6b8" stopOpacity=".12" />
+                  <stop offset=".105" stopColor="#29ead0" stopOpacity=".55" />
+                  <stop offset=".15" stopColor="#53f8d9" stopOpacity=".92" />
+                  <stop offset=".18" stopColor="#9bffe8" />
+                  <stop offset=".21" stopColor="#53f8d9" stopOpacity=".92" />
+                  <stop offset=".255" stopColor="#29ead0" stopOpacity=".55" />
+                  <stop offset=".31" stopColor="#1bc6b8" stopOpacity=".12" />
+                  <stop offset=".36" stopColor="#1bc6b8" stopOpacity="0" />
                 </linearGradient>
                 <radialGradient id="dhaka-glow">
                   <stop

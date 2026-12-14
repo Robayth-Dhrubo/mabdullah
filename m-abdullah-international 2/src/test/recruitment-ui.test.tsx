@@ -204,7 +204,9 @@ it("sends a soft strand of light from Dhaka to each linked marker", async () => 
   expect(stops[stops.length - 1]).toHaveAttribute("stop-opacity", "0");
   for (const flow of flows) {
     const id = flow.querySelector("use")!.getAttribute("href")!;
-    const curve = map.querySelector(id)!.getAttribute("d")!;
+    const track = map.querySelector(id)!;
+    expect(track).toHaveAttribute("vector-effect", "non-scaling-stroke");
+    const curve = track.getAttribute("d")!;
     const slug = id.slice("#arc-".length);
     const marker = map.querySelector(
       'a[href="/countries/' + slug + '"] circle',
@@ -229,6 +231,46 @@ it("sends a soft strand of light from Dhaka to each linked marker", async () => 
     expect(gradient).toHaveAttribute("x2", x);
     expect(gradient).toHaveAttribute("y2", y);
   }
+});
+
+it("keeps several lights in transit and shortens the wait on a focused route", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [],
+    sample: false,
+    notices: [],
+  });
+  render(<Index />);
+  const map = screen.getByRole("group", {
+    name: "Map of recruitment routes from Dhaka to each destination",
+  });
+  const lights = [
+    ...map.querySelectorAll('[attributeName="gradientTransform"]'),
+  ];
+  const period = parseFloat(lights[0]!.getAttribute("dur")!);
+  // The center of the light enters after half the gradient's width and
+  // leaves before the end of the transform. Count only this visible interval.
+  const travel =
+    period * Number(lights[0]!.getAttribute("keyTimes")!.split(";")[1]);
+  const delays = lights.map((light) =>
+    parseFloat(light.getAttribute("begin")!),
+  );
+  for (let t = 0; t < period; t += 0.25) {
+    const visible = delays.filter((delay) => {
+      const position = (((t - delay) % period) / travel) * 1.36 - 0.18;
+      return position >= 0 && position <= 1;
+    });
+    expect(visible.length).toBeGreaterThanOrEqual(3);
+    expect(visible.length).toBeLessThanOrEqual(6);
+  }
+  const marker = map.querySelector('a[href="/countries/malaysia"]')!;
+  const sweep = map.querySelector(
+    '#fiber-malaysia [attributeName="gradientTransform"]',
+  )!;
+  fireEvent.focus(marker);
+  expect(parseFloat(sweep.getAttribute("dur")!)).toBeLessThan(travel + 1);
+  fireEvent.blur(marker);
+  expect(parseFloat(sweep.getAttribute("dur")!)).toBe(period);
 });
 
 it("keeps the map and all its links still when reduced motion is requested", async () => {

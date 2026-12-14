@@ -241,9 +241,13 @@
   }
 }
 
-/* A thin core stays visible when the map is scaled down on phones. */
+/* Routes use screen pixels so the light stays visible on a small map. */
 @media (max-width: 47.99rem) {
-  .route-flow > use:last-child { stroke-width: 3; }
+  .route-track { stroke-width: .75; }
+  .fiber-halo { stroke-width: 8; }
+  .fiber-glow { stroke-width: 5; }
+  .fiber-edge { stroke-width: 3; }
+  .fiber-core { stroke-width: 1.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
