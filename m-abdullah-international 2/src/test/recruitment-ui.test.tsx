@@ -70,6 +70,16 @@ it.each(locales)(
       name: t("Map of recruitment routes from Dhaka to each destination"),
     });
     expect(map.querySelectorAll("a[href]")).toHaveLength(15);
+    const routes = map.closest(".route-map")!;
+    expect(routes).toHaveAttribute("data-running", "true");
+    fireEvent.click(
+      within(main).getByRole("button", { name: t("Pause route animation") }),
+    );
+    expect(routes).toHaveAttribute("data-running", "false");
+    fireEvent.click(
+      within(main).getByRole("button", { name: t("Play route animation") }),
+    );
+    expect(routes).toHaveAttribute("data-running", "true");
     expect(map.querySelector('a[href$="saudi-arabia"]')).toHaveAttribute(
       "href",
       localePath("/countries/saudi-arabia", locale),
@@ -125,6 +135,51 @@ it.each(locales)(
     ).toHaveAttribute("href", localePath("/related-businesses", locale));
   },
 );
+
+it("sends each staggered arrow from Dhaka along its track to its own linked marker", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [],
+    sample: false,
+    notices: [],
+  });
+  render(<Index />);
+  const map = screen.getByRole("group", {
+    name: "Map of recruitment routes from Dhaka to each destination",
+  });
+  const origin = map.querySelector(".route-pulse")!;
+  const flows = map.querySelectorAll<SVGGElement>(".route-flow");
+  expect(flows).toHaveLength(15);
+  expect(
+    new Set([...flows].map((flow) => flow.style.getPropertyValue("--phase")))
+      .size,
+  ).toBe(15);
+  for (const flow of flows) {
+    const id = flow.querySelector(".route-trail use")!.getAttribute("href")!;
+    const curve = map.querySelector(id)!.getAttribute("d")!;
+    const slug = id.slice("#arc-".length);
+    const marker = map.querySelector(
+      'a[href="/countries/' + slug + '"] circle',
+    )!;
+    const x = marker.getAttribute("cx");
+    const y = marker.getAttribute("cy");
+    expect(
+      curve.startsWith(
+        "M" +
+          origin.getAttribute("cx") +
+          " " +
+          origin.getAttribute("cy") +
+          " Q",
+      ),
+    ).toBe(true);
+    expect(curve.endsWith(" " + x + " " + y)).toBe(true);
+    expect(
+      flow.querySelector<SVGGElement>(".route-arrow")!.style.offsetPath,
+    ).toContain(curve);
+    expect(flow.querySelector(".route-arrival")).toHaveAttribute("cx", x);
+    expect(flow.querySelector(".route-arrival")).toHaveAttribute("cy", y);
+  }
+});
 
 it("keeps closed jobs in the archive and clears combined search filters", () => {
   vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });

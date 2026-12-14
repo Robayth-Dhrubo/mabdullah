@@ -14,9 +14,11 @@ import {
   Globe,
   GraduationCap,
   Mail,
+  Pause,
   Phone,
   PhoneCall,
   Plane,
+  Play,
   ReceiptText,
   Search,
   ShieldCheck,
@@ -25,7 +27,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
@@ -636,6 +638,87 @@ function routeTo([x2, y2]: [number, number]) {
   return `M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`;
 }
 
+/** The track, light trail and arrow all follow the same curve away from Dhaka. */
+function RouteArc({
+  slug,
+  point,
+  index,
+  highlighted,
+  dimmed,
+}: {
+  slug: string;
+  point: [number, number];
+  index: number;
+  highlighted: boolean;
+  dimmed: boolean;
+}) {
+  const curve = routeTo(point);
+  const id = "arc-" + slug;
+  // Space neighbours apart in time, even when the published list changes.
+  const phase = (index * 0.382 + 0.15) % 1;
+  return (
+    <g
+      aria-hidden="true"
+      pointerEvents="none"
+      opacity={dimmed ? 0.15 : 1}
+      className="transition-opacity duration-300"
+    >
+      <defs>
+        <path id={id} d={curve} pathLength={100} />
+      </defs>
+      <use
+        href={"#" + id}
+        fill="none"
+        stroke={"url(#route-" + slug + ")"}
+        strokeLinecap="round"
+        strokeWidth={highlighted ? 3.2 : 1.7}
+        opacity={highlighted || dimmed ? 1 : 0.6}
+      />
+      <g
+        className="route-flow"
+        style={{ "--phase": phase.toFixed(3) } as CSSProperties}
+      >
+        {/* Normalized dashes end together so the comet tapers around bends. */}
+        <g className="route-trail" fill="none" stroke="#45f9e2">
+          <use
+            href={"#" + id}
+            strokeDasharray="0 81 19 100"
+            opacity=".35"
+            strokeWidth="2.2"
+          />
+          <use
+            href={"#" + id}
+            strokeDasharray="0 88 12 100"
+            opacity=".7"
+            strokeWidth="2.8"
+          />
+          <use
+            href={"#" + id}
+            strokeDasharray="0 94 6 100"
+            stroke="#bafff3"
+            strokeWidth="3"
+          />
+        </g>
+        <g
+          className="route-arrow"
+          style={{ offsetPath: 'path("' + curve + '")' }}
+        >
+          <use href="#current-tip" />
+        </g>
+        <circle
+          className="route-arrival"
+          cx={point[0]}
+          cy={point[1]}
+          r="8"
+          fill="none"
+          stroke="#64ffdd"
+          strokeWidth="2"
+        />
+      </g>
+    </g>
+  );
+}
+
 function GlobalReach() {
   const tr = useTranslate();
   const locale = useLocale();
@@ -645,6 +728,24 @@ function GlobalReach() {
   const [active, setActive] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterId>("all");
   const [expanded, setExpanded] = useState(false);
+  const map = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const hasRoutes = destinations.some((d) => !d.isTarget && hubs[d.name]);
+
+  useEffect(() => {
+    if (!map.current || !hasRoutes) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) setInView(entry.isIntersecting);
+    });
+    observer.observe(map.current);
+    return () => observer.disconnect();
+  }, [hasRoutes]);
+
   function selectRegion(id: FilterId) {
     setFilter(id);
     setExpanded(false);
@@ -724,7 +825,9 @@ function GlobalReach() {
         {/* Map */}
         <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(ellipse_at_70%_45%,rgba(84,190,200,0.12),transparent_60%)] p-3 sm:p-6">
           <div
+            ref={map}
             className="route-map relative aspect-[1500/820] w-full"
+            data-running={inView && !paused}
             dir="ltr"
             onMouseLeave={() => setActive(null)}
           >
@@ -747,6 +850,21 @@ function GlobalReach() {
               )}
             >
               <defs>
+                <radialGradient id="current-glow">
+                  <stop stopColor="#bafffc" stopOpacity=".94" />
+                  <stop offset=".36" stopColor="#14f7d6" stopOpacity=".5" />
+                  <stop offset="1" stopColor="#0be6c5" stopOpacity="0" />
+                </radialGradient>
+                <g id="current-tip">
+                  <ellipse cx="-10" rx="30" ry="19" fill="url(#current-glow)" />
+                  <path
+                    d="M2 0 -15 -7 -11 0 -15 7Z"
+                    fill="#edfffc"
+                    stroke="#a3fff1"
+                    strokeWidth="1.3"
+                    strokeLinejoin="round"
+                  />
+                </g>
                 <radialGradient id="dhaka-glow">
                   <stop
                     offset="0"
@@ -903,18 +1021,14 @@ function GlobalReach() {
               ))}
 
               {/* Routes */}
-              {plotted.map(({ name, slug, point }) => (
-                <path
-                  key={`route-${slug}`}
-                  d={routeTo(point)}
-                  fill="none"
-                  stroke={`url(#route-${slug})`}
-                  strokeLinecap="round"
-                  strokeWidth={isOn(name) ? 3.2 : 1.7}
-                  style={{
-                    opacity: active ? (isOn(name) ? 1 : 0.15) : 0.6,
-                    transition: "opacity 300ms",
-                  }}
+              {plotted.map(({ name, slug, point }, index) => (
+                <RouteArc
+                  key={slug}
+                  slug={slug}
+                  point={point}
+                  index={index}
+                  highlighted={isOn(name)}
+                  dimmed={!!active && !isOn(name)}
                 />
               ))}
 
@@ -925,6 +1039,7 @@ function GlobalReach() {
                   href={localePath("/countries/" + slug, locale)}
                   aria-label={tr(name)}
                   onMouseEnter={() => setActive(name)}
+                  onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(name)}
                   onBlur={() => setActive(null)}
                   className="cursor-pointer"
@@ -968,6 +1083,26 @@ function GlobalReach() {
               />
             </svg>
 
+            {plotted.length > 0 && (
+              <button
+                type="button"
+                className="route-toggle absolute top-0 right-0 grid size-10 place-items-center rounded-full border border-white/15 bg-ink/90 text-white/80 transition-colors hover:border-cyan hover:text-cyan"
+                aria-label={tr(
+                  paused ? "Play route animation" : "Pause route animation",
+                )}
+                title={tr(
+                  paused ? "Play route animation" : "Pause route animation",
+                )}
+                onClick={() => setPaused((value) => !value)}
+              >
+                {paused ? (
+                  <Play className="size-4" aria-hidden />
+                ) : (
+                  <Pause className="size-4" aria-hidden />
+                )}
+              </button>
+            )}
+
             {/* Labels */}
             <div className="pointer-events-none absolute inset-0 hidden md:block">
               {plotted.map(({ name, slug, point }) => {
@@ -981,6 +1116,7 @@ function GlobalReach() {
                     key={`label-${slug}`}
                     style={at(point)}
                     onMouseEnter={() => setActive(name)}
+                    onMouseLeave={() => setActive(null)}
                     className={`pointer-events-auto absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-lg transition-colors ${placementClass[placement]} ${
                       isOn(name)
                         ? "border-cyan bg-cyan text-ink"
@@ -1015,6 +1151,7 @@ function GlobalReach() {
                   key={`card-${id}`}
                   style={at(card)}
                   onMouseEnter={() => setActive(id)}
+                  onMouseLeave={() => setActive(null)}
                   className={`pointer-events-auto absolute w-40 cursor-pointer rounded-xl text-start border p-3 shadow-xl transition-colors ${cardClass} ${
                     active === id
                       ? "border-cyan bg-ink"

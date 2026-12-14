@@ -874,6 +874,8 @@
   "Head office": "প্রধান কার্যালয়",
   "Destination country": "গন্তব্য দেশ",
   "Recruitment route": "নিয়োগের পথ",
+  "Pause route animation": "মানচিত্রের অ্যানিমেশন থামান",
+  "Play route animation": "মানচিত্রের অ্যানিমেশন চালান",
   "Hover a destination to trace its route": "পথ দেখতে গন্তব্যের ওপর কার্সর রাখুন",
   "Sample job postings": "নমুনা চাকরির বিজ্ঞপ্তি",
   "Opportunities by destination": "দেশভিত্তিক কাজের সুযোগ",

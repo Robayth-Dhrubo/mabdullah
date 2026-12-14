@@ -133,10 +133,39 @@
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @utility animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-/* Homepage route map: a single, small pulse marks the Dhaka head office. */
-@keyframes route-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(3.4); opacity: 0; } }
+/* One cycle for all three parts of each route. The arrow arrives at 36%. */
+@keyframes route-pulse {
+  from { transform: scale(1); opacity: .8; }
+  to { transform: scale(3.4); opacity: 0; }
+}
+@keyframes route-current {
+  0% { stroke-dashoffset: 100; offset-distance: 0%; opacity: 0; }
+  3%, 34% { opacity: 1; }
+  36%, 100% { stroke-dashoffset: 0; offset-distance: 100%; }
+  38%, 100% { opacity: 0; }
+}
+@keyframes route-arrival {
+  0%, 34% { opacity: 0; transform: scale(.75); }
+  36% { opacity: 1; transform: scale(1.15); }
+  47%, 100% { opacity: 0; transform: scale(3.25); }
+}
+.route-flow, .route-toggle { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .route-pulse { transform-box: fill-box; transform-origin: center; animation: route-pulse 2.6s ease-out infinite; }
+  @supports (offset-path: path("M0 0L1 1")) {
+    .route-toggle { display: grid; }
+    .route-flow { display: inline; }
+    .route-pulse, .route-arrival { transform-box: fill-box; transform-origin: center; }
+    .route-pulse { animation: route-pulse 2.6s ease-out infinite; }
+    .route-arrow { offset-anchor: 0 0; offset-rotate: auto; }
+    .route-flow > * { animation: route-current 8s linear calc(-8s * var(--phase)) infinite; }
+    .route-flow > .route-arrival { animation-name: route-arrival; }
+    .route-map[data-running="false"] :is(.route-flow > *, .route-pulse) { animation-play-state: paused; }
+    @media (max-width: 47.99rem) {
+      .route-arrow > use { transform: scale(1.8); }
+      .route-trail > use { stroke-width: 5; }
+      .route-arrival { stroke-width: 3.5; }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -243,6 +272,5 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
   .recruitment-home .offer-checks li>span { width:2.1rem; height:2.1rem; }
 }
 @media(prefers-reduced-motion:reduce){
-  .recruitment-home .route-pulse { animation:none; }
   .recruitment-home main :is(a, img, button, svg, path) { transition:none !important; }
 }
