@@ -133,6 +133,12 @@
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @utility animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
+/* Homepage route map: a single, small pulse marks the Dhaka head office. */
+@keyframes route-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(3.4); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .route-pulse { transform-box: fill-box; transform-origin: center; animation: route-pulse 2.6s ease-out infinite; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise { animation: none; }
   html { scroll-behavior: auto; }
@@ -190,3 +196,53 @@ footer [translate="no"] .font-display { font-family: var(--font-display); line-h
   outline-offset: 3px;
 }
 header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
+
+/* Keep the map in geographic order, with independent text direction for labels. */
+.recruitment-home .route-map svg text { text-transform: uppercase; }
+:is(.font-bangla,.font-arabic) .recruitment-home main :is(.uppercase,.route-map svg text,.eyebrow) {
+  letter-spacing:normal;
+  line-height:1.55;
+}
+.font-arabic .recruitment-home .route-map :is(button,span,a) { direction: rtl; }
+:is(.font-bangla,.font-arabic) .recruitment-home .home-hero h1 { font-weight:600; line-height:1.23; letter-spacing:normal; }
+:is(.font-bangla,.font-arabic) .recruitment-home .home-hero em { font-style:normal; }
+.recruitment-home .route-map a:focus-visible circle { stroke:white; stroke-width:3px; }
+.recruitment-home button:enabled { cursor:pointer; }
+.recruitment-home :is(.bg-ink,#destinations) :focus-visible { outline-color:var(--cyan); }
+.recruitment-home main :is(button,a):focus-visible { outline-offset:3px; }
+@media(max-width:63.99rem){
+  .recruitment-home .home-hero { min-height: min(100svh,53rem); }
+  .recruitment-home .home-hero>img { object-position:22% 15%; }
+}
+@media(max-width:47.99rem){
+  .recruitment-home .home-hero { align-items:end; }
+  .recruitment-home .home-hero>.container-x { padding-top:clamp(14rem,34svh,19rem); }
+  .recruitment-home .home-hero>img { height:88%; object-position:20% 10%; }
+  .recruitment-home .home-hero>img+div {
+    background:linear-gradient(180deg, rgba(7,26,36,.32), rgba(7,26,36,.42) 25%, rgba(7,26,36,.92) 57%, var(--ink) 86%);
+  }
+  .recruitment-home main>section:not(.home-hero) { padding-block:3.6rem; }
+  .recruitment-home #contact { padding-top:0; }
+  .recruitment-home .home-hero h1 { font-size:clamp(2.35rem,11.3vw,4.3rem); }
+  .recruitment-home .home-hero h1+p { margin-top:1.25rem; font-size:1rem; }
+  .recruitment-home .home-hero h1+p+div { margin-top:1.5rem; }
+  .recruitment-home .home-hero h1+p+div a { font-size:.94rem; min-height:3rem; padding-inline:1.175rem; }
+  .recruitment-home .home-hero .border-t { margin-top:2rem; padding-top:1.3rem; }
+  .recruitment-home #about .container-x { row-gap:2.75rem; }
+  .recruitment-home #job-circulars { margin-top:3rem; }
+  .recruitment-home #process ol.relative { margin-top:2.7rem; }
+  .recruitment-home #process article { padding:1.1rem; }
+}
+@media(max-width:39.99rem){
+  .compact-postings > :nth-child(n+4) { display:none; }
+  .recruitment-home .home-hero h1+p+div a { justify-content:center; width:100%; }
+  .recruitment-home .home-hero .border-t>div { flex-basis:100%; }
+  .recruitment-home .offer-checks>div:first-child { padding-inline: .8rem; }
+  .recruitment-home .offer-checks>div:first-child .bg-white { padding:1rem; }
+  .recruitment-home .offer-checks li { padding:1rem; gap:.8rem; }
+  .recruitment-home .offer-checks li>span { width:2.1rem; height:2.1rem; }
+}
+@media(prefers-reduced-motion:reduce){
+  .recruitment-home .route-pulse { animation:none; }
+  .recruitment-home main :is(a, img, button, svg, path) { transition:none !important; }
+}

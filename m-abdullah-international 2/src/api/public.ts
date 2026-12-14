@@ -99,9 +99,30 @@ export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
       repo.listJobs({ includeClosed: false }),
       repo.listNotices(),
     ]);
+    // Feature the newest open circular for each country, in feed order.
+    // The map and hero need only the public summary fields.
+    const seen = new Set<string>();
+    const featured = jobs.flatMap(
+      ({
+        country,
+        slug,
+        title,
+        category,
+        status,
+        vacancies,
+        contract,
+        img,
+      }) => {
+        if (seen.has(country)) return [];
+        seen.add(country);
+        return [
+          { country, slug, title, category, status, vacancies, contract, img },
+        ];
+      },
+    );
     return {
       sample,
-      jobs: jobs.slice(0, 3),
+      jobs: featured,
       notices: notices
         .slice(0, 3)
         .map(({ id, title, kind }) => ({ id, title, kind })),

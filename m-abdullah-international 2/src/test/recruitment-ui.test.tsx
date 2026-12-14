@@ -46,7 +46,7 @@ afterEach(() => {
 });
 
 it.each(locales)(
-  "keeps the %s homepage short with localized routes for both audiences",
+  "shows the %s map, localized job links and recruitment steps",
   async (locale) => {
     settings.destinations =
       await new MemoryRepository().adminListDestinations();
@@ -62,17 +62,54 @@ it.each(locales)(
       </LocaleProvider>,
     );
     const main = screen.getByRole("main");
-    expect(main.children[1]?.id).toBe("job-circulars");
-    expect(main.querySelectorAll("#countries a")).toHaveLength(7);
-    expect(main.querySelectorAll("#countries h3")).toHaveLength(6);
+    const t = (key: string) => dictionary[key] || key;
+    expect(within(main).getByRole("heading", { level: 1 })).toHaveTextContent(
+      t("the verified way."),
+    );
+    const map = within(main).getByRole("group", {
+      name: t("Map of recruitment routes from Dhaka to each destination"),
+    });
+    expect(map.querySelectorAll("a[href]")).toHaveLength(15);
+    expect(map.querySelector('a[href$="saudi-arabia"]')).toHaveAttribute(
+      "href",
+      localePath("/countries/saudi-arabia", locale),
+    );
+    expect(main.querySelectorAll("#process article")).toHaveLength(7);
     expect(main.querySelector('a[href*="related-businesses"]')).toBeNull();
-    expect(
-      within(main).getByRole("link", {
-        name: dictionary["Hire workers"] || "Hire workers",
-      }),
-    ).toHaveAttribute("href", localePath("/request-manpower", locale));
-    expect(main.querySelector('a[href="#job-circulars"]')).toHaveTextContent(
-      dictionary["Find jobs"] || "Find jobs",
+    expect(main.querySelector('a[href$="/request-manpower"]')).toHaveAttribute(
+      "href",
+      localePath("/request-manpower", locale),
+    );
+    expect(main.querySelector('a[href$="/jobs"]')).toHaveTextContent(
+      t("Browse job circulars"),
+    );
+    expect(main.querySelector('a[href$="/status"]')).toHaveAttribute(
+      "href",
+      localePath("/status", locale),
+    );
+    const list = main.querySelector("#destination-postings")!;
+    expect(list.querySelectorAll("h4")).toHaveLength(15);
+    expect(list.querySelector("a")).toHaveAttribute(
+      "href",
+      localePath("/jobs/" + jobs[0]!.slug, locale),
+    );
+    const filters = within(main).getByRole("group", {
+      name: t("Filter by region"),
+    });
+    const europe = within(filters).getByText(t("Europe"));
+    fireEvent.click(europe);
+    expect(europe).toHaveAttribute("aria-pressed", "true");
+    expect(list.querySelectorAll("h4")).toHaveLength(5);
+    expect(list.querySelector('a[href$="/italy"]')).toHaveAttribute(
+      "href",
+      localePath("/countries/italy", locale),
+    );
+    expect(list.querySelector('a[href$="/qatar"]')).toBeNull();
+    fireEvent.click(within(filters).getByText(t("All destinations")));
+    expect(list.querySelectorAll("h4")).toHaveLength(15);
+    expect(main).not.toHaveTextContent(/target market/i);
+    expect(main.querySelector('a[href$="/apply"]')).toHaveTextContent(
+      t("Try the application demo"),
     );
     expect(screen.getAllByText(/RL No-2205/)).toHaveLength(1);
     const toggle = screen.getByRole("button", {
@@ -141,4 +178,38 @@ it("links every listed destination to its detail page, including those outside t
     ).toHaveAttribute("href", "/countries/" + country.slug);
   }
   expect(directory).not.toHaveTextContent(/target market/i);
+});
+
+it("keeps example vacancies out of the published destination directory", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [{ ...jobs[0], contract: "Actual published contract" }],
+    sample: false,
+    notices: [],
+  });
+  render(<Index />);
+  const directory = screen
+    .getByRole("main")
+    .querySelector("#destination-postings")!;
+  expect(directory).toHaveTextContent("Actual published contract");
+  expect(directory).not.toHaveTextContent(
+    /Sample posting|Seasonal agricultural workers|2-year contract/i,
+  );
+  expect(
+    directory.querySelector('a[href="/countries/italy"]'),
+  ).toHaveTextContent("Explore destination");
+});
+
+it("does not fabricate an opening if no jobs or destinations are published", () => {
+  settings.destinations = [];
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [],
+    sample: false,
+    notices: [],
+  });
+  render(<Index />);
+  const main = screen.getByRole("main");
+  expect(main.querySelector("#destination-postings")).toBeNull();
+  expect(main.querySelector('a[href^="/jobs/"]')).toBeNull();
+  expect(main.querySelector('a[href="/status"]')).toBeInTheDocument();
 });

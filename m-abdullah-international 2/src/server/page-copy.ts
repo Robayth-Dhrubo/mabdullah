@@ -11,7 +11,7 @@ export const pageFields = [
     id: "home.introduction",
     label: "Home · Introduction",
     source:
-      "Established in 2016, M Abdullah International connects Bangladeshi candidates with verified recruitment opportunities across the Gulf, Europe and Asia.",
+      "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
   },
   {
     id: "home.training",
