@@ -41,8 +41,12 @@ export function NoticeDetail() {
           </p>
         )}
         <p>
-          <bdi translate="no">{item.publishedOn}</bdi> ·{" "}
-          {t(item.country ?? "All destinations")}
+          <bdi>
+            {item.publishedOn === "Sample notice"
+              ? t(item.publishedOn)
+              : item.publishedOn}
+          </bdi>{" "}
+          · {t(item.country ?? "All destinations")}
         </p>
         <p className="whitespace-pre-line">{t(item.body)}</p>
         {item.relatedJob && (

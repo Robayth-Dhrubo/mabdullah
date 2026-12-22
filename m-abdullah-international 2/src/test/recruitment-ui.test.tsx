@@ -533,3 +533,27 @@ it("does not fabricate an opening if no jobs or destinations are published", () 
   expect(main.querySelector('a[href^="/jobs/"]')).toBeNull();
   expect(main.querySelector('a[href="/status"]')).toBeInTheDocument();
 });
+
+it.each(["ar", "bn", "fr"] as const)(
+  "translates the placeholder in %s while protecting confirmed pay",
+  (locale) => {
+    const copy = baseCopy(locale);
+    const job = jobs[0]!;
+    const page = (
+      <LocaleProvider locale={locale} dictionary={copy}>
+        <JobDetailPage />
+      </LocaleProvider>
+    );
+    vi.mocked(usePageData).mockReturnValue({ job, sample: true, others: [] });
+    const initial = render(page);
+    expect(screen.getByText(copy[job.salary!]!)).toBeInTheDocument();
+    initial.unmount();
+    vi.mocked(usePageData).mockReturnValue({
+      job: { ...job, salary: "SAR 2,500" },
+      sample: false,
+      others: [],
+    });
+    render(page);
+    expect(screen.getByText("SAR 2,500")).toHaveAttribute("translate", "no");
+  },
+);

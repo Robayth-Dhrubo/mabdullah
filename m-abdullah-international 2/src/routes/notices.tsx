@@ -108,7 +108,11 @@ export function NoticesPage() {
                       </span>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      <bdi translate="no">{notice.publishedOn}</bdi>
+                      <bdi>
+                        {notice.publishedOn === "Sample notice"
+                          ? tr(notice.publishedOn)
+                          : notice.publishedOn}
+                      </bdi>
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">

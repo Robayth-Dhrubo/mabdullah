@@ -74,6 +74,7 @@ export async function reviewSources(locale: string) {
     ...trades.flatMap((t) => [t.name, ...t.roles]),
     ...stories.flatMap((s) => [s.occupation, s.country, s.story]),
     settings.openingHours,
+    settings.intakeApproved ? settings.retention : undefined,
     ...media.flatMap((m) => [m.caption, m.alt]),
   ];
   return [

@@ -1,6 +1,6 @@
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
-import { localePath, useLocale, useLocalized } from "@/lib/i18n";
+import { localePath, useLocale } from "@/lib/i18n";
 import { success_storiesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
@@ -9,7 +9,6 @@ import { ArrowUpRight, Quote } from "lucide-react";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { storyFields as rawStoryFields } from "@/lib/media";
 import { getStories } from "@/api/public";
 
 export const Route = createFileRoute("/success-stories")({
@@ -31,7 +30,6 @@ export function StoriesPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
   const locale = useLocale();
-  const storyFields = useLocalized(rawStoryFields);
   const successStories = usePageData<LoaderData>();
 
   return (

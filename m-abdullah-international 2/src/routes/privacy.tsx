@@ -62,7 +62,7 @@ const clauses: Clause[] = [
   {
     heading: "How long we keep it",
     paragraphs: [
-      "For live applications, the office reviews CVs and enquiries for removal after one day. Staff handle deletion manually. Fictional demo records are kept separately for review until staff remove them.",
+      "Fictional records stay in the demo until staff remove them. The company must confirm the retention period before accepting real CVs and enquiries.",
     ],
   },
   {

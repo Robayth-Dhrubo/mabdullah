@@ -288,7 +288,9 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
         </p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
           <span className="text-muted-foreground">
-            {job.vacancies} {tr("vacancies")}
+            <span>
+              {job.vacancies} {tr("vacancies")}
+            </span>
           </span>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             {tr("View circular")} <ArrowUpRight className="h-4 w-4" />

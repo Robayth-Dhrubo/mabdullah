@@ -33,9 +33,12 @@ export async function startSession(from: string, to: Locale) {
 // Preserve contact details, dates, pay, licence numbers, IDs and template fields
 // verbatim, even inside a sentence. Only prose is passed to the language model.
 const token =
-  /(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[\w-]+|\{[\w-]+\}|M Abdullah International|RL\s*(?:No\.?)?[\s#-]*2205|\b[A-Z]{2,}(?:[-/][\w-]+)+\b|\b(?:SAR(?! China)|BDT|QAR|AED|KWD|USD|OMR|BHD|MYR|EUR|GBP|JPY|CAD)\b|[$€£¥৳]|[+]?\p{N}+(?:[ ,.:/–-]+\p{N}+)*%?|\b(?:BMET|BAIRA|IATA|ATAB|GCC|CV|PDF|JPG|PNG|DOCX|MB|RL)\b)/gu;
+  /(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[\w-]+|\{[\w-]+\}|M Abdullah International|RL\s*(?:No\.?)?[\s#-]*2205|\b[A-Z]{2,}(?:[-/][\w-]+)+\b|\b(?:SAR(?! China)|BDT|QAR|AED|KWD|USD|OMR|BHD|MYR|EUR|GBP|JPY|CAD)\b|[$€£¥৳]|[+]?\p{N}+(?:[ ,.:/–-]+\p{N}+)*%?|\b(?:BMET|BAIRA|IATA|ATAB|GCC|CVs?|PDF|JPG|PNG|DOCX|MB|RL)\b)/gu;
 export function protectedParts(text: string) {
-  return text.split(token).filter((_, i) => i % 2 === 1);
+  return text
+    .split(token)
+    .filter((_, i) => i % 2 === 1)
+    .map((value) => (value === "CVs" ? "CV" : value));
 }
 export function keepsFacts(text: string, translated: string) {
   const expected = protectedParts(text).sort();
@@ -49,6 +52,12 @@ export function canTranslate(text: string, locale: Locale) {
   if (
     !text ||
     text.length > 8000 ||
+    [
+      "Fast Fly",
+      "Raabed Technical Training Center",
+      "Mahbub Technical Services Est.",
+    ].includes(text) ||
+    /\.(pdf|docx?|png|jpg|jpeg|webp)$/i.test(text) ||
     /^(?:\/|https?:|mailto:|tel:|data:|#)/i.test(text.trim())
   )
     return false;

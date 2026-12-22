@@ -1,3 +1,4 @@
+import fr from "./fr-recruitment.json";
 import { hubs } from "@/lib/destination-hubs";
 import { isLocale } from "@/lib/language";
 
@@ -480,6 +481,36 @@ const phrases: [
   ],
 ];
 const additions: Record<string, [string, string]> = {
+  "WhatsApp us": ["হোয়াটসঅ্যাপে যোগাযোগ করুন", "تواصل معنا عبر واتساب"],
+  "M Abdullah International — Your Trusted Partner for Overseas Employment": [
+    "M Abdullah International — বিদেশে কর্মসংস্থানে আপনার বিশ্বস্ত সহযোগী",
+    "M Abdullah International — شريككم الموثوق للعمل في الخارج",
+  ],
+  "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.":
+    [
+      "আমরা বাংলাদেশ থেকে দক্ষ, আধা-দক্ষ ও অদক্ষ কর্মীদের সঙ্গে বিদেশি নিয়োগকর্তাদের সংযোগ স্থাপন করি। আমরা প্রার্থী খুঁজি ও যাচাই করি, সাক্ষাৎকারের ব্যবস্থা করি এবং নিয়োগের প্রতিটি ধাপে আবেদনকারীদের সহায়তা করি।",
+      "نربط العمالة الماهرة وشبه الماهرة وغير الماهرة في بنغلاديش بأصحاب العمل في الخارج. نبحث عن المرشحين ونقيّم مهاراتهم وننظم المقابلات ونرشدهم خلال مراحل التوظيف.",
+    ],
+  About: ["পরিচিতি", "نبذة عنا"],
+  "11 trade and language programmes.": [
+    "১১টি পেশাগত ও ভাষা প্রশিক্ষণ কর্মসূচি।",
+    "١١ برنامجًا للتدريب المهني واللغات.",
+  ],
+  "Trainees at work in the training centre workshop": [
+    "প্রশিক্ষণ কেন্দ্রের কর্মশালায় কাজ করছেন প্রশিক্ষণার্থীরা",
+    "متدربون يعملون في ورشة مركز التدريب",
+  ],
+  "Fictional records stay in the demo until staff remove them. The company must confirm the retention period before accepting real CVs and enquiries.":
+    [
+      "কর্মীরা মুছে ফেলার আগ পর্যন্ত কাল্পনিক তথ্য ডেমোতে থাকবে। প্রকৃত জীবনবৃত্তান্ত ও অনুসন্ধান গ্রহণের আগে কোম্পানিকে তথ্য সংরক্ষণের মেয়াদ নিশ্চিত করতে হবে।",
+      "تبقى السجلات التجريبية حتى يزيلها الموظفون. يجب أن تحدد الشركة مدة الاحتفاظ بالبيانات قبل استقبال السير الذاتية والاستفسارات الحقيقية.",
+    ],
+  "Licensed overseas manpower recruitment from Bangladesh.": [
+    "বাংলাদেশ থেকে বিদেশে কর্মী নিয়োগের লাইসেন্সপ্রাপ্ত প্রতিষ্ঠান।",
+    "وكالة مرخصة لتوظيف العمالة البنغلاديشية في الخارج.",
+  ],
+  Maintenance: ["রক্ষণাবেক্ষণ", "الصيانة"],
+  "Facility services": ["ভবন ও স্থাপনা ব্যবস্থাপনা", "خدمات المرافق"],
   Explore: ["আরও দেখুন", "استكشف"],
   "No current notices.": [
     "বর্তমানে কোনো নোটিশ নেই।",
@@ -515,6 +546,7 @@ export function initialCopy(language: string): Record<string, string> {
     ...Object.fromEntries(
       hubs.map(([code, , name]) => [name, regions.of(code) ?? name]),
     ),
+    ...(language === "fr" ? fr : {}),
     ...(index === -1
       ? {}
       : Object.fromEntries(phrases.map((row) => [row[0], row[index + 1]!]))),

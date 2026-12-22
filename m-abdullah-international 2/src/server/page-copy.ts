@@ -15,6 +15,12 @@ export const pageFields = [
       "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
   },
   {
+    id: "home.overview",
+    label: "Home · Company overview",
+    source:
+      "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.",
+  },
+  {
     id: "home.training",
     label: "Home · Training",
     source:

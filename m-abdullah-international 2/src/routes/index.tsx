@@ -51,7 +51,7 @@ import { steps } from "@/lib/process";
 import { MAP_VIEW, countryDots } from "@/lib/route-map";
 import { workerCategories } from "@/lib/services";
 import { centre, tradeAreas } from "@/lib/training";
-import { useSiteSettings } from "@/lib/use-settings";
+import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/")({
   loader: indexLoader,
@@ -493,12 +493,12 @@ function Introduction() {
           <p className="eyebrow text-primary">{tr("Who we are")}</p>
           <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
             {tr(
-              "A licensed bridge between Bangladeshi talent and employers worldwide.",
+              "M Abdullah International — Your Trusted Partner for Overseas Employment",
             )}
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
             {tr(
-              "Our team matches candidates with employers, explains costs in writing and arranges interviews and trade tests in Bangladesh.",
+              "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.",
             )}
           </p>
           <div className="mt-10 grid grid-cols-2 gap-3">
@@ -1902,7 +1902,9 @@ function Training() {
 function Closing() {
   const tr = useTranslate();
   const locale = useLocale();
-  const { demo } = useSiteSettings();
+  const settings = useSiteSettings();
+  const whatsapp = whatsappLink(settings);
+  const { demo } = settings;
   const phone = phones[0];
   const email = emails[0];
   const paths = [
@@ -1983,6 +1985,16 @@ function Closing() {
                 className="inline-flex items-center gap-2 hover:text-white"
               >
                 <Mail className="size-4 text-cyan" /> {email.address}
+              </a>
+            )}
+            {whatsapp && (
+              <a
+                className="underline underline-offset-4 hover:text-white"
+                rel="noopener noreferrer"
+                target="_blank"
+                href={whatsapp}
+              >
+                {tr("WhatsApp us")}
               </a>
             )}
             <a

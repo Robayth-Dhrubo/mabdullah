@@ -174,6 +174,8 @@ export function translateDeep<T>(
  */
 const PASSTHROUGH_KEYS = new Set([
   "id",
+  "kind",
+  "note",
   "value",
   "reference",
   "salary",

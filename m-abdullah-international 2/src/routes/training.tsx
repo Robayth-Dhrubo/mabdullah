@@ -11,7 +11,6 @@ import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
   centre as rawCentre,
-  coursePromise as rawCoursePromise,
   tradeAreas as rawTradeAreas,
 } from "@/lib/training";
 import { getCourses } from "@/api/public";
@@ -36,7 +35,6 @@ export function TrainingPage() {
   const tr = useTranslate();
   const locale = useLocale();
   const centre = useLocalized(rawCentre);
-  const coursePromise = useLocalized(rawCoursePromise);
   const tradeAreas = useLocalized(rawTradeAreas);
   const courses = usePageData<LoaderData>();
 
@@ -65,7 +63,7 @@ export function TrainingPage() {
           </div>
           <img
             src={trainingImg}
-            alt="Trainees at work in the training centre workshop"
+            alt={tr("Trainees at work in the training centre workshop")}
             loading="lazy"
             width={1600}
             height={1104}

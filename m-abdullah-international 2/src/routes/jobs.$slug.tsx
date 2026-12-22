@@ -1,3 +1,4 @@
+import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { jobs_slugLoader } from "@/lib/page-loaders";
 import { localePath, useLocale } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export function JobDetailPage() {
   const tr = useTranslate();
   const localPath = useLocalPath();
   const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
+  const whatsapp = whatsappLink(useSiteSettings());
   const applyPath = localePath("/apply", useLocale());
   const canApply =
     !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
@@ -195,6 +197,16 @@ export function JobDetailPage() {
               >
                 {tr("Contact us")}
               </a>
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex min-h-12 items-center justify-center rounded-full bg-primary px-4 text-center text-sm font-semibold text-primary-foreground"
+                >
+                  {tr("WhatsApp us")}
+                </a>
+              )}
             </div>
             <div className="rounded-2xl border bg-card p-7">
               <p className="font-display text-base font-semibold text-ink">
@@ -268,7 +280,7 @@ function Row({ label, value }: { label: string; value: string }) {
       <dt className="text-sm text-muted-foreground">{tr(label)}</dt>
       <dd className="text-[0.95rem] font-medium text-ink">
         {(label === "Salary" || label === "Published") &&
-        value !== "Stated by the office" ? (
+        /\p{N}/u.test(value) ? (
           <bdi translate="no">{value}</bdi>
         ) : (
           tr(value)
@@ -285,7 +297,7 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-sm font-medium text-muted-foreground">{tr(label)}</dt>
       <dd className="mt-1 font-medium text-ink">
         {(label === "Salary" || label === "Published") &&
-        value !== "Stated by the office" ? (
+        /\p{N}/u.test(value) ? (
           <bdi translate="no">{value}</bdi>
         ) : (
           tr(value)
