@@ -532,8 +532,10 @@ type NavigationLanguage = Exclude<
   Locale,
   "en" | "bn" | "ar" | (typeof markets)[number]
 >;
-const navigationByLanguage: Record<NavigationLanguage, typeof navigation.de> =
-  navigation;
+const navigationByLanguage = navigation satisfies Record<
+  NavigationLanguage,
+  Record<string, string>
+>;
 function navigationCopy(language: Locale) {
   if (!Object.hasOwn(navigationByLanguage, language)) return {};
   const nav = navigationByLanguage[language as NavigationLanguage];

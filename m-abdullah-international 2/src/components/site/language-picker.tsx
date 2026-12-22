@@ -1,4 +1,4 @@
-import { Globe2 } from "lucide-react";
+import { Globe2, RotateCw } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import {
   allLocales,
@@ -107,7 +107,8 @@ export function TranslationNotice() {
   const locale = useLocale();
   const t = useT();
   if (status === "idle" || status === "working") return null;
-  const index = status === "pack" ? 0 : status === "fallback" ? 1 : 2;
+  const showButton = status === "pack" || status === "retry";
+  const index = showButton ? 0 : status === "fallback" ? 1 : 2;
   const message = notices[locale]?.[index] ?? t(notices.en![index]);
   const language = message === notices.en![index] ? "en" : locale;
   return (
@@ -119,12 +120,15 @@ export function TranslationNotice() {
     >
       <bdi lang={locale}>{localeNames[locale]}</bdi>
       {" · "}
-      {status === "pack" ? (
+      {showButton ? (
         <button
           type="button"
           className="font-semibold text-cyan underline underline-offset-2"
           onClick={download}
         >
+          {status === "retry" && (
+            <RotateCw className="me-1 inline size-3.5" aria-hidden />
+          )}
           {message}
         </button>
       ) : (

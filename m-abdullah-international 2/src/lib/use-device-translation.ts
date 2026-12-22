@@ -10,7 +10,7 @@ import {
   type DeviceSession,
 } from "./device-translation";
 
-type State = "idle" | "working" | "pack" | "fallback" | "translated";
+type State = "idle" | "working" | "pack" | "retry" | "fallback" | "translated";
 type Copy = Record<string, string>;
 export type DeviceTranslation = {
   status: State;
@@ -52,6 +52,7 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
     const sessions = new Map<string, DeviceSession>();
     const running = new Set<string>();
     const needsPack = new Set<string>();
+    const retry = new Set<string>();
     let active = false,
       failed = false;
     function update() {
@@ -59,11 +60,13 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
         setStatus(
           needsPack.size
             ? "pack"
-            : running.size
-              ? "working"
-              : failed
-                ? "fallback"
-                : "translated",
+            : retry.size
+              ? "retry"
+              : running.size
+                ? "working"
+                : failed
+                  ? "fallback"
+                  : "translated",
         );
     }
     async function drain(from: string, gesture = false) {
@@ -72,11 +75,12 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
         !items?.length ||
         !active ||
         running.has(from) ||
-        (!gesture && needsPack.has(from))
+        (!gesture && (needsPack.has(from) || retry.has(from)))
       )
         return;
       running.add(from);
       needsPack.delete(from);
+      retry.delete(from);
       update();
       try {
         const cached: Copy = {};
@@ -104,7 +108,14 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
               return;
             }
           }
-          session = await startSession(from, locale);
+          try {
+            session = await startSession(from, locale);
+          } catch {
+            // Pack downloads may fail transiently or need a fresh gesture.
+            // Preserve the queue. Never download again without a click.
+            if (active) retry.add(from);
+            return;
+          }
           if (!active) {
             session.destroy();
             return;
@@ -154,7 +165,8 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
         if (active) void drain(from);
       },
       download() {
-        const from = needsPack.values().next().value;
+        const from =
+          needsPack.values().next().value ?? retry.values().next().value;
         if (from) void drain(from, true);
       },
     };

@@ -208,6 +208,8 @@ describe("First visit and explicit language choice", () => {
       );
       for (const key of [
         "Work abroad,",
+        "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
+        "These jobs are examples only. Applications are closed.",
         "the verified way.",
         "Sample job circulars",
         "Job circulars",
@@ -343,6 +345,31 @@ describe("Local translation of newly published content", () => {
     fireEvent.click(button);
     await screen.findByText("FR Fresh vacancy");
     expect(create).toHaveBeenCalledOnce();
+  });
+  it("keeps queued text after a failed pack download and lets the visitor retry in place", async () => {
+    const { create } = setup("downloadable");
+    create.mockRejectedValueOnce(new Error("Pack temporarily unavailable"));
+    const view = render(
+      <LocaleProvider locale="de" dictionary={baseCopy("de")}>
+        <PublicText />
+      </LocaleProvider>,
+    );
+    const prompt = () =>
+      screen.findByRole("button", { name: "Sprachpaket herunterladen" });
+    fireEvent.click(await prompt());
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    await prompt();
+    view.rerender(
+      <LocaleProvider locale="de" dictionary={baseCopy("de")}>
+        <PublicText title="Another vacancy" />
+      </LocaleProvider>,
+    );
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Another vacancy")).toBeInTheDocument();
+    fireEvent.click(await prompt());
+    await screen.findByText("FR Another vacancy");
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("FR Apply now")).toBeInTheDocument();
   });
   it("keeps source copy readable and identifies missing support without an external service", async () => {
     const network = vi.fn();
