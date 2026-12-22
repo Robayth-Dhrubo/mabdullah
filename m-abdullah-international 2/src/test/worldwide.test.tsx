@@ -15,6 +15,7 @@ import {
   isPublicEntry,
   localePath,
   preferredLanguage,
+  countryLanguages,
   urlLanguage,
 } from "@/lib/language";
 import {
@@ -49,17 +50,44 @@ afterEach(() => {
 });
 describe("First visit and explicit language choice", () => {
   it.each([
-    ["BD", "en-US", "bn"],
-    ["FR", "en", "fr"],
-    ["SA", "en", "ar"],
-    ["JP", "en", "ja"],
-    ["BR", "es", "pt"],
+    ["BD", "", "bn"],
+    ["BD", "en-US", "en"],
+    ["FR", "*", "fr"],
+    ["FR", "en", "en"],
+    ["SA", "", "ar"],
+    ["SA", "bn-BD, ar;q=0.8", "bn"],
+    ["JP", "xx", "ja"],
+    ["JP", "en", "en"],
+    ["BR", "", "pt"],
+    ["BR", "es", "es"],
     ["KE", "sw-KE", "sw"],
     ["CA", "fr-CA, en;q=0.8", "fr"],
-    ["CA", "ar", "en"],
+    ["CA", "ar", "ar"],
+    ["CA", "bn-BD,fr-CA;q=0.8,en;q=0.6", "bn"],
+    ["CA", "bn;q=0.3, yue;q=0.9,ja;q=0.8", "ja"],
+    ["DE", "fr;q=0.5,bn;q=0.5", "fr"],
+    ["CA", "en;q=0", "fr"],
+    ["DE", "de;q=0,xy;q=0.8", "en"],
+    ["BR", "ja;q=1.1,uk;Q=0.8", "uk"],
+    ["IN", "es;q=nonsense,bn;q=.8", "bn"],
+    ["GB", "en-US;q=0, bn_BD", "bn"],
+    ["US", "zh-Hans-TW", "zh"],
+    ["US", "zh-Hant-US", "zh-Hant"],
+    ["US", "sr-Latn-RS", "sr-Latn"],
+    ["US", "tl-PH", "fil"],
+    ["US", "iw-IL", "he"],
+    ["US", "nn-NO", "no"],
+    ["US", "dv-MV", "dv"],
+    [" mv ", "", "dv"],
+    ["TG", "tg-TJ", "tg"],
+    ["SN", "rw", "rw"],
+    ["HT", "ht-HT", "ht"],
+    ["WS", "", "sm"],
+    ["XK", "", "sq"],
+    ["ZZ", "*", "en"],
     ["NG", "yo-NG", "yo"],
     ["ZA", "af", "af"],
-    ["CH", "en, it;q=0.9, fr;q=0.8", "it"],
+    ["CH", "en, it;q=0.9, fr;q=0.8", "en"],
     ["ZZ", "es;q=0, ja;q=0.3, pt-BR;q=0.9", "pt"],
     ["", "zh-TW", "zh-Hant"],
     ["", "zz, *;q=0", "en"],
@@ -73,6 +101,51 @@ describe("First visit and explicit language choice", () => {
         }),
       ),
     ).toBe(want);
+  });
+  it("covers each ISO 3166-1 country or territory and XK independent of recruitment destinations", () => {
+    // Independent fixture, not derived from the fallback table.
+    const countries =
+      "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(
+        " ",
+      );
+    expect(new Set(countries).size).toBe(249);
+    for (const country of [...countries, "XK"]) {
+      const languages = countryLanguages(country);
+      expect(languages.length, country).toBeGreaterThan(0);
+      expect(languages.every(isLocale)).toBe(true);
+      const headers = new Headers({ "x-vercel-ip-country": country });
+      expect(preferredLanguage(headers), country).toBe(languages[0]);
+      for (const locale of allLocales) {
+        headers.set("accept-language", locale + ",en;q=0.2");
+        if (preferredLanguage(headers) !== locale)
+          throw Error(
+            "Browser preference lost in " + country + " for " + locale,
+          );
+      }
+      headers.set("cookie", "mai_lang=bn");
+      expect(preferredLanguage(headers)).toBe("bn");
+    }
+  });
+  it("protects a stored language when location, device preference and cookie differ", () => {
+    expect(
+      preferredLanguage(
+        new Headers({
+          "x-vercel-ip-country": "JP",
+          "accept-language": "it-IT",
+          cookie: "first=0; mai_lang=fr; last=1",
+        }),
+      ),
+    ).toBe("fr");
+    expect(
+      preferredLanguage(
+        new Headers({
+          "x-vercel-ip-country": "JP",
+          "accept-language": "it-IT",
+          cookie: "mai_lang=invalid",
+        }),
+      ),
+    ).toBe("it");
+    expect(direction("dv")).toBe("rtl");
   });
   it("recognizes only registered locales, handles all public URLs and keeps job links intact", () => {
     for (const path of publicPaths) expect(isPublicEntry(path)).toBe(true);
@@ -126,7 +199,39 @@ describe("First visit and explicit language choice", () => {
       ),
     ).toBe("ja");
   });
-  it("ships first-screen text for the example markets before any model runs", () => {
+  it("serves translated first-screen controls in every language before the browser translator runs", () => {
+    for (const lang of allLocales) {
+      if (lang === "en") continue;
+      const copy = baseCopy(lang);
+      const lower = new Map(
+        Object.entries(copy).map(([key, value]) => [key.toLowerCase(), value]),
+      );
+      for (const key of [
+        "Work abroad,",
+        "the verified way.",
+        "Sample job circulars",
+        "Job circulars",
+        "Training",
+        "Countries",
+        "Contact",
+        "Menu",
+        "Language",
+        "Home",
+        "For candidates",
+        "For employers",
+        "Browse job circulars",
+        "Track your application",
+        "Demo · Fictional data only",
+      ]) {
+        const value = lower.get(key.toLowerCase());
+        expect(value?.trim(), lang + ": " + key).toBeTruthy();
+        expect(keepsFacts(key, value!), lang + ": " + key).toBe(true);
+      }
+      expect(copy["Work abroad,"]).not.toBe("Work abroad,");
+      expect(copy["Sample job circulars"]).not.toBe("Sample job circulars");
+    }
+  });
+  it("keeps automatic country names and the extended dictionaries", () => {
     for (const lang of ["fr", "ja", "pt", "sw", "es", "hi", "ur"]) {
       const copy = baseCopy(lang);
       expect(copy["Work abroad,"]).toBeTruthy();
@@ -251,6 +356,34 @@ describe("Local translation of newly published content", () => {
     await screen.findByText(/langue d’origine/);
     expect(screen.getByText("Fresh vacancy")).toBeInTheDocument();
     expect(network).not.toHaveBeenCalled();
+  });
+  it("localizes the download prompt and the unsupported-device notice outside the original languages", async () => {
+    const { create } = setup("downloadable");
+    const view = render(
+      <LocaleProvider locale="de" dictionary={baseCopy("de")}>
+        <PublicText />
+      </LocaleProvider>,
+    );
+    const button = await screen.findByRole("button", {
+      name: "Sprachpaket herunterladen",
+    });
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        sourceLanguage: "en",
+        targetLanguage: "de",
+      }),
+    );
+    view.unmount();
+    vi.stubGlobal("Translator", undefined);
+    render(
+      <LocaleProvider locale="ht" dictionary={baseCopy("ht")}>
+        <PublicText />
+      </LocaleProvider>,
+    );
+    await screen.findByText(/Gen tèks ki rete/);
+    expect(screen.getByText("Fresh vacancy")).toBeInTheDocument();
   });
   it("detects Bangla source copy on a public English page", async () => {
     const { create } = setup();

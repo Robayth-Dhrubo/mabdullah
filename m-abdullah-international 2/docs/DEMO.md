@@ -45,18 +45,19 @@ This guide covers the Vercel deployment. Older backend setup notes describe the 
 
 ## Worldwide language acceptance
 
-A visitor needs no account. A language URL wins, followed by the explicit language cookie, a Vercel country rule, the browser’s weighted language list and English. In multilingual regions, a supported local browser preference wins over the regional default. Countries without a rule use the browser list. A location is a hint and cannot identify the language a person speaks. Use the globe in the header or the language control in the footer to change it.
+Visitors can use all public pages without an account. An explicit language URL wins, followed by the visitor’s saved selection. On an unprefixed link the site then uses the highest-ranked supported browser language regardless of country. Only when there is no match does it use Vercel’s country hint. The fallback table covers all 249 ISO 3166-1 codes plus XK. Unknown locations still use browser preferences, then English. These settings have no effect on advertised recruitment destinations.
 
 | Try | Expected result |
 | --- | --- |
-| Open a fresh unprefixed job or application link in Bangladesh, Saudi Arabia, Japan, France or Brazil | The address starts with /bn, /ar, /ja, /fr or /pt. The same circular, query and fragment remain available. |
+| Without a saved choice or supported browser preference, open a job or application link in Bangladesh, Saudi Arabia, Japan, France or Brazil | The address starts with /bn, /ar, /ja, /fr or /pt. The same circular, query and fragment remain available. |
+| Visit from any country with Bangla first and English second in the browser | An unprefixed /jobs link opens /bn/jobs, even outside Bangladesh. A /fr/jobs link opens in French. |
 | Visit from Canada with French first, then explicitly choose English | French opens first. A new unprefixed visit in the same browser stays in English. A direct /ar/jobs link still opens in Arabic. |
-| Open /ur/jobs and /ja/contact on a phone | Direction, headings and selectors follow the chosen language. Inspect long labels, links and input fields. |
+| Open /dv/jobs, /ur/jobs and /ja/contact on a phone | Direction, headings and selectors follow the chosen language. Inspect long labels, links and input fields. |
 | Test a public course or job revision in an isolated environment | New text replaces the previous version. A device with an installed language pair translates missing phrases on display. A browser that requires a language pack offers a download. An unsupported browser keeps the original text visible. |
 | Review a draft in the staff dashboard | Check source text, job titles, dates, fees, pay, contacts, numbers, consent wording and licence. Publishing a reviewed page of up to 20 entries stores it for other devices. A modified source requires a new review. |
 | Close a sample circular or mark a destination as planning only in an isolated environment | No open vacancy is advertised from a separate home list. Unpublished destinations are absent from routes and directory listings. |
 
-English, Bangla and Arabic have the main dictionaries. French, Japanese, Portuguese, Swahili, Spanish, Hindi and Urdu have selected pretranslated headings and controls. The language menu lists 83 choices, including regional variants. Country names use the runtime locale data. A choice does not guarantee a complete dictionary or device support. Unreviewed language paths stay out of the sitemap. Published originals, form values and staff access are independent of the display language.
+The menu lists 113 language and script options. Every option has a local homepage heading, main navigation, demo label, sample job heading and application tracking link before any browser download. English, Bangla and Arabic have the broadest coverage. Other languages can display original text until a device translates it or staff publish a reviewed translation. Country names use the available locale data. Have a fluent reviewer check each priority language, including the initial labels, before recruiting in that language. Unreviewed language paths stay out of the sitemap. Published originals, form values and staff access are independent of the display language.
 
 The browser's built-in Translator handles public text locally when available. It may require a user-initiated language-pack download. A successful phrase is reused within the tab for the same language and source. Staff-approved corrections in Supabase take priority across devices. Staff can draft in their own supported browser, edit and approve. Use the original files for poster artwork, scanned documents and video, with separate localized assets if supplied.
 

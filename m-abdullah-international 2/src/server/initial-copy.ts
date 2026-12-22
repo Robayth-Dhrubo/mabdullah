@@ -1,9 +1,9 @@
 import fr from "./fr-recruitment.json";
+import navigation from "./navigation-copy.json";
 import { hubs } from "@/lib/destination-hubs";
-import { isLocale } from "@/lib/language";
+import { isLocale, type Locale } from "@/lib/language";
 
-// Short first-paint phrases for the example markets in the proposal and
-// frequently used languages. Staff corrections and published edits win.
+// Longer first-paint dictionaries supplement the baseline shared by all languages.
 const markets = ["fr", "ja", "pt", "sw", "es", "hi", "ur"] as const;
 const phrases: [
   string,
@@ -526,6 +526,30 @@ const additions: Record<string, [string, string]> = {
       "هذا الإعلان غير متاح. اختر وظيفة أخرى متاحة أو تابع التسجيل العام.",
     ],
 };
+// Only the selected language is sent to the visitor. Reuse short labels for
+// equivalent actions while keeping the source keys individually reviewable.
+type NavigationLanguage = Exclude<
+  Locale,
+  "en" | "bn" | "ar" | (typeof markets)[number]
+>;
+const navigationByLanguage: Record<NavigationLanguage, typeof navigation.de> =
+  navigation;
+function navigationCopy(language: Locale) {
+  if (!Object.hasOwn(navigationByLanguage, language)) return {};
+  const nav = navigationByLanguage[language as NavigationLanguage];
+  return {
+    ...nav,
+    "Job circulars": nav["Job Circulars"],
+    "Browse job circulars": nav["Job Circulars"],
+    "Current job circulars": nav["Job Circulars"],
+    "Track your application": nav["Application status"],
+    "Check your status": nav["Application status"],
+    "Check Application Status": nav["Application status"],
+    "Countries We Work In": nav.Countries,
+    "Contact Us": nav.Contact,
+    Candidates: nav["For candidates"],
+  };
+}
 export const countryNames = new Set(hubs.map(([, , name]) => name));
 export function initialCopy(language: string): Record<string, string> {
   if (!isLocale(language) || language === "en") return {};
@@ -537,15 +561,22 @@ export function initialCopy(language: string): Record<string, string> {
       ]),
     );
   const index = markets.findIndex((tag) => tag === language);
-  const regions = new Intl.DisplayNames(language, {
-    type: "region",
-    style: "short",
-    fallback: "none",
-  });
+  // Intl can silently fall back to English for a locale absent from ICU.
+  // In that case leave names available to the on-device translator.
+  const regions = Intl.DisplayNames.supportedLocalesOf([language]).length
+    ? new Intl.DisplayNames(language, {
+        type: "region",
+        style: "short",
+        fallback: "none",
+      })
+    : undefined;
   return {
     ...Object.fromEntries(
-      hubs.map(([code, , name]) => [name, regions.of(code) ?? name]),
+      regions
+        ? hubs.map(([code, , name]) => [name, regions.of(code) ?? name])
+        : [],
     ),
+    ...navigationCopy(language),
     ...(language === "fr" ? fr : {}),
     ...(index === -1
       ? {}

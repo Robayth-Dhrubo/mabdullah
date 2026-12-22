@@ -87,6 +87,36 @@ export const localeNames = {
   cy: "Cymraeg",
   yo: "Yorùbá",
   zu: "isiZulu",
+  ak: "Akan",
+  bm: "Bamanankan",
+  bi: "Bislama",
+  ny: "Chichewa",
+  dv: "ދިވެހި",
+  dz: "རྫོང་ཁ",
+  fo: "Føroyskt",
+  fj: "Na vosa vakaviti",
+  kl: "Kalaallisut",
+  gn: "Avañe’ẽ",
+  ht: "Kreyòl ayisyen",
+  rw: "Ikinyarwanda",
+  rn: "Ikirundi",
+  lb: "Lëtzebuergesch",
+  mg: "Malagasy",
+  mi: "Te reo Māori",
+  pap: "Papiamentu",
+  sm: "Gagana Samoa",
+  "sr-Latn": "Srpski (latinica)",
+  st: "Sesotho",
+  tn: "Setswana",
+  sn: "ChiShona",
+  ss: "SiSwati",
+  tg: "Тоҷикӣ",
+  tet: "Tetun",
+  ti: "ትግርኛ",
+  tpi: "Tok Pisin",
+  to: "Lea fakatonga",
+  tk: "Türkmençe",
+  wo: "Wolof",
 } as const;
 export type Locale = keyof typeof localeNames;
 export const allLocales = Object.keys(localeNames) as Locale[];
@@ -94,7 +124,7 @@ export function isLocale(code: unknown): code is Locale {
   return typeof code === "string" && Object.hasOwn(localeNames, code);
 }
 export function direction(code: Locale) {
-  return (["ar", "he", "fa", "ur", "ps"] as Locale[]).includes(code)
+  return (["ar", "he", "fa", "ur", "ps", "dv"] as Locale[]).includes(code)
     ? "rtl"
     : "ltr";
 }
@@ -119,28 +149,49 @@ export function isPublicEntry(path: string) {
   );
 }
 function supported(tag: string): Locale | undefined {
-  const base = tag.split("-")[0]!;
-  if (base === "zh" && /-(hant|tw|hk|mo)\b/.test(tag)) return "zh-Hant";
-  if (base === "tl") return "fil";
-  if (base === "nb" || base === "nn") return "no";
-  if (base === "iw") return "he";
-  if (base === "in") return "id";
-  return isLocale(base) ? base : undefined;
+  // Canonicalize regional codes and legacy browser aliases (iw, in, tl).
+  if (!tag || tag === "*" || tag.length > 64) return;
+  try {
+    const { language, script, region } = new Intl.Locale(
+      tag.replaceAll("_", "-"),
+    );
+    if (
+      language === "zh" &&
+      (script === "Hant" ||
+        (!script && ["TW", "HK", "MO"].includes(region ?? "")))
+    )
+      return "zh-Hant";
+    if (
+      language === "sr" &&
+      (script === "Latn" || (!script && region === "ME"))
+    )
+      return "sr-Latn";
+    if (language === "tl") return "fil";
+    if (language === "nb" || language === "nn") return "no";
+    return isLocale(language) ? language : undefined;
+  } catch {
+    return;
+  }
 }
 
-// Country defaults, version 1. Territories without a local rule always use
-// weighted browser preferences, then English. No geolocation request or IP log.
-const regions: Record<string, Locale[]> = {};
+// Fallbacks for every ISO 3166-1 code and XK. These are site defaults, not
+// assertions about visitors or a list of active recruitment destinations.
+// Country is consulted only when the browser has no usable language match.
+const regions: Record<string, Locale[]> = Object.create(null);
 function region(countries: string, ...local: Locale[]) {
-  for (const country of countries.split(" ")) regions[country] = local;
+  for (const country of countries.split(" ")) {
+    if (regions[country])
+      throw new Error("Duplicate country language rule: " + country);
+    regions[country] = local;
+  }
 }
 region("BD", "bn");
 region("SA AE QA BH OM KW JO EG LY DZ TN IQ SY PS YE SD LB MR EH", "ar");
 region("MA DJ TD KM", "ar", "fr");
 region("JP", "ja");
-region("BR PT AO CV GW MZ ST TL", "pt");
+region("BR PT AO CV GW MZ ST", "pt");
 region(
-  "FR MC GA SN CI CG CD BF BJ GN ML NE TG RE GF GP MQ NC PF PM WF YT BL MF TF",
+  "FR MC GA CI CG CD BF BJ GN NE TG RE GF GP MQ NC PF PM WF YT BL MF TF",
   "fr",
 );
 region("CA", "en", "fr");
@@ -148,7 +199,7 @@ region("ZA", "en", "zu", "af");
 region("NG", "en", "ha", "yo", "ig");
 region("BE", "nl", "fr", "de");
 region("CH", "de", "fr", "it");
-region("LU", "fr", "de");
+region("LU", "lb", "fr", "de");
 region("DE AT LI", "de");
 region("IT SM VA", "it");
 region("NL SR", "nl");
@@ -200,7 +251,8 @@ region("KG", "ky", "ru");
 region("KZ", "kk", "ru");
 region("UZ", "uz", "ru");
 region("RO MD", "ro");
-region("RS ME", "sr");
+region("RS", "sr", "sr-Latn");
+region("ME", "sr-Latn", "sr");
 region("BA", "bs", "hr", "sr");
 region("HR", "hr");
 region("LT", "lt");
@@ -232,35 +284,85 @@ region("CM", "fr", "en");
 region("IE", "en", "ga");
 region("GB", "en", "cy");
 region("US", "en", "es");
-region("AU NZ", "en");
+region("AU", "en");
+region("NZ", "en", "mi");
+region("BT", "dz", "en");
+region("MV", "dv", "en");
+region("TJ", "tg", "ru");
+region("TM", "tk", "ru");
+region("TL", "tet", "pt");
+region("FO", "fo", "da");
+region("GL", "kl", "da");
+region("BV", "no");
+region("AW BQ CW", "pap", "nl");
+region("SX", "en", "nl");
+region("HT", "ht", "fr");
+region("BZ", "en", "es");
+region("SN", "wo", "fr");
+region("ML", "bm", "fr");
+region("GH", "en", "ak");
+region("MU SC", "fr", "en");
+region("CF", "fr");
+region("SS", "en", "ar");
+region("RW", "rw", "en", "fr", "sw");
+region("BI", "rn", "fr", "en");
+region("ER", "ti", "ar");
+region("MG", "mg", "fr");
+region("MW", "ny", "en");
+region("LS", "st", "en");
+region("BW", "tn", "en");
+region("SZ", "ss", "en");
+region("ZW", "en", "sn");
+region("NA", "en", "af");
+region("AS WS", "sm", "en");
+region("TO", "to", "en");
+region("VU", "bi", "en", "fr");
+region("PG", "tpi", "en");
+region("FJ", "en", "fj", "hi");
+region("CC", "en", "ms");
+region(
+  "AI AQ AG BS BM BB CK CX KY DM FK FM GG GI GM GD GU GY HM IM IO JM JE KI KN LR LC MH MP MS NF NU NR PN PW GS SH SB SL TC TK TT TV UM VC VG VI ZM",
+  "en",
+);
+
+export function countryLanguages(code: string): readonly Locale[] {
+  return regions[code.trim().toUpperCase()] ?? [];
+}
 
 export function preferredLanguage(headers: Headers): Locale {
   const choice = headers
     .get("cookie")
     ?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
   if (isLocale(choice)) return choice;
-  const country = (headers.get("x-vercel-ip-country") ?? "")
-    .trim()
-    .toUpperCase();
-  const requested = (headers.get("accept-language") ?? "")
-    .split(",")
-    .map((item) => {
-      const [tag, quality] = item.trim().toLowerCase().split(";");
-      return {
-        lang: supported(tag!.trim()),
-        q: quality ? Number(quality.trim().replace(/^q=/, "")) : 1,
-      };
-    })
-    .filter((item) => item.lang && item.q > 0 && item.q <= 1)
-    .sort((a, b) => b.q - a.q)
-    .map((item) => item.lang!);
-  const local = Object.hasOwn(regions, country) ? regions[country] : undefined;
-  return (
-    requested.find((lang) => local?.includes(lang)) ??
-    local?.[0] ??
-    requested[0] ??
-    "en"
-  );
+  // Do not assume the visitor speaks a local language. Prefer their
+  // highest-weight supported language anywhere, including when travelling.
+  let winner: Locale | undefined;
+  let best = 0;
+  const excluded = new Set<Locale>();
+  const preferences = headers.get("accept-language") ?? "";
+  for (const item of preferences.split(",")) {
+    const [tag, ...params] = item.trim().split(";");
+    const lang = supported(tag!.trim());
+    if (!lang) continue;
+    const weight =
+      params.length === 0
+        ? 1
+        : params.length === 1 &&
+            /^\s*q\s*=\s*(?:1(?:\.0{0,3})?|0(?:\.\d{0,3})?|\.\d{1,3})\s*$/i.test(
+              params[0]!,
+            )
+          ? Number(params[0]!.split("=")[1])
+          : NaN;
+    if (weight === 0) excluded.add(lang);
+    if (weight > best) {
+      best = weight;
+      winner = lang;
+      if (weight === 1) break;
+    }
+  }
+  if (winner) return winner;
+  const country = headers.get("x-vercel-ip-country") ?? "";
+  return countryLanguages(country).find((lang) => !excluded.has(lang)) ?? "en";
 }
 
 export function saveLanguage(code: Locale) {

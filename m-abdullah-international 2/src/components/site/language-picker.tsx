@@ -105,16 +105,19 @@ const notices: Partial<Record<Locale, [string, string, string]>> = {
 export function TranslationNotice() {
   const { status, download } = useDeviceStatus();
   const locale = useLocale();
-  const language = notices[locale] ? locale : "en";
-  const [pack, original, automatic] = notices[language]!;
+  const t = useT();
   if (status === "idle" || status === "working") return null;
+  const index = status === "pack" ? 0 : status === "fallback" ? 1 : 2;
+  const message = notices[locale]?.[index] ?? t(notices.en![index]);
+  const language = message === notices.en![index] ? "en" : locale;
   return (
     <div
       className="bg-ink px-4 py-2 text-center text-xs leading-relaxed text-white"
       lang={language}
       dir={direction(language)}
+      role="status"
     >
-      <span lang={locale}>{localeNames[locale]}</span>
+      <bdi lang={locale}>{localeNames[locale]}</bdi>
       {" · "}
       {status === "pack" ? (
         <button
@@ -122,12 +125,10 @@ export function TranslationNotice() {
           className="font-semibold text-cyan underline underline-offset-2"
           onClick={download}
         >
-          {pack}
+          {message}
         </button>
-      ) : status === "fallback" ? (
-        original
       ) : (
-        automatic
+        message
       )}
     </div>
   );
