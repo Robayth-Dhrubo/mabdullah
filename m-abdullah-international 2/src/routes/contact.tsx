@@ -155,7 +155,7 @@ export function ContactPage() {
                       className="h-4 w-4 shrink-0 text-muted-foreground"
                       strokeWidth={1.5}
                     />
-                    {settings.openingHours}
+                    {tr(settings.openingHours)}
                   </p>
                 ) : null}
               </div>

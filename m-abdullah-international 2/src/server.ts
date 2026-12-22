@@ -1,4 +1,4 @@
-import { preferredLanguage } from "./lib/language";
+import { isPublicEntry, localePath, preferredLanguage } from "./lib/language";
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -67,7 +67,7 @@ export default {
       // has to list the live job circulars, which only the database knows.
       const url = new URL(request.url);
       if (
-        url.pathname === "/" &&
+        isPublicEntry(url.pathname) &&
         (request.method === "GET" || request.method === "HEAD")
       ) {
         const lang = preferredLanguage(request.headers);
@@ -75,7 +75,7 @@ export default {
           return new Response(null, {
             status: 302,
             headers: {
-              location: "/" + lang + url.search,
+              location: localePath(url.pathname + url.search, lang),
               "cache-control": "private, no-store",
               Vary: "Cookie, Accept-Language, X-Vercel-IP-Country",
             },
@@ -102,11 +102,16 @@ export default {
       const response = await handler.fetch(request, env, ctx);
       const result = await normalizeCatastrophicSsrResponse(response);
       if (
-        url.pathname === "/" ||
+        isPublicEntry(url.pathname) ||
         url.pathname.startsWith("/admin") ||
         url.pathname.startsWith("/_serverFn/")
       )
         result.headers.set("cache-control", "private, no-store");
+      if (isPublicEntry(url.pathname))
+        result.headers.append(
+          "Vary",
+          "Cookie, Accept-Language, X-Vercel-IP-Country",
+        );
       if (url.pathname.startsWith("/admin"))
         result.headers.set("referrer-policy", "no-referrer");
       result.headers.set("X-Content-Type-Options", "nosniff");

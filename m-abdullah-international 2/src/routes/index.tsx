@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -94,19 +94,20 @@ function useNumber() {
 
 export function Index() {
   return (
-    <div className="recruitment-home min-h-screen bg-[#f7f6f2]">
+    <div className="recruitment-home relative min-h-screen bg-[#f7f6f2]">
       <SiteHeader variant="overlay" />
       <main>
         <Hero />
         <Credentials />
         <Introduction />
+        <PublicUpdates />
         <GlobalReach />
         <VerifyFirst />
         <Journey />
         <Training />
         <Closing />
       </main>
-      <SiteFooter compact />
+      <SiteFooter />
     </div>
   );
 }
@@ -182,7 +183,9 @@ function Hero() {
   const { destinations } = useSiteSettings();
   const { jobs, sample } = usePageData<LoaderData>();
   const live = destinations.filter((d) => d.active && !d.isTarget);
-  const featured = jobs[0];
+  const featured = jobs.find(
+    (j) => j.status === "open" || j.status === "closing-soon",
+  );
   const motion = useSectionMotion<HTMLElement>();
 
   return (
@@ -221,9 +224,9 @@ function Hero() {
         <div className="min-w-0 max-w-2xl animate-rise">
           <p className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-cyan">
             <ShieldCheck className="size-4" />
-            {tr("Government licensed · RL No. 2205")}
+            {tr("For candidates")}
           </p>
-          <h1 className="mt-7 text-[clamp(2.9rem,7vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] !text-white">
+          <h1 className="mt-7 [overflow-wrap:anywhere] text-[clamp(2.6rem,7vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] !text-white">
             {tr("Work abroad,")}{" "}
             <em className="block text-cyan">{tr("the verified way.")}</em>
           </h1>
@@ -306,9 +309,11 @@ function Hero() {
               aria-hidden="true"
               className="absolute inset-x-6 -top-4 bottom-4 rounded-2xl border border-white/10 bg-white/10"
             />
-            <Link
-              to={localePath("/jobs/$slug", locale) as "/jobs/$slug"}
-              params={{ slug: featured.slug }}
+            <a
+              href={localePath(
+                "/jobs/" + encodeURIComponent(featured.slug),
+                locale,
+              )}
               className="group relative block rounded-2xl bg-white p-5 text-ink shadow-lift"
             >
               <div className="flex items-center justify-between gap-3">
@@ -353,7 +358,7 @@ function Hero() {
                   {tr("View circular")} <ArrowUpRight className="size-4" />
                 </span>
               </div>
-            </Link>
+            </a>
           </div>
         )}
       </div>
@@ -362,6 +367,62 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------- credentials */
+
+function PublicUpdates() {
+  const { notices = [], sample } = usePageData<LoaderData>();
+  const tr = useTranslate();
+  const locale = useLocale();
+  return (
+    <section className="container-x pb-14 md:pb-20">
+      <div className="grid gap-5 border-t border-ink/15 pt-7 md:grid-cols-2 md:gap-14">
+        <div>
+          <p className="eyebrow mb-2 text-primary">{tr("Explore")}</p>
+          {[
+            ["/services", "Recruitment services"],
+            ["/related-businesses", "Related businesses"],
+            ["/success-stories", "Success stories"],
+          ].map(([href, label]) => (
+            <a
+              className="flex min-h-12 items-center justify-between gap-2 border-b border-ink/10 font-semibold hover:text-primary"
+              key={href}
+              href={localePath(href!, locale)}
+            >
+              {tr(label!)}
+              <ArrowUpRight className="size-4 shrink-0" />
+            </a>
+          ))}
+        </div>
+        <div>
+          <a
+            href={localePath("/notices", locale)}
+            className="eyebrow mb-2 inline-flex items-center gap-2 text-primary hover:underline"
+          >
+            {tr(sample ? "Sample notices" : "Notices")}{" "}
+            <ArrowUpRight className="size-4" />
+          </a>
+          {notices.length ? (
+            notices.map((notice) => (
+              <a
+                className="flex min-h-12 items-center border-b border-ink/10 py-2 text-sm font-medium hover:text-primary"
+                key={notice.id}
+                href={localePath(
+                  "/notices/" + encodeURIComponent(notice.id),
+                  locale,
+                )}
+              >
+                {tr(notice.title)}
+              </a>
+            ))
+          ) : (
+            <p className="py-3 text-muted-foreground">
+              {tr("No current notices.")}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Credentials() {
   const tr = useTranslate();
@@ -518,107 +579,6 @@ const placementClass: Record<Placement, string> = {
   left: "-translate-x-[calc(100%+0.75rem)] -translate-y-1/2",
   top: "-translate-x-1/2 -translate-y-[calc(100%+0.75rem)]",
   bottom: "-translate-x-1/2 translate-y-3",
-};
-
-type SamplePosting = {
-  title: string;
-  trade: string;
-  positions: number;
-  contract: string;
-};
-
-/** Illustrative roles, one per destination. Always labelled as samples. */
-const samplePostings: Record<string, SamplePosting> = {
-  "Saudi Arabia": {
-    title: "Masons and carpenters — building project",
-    trade: "Construction",
-    positions: 40,
-    contract: "2-year contract",
-  },
-  "United Arab Emirates": {
-    title: "Heavy vehicle and trailer drivers",
-    trade: "Transport",
-    positions: 15,
-    contract: "2-year contract",
-  },
-  Qatar: {
-    title: "Hotel housekeeping and laundry staff",
-    trade: "Hospitality",
-    positions: 25,
-    contract: "2-year contract",
-  },
-  Kuwait: {
-    title: "Excavator and loader operators",
-    trade: "Machinery operators",
-    positions: 20,
-    contract: "2-year contract",
-  },
-  Oman: {
-    title: "Patient care assistants",
-    trade: "Healthcare support",
-    positions: 12,
-    contract: "2-year contract",
-  },
-  Bahrain: {
-    title: "Electricians and plumbers",
-    trade: "Construction",
-    positions: 18,
-    contract: "2-year contract",
-  },
-  Jordan: {
-    title: "Sewing machine operators — garment factory",
-    trade: "Manufacturing",
-    positions: 60,
-    contract: "3-year contract",
-  },
-  Libya: {
-    title: "Welders and steel fixers",
-    trade: "Construction",
-    positions: 30,
-    contract: "2-year contract",
-  },
-  Italy: {
-    title: "Seasonal agricultural workers",
-    trade: "Agriculture",
-    positions: 50,
-    contract: "Seasonal contract",
-  },
-  Romania: {
-    title: "Construction workers and welders",
-    trade: "Construction",
-    positions: 35,
-    contract: "2-year contract",
-  },
-  Serbia: {
-    title: "Factory production operators",
-    trade: "Manufacturing",
-    positions: 40,
-    contract: "1-year contract",
-  },
-  Lithuania: {
-    title: "Warehouse and logistics operatives",
-    trade: "Logistics",
-    positions: 25,
-    contract: "2-year contract",
-  },
-  Albania: {
-    title: "Hotel and restaurant staff",
-    trade: "Hospitality",
-    positions: 20,
-    contract: "Seasonal contract",
-  },
-  Kyrgyzstan: {
-    title: "Garment factory workers",
-    trade: "Garments",
-    positions: 45,
-    contract: "2-year contract",
-  },
-  Malaysia: {
-    title: "Plantation and manufacturing workers",
-    trade: "Manufacturing",
-    positions: 80,
-    contract: "3-year contract",
-  },
 };
 
 type Posting = {
@@ -886,7 +846,10 @@ function GlobalReach() {
   );
 
   const postings: Posting[] = live.map((d) => {
-    const job = jobs.find((j) => j.country === d.name);
+    const job = jobs.find(
+      (j) =>
+        j.country === d.name && j.status !== "closed" && j.status !== "draft",
+    );
     const base = {
       country: d.name,
       slug: d.slug,
@@ -904,8 +867,6 @@ function GlobalReach() {
         status: job.status,
       };
     }
-    const example = sample && samplePostings[d.name];
-    if (example) return { ...base, ...example };
     return {
       ...base,
       trade: "Destination guide",
@@ -1520,14 +1481,13 @@ function PostingCard({
   );
 
   return posting.jobSlug ? (
-    <Link
-      to={localePath("/jobs/$slug", locale) as "/jobs/$slug"}
-      params={{ slug: posting.jobSlug }}
+    <a
+      href={localePath("/jobs/" + encodeURIComponent(posting.jobSlug), locale)}
       className={className}
       {...handlers}
     >
       {content}
-    </Link>
+    </a>
   ) : (
     <a
       href={localePath(`/countries/${posting.slug}`, locale)}

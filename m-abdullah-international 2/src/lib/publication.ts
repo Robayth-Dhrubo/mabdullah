@@ -28,3 +28,10 @@ export function intakeApproved(settings: SettingsInput) {
     settings.intakeApproved === true && Boolean(settings.retention?.trim())
   );
 }
+
+export function isPublicDestination(country: {
+  active: boolean;
+  isTarget?: boolean;
+}) {
+  return country.active && !country.isTarget;
+}

@@ -1,3 +1,4 @@
+import { isPublicDestination } from "@/lib/publication";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { localePath, useLocale, useLocalized } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -26,13 +27,13 @@ export function CountriesPage() {
   const tr = useTranslate();
   const locale = useLocale();
   const { destinations } = useSiteSettings();
-  const active = destinations.filter((c) => !c.isTarget);
+  const active = destinations.filter(isPublicDestination);
   const regions = Array.from(new Set(active.map((c) => c.region)));
   const regionOrder = useLocalized(regions);
   const byRegion = useLocalized(
     regions.map((region) => active.filter((c) => c.region === region)),
   );
-  const targetMarkets = useLocalized(destinations.filter((c) => c.isTarget));
+
   return (
     <PageShell
       eyebrow="Countries we work in"
@@ -97,46 +98,6 @@ export function CountriesPage() {
           </Section>
         );
       })}
-
-      {targetMarkets.length ? (
-        <Section tone="surface">
-          <div className="space-y-5">
-            {targetMarkets.map((market) => (
-              <article
-                key={market.name}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card sm:flex-row"
-              >
-                <img
-                  src={market.img}
-                  alt=""
-                  loading="lazy"
-                  width={600}
-                  height={400}
-                  className="h-48 w-full object-cover sm:h-auto sm:w-64"
-                />
-                <div className="flex flex-1 flex-col justify-center gap-3 p-7">
-                  <Flag
-                    country={market.name}
-                    size={36}
-                    className="!ring-border"
-                  />
-                  <h3 className="font-display text-2xl font-semibold text-ink">
-                    <a
-                      className="inline-flex items-center gap-2 after:absolute after:inset-0 group-hover:text-primary focus-visible:underline"
-                      href={localPath(
-                        "/countries/" + encodeURIComponent(market.slug),
-                      )}
-                    >
-                      {tr(market.name)}{" "}
-                      <ArrowUpRight className="size-5 text-primary" />
-                    </a>
-                  </h3>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Section>
-      ) : null}
 
       <Section>
         <NoteBand>

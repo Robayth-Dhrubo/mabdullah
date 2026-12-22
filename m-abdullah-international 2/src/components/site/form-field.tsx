@@ -51,6 +51,7 @@ export function TextField({
   placeholder?: string | undefined;
   autoComplete?: string | undefined;
 }) {
+  const tr = useTranslate();
   return (
     <Field id={id} label={label} hint={hint} required={required}>
       <Input
@@ -58,7 +59,7 @@ export function TextField({
         name={id}
         type={type}
         required={required}
-        placeholder={placeholder}
+        placeholder={placeholder ? tr(placeholder) : undefined}
         autoComplete={autoComplete}
       />
     </Field>
@@ -127,6 +128,7 @@ export function TextAreaField({
   rows?: number | undefined;
   placeholder?: string | undefined;
 }) {
+  const tr = useTranslate();
   return (
     <Field id={id} label={label} hint={hint} required={required}>
       <Textarea
@@ -134,7 +136,7 @@ export function TextAreaField({
         name={id}
         rows={rows}
         required={required}
-        placeholder={placeholder}
+        placeholder={placeholder ? tr(placeholder) : undefined}
       />
     </Field>
   );

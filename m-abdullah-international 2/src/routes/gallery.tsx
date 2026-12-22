@@ -30,7 +30,7 @@ export function GalleryPage() {
   const { demo, destinations } = useSiteSettings();
   const samples =
     demo && !assets.length
-      ? destinations.filter((c) => !c.isTarget && c.img).slice(0, 6)
+      ? destinations.filter((c) => c.active && !c.isTarget && c.img)
       : [];
   const groups = Array.from(new Set(assets.map((a) => a.category)));
   return (

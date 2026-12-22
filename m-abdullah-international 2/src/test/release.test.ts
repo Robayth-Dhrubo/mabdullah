@@ -114,12 +114,12 @@ describe("Automatic language selection", () => {
   it("uses weighted supported browser preferences and English fallback", () => {
     expect(
       preferredLanguage(
-        new Headers({ "accept-language": "fr, en;q=0.4, ar-SA;q=0.9" }),
+        new Headers({ "accept-language": "fr;q=0.2, en;q=0.4, ar-SA;q=0.9" }),
       ),
     ).toBe("ar");
     expect(
       preferredLanguage(new Headers({ "accept-language": "ja-JP, bn;q=0" })),
-    ).toBe("en");
+    ).toBe("ja");
   });
   it("keeps query parameters and anchors", () => {
     expect(localePath("/ar/apply?job=operator#form", "bn")).toBe(

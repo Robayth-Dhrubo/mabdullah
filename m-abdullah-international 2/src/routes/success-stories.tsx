@@ -72,7 +72,7 @@ export function StoriesPage() {
                       </a>
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {story.occupation} · {story.country}
+                      {tr(story.occupation)} · {tr(story.country)}
                     </p>
                   </div>
                 </div>

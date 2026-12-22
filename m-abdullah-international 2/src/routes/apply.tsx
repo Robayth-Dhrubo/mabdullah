@@ -186,6 +186,16 @@ export function ApplyPage() {
                     <legend className="font-display text-xl font-semibold text-ink">
                       {tr("What you are applying for")}
                     </legend>
+                    {requestedJob && !selectedJob && (
+                      <p
+                        role="alert"
+                        className="rounded-xl border border-gold bg-gold/10 p-4 text-sm"
+                      >
+                        {tr(
+                          "This circular is unavailable. Choose another open job or continue with general registration.",
+                        )}
+                      </p>
+                    )}
                     <SelectField
                       id="jobSlug"
                       label="Job circular"
@@ -194,7 +204,7 @@ export function ApplyPage() {
                       defaultValue={selectedJob}
                       options={jobs.map((job) => ({
                         value: job.slug,
-                        label: `${job.title} — ${job.country}`,
+                        label: tr(job.title) + " — " + tr(job.country),
                       }))}
                       hint="Leave this as general registration if no open circular fits you."
                     />

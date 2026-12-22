@@ -1,3 +1,4 @@
+import { relatedBusinesses } from "@/lib/businesses";
 import { z } from "zod";
 import { profile, mission, vision } from "@/lib/company";
 import { services } from "@/lib/services";
@@ -30,6 +31,11 @@ export const pageFields = [
     id: "about.mission." + i,
     label: "About · Mission " + (i + 1),
     source,
+  })),
+  ...relatedBusinesses.map((item) => ({
+    id: "business." + item.name,
+    label: "Related businesses · " + item.name,
+    source: item.intro,
   })),
   ...services.map((item) => ({
     id: "services." + item.title,

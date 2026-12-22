@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -32,6 +33,8 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SuccessStoriesRouteImport } from './routes/success-stories'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TrainingRouteImport } from './routes/training'
+import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
+import { Route as LocaleSplatRouteImport } from './routes/$locale.$'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
@@ -109,6 +112,11 @@ import { Route as BnTrainingSlugRouteImport } from './routes/bn.training_.$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleRoute = LocaleRouteImport.update({
+  id: '/$locale',
+  path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -220,6 +228,16 @@ const TrainingRoute = TrainingRouteImport.update({
   id: '/training',
   path: '/training',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleSplatRoute = LocaleSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => LocaleRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -589,6 +607,7 @@ const BnTrainingSlugRoute = BnTrainingSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$locale': typeof LocaleRouteWithChildren
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRouteWithChildren
@@ -611,6 +630,7 @@ export interface FileRoutesByFullPath {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/$locale/$': typeof LocaleSplatRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/destinations': typeof AdminDestinationsRoute
@@ -668,6 +688,7 @@ export interface FileRoutesByFullPath {
   '/notices/$slug': typeof NoticesSlugRoute
   '/success-stories/$slug': typeof SuccessStoriesSlugRoute
   '/training/$slug': typeof TrainingSlugRoute
+  '/$locale/': typeof LocaleIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/ar/': typeof ArIndexRoute
   '/bn/': typeof BnIndexRoute
@@ -706,6 +727,7 @@ export interface FileRoutesByTo {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/$locale/$': typeof LocaleSplatRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/destinations': typeof AdminDestinationsRoute
@@ -763,6 +785,7 @@ export interface FileRoutesByTo {
   '/notices/$slug': typeof NoticesSlugRoute
   '/success-stories/$slug': typeof SuccessStoriesSlugRoute
   '/training/$slug': typeof TrainingSlugRoute
+  '/$locale': typeof LocaleIndexRoute
   '/admin': typeof AdminIndexRoute
   '/ar': typeof ArIndexRoute
   '/bn': typeof BnIndexRoute
@@ -783,6 +806,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$locale': typeof LocaleRouteWithChildren
   '/about': typeof AboutRoute
   '/achievements': typeof AchievementsRoute
   '/admin': typeof AdminRouteWithChildren
@@ -805,6 +829,7 @@ export interface FileRoutesById {
   '/success-stories': typeof SuccessStoriesRoute
   '/team': typeof TeamRoute
   '/training': typeof TrainingRoute
+  '/$locale/$': typeof LocaleSplatRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/destinations': typeof AdminDestinationsRoute
@@ -862,6 +887,7 @@ export interface FileRoutesById {
   '/notices_/$slug': typeof NoticesSlugRoute
   '/success-stories_/$slug': typeof SuccessStoriesSlugRoute
   '/training_/$slug': typeof TrainingSlugRoute
+  '/$locale/': typeof LocaleIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/ar/': typeof ArIndexRoute
   '/bn/': typeof BnIndexRoute
@@ -883,6 +909,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$locale'
     | '/about'
     | '/achievements'
     | '/admin'
@@ -905,6 +932,7 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/$locale/$'
     | '/admin/applications'
     | '/admin/audit'
     | '/admin/destinations'
@@ -962,6 +990,7 @@ export interface FileRouteTypes {
     | '/notices/$slug'
     | '/success-stories/$slug'
     | '/training/$slug'
+    | '/$locale/'
     | '/admin/'
     | '/ar/'
     | '/bn/'
@@ -1000,6 +1029,7 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/$locale/$'
     | '/admin/applications'
     | '/admin/audit'
     | '/admin/destinations'
@@ -1057,6 +1087,7 @@ export interface FileRouteTypes {
     | '/notices/$slug'
     | '/success-stories/$slug'
     | '/training/$slug'
+    | '/$locale'
     | '/admin'
     | '/ar'
     | '/bn'
@@ -1076,6 +1107,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$locale'
     | '/about'
     | '/achievements'
     | '/admin'
@@ -1098,6 +1130,7 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/team'
     | '/training'
+    | '/$locale/$'
     | '/admin/applications'
     | '/admin/audit'
     | '/admin/destinations'
@@ -1155,6 +1188,7 @@ export interface FileRouteTypes {
     | '/notices_/$slug'
     | '/success-stories_/$slug'
     | '/training_/$slug'
+    | '/$locale/'
     | '/admin/'
     | '/ar/'
     | '/bn/'
@@ -1175,6 +1209,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LocaleRoute: typeof LocaleRouteWithChildren
   AboutRoute: typeof AboutRoute
   AchievementsRoute: typeof AchievementsRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -1212,6 +1247,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -1367,6 +1409,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/training'
       preLoaderRoute: typeof TrainingRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/$': {
+      id: '/$locale/$'
+      path: '/$'
+      fullPath: '/$locale/$'
+      preLoaderRoute: typeof LocaleSplatRouteImport
+      parentRoute: typeof LocaleRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -1882,6 +1938,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LocaleRouteChildren {
+  LocaleSplatRoute: typeof LocaleSplatRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
+}
+
+const LocaleRouteChildren: LocaleRouteChildren = {
+  LocaleSplatRoute: LocaleSplatRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
+}
+
+const LocaleRouteWithChildren =
+  LocaleRoute._addFileChildren(LocaleRouteChildren)
+
 interface AdminRouteChildren {
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminAuditRoute: typeof AdminAuditRoute
@@ -2042,6 +2111,7 @@ const BnRouteWithChildren = BnRoute._addFileChildren(BnRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LocaleRoute: LocaleRouteWithChildren,
   AboutRoute: AboutRoute,
   AchievementsRoute: AchievementsRoute,
   AdminRoute: AdminRouteWithChildren,

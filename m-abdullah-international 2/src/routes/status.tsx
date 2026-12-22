@@ -27,36 +27,10 @@ export const Route = createFileRoute("/status")({
   component: StatusPage,
 });
 
-const stages = [
-  {
-    name: "Received",
-    body: "Your CV and details are with us and your reference number is live.",
-  },
-  {
-    name: "Under review",
-    body: "A recruitment officer is checking your trade, experience and documents against open circulars.",
-  },
-  {
-    name: "Shortlisted",
-    body: "You have been put forward to an employer for a specific circular.",
-  },
-  {
-    name: "Interview or trade test",
-    body: "You have been called for assessment. The date and place are in the notice and in the call you receive.",
-  },
-  {
-    name: "Selected",
-    body: "The employer has selected you. Documentation and clearance begin.",
-  },
-  {
-    name: "Documentation",
-    body: "Medical, contract, visa and BMET clearance are in progress.",
-  },
-  {
-    name: "Ready to travel",
-    body: "Everything is in order and your departure is being scheduled.",
-  },
-];
+const stages = Object.entries(stageLabel).map(([stage, name]) => ({
+  name,
+  body: stageExplanation[stage as keyof typeof stageExplanation],
+}));
 
 export function StatusPage() {
   const localPath = useLocalPath();
@@ -131,6 +105,7 @@ export function StatusPage() {
                 <Label htmlFor="reference">{tr("Reference number")}</Label>
                 <Input
                   id="reference"
+                  disabled={busy}
                   name="reference"
                   required
                   value={reference}
@@ -155,7 +130,10 @@ export function StatusPage() {
             </fieldset>
 
             {answer?.found ? (
-              <div className="mt-6 rounded-2xl border border-brand/40 bg-brand/10 p-8">
+              <div
+                role="status"
+                className="mt-6 rounded-2xl border border-brand/40 bg-brand/10 p-8"
+              >
                 <p
                   dir="ltr"
                   className="break-all text-xs uppercase tracking-wide text-muted-foreground"
@@ -174,12 +152,13 @@ export function StatusPage() {
                 </p>
                 {answer.jobTitle ? (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    {tr("Applied for:")} {tr(answer.jobTitle)}
+                    {tr("Applied for:")}{" "}
+                    <bdi translate="no">{answer.jobTitle}</bdi>
                   </p>
                 ) : null}
               </div>
             ) : answer ? (
-              <div className="mt-6 rounded-2xl border bg-card p-8">
+              <div role="alert" className="mt-6 rounded-2xl border bg-card p-8">
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Not found")}
                 </p>

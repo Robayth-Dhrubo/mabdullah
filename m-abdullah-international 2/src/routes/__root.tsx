@@ -1,3 +1,5 @@
+import { TranslationNotice } from "@/components/site/language-picker";
+import { direction, urlLanguage } from "@/lib/language";
 import { LocaleProvider } from "@/lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -146,10 +148,10 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const lang = pathname.match(/^\/(ar|bn)(?:\/|$)/)?.[1] ?? "en";
+  const lang = urlLanguage(pathname) ?? "en";
 
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <html lang={lang} dir={direction(lang)}>
       <head>
         <HeadContent />
       </head>
@@ -164,11 +166,23 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const settings = Route.useLoaderData();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LocaleProvider locale="en" dictionary={settings?.copy ?? {}}>
+      <LocaleProvider
+        locale="en"
+        automatic={
+          !pathname.startsWith("/admin") &&
+          (urlLanguage(pathname) ?? "en") === "en"
+        }
+        dictionary={settings?.copy ?? {}}
+      >
+        {(urlLanguage(pathname) ?? "en") === "en" &&
+          !pathname.startsWith("/admin") && <TranslationNotice />}
         <Outlet />
       </LocaleProvider>
     </QueryClientProvider>

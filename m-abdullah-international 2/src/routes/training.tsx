@@ -129,7 +129,7 @@ export function TrainingPage() {
                         className="flex items-start gap-2.5 text-sm text-muted-foreground"
                       >
                         <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                        {skill}
+                        {tr(skill)}
                       </li>
                     ))}
                   </ul>
@@ -151,14 +151,18 @@ export function TrainingPage() {
                           {tr(label ?? "")}
                         </dt>
                         <dd className="text-right font-medium text-ink">
-                          {value}
+                          {label === "Next intake" || label === "Fees" ? (
+                            <bdi translate="no">{value}</bdi>
+                          ) : (
+                            tr(value ?? "")
+                          )}
                         </dd>
                       </div>
                     ))}
                 </dl>
                 {course.registration ? (
                   <p className="mt-5 text-sm leading-relaxed text-ink">
-                    {course.registration}
+                    {tr(course.registration)}
                   </p>
                 ) : null}
               </article>

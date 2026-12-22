@@ -126,7 +126,10 @@ it.each(locales)(
         step.getAttribute("data-phase"),
       ),
     ).toEqual(["ocean", "ocean", "ocean", "amber", "amber", "jade", "jade"]);
-    expect(main.querySelector('a[href*="related-businesses"]')).toBeNull();
+    expect(main.querySelector('a[href*="related-businesses"]')).toHaveAttribute(
+      "href",
+      localePath("/related-businesses", locale),
+    );
     expect(main.querySelector('a[href$="/request-manpower"]')).toHaveAttribute(
       "href",
       localePath("/request-manpower", locale),
@@ -162,7 +165,7 @@ it.each(locales)(
     expect(main.querySelector('a[href$="/apply"]')).toHaveTextContent(
       t("Try the application demo"),
     );
-    expect(screen.getAllByText(/RL No-2205/)).toHaveLength(1);
+    expect(screen.getAllByText(/RL No-2205/)).toHaveLength(2);
     const toggle = screen.getByRole("button", {
       name: dictionary["Company"] || "Company",
     });
@@ -484,7 +487,12 @@ it("links every listed destination to its detail page, including those outside t
   settings.destinations = destinations;
   render(<CountriesPage />);
   const directory = screen.getByRole("main");
+  expect(directory.querySelectorAll("article")).toHaveLength(15);
   for (const country of destinations) {
+    if (!country.active || country.isTarget) {
+      expect(directory).not.toHaveTextContent(country.name);
+      continue;
+    }
     expect(
       within(directory).getByRole("link", { name: country.name }),
     ).toHaveAttribute("href", "/countries/" + country.slug);

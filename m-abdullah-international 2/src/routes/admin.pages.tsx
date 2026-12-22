@@ -44,7 +44,7 @@ function Pages() {
               await router.invalidate();
               setDraft(null);
               setMessage(
-                "Published. Check both translations for this paragraph.",
+                "Published. Review the translations for this revision.",
               );
             } catch {
               setMessage(

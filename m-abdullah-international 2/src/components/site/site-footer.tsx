@@ -1,3 +1,5 @@
+import { LanguagePicker } from "./language-picker";
+import { phones, emails } from "@/lib/contact";
 import { useT as useTranslate } from "@/lib/i18n";
 import { Logo } from "@/components/site/logo";
 import { NavGroup } from "./nav-group";
@@ -5,7 +7,7 @@ import { company, footerColumns } from "@/lib/site-nav";
 import { useSiteSettings } from "@/lib/use-settings";
 
 /** Shared footer. Link columns come from `site-nav.ts`, same as the menu. */
-export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
+export function SiteFooter() {
   const tr = useTranslate();
   const settings = useSiteSettings();
   const social = [
@@ -16,17 +18,33 @@ export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
 
   return (
     <footer className="border-t bg-card">
-      <div
-        className={`container-x grid grid-cols-1 py-6 sm:grid-cols-3 sm:gap-6 sm:py-12 ${compact ? "" : "lg:grid-cols-5"}`}
-      >
-        {!compact && (
-          <div className="mb-6 sm:col-span-3 sm:mb-0 lg:col-span-2">
-            <Logo />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {tr("Licensed overseas manpower recruitment from Bangladesh.")}
-            </p>
+      <div className="container-x grid grid-cols-1 py-6 sm:grid-cols-3 sm:gap-6 sm:py-12 lg:grid-cols-5">
+        <div className="mb-6 sm:col-span-3 sm:mb-0 lg:col-span-2">
+          <Logo />
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            {tr("Licensed overseas manpower recruitment from Bangladesh.")}
+          </p>
+          <div
+            className="my-4 flex flex-col items-start gap-1 text-sm text-primary"
+            translate="no"
+          >
+            <a
+              dir="ltr"
+              className="hover:underline"
+              href={"tel:" + phones[0]!.number.replace(/\s/g, "")}
+            >
+              {phones[0]!.number}
+            </a>
+            <a
+              dir="ltr"
+              className="hover:underline"
+              href={"mailto:" + emails[0]!.address}
+            >
+              {emails[0]!.address}
+            </a>
           </div>
-        )}
+          <LanguagePicker />
+        </div>
         {footerColumns.map((column) => (
           <NavGroup key={column.heading} group={column} demo={settings.demo} />
         ))}

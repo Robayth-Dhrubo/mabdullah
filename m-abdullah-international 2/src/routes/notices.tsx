@@ -3,7 +3,7 @@ import { EmptySection } from "@/components/site/empty-section";
 import { localePath, useLocale } from "@/lib/i18n";
 import { noticesLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -108,7 +108,7 @@ export function NoticesPage() {
                       </span>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      {tr(notice.publishedOn)}
+                      <bdi translate="no">{notice.publishedOn}</bdi>
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
@@ -126,14 +126,15 @@ export function NoticesPage() {
                     {tr(notice.body)}
                   </p>
                   {notice.relatedJob ? (
-                    <Link
-                      to={localPath("/jobs/$slug") as "/jobs/$slug"}
-                      params={{ slug: notice.relatedJob.slug }}
+                    <a
+                      href={localPath(
+                        "/jobs/" + encodeURIComponent(notice.relatedJob.slug),
+                      )}
                       className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                     >
                       {tr(notice.relatedJob.label)}{" "}
                       <ArrowUpRight className="h-4 w-4" />
-                    </Link>
+                    </a>
                   ) : null}
                 </article>
               ))}

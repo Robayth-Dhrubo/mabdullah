@@ -3,15 +3,22 @@ import { PageShell } from "@/components/site/page-shell";
 import { usePageData } from "@/lib/page-data";
 import { localePath, useLocale, useT } from "@/lib/i18n";
 import { getDestinations } from "@/api/public";
-import { getJobs } from "@/api/public";
+import { getNotices, getJobs } from "@/api/public";
 
 export async function loadCountry({ params }: { params: { slug: string } }) {
   const country = (await getDestinations()).find((c) => c.slug === params.slug);
   if (!country) throw notFound();
-  const { jobs, sample } = await getJobs({ data: { includeClosed: false } });
+  const [{ jobs, sample }, { notices }] = await Promise.all([
+    getJobs({ data: { includeClosed: false } }),
+    getNotices(),
+  ]);
   return {
     country,
-    jobs: sample ? [] : jobs.filter((job) => job.countrySlug === country.slug),
+    notices: notices.filter(
+      (n) => n.countrySlug === country.slug || n.country === country.name,
+    ),
+    sample,
+    jobs: jobs.filter((job) => job.countrySlug === country.slug),
   };
 }
 
@@ -30,7 +37,7 @@ export const Route = createFileRoute("/countries_/$slug")({
 });
 
 export function CountryDetail() {
-  const { country, jobs } =
+  const { country, jobs, sample, notices } =
     usePageData<Awaited<ReturnType<typeof loadCountry>>>();
   const locale = useLocale();
   const t = useT();
@@ -46,7 +53,7 @@ export function CountryDetail() {
         {country.trades.length > 0 && (
           <p>{country.trades.map(t).join(" · ")}</p>
         )}
-        <h2>{t("Open job circulars")}</h2>
+        <h2>{t(sample ? "Sample job circulars" : "Open job circulars")}</h2>
         {jobs.length ? (
           <ul>
             {jobs.map((job) => (
@@ -54,13 +61,53 @@ export function CountryDetail() {
                 <a href={localePath("/jobs/" + job.slug, locale)}>
                   {t(job.title)}
                 </a>
+                {!sample && job.salary && (
+                  <span dir="ltr" translate="no">
+                    {" "}
+                    · {job.salary}
+                  </span>
+                )}
+                {!sample && job.deadline && (
+                  <span>
+                    {" "}
+                    · {t("Closing date")}{" "}
+                    <bdi translate="no">{job.deadline}</bdi>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         ) : (
-          <p>{t("No open circulars for this destination.")}</p>
+          <p>
+            {t(
+              sample
+                ? "No sample circulars for this destination."
+                : "No open circulars for this destination.",
+            )}
+          </p>
+        )}
+        {notices.length > 0 && (
+          <>
+            <h2>{t(sample ? "Sample notices" : "Notices")}</h2>
+            <ul>
+              {notices.map((n) => (
+                <li key={n.id}>
+                  <a
+                    href={localePath(
+                      "/notices/" + encodeURIComponent(n.id),
+                      locale,
+                    )}
+                  >
+                    {t(n.title)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <p>
+          <a href={localePath("/process", locale)}>{t("Process and FAQs")}</a>
+          {" · "}
           <a href={localePath("/countries", locale)}>
             {t("Back to " + "Countries")}
           </a>

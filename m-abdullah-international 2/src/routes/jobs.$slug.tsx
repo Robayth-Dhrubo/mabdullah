@@ -2,7 +2,7 @@ import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { jobs_slugLoader } from "@/lib/page-loaders";
 import { localePath, useLocale } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -45,13 +45,22 @@ export function JobDetailPage() {
       intro={job.summary}
     >
       <Section>
+        {tr(job.title) !== job.title && (
+          <p
+            className="mb-4 text-sm text-muted-foreground"
+            translate="no"
+            dir="auto"
+          >
+            {job.title}
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            to={localPath("/jobs") as "/jobs"}
+          <a
+            href={localPath("/jobs")}
             className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> {tr("All job circulars")}
-          </Link>
+          </a>
           <JobStatusBadge sample={jobsAreSample} status={job.status} />
         </div>
         <div className="mt-3 flex flex-col gap-4 rounded-2xl bg-secondary p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -68,7 +77,7 @@ export function JobDetailPage() {
               <>
                 <strong>{tr("Closing date")}</strong>
                 {" · "}
-                {tr(job.deadline ?? "Stated by the office")}
+                {job.deadline ?? tr("Stated by the office")}
               </>
             )}
           </p>
@@ -210,10 +219,9 @@ export function JobDetailPage() {
           </h2>
           <div className="mt-8 space-y-4">
             {related.map((other) => (
-              <Link
+              <a
                 key={other.slug}
-                to={localPath("/jobs/$slug") as "/jobs/$slug"}
-                params={{ slug: other.slug }}
+                href={localPath("/jobs/" + encodeURIComponent(other.slug))}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 transition-colors hover:border-primary/30"
               >
                 <div className="flex items-center gap-4">
@@ -232,7 +240,7 @@ export function JobDetailPage() {
                   </div>
                 </div>
                 <JobStatusBadge sample={jobsAreSample} status={other.status} />
-              </Link>
+              </a>
             ))}
           </div>
         </Section>
@@ -258,7 +266,14 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-5 sm:py-4">
       <dt className="text-sm text-muted-foreground">{tr(label)}</dt>
-      <dd className="text-[0.95rem] font-medium text-ink">{tr(value)}</dd>
+      <dd className="text-[0.95rem] font-medium text-ink">
+        {(label === "Salary" || label === "Published") &&
+        value !== "Stated by the office" ? (
+          <bdi translate="no">{value}</bdi>
+        ) : (
+          tr(value)
+        )}
+      </dd>
     </div>
   );
 }
@@ -268,7 +283,14 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-sm font-medium text-muted-foreground">{tr(label)}</dt>
-      <dd className="mt-1 font-medium text-ink">{tr(value)}</dd>
+      <dd className="mt-1 font-medium text-ink">
+        {(label === "Salary" || label === "Published") &&
+        value !== "Stated by the office" ? (
+          <bdi translate="no">{value}</bdi>
+        ) : (
+          tr(value)
+        )}
+      </dd>
     </div>
   );
 }

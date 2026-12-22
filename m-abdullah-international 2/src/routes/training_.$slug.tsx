@@ -53,7 +53,13 @@ export function CourseDetail() {
               value && (
                 <div key={label}>
                   <dt>{t(label!)}</dt>
-                  <dd>{t(value)}</dd>
+                  <dd>
+                    {label === "Fees" || label === "Next intake" ? (
+                      <bdi translate="no">{value}</bdi>
+                    ) : (
+                      t(value)
+                    )}
+                  </dd>
                 </div>
               ),
           )}

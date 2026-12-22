@@ -1,3 +1,4 @@
+import { localePath, locales } from "@/lib/language";
 /**
  * robots.txt and sitemap.xml, generated rather than static.
  *
@@ -5,7 +6,7 @@
  * deploy, so it is built per request and cached for an hour at the edge.
  */
 
-import { intakeApproved } from "@/lib/publication";
+import { isPublicDestination, intakeApproved } from "@/lib/publication";
 import { publicPaths, changeFrequency, siteUrl } from "@/lib/sitemap";
 
 import { repository } from "./db";
@@ -19,9 +20,28 @@ function escape(value: string): string {
 }
 
 function entry(origin: string, path: string, frequency?: string): string {
-  const lines = [`    <loc>${escape(siteUrl(origin, path))}</loc>`];
-  if (frequency) lines.push(`    <changefreq>${frequency}</changefreq>`);
-  return `  <url>\n${lines.join("\n")}\n  </url>`;
+  return locales
+    .map((locale) => {
+      const lines = [
+        `    <loc>${escape(siteUrl(origin, localePath(path, locale)))}</loc>`,
+      ];
+      for (const lang of [...locales, "x-default"] as const) {
+        const href = siteUrl(
+          origin,
+          lang === "x-default" ? path : localePath(path, lang),
+        );
+        lines.push(
+          '    <xhtml:link rel="alternate" hreflang="' +
+            lang +
+            '" href="' +
+            escape(href) +
+            '"/>',
+        );
+      }
+      if (frequency) lines.push(`    <changefreq>${frequency}</changefreq>`);
+      return `  <url>\n${lines.join("\n")}\n  </url>`;
+    })
+    .join("\n");
 }
 
 export async function buildSitemap(origin: string): Promise<string> {
@@ -35,7 +55,7 @@ export async function buildSitemap(origin: string): Promise<string> {
     repo.getSettings(),
   ]);
   for (const country of destinations) {
-    if (country.active || country.isTarget)
+    if (isPublicDestination(country))
       urls.push(
         entry(origin, "/countries/" + encodeURIComponent(country.slug)),
       );

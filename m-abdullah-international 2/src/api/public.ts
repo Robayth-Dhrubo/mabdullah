@@ -2,7 +2,7 @@ import { dictionaryFor } from "@/server/translate";
 import { MemoryRepository } from "@/server/repository-memory";
 import { saveExample } from "@/server/demo";
 import { z } from "zod";
-import { intakeApproved } from "@/lib/publication";
+import { isPublicDestination, intakeApproved } from "@/lib/publication";
 import { validUpload } from "@/server/file-check";
 import { countryImage } from "@/lib/countries";
 /**
@@ -180,14 +180,12 @@ export const getGallery = createServerFn({ method: "GET" }).handler(
 
 async function publicDestinations() {
   const rows = await repository().adminListDestinations();
-  return rows
-    .filter((c) => c.active || c.isTarget)
-    .map((c) => ({
-      ...c,
-      // Older destination records stored a status label in the region field.
-      region: c.region === "Target market" ? "" : c.region,
-      img: countryImage(c.slug),
-    }));
+  return rows.filter(isPublicDestination).map((c) => ({
+    ...c,
+    // Older destination records stored a status label in the region field.
+    region: c.region === "Target market" ? "" : c.region,
+    img: countryImage(c.slug),
+  }));
 }
 export const getDestinations = createServerFn({ method: "GET" }).handler(() =>
   publicDestinations(),

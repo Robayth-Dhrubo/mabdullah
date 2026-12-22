@@ -30,6 +30,7 @@ export function JobStatusBadge({
     return (
       <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-ink">
         {tr("Sample")}
+        {status === "closed" ? " · " + tr(statusLabel[status]) : ""}
       </span>
     );
   return (

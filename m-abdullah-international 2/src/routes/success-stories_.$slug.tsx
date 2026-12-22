@@ -29,7 +29,11 @@ export function StoryDetail() {
   const locale = useLocale();
   const t = useT();
   return (
-    <PageShell title={item.name} eyebrow={"Success stories"}>
+    <PageShell
+      translateTitle={false}
+      title={item.name}
+      eyebrow={"Success stories"}
+    >
       <article className="container-x max-w-3xl space-y-6 py-14 text-ink [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:text-xl [&_dt]:font-semibold [&_ul]:list-inside [&_ul]:list-disc">
         <p>
           {t(item.occupation)} · {t(item.country)}

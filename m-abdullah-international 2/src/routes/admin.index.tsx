@@ -83,7 +83,7 @@ function OverviewPage() {
           >
             <p className="text-sm text-muted-foreground">Languages</p>
             <p className="mt-2 text-xl font-semibold">Review translations</p>
-            <p className="mt-4 text-sm text-primary">Bangla and Arabic</p>
+            <p className="mt-4 text-sm text-primary">All public languages</p>
           </Link>
         )}
         {tiles.map((tile) => (

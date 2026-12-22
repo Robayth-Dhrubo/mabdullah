@@ -15,12 +15,14 @@ import { SiteHeader } from "@/components/site/site-header";
 export function PageShell({
   eyebrow,
   title,
+  translateTitle = true,
   intro,
   breadcrumb,
   children,
 }: {
   eyebrow?: string;
   title: string;
+  translateTitle?: boolean;
   intro?: string;
   breadcrumb?: string;
   children?: ReactNode;
@@ -40,7 +42,7 @@ export function PageShell({
             )}
           {eyebrow && <p className="eyebrow text-cyan">{t(eyebrow)}</p>}
           <h1 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ink-foreground sm:text-4xl lg:text-5xl">
-            {t(title)}
+            {translateTitle ? t(title) : <bdi translate="no">{title}</bdi>}
           </h1>
           {intro && (
             <p className="max-w-2xl text-base leading-relaxed text-ink-foreground/90">

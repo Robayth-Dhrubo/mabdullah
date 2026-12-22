@@ -19,8 +19,7 @@ const whatEachRoleSees: Record<StaffRole, string> = {
     "Candidate applications and CVs, job circulars and notices.",
   content_editor:
     "Pages, notices, training, stories, gallery and contact details. No candidate data.",
-  translation_reviewer:
-    "Bangla and Arabic translations only. No candidate data.",
+  translation_reviewer: "Public translations only. No candidate data.",
 };
 
 function StaffAdminPage() {

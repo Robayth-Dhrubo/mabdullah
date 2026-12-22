@@ -2,7 +2,7 @@ import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { EmptySection } from "@/components/site/empty-section";
 import { jobs_indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -173,10 +173,9 @@ export function JobsPage() {
           />
           <div className="mt-8 space-y-4">
             {archivedJobs.map((job) => (
-              <Link
+              <a
                 key={job.slug}
-                to={localPath("/jobs/$slug") as "/jobs/$slug"}
-                params={{ slug: job.slug }}
+                href={localPath("/jobs/" + encodeURIComponent(job.slug))}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 transition-colors hover:border-primary/30"
               >
                 <div className="flex items-center gap-4">
@@ -195,7 +194,7 @@ export function JobsPage() {
                   </div>
                 </div>
                 <JobStatusBadge status={job.status} sample={jobsAreSample} />
-              </Link>
+              </a>
             ))}
           </div>
         </Section>
@@ -256,9 +255,8 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
   const tr = useTranslate();
   const localPath = useLocalPath();
   return (
-    <Link
-      to={localPath("/jobs/$slug") as "/jobs/$slug"}
-      params={{ slug: job.slug }}
+    <a
+      href={localPath("/jobs/" + encodeURIComponent(job.slug))}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/30"
     >
       <div className="relative aspect-[5/2] sm:aspect-[2/1] overflow-hidden">
@@ -297,7 +295,7 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
           </span>
         </div>
       </div>
-    </Link>
+    </a>
   );
 }
 

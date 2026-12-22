@@ -1,3 +1,5 @@
+import { direction, saveLanguage } from "@/lib/language";
+import { LanguagePicker } from "./language-picker";
 import { useFormReady } from "@/lib/use-form-ready";
 import { useState } from "react";
 import { ArrowUpRight, Menu as MenuIcon, MessageCircle, X } from "lucide-react";
@@ -65,19 +67,16 @@ export function SiteHeader({
             >
               {t("For employers")} <ArrowUpRight className="h-3 w-3" />
             </SiteLink>
-            <span className="flex items-center gap-0.5 sm:gap-2">
+            <span className="hidden items-center gap-0.5 sm:flex sm:gap-2">
               {locales.map((code) => (
                 <a
                   key={code}
                   href={localePath(pathname, code)}
                   hrefLang={code}
                   lang={code}
-                  onClick={() => {
-                    document.cookie =
-                      "mai_lang=" +
-                      code +
-                      "; Path=/; Max-Age=31536000; SameSite=Lax" +
-                      (location.protocol === "https:" ? "; Secure" : "");
+                  onClick={(e) => {
+                    saveLanguage(code);
+                    e.currentTarget.hash = location.hash;
                   }}
                   aria-current={code === locale ? "true" : undefined}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 font-medium hover:underline aria-current:font-bold aria-current:underline aria-current:decoration-cyan aria-current:decoration-2 aria-current:underline-offset-[6px]"
@@ -86,6 +85,7 @@ export function SiteHeader({
                 </a>
               ))}
             </span>
+            <LanguagePicker compact />
           </div>
         </div>
       </div>
@@ -93,7 +93,7 @@ export function SiteHeader({
       <div className="container-x flex min-h-20 items-center justify-between gap-2 py-3 sm:gap-4">
         <Logo light />
 
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav className="hidden min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2 lg:flex">
           {mainLinks.map((link) => (
             <SiteLink
               key={t(link.label)}
@@ -124,8 +124,8 @@ export function SiteHeader({
           </PopoverTrigger>
 
           <PopoverContent
-            align={locale === "ar" ? "start" : "end"}
-            dir={locale === "ar" ? "rtl" : "ltr"}
+            align={direction(locale) === "rtl" ? "start" : "end"}
+            dir={direction(locale)}
             aria-label={t("Menu")}
             collisionPadding={12}
             sideOffset={26}
