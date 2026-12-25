@@ -87,7 +87,7 @@ export interface Repository {
   listCourses(): Promise<Course[]>;
   listStories(): Promise<Story[]>;
   listMedia(): Promise<MediaAsset[]>;
-  getSettings(): Promise<SettingsInput>;
+  getSettings(): Promise<SettingsInput & { starter?: boolean }>;
 
   // ---------------------------------------------------------- public writes
   createApplication(

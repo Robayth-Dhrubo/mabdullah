@@ -866,7 +866,6 @@
   "Before you pay anyone, check three things.": "টাকা দেওয়ার আগে তিনটি বিষয় যাচাই করুন।",
   "Compare the offer with the published circular. If anything differs, call our office before paying.": "প্রকাশিত বিজ্ঞপ্তির সঙ্গে প্রস্তাবটি মিলিয়ে নিন। কোনো অমিল থাকলে টাকা দেওয়ার আগে আমাদের অফিসে ফোন করুন।",
   "Unsure about an offer? Call to verify": "প্রস্তাব নিয়ে সন্দেহ হলে ফোন করে যাচাই করুন",
-  "Example checklist": "নমুনা যাচাই তালিকা",
   "Filter circulars by your trade and destination.": "পেশা ও গন্তব্য অনুযায়ী বিজ্ঞপ্তি বাছাই করুন।",
   "Check qualifications, contract length and working hours.": "যোগ্যতা, চুক্তির মেয়াদ ও কাজের সময় মিলিয়ে নিন।",
   "Use only the numbers listed on our contact page.": "শুধু আমাদের যোগাযোগ পাতায় দেওয়া নম্বরে ফোন করুন।",
@@ -921,5 +920,6 @@
   "1 course taking students.": "১টি কোর্সে ভর্তি চলছে।",
   "{count} courses taking students.": "{count}টি কোর্সে ভর্তি চলছে।",
   "Each one below is confirmed by the centre. Register at either office.": "নিচের প্রতিটি কোর্স কেন্দ্র কর্তৃক নিশ্চিত। যেকোনো অফিসে নিবন্ধন করুন।",
-  "Open": "চলমান"
+  "Open": "চলমান",
+  "Employer:": "নিয়োগকর্তা:"
 }

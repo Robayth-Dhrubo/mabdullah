@@ -1490,16 +1490,14 @@ function PostingCard({
 
 /* ------------------------------------------------------------- verify first */
 
-function CircularMock() {
+/** What a genuine circular from this company always has. */
+function CircularChecklist() {
   const tr = useTranslate();
-  const rows: { label: string; value: string; flag?: string; ok?: boolean }[] =
-    [
-      { label: "Destination", value: "Saudi Arabia", flag: "Saudi Arabia" },
-      { label: "Position", value: "Masons and carpenters" },
-      { label: "Recruiting licence", value: "RL No. 2205", ok: true },
-      { label: "Listed on our website", value: "Yes", ok: true },
-      { label: "Costs stated in writing", value: "Yes", ok: true },
-    ];
+  const rows = [
+    { label: "Listed on our website", value: "Yes" },
+    { label: "Recruiting licence", value: "RL No. 2205" },
+    { label: "Costs stated in writing", value: "Yes" },
+  ];
 
   return (
     <div className="relative w-full max-w-sm">
@@ -1529,11 +1527,8 @@ function CircularMock() {
             >
               <dt className="text-muted-foreground">{tr(row.label)}</dt>
               <dd className="flex items-center gap-2 text-end font-semibold text-ink">
-                {row.flag && <Flag country={row.flag} size={18} />}
                 {tr(row.value)}
-                {row.ok && (
-                  <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                )}
+                <CheckCircle2 className="size-4 shrink-0 text-primary" />
               </dd>
             </div>
           ))}
@@ -1618,10 +1613,10 @@ function VerifyFirst() {
             />
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(84,190,200,0.25),transparent_62%)]" />
             <span className="absolute start-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-              <Clock3 className="size-3.5 text-cyan" />{" "}
-              {tr("Example checklist")}
+              <ShieldCheck className="size-3.5 text-cyan" />{" "}
+              {tr("Check before you pay")}
             </span>
-            <CircularMock />
+            <CircularChecklist />
           </div>
 
           <ol className="grid gap-4">

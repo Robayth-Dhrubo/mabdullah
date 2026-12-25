@@ -866,7 +866,6 @@
   "Before you pay anyone, check three things.": "تحقّق من ثلاثة أمور قبل دفع أي مبلغ.",
   "Compare the offer with the published circular. If anything differs, call our office before paying.": "قارن العرض بالإعلان المنشور. إذا وجدت أي اختلاف، فاتصل بمكتبنا قبل الدفع.",
   "Unsure about an offer? Call to verify": "لديك شك في عرض عمل؟ اتصل للتحقّق",
-  "Example checklist": "مثال لقائمة التحقّق",
   "Filter circulars by your trade and destination.": "رشّح الإعلانات حسب مهنتك ووجهتك.",
   "Check qualifications, contract length and working hours.": "راجع المؤهلات ومدة العقد وساعات العمل.",
   "Use only the numbers listed on our contact page.": "استخدم الأرقام الواردة في صفحة الاتصال فقط.",
@@ -921,5 +920,6 @@
   "1 course taking students.": "دورة واحدة مفتوحة للتسجيل.",
   "{count} courses taking students.": "{count} دورات مفتوحة للتسجيل.",
   "Each one below is confirmed by the centre. Register at either office.": "كل دورة أدناه مؤكدة من المركز. سجّل في أي من المكتبين.",
-  "Open": "مفتوح"
+  "Open": "مفتوح",
+  "Employer:": "صاحب العمل:"
 }

@@ -1,8 +1,9 @@
 -- M Abdullah International — starter content
 --
 -- Fills the site so every page can be seen working before the office has its
--- own jobs, notices and courses. The jobs, dates and course details below are
--- INVENTED. The contact links come from the company's current website.
+-- own jobs, notices and courses. The jobs, pay, employers, dates, course details
+-- and opening hours below are INVENTED. The WhatsApp and Facebook links come
+-- from the company's current website.
 --
 -- The site shows these rows only on its private vercel.app address, and only
 -- until real applications open (see src/server/starter.ts). A row becomes the
@@ -17,10 +18,10 @@ begin;
 -- ---------------------------------------------------------------- jobs
 insert into jobs (slug, title, country_id, category_id, status, vacancies, summary,
   benefits, qualifications, experience, age_range, hours, contract, documents,
-  interview_details, deadline, published_at)
+  interview_details, salary_text, employer_name, employer_published, deadline, published_at)
 select v.slug, v.title, c.id, k.id, v.status::job_status, v.vacancies, v.summary,
   v.benefits, v.qualifications, v.experience, v.age, v.hours, v.contract, v.documents,
-  v.interview, (now() at time zone 'Asia/Dhaka')::date + v.closes_in,
+  v.interview, v.salary, v.employer, true, (now() at time zone 'Asia/Dhaka')::date + v.closes_in,
   now() - make_interval(days => v.published_ago)
 from (values
   ('masons-and-carpenters-saudi-arabia', 'Masons and carpenters — building project', 'saudi-arabia', 'construction', 'open', 40,
@@ -30,7 +31,7 @@ from (values
    'Two years or more in the trade', '22 to 45 years',
    '8 hours a day, 6 days a week, overtime as offered', '2 years, renewable by agreement',
    array['Valid passport', 'Trade certificate, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Trade test and interview at the Dhaka office', 75, 2),
+   'Trade test and interview at the Dhaka office', 'SAR 1,200 to 1,500 a month', 'Building contractor, Riyadh', 75, 2),
   ('heavy-vehicle-drivers-united-arab-emirates', 'Heavy vehicle and trailer drivers', 'united-arab-emirates', 'transport-and-cleaning', 'closing_soon', 15,
    'Long-haul and site delivery driving for a transport contractor. Licence verified before selection.',
    array['Accommodation provided', 'Company transport', 'Medical insurance per UAE law']::text[],
@@ -38,7 +39,7 @@ from (values
    'Three years driving heavy vehicles or trailers', '25 to 45 years',
    'As scheduled by the employer, within UAE labour law', '2 years, renewable',
    array['Valid passport', 'Heavy vehicle driving licence', 'Medical fitness certificate', 'Previous employment record, where held']::text[],
-   'Driving test and interview, Dhaka', 12, 20),
+   'Driving test and interview, Dhaka', 'AED 2,200 to 2,800 a month', 'Transport contractor, Dubai', 12, 20),
   ('hotel-housekeeping-qatar', 'Hotel housekeeping and laundry staff', 'qatar', 'hospitality', 'open', 25,
    'Room attendants and laundry staff for a hotel group.',
    array['Accommodation and meals provided', 'Uniform provided', 'Shift allowance per contract']::text[],
@@ -46,7 +47,7 @@ from (values
    'One year or more in hospitality', '21 to 40 years',
    'Shift work, 8 hours a day, 6 days a week', '2 years',
    array['Valid passport', 'Experience letter, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Interview at the Dhaka office', 60, 4),
+   'Interview at the Dhaka office', 'QAR 1,200 to 1,400 a month', 'Hotel group, Doha', 60, 4),
   ('excavator-and-loader-operators-kuwait', 'Excavator and loader operators', 'kuwait', 'machinery-operators', 'open', 18,
    'Earthmoving on road and drainage works. Each operator is tested on the machine before selection.',
    array['Accommodation provided by the employer', 'Transport to and from site', 'Overtime paid at the contractual rate']::text[],
@@ -54,7 +55,7 @@ from (values
    'Three years operating excavators or loaders', '25 to 45 years',
    '8 hours a day, 6 days a week, overtime as offered', '2 years, renewable',
    array['Valid passport', 'Operator licence or certificate', 'Medical fitness certificate', 'Experience letter, where held']::text[],
-   'Machine test and interview, Dhaka', 50, 6),
+   'Machine test and interview, Dhaka', 'KWD 140 to 180 a month', 'Civil works contractor, Kuwait City', 50, 6),
   ('electricians-and-plumbers-bahrain', 'Electricians and plumbers', 'bahrain', 'construction', 'open', 20,
    'Electrical and plumbing installation in residential and commercial buildings.',
    array['Accommodation provided by the employer', 'Transport to and from site', 'Medical insurance provided by the employer']::text[],
@@ -62,7 +63,7 @@ from (values
    'Two years or more in the trade', '22 to 40 years',
    '8 hours a day, 6 days a week, overtime as offered', '2 years, renewable',
    array['Valid passport', 'Trade certificate, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Trade test and interview at the Dhaka office', 65, 8),
+   'Trade test and interview at the Dhaka office', 'BHD 130 to 170 a month', 'Building services contractor, Manama', 65, 8),
   ('sewing-machine-operators-jordan', 'Sewing machine operators — garment factory', 'jordan', 'textiles-and-support-roles', 'open', 60,
    'Production line sewing for a garment factory. Men and women may apply.',
    array['Accommodation and meals provided', 'Transport to and from work', 'Overtime paid at the contractual rate']::text[],
@@ -70,7 +71,7 @@ from (values
    'One year or more in garment production', '20 to 38 years',
    '8 hours a day, 6 days a week, overtime as offered', '2 years, renewable',
    array['Valid passport', 'Experience letter, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Sewing test and interview at the Dhaka office', 80, 9),
+   'Sewing test and interview at the Dhaka office', 'JOD 240 to 300 a month', 'Garment manufacturer, Irbid', 80, 9),
   ('welders-and-steel-fixers-romania', 'Welders and steel fixers', 'romania', 'construction', 'open', 22,
    'Structural welding and rebar fixing on industrial building sites.',
    array['Accommodation provided by the employer', 'Transport to and from site', 'Medical insurance provided by the employer', 'Annual leave and return ticket per contract']::text[],
@@ -78,7 +79,7 @@ from (values
    'Two years or more in the trade', '22 to 45 years',
    '8 hours a day, 5 days a week, overtime as offered', '2 years, renewable',
    array['Valid passport', 'Trade certificate, where held', 'Medical fitness certificate', 'Police clearance certificate']::text[],
-   'Trade test and interview at the Dhaka office', 70, 11),
+   'Trade test and interview at the Dhaka office', 'RON 5,000 to 6,500 a month before tax', 'Industrial building contractor, Bucharest', 70, 11),
   ('factory-production-operators-malaysia', 'Factory production operators', 'malaysia', 'textiles-and-support-roles', 'open', 50,
    'Assembly, packing and machine feeding in a manufacturing plant. Training given on the line.',
    array['Accommodation provided by the employer', 'Transport to and from work', 'Overtime paid at the contractual rate']::text[],
@@ -86,7 +87,7 @@ from (values
    'No experience needed. Factory work is an advantage.', '20 to 38 years',
    'Shift work, 8 hours a day, 6 days a week', '2 years, renewable',
    array['Valid passport', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Interview at the Dhaka office', 55, 13),
+   'Interview at the Dhaka office', 'MYR 1,700 to 2,000 a month', 'Electronics manufacturer, Penang', 55, 13),
   ('patient-care-assistants-oman', 'Patient care assistants and ward staff', 'oman', 'healthcare-support', 'open', 12,
    'Ward support and patient care under nursing supervision in a private hospital.',
    array['Accommodation provided by the employer', 'Uniform provided', 'Medical insurance provided by the employer']::text[],
@@ -94,7 +95,7 @@ from (values
    'One year or more in a hospital or clinic', '22 to 40 years',
    'Shift work, 8 hours a day, 6 days a week', '2 years, renewable',
    array['Valid passport', 'Care or nursing certificate', 'Medical fitness certificate', 'Experience letter, where held']::text[],
-   'Interview at the Dhaka office', 45, 15),
+   'Interview at the Dhaka office', 'OMR 130 to 170 a month', 'Private hospital, Muscat', 45, 15),
   ('cooks-and-kitchen-assistants-italy', 'Cooks and kitchen assistants', 'italy', 'hospitality', 'open', 10,
    'Food preparation and kitchen support for a restaurant group.',
    array['Accommodation provided', 'Meals or food allowance per contract', 'Uniform provided']::text[],
@@ -102,7 +103,7 @@ from (values
    'Two years or more in a restaurant or hotel kitchen', '22 to 45 years',
    'Split shifts, 40 hours a week', '1 year, renewable',
    array['Valid passport', 'Experience letter, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Cooking test and interview, Dhaka', 90, 17),
+   'Cooking test and interview, Dhaka', 'EUR 1,300 to 1,500 a month before tax', 'Restaurant group, Milan', 90, 17),
   ('hospital-and-industrial-cleaners-saudi-arabia', 'Hospital and industrial cleaners', 'saudi-arabia', 'transport-and-cleaning', 'closed', 35,
    'Cleaning teams for hospital and industrial sites.',
    array['Accommodation provided by the employer', 'Transport to and from work', 'Uniform provided']::text[],
@@ -110,7 +111,7 @@ from (values
    'Six months or more in cleaning work', '21 to 40 years',
    'Shift work, 8 hours a day, 6 days a week', '2 years',
    array['Valid passport', 'Medical fitness certificate', 'Passport-size photographs']::text[],
-   'Employer interview, completed', null::integer, 45),
+   'Employer interview, completed', 'SAR 1,000 to 1,200 a month', 'Facility services company, Jeddah', null::integer, 45),
   ('warehouse-packers-lithuania', 'Warehouse packers and loaders', 'lithuania', 'textiles-and-support-roles', 'closed', 16,
    'Picking, packing and loading in a goods warehouse.',
    array['Accommodation provided by the employer', 'Transport to and from work', 'Overtime paid at the contractual rate']::text[],
@@ -118,9 +119,9 @@ from (values
    'Six months or more in warehouse work', '21 to 40 years',
    'Shift work, 8 hours a day, 6 days a week', '1 year, renewable',
    array['Valid passport', 'Medical fitness certificate', 'Experience letter, where held']::text[],
-   'Employer interview, completed', null::integer, 52)
+   'Employer interview, completed', 'EUR 1,200 to 1,400 a month before tax', 'Logistics company, Kaunas', null::integer, 52)
 ) as v (slug, title, country, category, status, vacancies, summary, benefits, qualifications,
-  experience, age, hours, contract, documents, interview, closes_in, published_ago)
+  experience, age, hours, contract, documents, interview, salary, employer, closes_in, published_ago)
 join countries c on c.slug = v.country
 join job_categories k on k.slug = v.category
 on conflict (slug) do nothing;
@@ -201,6 +202,7 @@ insert into site_settings (key, value) values ('contact', $json${
   "mapsSecond": "https://www.google.com/maps/search/?api=1&query=Paramount%20Heights%2C%2065%2F2%2F1%20Box%20Culvert%20Road%2C%20Purana%20Paltan%2C%20Dhaka%201000",
   "retention": "We keep CVs and applications for 12 months after your last contact with us, and enquiries for 6 months. You can ask us to delete your details sooner by calling the office.",
   "retentionDays": 365,
+  "openingHours": "Saturday to Thursday, 10 am to 6 pm",
   "intakeApproved": false
 }$json$::jsonb)
 on conflict (key) do update set value = excluded.value || site_settings.value;
@@ -296,6 +298,19 @@ insert into translations (locale, source, translated) values
   ('bn', 'Open to anyone preparing for overseas work.', 'বিদেশে কাজের প্রস্তুতি নেওয়া যে কেউ যোগ দিতে পারবেন।'),
   ('bn', '4 weeks', '৪ সপ্তাহ'),
   ('bn', 'Sunday to Thursday, evenings', 'রবি থেকে বৃহস্পতিবার, সন্ধ্যা'),
+  ('bn', 'Building contractor, Riyadh', 'নির্মাণ ঠিকাদার, রিয়াদ'),
+  ('bn', 'Transport contractor, Dubai', 'পরিবহন ঠিকাদার, দুবাই'),
+  ('bn', 'Hotel group, Doha', 'হোটেল গ্রুপ, দোহা'),
+  ('bn', 'Civil works contractor, Kuwait City', 'পূর্ত কাজের ঠিকাদার, কুয়েত সিটি'),
+  ('bn', 'Building services contractor, Manama', 'ভবন সেবা ঠিকাদার, মানামা'),
+  ('bn', 'Garment manufacturer, Irbid', 'পোশাক প্রস্তুতকারক, ইরবিদ'),
+  ('bn', 'Industrial building contractor, Bucharest', 'শিল্প ভবন নির্মাণ ঠিকাদার, বুখারেস্ট'),
+  ('bn', 'Electronics manufacturer, Penang', 'ইলেকট্রনিকস প্রস্তুতকারক, পেনাং'),
+  ('bn', 'Private hospital, Muscat', 'বেসরকারি হাসপাতাল, মাস্কাট'),
+  ('bn', 'Restaurant group, Milan', 'রেস্তোরাঁ গ্রুপ, মিলান'),
+  ('bn', 'Facility services company, Jeddah', 'স্থাপনা সেবা প্রতিষ্ঠান, জেদ্দা'),
+  ('bn', 'Logistics company, Kaunas', 'লজিস্টিকস প্রতিষ্ঠান, কাউনাস'),
+  ('bn', 'Saturday to Thursday, 10 am to 6 pm', 'শনি থেকে বৃহস্পতিবার, সকাল ১০টা থেকে সন্ধ্যা ৬টা'),
   ('ar', '22 to 40 years', 'من 22 إلى 40 سنة'),
   ('ar', 'Interview at the Dhaka office', 'مقابلة في مكتب دكا'),
   ('ar', 'Transport to and from work', 'المواصلات من وإلى العمل'),
@@ -382,7 +397,20 @@ insert into translations (locale, source, translated) values
   ('ar', 'Numbers, times and wages', 'الأرقام والأوقات والأجور'),
   ('ar', 'Open to anyone preparing for overseas work.', 'متاحة لكل من يستعد للعمل في الخارج.'),
   ('ar', '4 weeks', '4 أسابيع'),
-  ('ar', 'Sunday to Thursday, evenings', 'من الأحد إلى الخميس، مساءً')
+  ('ar', 'Sunday to Thursday, evenings', 'من الأحد إلى الخميس، مساءً'),
+  ('ar', 'Building contractor, Riyadh', 'مقاول بناء، الرياض'),
+  ('ar', 'Transport contractor, Dubai', 'مقاول نقل، دبي'),
+  ('ar', 'Hotel group, Doha', 'مجموعة فنادق، الدوحة'),
+  ('ar', 'Civil works contractor, Kuwait City', 'مقاول أعمال مدنية، مدينة الكويت'),
+  ('ar', 'Building services contractor, Manama', 'مقاول خدمات مبانٍ، المنامة'),
+  ('ar', 'Garment manufacturer, Irbid', 'مصنع ملابس، إربد'),
+  ('ar', 'Industrial building contractor, Bucharest', 'مقاول مبانٍ صناعية، بوخارست'),
+  ('ar', 'Electronics manufacturer, Penang', 'مصنع إلكترونيات، بينانغ'),
+  ('ar', 'Private hospital, Muscat', 'مستشفى خاص، مسقط'),
+  ('ar', 'Restaurant group, Milan', 'مجموعة مطاعم، ميلانو'),
+  ('ar', 'Facility services company, Jeddah', 'شركة خدمات مرافق، جدة'),
+  ('ar', 'Logistics company, Kaunas', 'شركة لوجستيات، كاوناس'),
+  ('ar', 'Saturday to Thursday, 10 am to 6 pm', 'من السبت إلى الخميس، من 10 صباحًا إلى 6 مساءً')
 on conflict (locale, source) do nothing;
 
 commit;

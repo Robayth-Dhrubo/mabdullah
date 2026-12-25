@@ -44,8 +44,13 @@ Starter, and the code in `src/server/starter.ts` shows them only on a
 
 A starter entry becomes the office's own as soon as someone saves it in the
 dashboard, so correct every detail before pressing Save, and delete the rest.
-The file also filled in WhatsApp, Facebook and map links from the company's
-earlier website, and a draft of the retention terms, for the company to confirm.
+The pay and employers on those jobs are invented too. Employers are descriptions
+such as "Hotel group, Doha", never a company name.
+
+The file also filled in WhatsApp and Facebook from the company's earlier website,
+map links, a draft of the retention terms and invented opening hours, for the
+company to confirm. The hours stay off `mabdint.com` until someone saves the
+contact details.
 
 The `vercel.app` address always asks search engines to stay away. The company's
 own domain does not.
