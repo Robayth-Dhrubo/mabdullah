@@ -117,7 +117,7 @@ export function CountryDetail() {
               ) : (
                 <p className="mt-4 border-s-2 border-primary/45 bg-secondary/60 px-5 py-4 leading-relaxed">
                   {t(
-                    sample
+                    sample && !archiveCount
                       ? "No sample circulars for this destination."
                       : "No open circulars for this destination.",
                   )}

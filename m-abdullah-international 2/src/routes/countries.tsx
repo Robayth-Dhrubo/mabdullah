@@ -63,21 +63,24 @@ export function CountriesPage() {
           ))}
         </nav>
       )}
-      {regions.map(({ id, name, countries: list }, index) => {
-        return (
-          <Section
+      <div className="container-x mt-9 flex flex-wrap gap-x-5 gap-y-10 sm:gap-y-14">
+        {regions.map(({ id, name, countries: list }) => (
+          <section
             key={id}
             id={id}
-            tone={index % 2 === 1 ? "surface" : "default"}
+            className={
+              "min-w-0 grow basis-full scroll-mt-8 target:[&>h2]:text-primary " +
+              (list.length === 1 ? "sm:basis-[calc(50%-0.625rem)]" : "")
+            }
           >
             <h2 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
               {tr(name || "Countries")}
             </h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 flex flex-wrap gap-4">
               {list.map((country) => (
                 <article
                   key={country.slug}
-                  className="group relative isolate min-h-44 overflow-hidden rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60"
+                  className="group relative isolate min-h-44 min-w-0 grow basis-full overflow-hidden sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.75rem)] rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60"
                 >
                   <img
                     src={country.img}
@@ -118,9 +121,9 @@ export function CountriesPage() {
                 </article>
               ))}
             </div>
-          </Section>
-        );
-      })}
+          </section>
+        ))}
+      </div>
 
       <Section>
         <NoteBand>

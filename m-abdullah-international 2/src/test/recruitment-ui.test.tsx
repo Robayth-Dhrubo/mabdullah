@@ -681,9 +681,62 @@ it("sends readers to only the closed listings for their destination in the same 
   expect(
     guide.querySelector('a[href="/bn/jobs?country=Qatar#archive"]'),
   ).toHaveTextContent("১");
+  expect(guide).toHaveTextContent(
+    baseCopy("bn")["No open circulars for this destination."]!,
+  );
   expect(guide.querySelector('a[href^="/bn/jobs/"]')).toBeNull();
   expect(guide.querySelector('a[href="/bn/countries"]')).toBeVisible();
   expect(guide.querySelector('a[href="/bn/process"]')).toBeVisible();
+});
+
+it("renders the French destination guide and steps before device translation is available", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true, notices: [] });
+  const dictionary = baseCopy("fr");
+  const page = render(
+    <LocaleProvider locale="fr" dictionary={dictionary}>
+      <Index />
+    </LocaleProvider>,
+  );
+  const guide = document.querySelector("#process")!;
+  expect(guide).toHaveTextContent("Vérifier l’offre");
+  expect(guide).toHaveTextContent("Préparer le départ");
+  expect(guide).toHaveTextContent("vos documents en règle");
+  expect(guide).not.toHaveTextContent(
+    /Browse current|some trades|apply and assess/i,
+  );
+  expect(document.querySelector("#job-circulars")).toHaveTextContent(
+    "Toutes les destinations",
+  );
+  page.rerender(
+    <LocaleProvider locale="fr" dictionary={dictionary}>
+      <CountriesPage />
+    </LocaleProvider>,
+  );
+  expect(screen.getByRole("main")).toHaveTextContent("Afrique du Nord");
+  expect(screen.getByRole("main")).not.toHaveTextContent(
+    /Facility services|Drivers|Manufacturing/,
+  );
+  expect(dictionary["No open circulars for this destination."]).toBe(
+    "Aucune offre en cours pour cette destination.",
+  );
+});
+
+it("keeps the sample-only message on guides with no circulars at all", async () => {
+  const country = (await new MemoryRepository().adminListDestinations()).find(
+    (c) => c.slug === "italy",
+  )!;
+  vi.mocked(usePageData).mockReturnValue({
+    country: { ...country, img: countryImage(country.slug) },
+    sample: true,
+    archiveCount: 0,
+    jobs: [],
+    notices: [],
+  });
+  render(<CountryDetail />);
+  const guide = screen.getByRole("main");
+  expect(guide).toHaveTextContent("No sample circulars for this destination.");
+  expect(guide.querySelector('a[href$="#archive"]')).toBeNull();
 });
 
 it("links to published circulars and notices without showing an empty archive or a trades heading", async () => {
