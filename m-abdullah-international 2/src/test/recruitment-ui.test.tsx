@@ -22,6 +22,7 @@ import { usePageData } from "@/lib/page-data";
 import { MemoryRepository } from "@/server/repository-memory";
 import { baseCopy } from "@/server/translate";
 import { CountriesPage } from "@/routes/countries";
+import { CountryDetail } from "@/routes/countries_.$slug";
 import { Route as DestinationsAdmin } from "@/routes/admin.destinations";
 import { adminSaveDestination } from "@/api/admin";
 import { destinationInputSchema } from "@/lib/schemas";
@@ -633,6 +634,77 @@ it("links every listed destination to its detail page, including those outside t
     ).toHaveAttribute("href", "/countries/" + country.slug);
   }
   expect(directory).not.toHaveTextContent(/target market/i);
+});
+
+it("links each region to its localised directory and keeps the original country slugs", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  render(
+    <LocaleProvider locale="bn" dictionary={baseCopy("bn")}>
+      <CountriesPage />
+    </LocaleProvider>,
+  );
+  const directory = screen.getByRole("main");
+  const shortcuts = directory.querySelectorAll('a[href^="#region-"]');
+  expect(shortcuts.length).toBeGreaterThan(1);
+  for (const shortcut of shortcuts) {
+    const region = directory.querySelector(shortcut.getAttribute("href")!)!;
+    expect(region.querySelector("h2")).toBeVisible();
+    expect(shortcut).toHaveTextContent(
+      new Intl.NumberFormat("bn").format(
+        region.querySelectorAll("article").length,
+      ),
+    );
+  }
+  expect(
+    directory.querySelector('a[href="/bn/countries/qatar"]'),
+  ).toBeVisible();
+});
+
+it("sends readers to only the closed listings for their destination in the same language", async () => {
+  const country = (await new MemoryRepository().adminListDestinations()).find(
+    (c) => c.slug === "qatar",
+  )!;
+  vi.mocked(usePageData).mockReturnValue({
+    country: { ...country, img: countryImage(country.slug) },
+    sample: true,
+    archiveCountry: country.name,
+    archiveCount: 1,
+    jobs: [],
+    notices: [],
+  });
+  render(
+    <LocaleProvider locale="bn" dictionary={baseCopy("bn")}>
+      <CountryDetail />
+    </LocaleProvider>,
+  );
+  const guide = screen.getByRole("main");
+  expect(
+    guide.querySelector('a[href="/bn/jobs?country=Qatar#archive"]'),
+  ).toHaveTextContent("১");
+  expect(guide.querySelector('a[href^="/bn/jobs/"]')).toBeNull();
+  expect(guide.querySelector('a[href="/bn/countries"]')).toBeVisible();
+  expect(guide.querySelector('a[href="/bn/process"]')).toBeVisible();
+});
+
+it("links to published circulars and notices without showing an empty archive or a trades heading", async () => {
+  const country = (await new MemoryRepository().adminListDestinations())[0]!;
+  vi.mocked(usePageData).mockReturnValue({
+    country: { ...country, img: countryImage(country.slug), trades: [] },
+    sample: false,
+    archiveCount: 0,
+    jobs: [jobs[0]],
+    notices: [{ id: "a b", title: "Interview time" }],
+  });
+  render(<CountryDetail />);
+  const guide = screen.getByRole("main");
+  expect(guide.querySelector('a[href$="#archive"]')).toBeNull();
+  expect(
+    guide.querySelector('a[href="/jobs/' + jobs[0]!.slug + '"]'),
+  ).toHaveTextContent(jobs[0]!.title);
+  expect(guide.querySelector('a[href="/notices/a%20b"]')).toHaveTextContent(
+    "Interview time",
+  );
+  expect(within(guide).queryByRole("heading", { name: "Trades" })).toBeNull();
 });
 
 it("keeps example vacancies out of the published destination directory", async () => {

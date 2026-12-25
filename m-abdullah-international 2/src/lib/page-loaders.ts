@@ -1,9 +1,8 @@
 /**
  * Route loaders, kept out of the page files.
  *
- * Each public page is mounted twice — at /x and at /bn/x — and both mounts
- * need the same loader. Sharing it from here keeps the two in step and keeps
- * the page files exporting components only.
+ * Public pages share the same loaders across languages. Keeping the loaders
+ * here lets each page export just its route and component.
  */
 
 import { notFound } from "@tanstack/react-router";
@@ -11,6 +10,7 @@ import { notFound } from "@tanstack/react-router";
 import {
   getHomeUpdates,
   getCourses,
+  getDestinations,
   getGallery,
   getJobBySlug,
   getJobs,
@@ -19,6 +19,29 @@ import {
 } from "@/api/public";
 
 export const indexLoader = () => getHomeUpdates();
+
+export async function loadCountry({ params }: { params: { slug: string } }) {
+  const country = (await getDestinations()).find((c) => c.slug === params.slug);
+  if (!country) throw notFound();
+  const [{ jobs, sample }, { notices }] = await Promise.all([
+    getJobs({ data: { includeClosed: true } }),
+    getNotices(),
+  ]);
+  const localJobs = jobs.filter(
+    (job) => job.countrySlug === country.slug && job.status !== "draft",
+  );
+  const archive = localJobs.filter((job) => job.status === "closed");
+  return {
+    country,
+    notices: notices.filter(
+      (n) => n.countrySlug === country.slug || n.country === country.name,
+    ),
+    sample,
+    jobs: localJobs.filter((job) => job.status !== "closed"),
+    archiveCount: archive.length,
+    archiveCountry: archive[0]?.country,
+  };
+}
 
 export const jobs_indexLoader = () =>
   getJobs({ data: { includeClosed: true } });

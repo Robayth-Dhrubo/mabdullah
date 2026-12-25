@@ -8,7 +8,7 @@ import { ApplyPage } from "./apply";
 import { ChecklistPage } from "./checklist";
 import { ContactPage } from "./contact";
 import { CountriesPage } from "./countries";
-import { loadCountry, CountryDetail } from "./countries_.$slug";
+import { CountryDetail } from "./countries_.$slug";
 import { EthicalPage } from "./ethical-recruitment";
 import { EmployersPage } from "./for-employers";
 import { GalleryPage } from "./gallery";
@@ -47,7 +47,7 @@ const pages: Record<Path, Page> = {
   "/contact": { view: ContactPage },
   "/countries": {
     view: CountriesPage,
-    detail: { view: CountryDetail, load: loadCountry },
+    detail: { view: CountryDetail, load: loaders.loadCountry },
   },
   "/ethical-recruitment": { view: EthicalPage },
   "/for-employers": { view: EmployersPage },
