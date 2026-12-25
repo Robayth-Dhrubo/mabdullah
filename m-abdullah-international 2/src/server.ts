@@ -1,4 +1,5 @@
 import { isPublicEntry, localePath, preferredLanguage } from "./lib/language";
+import { oldSiteRedirect } from "./lib/old-site";
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -57,6 +58,33 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Headers for every page the server renders. Framing is refused only on the
+ * deployed site, because the Lovable editor previews the app inside a frame.
+ */
+export function withSecurityHeaders(response: Response, pathname: string) {
+  const { headers } = response;
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set(
+    "Referrer-Policy",
+    pathname.startsWith("/admin")
+      ? "no-referrer"
+      : "strict-origin-when-cross-origin",
+  );
+  headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), payment=()",
+  );
+  if (process.env["VERCEL"]) {
+    headers.set("X-Frame-Options", "DENY");
+    headers.set(
+      "Content-Security-Policy",
+      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+    );
+  }
+  return response;
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
@@ -66,6 +94,12 @@ export default {
       // Crawler files are served here rather than as static assets: the sitemap
       // has to list the live job circulars, which only the database knows.
       const url = new URL(request.url);
+      const moved = oldSiteRedirect(url.pathname);
+      if (moved)
+        return new Response(null, {
+          status: 301,
+          headers: { location: moved },
+        });
       if (
         isPublicEntry(url.pathname) &&
         (request.method === "GET" || request.method === "HEAD")
@@ -112,10 +146,7 @@ export default {
           "Vary",
           "Cookie, Accept-Language, X-Vercel-IP-Country",
         );
-      if (url.pathname.startsWith("/admin"))
-        result.headers.set("referrer-policy", "no-referrer");
-      result.headers.set("X-Content-Type-Options", "nosniff");
-      return result;
+      return withSecurityHeaders(result, url.pathname);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

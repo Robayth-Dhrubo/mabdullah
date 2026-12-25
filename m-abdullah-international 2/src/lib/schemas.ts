@@ -294,6 +294,8 @@ export const loginSchema = z.object({
 /** Office contact details, editable without a deploy. */
 export const settingsSchema = z.object({
   retention: trimmed(600).optional(),
+  /** Days before the dashboard flags a record for removal. */
+  retentionDays: z.number().int().min(1).max(3650).optional(),
   intakeApproved: z.boolean().optional(),
   whatsapp: trimmed(32).optional(),
   openingHours: trimmed(300).optional(),

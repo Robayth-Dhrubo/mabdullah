@@ -23,7 +23,6 @@ import type {
   Story,
   TradeGroup,
 } from "@/lib/domain";
-import { CONSENT_VERSION } from "@/lib/domain";
 import {
   countries as seedCountries,
   countryImage,
@@ -370,6 +369,12 @@ export class MemoryRepository implements Repository {
     if (notes !== undefined) match.internalNotes = notes;
   }
 
+  async deleteApplication(_actor: Actor, applicationId: string): Promise<void> {
+    this.applications = this.applications.filter(
+      (application) => application.id !== applicationId,
+    );
+  }
+
   async cvDownloadUrl(): Promise<string | null> {
     // Nothing to download: the development store keeps the bytes in memory and
     // deliberately does not expose them over a URL.
@@ -389,6 +394,12 @@ export class MemoryRepository implements Repository {
   ): Promise<void> {
     const match = this.enquiries.find((enquiry) => enquiry.id === enquiryId);
     if (match) match.handled = handled;
+  }
+
+  async deleteEnquiry(_actor: Actor, enquiryId: string): Promise<void> {
+    this.enquiries = this.enquiries.filter(
+      (enquiry) => enquiry.id !== enquiryId,
+    );
   }
 
   // ----------------------------------------------------------- admin content
@@ -559,5 +570,3 @@ export class MemoryRepository implements Repository {
     };
   }
 }
-
-export const CONSENT = CONSENT_VERSION;

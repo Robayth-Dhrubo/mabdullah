@@ -481,19 +481,13 @@ function Introduction() {
           />
           <img
             src={consultation}
-            alt={tr(
-              "A recruitment officer reviewing a candidate's documents at the Dhaka office",
-            )}
+            alt={tr("A recruitment officer reviewing a candidate's documents")}
             loading="lazy"
             decoding="async"
             width={1024}
             height={1280}
             className="relative aspect-[5/4] w-full rounded-[1.75rem] bg-secondary object-cover shadow-lift md:aspect-[4/5]"
           />
-          <div className="absolute end-4 top-4 inline-flex items-center gap-2 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-semibold text-white">
-            <span className="size-1.5 rounded-full bg-brand" />{" "}
-            {tr("Dhaka head office")}
-          </div>
           <div className="absolute -bottom-6 start-4 flex items-center gap-3 rounded-2xl bg-white p-3.5 pe-5 shadow-lift sm:-start-6">
             <img src={logo} alt="" width={44} height={44} className="size-11" />
             <div>
@@ -501,7 +495,7 @@ function Introduction() {
                 M Abdullah International
               </p>
               <p className="text-xs text-muted-foreground">
-                {tr("Recruitment team")}
+                {tr("Licensed recruitment")}
               </p>
             </div>
           </div>

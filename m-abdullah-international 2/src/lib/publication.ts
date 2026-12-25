@@ -1,4 +1,4 @@
-import type { JobStatus } from "./domain";
+import { NOTICE_VERSION, type JobStatus } from "./domain";
 import type { SettingsInput } from "./schemas";
 
 export function publicStatus(
@@ -27,6 +27,30 @@ export function intakeApproved(settings: SettingsInput) {
   return (
     settings.intakeApproved === true && Boolean(settings.retention?.trim())
   );
+}
+
+/**
+ * What a candidate agreed to, stored with each submission.
+ *
+ * The office sets the retention terms in the dashboard, so a fixed version
+ * would go stale the moment they change. The suffix identifies the exact terms
+ * shown; the audit history keeps the matching wording.
+ */
+export function consentVersion(settings: SettingsInput) {
+  if (!intakeApproved(settings)) return NOTICE_VERSION + "-demo";
+  let hash = 0x811c9dc5;
+  for (const char of settings.retention!.trim())
+    hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0;
+  return NOTICE_VERSION + "-" + hash.toString(16).padStart(8, "0");
+}
+
+/** True once a record is older than the review period. One day until it is set. */
+export function dueForReview(
+  receivedAt: string,
+  retentionDays = 1,
+  now = Date.now(),
+) {
+  return now - Date.parse(receivedAt) >= retentionDays * 86400000;
 }
 
 export function isPublicDestination(country: {

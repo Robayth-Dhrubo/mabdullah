@@ -1,9 +1,15 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Check, Mail, Phone } from "lucide-react";
+import { Check, Mail, Phone, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
-import { adminGetEnquiries, adminSetEnquiryHandled } from "@/api/admin";
+import { dueForReview } from "@/lib/publication";
+import { useSiteSettings } from "@/lib/use-settings";
+import {
+  adminDeleteEnquiry,
+  adminGetEnquiries,
+  adminSetEnquiryHandled,
+} from "@/api/admin";
 
 export const Route = createFileRoute("/admin/enquiries")({
   loader: () => adminGetEnquiries({ data: {} }),
@@ -21,6 +27,22 @@ function EnquiriesAdminPage() {
   const enquiries = Route.useLoaderData();
   const router = useRouter();
   const [filter, setFilter] = useState<"open" | "all">("open");
+  const [message, setMessage] = useState<string | null>(null);
+  const { retentionDays } = useSiteSettings();
+
+  const remove = (id: string, name: string) => {
+    if (!confirm(`Delete the enquiry from ${name}? This cannot be undone.`))
+      return;
+    setMessage(null);
+    void adminDeleteEnquiry({ data: { id } })
+      .then((result) => {
+        if (result.ok) void router.invalidate();
+        else setMessage(result.message);
+      })
+      .catch(() =>
+        setMessage("Could not confirm the deletion. Refresh and check."),
+      );
+  };
 
   const shown = enquiries.filter(
     (enquiry) => filter === "all" || !enquiry.handled,
@@ -49,6 +71,12 @@ function EnquiriesAdminPage() {
         ))}
       </div>
 
+      {message ? (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          {message}
+        </p>
+      ) : null}
+
       <div className="mt-6">
         {shown.length === 0 ? (
           <EmptyState
@@ -76,11 +104,10 @@ function EnquiriesAdminPage() {
                       </div>
                       <p className="mt-2 font-display text-base font-semibold text-ink">
                         {enquiry.name}{" "}
-                        {Date.now() - Date.parse(enquiry.receivedAt) >=
-                          86400000 && (
+                        {dueForReview(enquiry.receivedAt, retentionDays) && (
                           <span className="text-amber-800 text-xs">
                             {" "}
-                            · Over 24 hours — review retention
+                            · Review period passed — keep or delete
                           </span>
                         )}
                         {enquiry.company ? ` — ${enquiry.company}` : ""}
@@ -104,19 +131,29 @@ function EnquiriesAdminPage() {
                         ) : null}
                       </div>
                     </div>
-                    {!enquiry.handled ? (
+                    <div className="flex shrink-0 gap-2">
+                      {!enquiry.handled ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void adminSetEnquiryHandled({
+                              data: { id: enquiry.id, handled: true },
+                            }).then(() => router.invalidate());
+                          }}
+                          className="inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink"
+                        >
+                          <Check className="h-4 w-4" /> Mark handled
+                        </button>
+                      ) : null}
                       <button
                         type="button"
-                        onClick={() => {
-                          void adminSetEnquiryHandled({
-                            data: { id: enquiry.id, handled: true },
-                          }).then(() => router.invalidate());
-                        }}
-                        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink"
+                        onClick={() => remove(enquiry.id, enquiry.name)}
+                        aria-label={`Delete the enquiry from ${enquiry.name}`}
+                        className="inline-flex h-10 items-center rounded-full border border-destructive/40 px-3 text-destructive"
                       >
-                        <Check className="h-4 w-4" /> Mark handled
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                    ) : null}
+                    </div>
                   </div>
 
                   {enquiry.message ? (

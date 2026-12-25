@@ -1,4 +1,3 @@
-import { publicStatus, officeDate, publicationTime } from "@/lib/publication";
 /**
  * The real store. Every write goes through the service client, so row-level
  * security is a second line of defence rather than the only one: the server
@@ -25,7 +24,12 @@ import type {
   Story,
   TradeGroup,
 } from "@/lib/domain";
-import { CONSENT_VERSION } from "@/lib/domain";
+import {
+  consentVersion,
+  officeDate,
+  publicationTime,
+  publicStatus,
+} from "@/lib/publication";
 import type {
   ApplicationInput,
   CourseInput,
@@ -392,11 +396,14 @@ export class SupabaseRepository implements Repository {
   }
 
   async getSettings(): Promise<SettingsInput> {
-    const { data } = await this.db
+    const { data, error } = await this.db
       .from("site_settings")
       .select("value")
       .eq("key", "contact")
       .maybeSingle();
+    // Never treat a failed read as "no settings": that would put the live site
+    // back into demo mode, sample jobs included.
+    if (error) throw error;
     return (data?.value ?? {}) as SettingsInput;
   }
 
@@ -407,6 +414,7 @@ export class SupabaseRepository implements Repository {
     cv: UploadedFile | null,
   ): Promise<{ reference: string }> {
     const reference = newReference();
+    const consent = consentVersion(await this.getSettings());
 
     const [countryId, categoryId, jobId] = await Promise.all([
       this.idForSlug("countries", input.countrySlug),
@@ -441,7 +449,7 @@ export class SupabaseRepository implements Repository {
       cv_path: cvPath,
       cv_size: cv?.size ?? null,
       cv_mime: cv?.type ?? null,
-      consent_version: CONSENT_VERSION,
+      consent_version: consent,
       stage: "received",
     });
     if (error) {
@@ -457,6 +465,7 @@ export class SupabaseRepository implements Repository {
     kind: EnquiryKind,
     input: EnquiryInput | ManpowerRequestInput,
   ): Promise<void> {
+    const consent = consentVersion(await this.getSettings());
     const base = {
       kind,
       country_id: await this.idForSlug("countries", input.countrySlug),
@@ -475,7 +484,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message || "",
-          payload: { ...manpowerExtra(input), consentVersion: CONSENT_VERSION },
+          payload: { ...manpowerExtra(input), consentVersion: consent },
         }
       : {
           ...base,
@@ -487,7 +496,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message,
-          payload: { consentVersion: CONSENT_VERSION },
+          payload: { consentVersion: consent },
         };
 
     const { error } = await this.db.from("enquiries").insert(row);
@@ -676,6 +685,30 @@ export class SupabaseRepository implements Repository {
     await this.audit(actor, "application.stage", "applications", id, { stage });
   }
 
+  async deleteApplication(actor: Actor, id: string): Promise<void> {
+    const { data, error } = await this.db
+      .from("applications")
+      .select("cv_path")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return;
+    // The file goes first. If that fails the record stays, so the CV is never
+    // left in storage with nothing pointing to it.
+    if (data.cv_path) {
+      const { error: fileError } = await this.db.storage
+        .from("cvs")
+        .remove([data.cv_path]);
+      if (fileError) throw fileError;
+    }
+    const { error: rowError } = await this.db
+      .from("applications")
+      .delete()
+      .eq("id", id);
+    if (rowError) throw rowError;
+    await this.audit(actor, "application.delete", "applications", id);
+  }
+
   async cvDownloadUrl(id: string): Promise<string | null> {
     const { data } = await this.db
       .from("applications")
@@ -713,6 +746,12 @@ export class SupabaseRepository implements Repository {
       .eq("id", id);
     if (error) throw error;
     await this.audit(actor, "enquiry.handled", "enquiries", id, { handled });
+  }
+
+  async deleteEnquiry(actor: Actor, id: string): Promise<void> {
+    const { error } = await this.db.from("enquiries").delete().eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "enquiry.delete", "enquiries", id);
   }
 
   // ----------------------------------------------------------- admin content
@@ -830,6 +869,9 @@ export class SupabaseRepository implements Repository {
     if (error) throw error;
     await this.audit(actor, "settings.update", "site_settings", "contact", {
       intake: input.intakeApproved === true,
+      // The wording behind each consent version.
+      ...(input.retention ? { retention: input.retention } : {}),
+      consentVersion: consentVersion(input),
     });
   }
 

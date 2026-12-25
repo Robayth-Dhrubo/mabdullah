@@ -271,5 +271,5 @@ export type StaffMember = {
   active: boolean;
 };
 
-/** Bumped whenever the privacy notice changes, and stored with each consent. */
-export const CONSENT_VERSION = "2026-12-13-24h";
+/** Bumped whenever the wording of the privacy notice changes. */
+export const NOTICE_VERSION = "2026-12-25";

@@ -119,11 +119,14 @@ export interface Repository {
     stage: ApplicationStage,
     notes?: string,
   ): Promise<void>;
+  /** Removes the record and its CV for good, for a privacy request or expiry. */
+  deleteApplication(actor: Actor, id: string): Promise<void>;
   /** A short-lived link. Never a public URL — the bucket is private. */
   cvDownloadUrl(id: string): Promise<string | null>;
 
   listEnquiries(handled?: boolean): Promise<Enquiry[]>;
   setEnquiryHandled(actor: Actor, id: string, handled: boolean): Promise<void>;
+  deleteEnquiry(actor: Actor, id: string): Promise<void>;
 
   // ---------------------------------------------------------- admin: content
   adminListCourses(): Promise<Course[]>;

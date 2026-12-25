@@ -258,6 +258,14 @@ export const adminSetStage = createServerFn({ method: "POST" })
     }),
   );
 
+export const adminDeleteApplication = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("candidates", async (staff) => {
+      await repository().deleteApplication(actorFor(staff), data.id);
+    }),
+  );
+
 /**
  * A signed, short-lived link to one CV. Restricted to the two roles that may
  * see candidate documents at all, and never a public URL.
@@ -334,6 +342,14 @@ export const adminSetEnquiryHandled = createServerFn({ method: "POST" })
       };
     }
   });
+
+export const adminDeleteEnquiry = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("candidates", async (staff) => {
+      await repository().deleteEnquiry(actorFor(staff), data.id);
+    }),
+  );
 
 // ---------------------------------------------------------------- content
 
@@ -438,6 +454,7 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
       if (staff.role !== "super_admin") {
         const prior = await repository().getSettings();
         values.retention = prior.retention;
+        values.retentionDays = prior.retentionDays;
         values.intakeApproved = prior.intakeApproved;
       }
       if (values.intakeApproved && !values.retention)
