@@ -183,7 +183,7 @@ export function StatusPage() {
             return (
               <li
                 key={name}
-                className="flex min-h-36 flex-col justify-between gap-6 rounded-[1.25rem] bg-secondary p-5 last:col-span-2 xl:min-h-44 xl:last:col-span-1"
+                className="flex min-h-36 flex-col justify-between gap-6 rounded-[1.25rem] bg-secondary p-3.5 min-[22rem]:p-4 sm:p-5 xl:p-4 last:col-span-2 xl:min-h-44 xl:last:col-span-1"
               >
                 <span className="flex items-center justify-between">
                   <Icon
@@ -198,7 +198,7 @@ export function StatusPage() {
                     {number.format(index + 1)}
                   </span>
                 </span>
-                <span className="font-display text-lg leading-tight text-ink sm:text-xl">
+                <span className="font-display text-[0.9rem] leading-tight text-ink min-[22rem]:text-base sm:text-xl xl:text-base">
                   {tr(name)}
                 </span>
               </li>

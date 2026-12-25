@@ -89,17 +89,19 @@ export function AchievementsPage() {
               {memberships.map((item, i) => (
                 <li key={item.name} className="flex items-center gap-4 py-5">
                   <IconBadge icon={icons[i] ?? Stamp} />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xl font-normal">{tr(item.name)}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {item.issuer}
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2.5">
+                    <div className="min-w-0 basis-44 grow">
+                      <h3 className="text-xl font-normal">{tr(item.name)}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {item.issuer}
+                      </p>
+                    </div>
+                    {item.heldBy && (
+                      <span className="shrink-0 rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-ink">
+                        {tr("Held by")} {item.heldBy}
+                      </span>
+                    )}
                   </div>
-                  {item.heldBy && (
-                    <span className="shrink-0 rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-ink">
-                      {tr("Held by")} {item.heldBy}
-                    </span>
-                  )}
                 </li>
               ))}
             </ul>

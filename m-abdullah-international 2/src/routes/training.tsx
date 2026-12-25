@@ -125,14 +125,14 @@ export function TrainingPage() {
               return (
                 <li
                   key={area.name}
-                  className="flex min-h-32 flex-col justify-between gap-5 bg-ink p-5"
+                  className="flex min-h-32 flex-col justify-between gap-5 bg-ink p-4 sm:p-5"
                 >
                   <Icon
                     aria-hidden
                     className="size-7 text-cyan"
                     strokeWidth={1.5}
                   />
-                  <span className="font-display text-lg leading-tight text-white">
+                  <span className="font-display text-base leading-tight text-white sm:text-lg">
                     {tr(area.name)}
                   </span>
                 </li>

@@ -119,10 +119,10 @@ export function PrivacyPage() {
           {summary.map(({ icon, text }) => (
             <li
               key={text}
-              className="flex min-h-44 flex-col justify-between gap-6 rounded-[1.5rem] bg-secondary p-5 sm:p-6"
+              className="flex min-h-44 flex-col justify-between gap-6 rounded-[1.5rem] bg-secondary p-4 sm:p-6"
             >
               <IconBadge icon={icon} />
-              <p className="font-display text-xl leading-snug text-ink">
+              <p className="font-display text-lg leading-snug text-ink sm:text-xl">
                 {tr(text)}
               </p>
             </li>

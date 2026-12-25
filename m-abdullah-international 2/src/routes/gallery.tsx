@@ -72,7 +72,7 @@ export function GalleryPage() {
                 <a
                   href={localPath("/countries/" + c.slug)}
                   key={c.slug}
-                  className={`group relative isolate flex items-end overflow-hidden rounded-[1.5rem] p-4 sm:p-5 ${gallerySpan(i, places.length)}`}
+                  className={`group relative isolate flex items-end overflow-hidden rounded-[1.5rem] p-3 sm:p-5 ${gallerySpan(i, places.length)}`}
                 >
                   <img
                     src={c.img}
@@ -81,7 +81,7 @@ export function GalleryPage() {
                     loading="lazy"
                   />
                   <span className="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
-                  <span className="flex items-center gap-2.5 font-display text-lg text-white sm:text-xl">
+                  <span className="flex items-center gap-2 font-display text-[0.9rem] text-white min-[22rem]:text-base sm:gap-2.5 sm:text-xl">
                     <Flag country={c.name} size={24} /> {t(c.name)}
                   </span>
                 </a>

@@ -114,10 +114,10 @@ export function EmployersPage() {
           {trades.map((trade) => (
             <li
               key={trade.slug}
-              className="flex min-h-40 flex-col justify-between gap-6 rounded-[1.25rem] border border-white/15 p-5"
+              className="flex min-h-40 flex-col justify-between gap-6 rounded-[1.25rem] border border-white/15 p-4 sm:p-5 lg:p-4 xl:p-5"
             >
               <TradeIcon slug={trade.slug} />
-              <p className="font-display text-lg leading-tight text-white">
+              <p className="font-display text-base leading-tight text-white sm:text-lg lg:text-base xl:text-lg">
                 {tr(trade.name)}
               </p>
             </li>

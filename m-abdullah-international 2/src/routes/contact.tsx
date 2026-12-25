@@ -95,7 +95,7 @@ export function ContactPage() {
           background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
         }}
       >
-        <ul className="container-x grid gap-4 md:grid-cols-3">
+        <ul className="container-x grid gap-4 lg:grid-cols-3">
           {methods.map(({ icon: Icon, title, value, href }) => (
             <li key={href}>
               <a
@@ -104,7 +104,7 @@ export function ContactPage() {
                 {...(href.startsWith("https:")
                   ? { target: "_blank", rel: "noreferrer noopener" }
                   : {})}
-                className="group flex h-full min-h-40 flex-col justify-between gap-5 md:min-h-52 rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-7"
+                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-7"
               >
                 <span className="flex items-start justify-between">
                   <span className="grid size-14 place-items-center rounded-full bg-primary text-white">
@@ -119,7 +119,7 @@ export function ContactPage() {
                   <bdi
                     dir="ltr"
                     translate="no"
-                    className="mt-1 block break-all rtl:text-right font-display text-xl text-ink sm:text-2xl"
+                    className="mt-1 block break-all rtl:text-right font-display text-lg text-ink sm:text-2xl lg:text-lg xl:text-[1.3rem]"
                   >
                     {value}
                   </bdi>
