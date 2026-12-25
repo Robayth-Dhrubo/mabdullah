@@ -68,6 +68,13 @@ export function SiteFooter() {
               </a>
             ))}
             <span>{tr(company.city)}</span>
+            <a
+              href="/admin/login"
+              rel="nofollow"
+              className="inline-flex min-h-11 items-center hover:text-primary sm:min-h-0"
+            >
+              {tr("Staff sign in")}
+            </a>
           </div>
         </div>
       </div>
