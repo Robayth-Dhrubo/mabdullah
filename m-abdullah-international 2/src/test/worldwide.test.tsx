@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { localizedHead } from "@/lib/locale-meta";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   cleanup,
@@ -468,5 +469,11 @@ describe("Local translation of newly published content", () => {
     expect((await dictionaryFor("fr"))["New public notice"]).toBe(
       "Nouvel avis",
     );
+  });
+
+  it("titles the English homepage with the whole slogan", () => {
+    expect(localizedHead("en", "/en").meta).toContainEqual({
+      title: "Work abroad, the verified way. | M Abdullah International",
+    });
   });
 });
