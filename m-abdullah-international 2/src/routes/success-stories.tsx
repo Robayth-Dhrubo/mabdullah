@@ -20,7 +20,7 @@ export const Route = createFileRoute("/success-stories")({
   loader: success_storiesLoader,
   head: () => ({
     meta: [
-      { title: "Success Stories — M Abdullah International" },
+      { title: "Success Stories | M Abdullah International" },
       {
         name: "description",
         content:

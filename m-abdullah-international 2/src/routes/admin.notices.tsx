@@ -62,10 +62,11 @@ const fields: FieldSpec[] = [
     hint: "The web address of the circular, if this notice is about one.",
   },
   {
-    kind: "text",
+    kind: "file",
+    folder: "attachments",
     name: "attachmentUrl",
-    label: "Approved attachment link",
-    hint: "Optional public HTTPS link to the approved document.",
+    label: "Attachment",
+    hint: "Optional. The approved picture or PDF, up to 4 MB. Anyone can open it.",
   },
   {
     kind: "checkbox",

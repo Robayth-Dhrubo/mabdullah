@@ -36,7 +36,7 @@ const phrases: [
     "تصدیق شدہ طریقے سے۔",
   ],
   [
-    "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
+    "Every job we recruit for is published under our licence. Check it, then apply directly, with no brokers in between.",
     "Chaque offre est publiée sous notre licence. Vérifiez-la et postulez directement, sans intermédiaire.",
     "すべての求人は当社の許可のもとで掲載しています。内容を確認し、仲介業者を通さずに直接ご応募ください。",
     "Publicamos todas as vagas sob nossa licença. Confira os dados e candidate-se diretamente, sem intermediários.",
@@ -139,16 +139,6 @@ const phrases: [
     "ملازمتیں دیکھیں",
   ],
   [
-    "Check your status",
-    "Suivre ma candidature",
-    "応募状況を確認",
-    "Acompanhar candidatura",
-    "Fuatilia ombi lako",
-    "Seguir mi solicitud",
-    "आवेदन की स्थिति देखें",
-    "درخواست کی پیش رفت دیکھیں",
-  ],
-  [
     "Track your application",
     "Suivre ma candidature",
     "応募状況を確認",
@@ -189,7 +179,7 @@ const phrases: [
     "پیش منظر",
   ],
   [
-    "Masons and carpenters — building project",
+    "Masons and carpenters for a building project",
     "Maçons et charpentiers pour un chantier",
     "建設現場の石工と大工",
     "Pedreiros e carpinteiros para obra",
@@ -421,9 +411,9 @@ const phrases: [
 ];
 const additions: Record<string, [string, string]> = {
   "WhatsApp us": ["হোয়াটসঅ্যাপে যোগাযোগ করুন", "تواصل معنا عبر واتساب"],
-  "M Abdullah International — Your Trusted Partner for Overseas Employment": [
-    "M Abdullah International — বিদেশে কর্মসংস্থানে আপনার বিশ্বস্ত সহযোগী",
-    "M Abdullah International — شريككم الموثوق للعمل في الخارج",
+  "M Abdullah International, Your Trusted Partner for Overseas Employment": [
+    "M Abdullah International, বিদেশে কর্মসংস্থানে আপনার বিশ্বস্ত সহযোগী",
+    "M Abdullah International، شريككم الموثوق للعمل في الخارج",
   ],
   "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.":
     [
@@ -475,8 +465,6 @@ function navigationCopy(language: Locale) {
     "Browse job circulars": nav["Job Circulars"],
     "Current job circulars": nav["Job Circulars"],
     "Track your application": nav["Application status"],
-    "Check your status": nav["Application status"],
-    "Check Application Status": nav["Application status"],
     "Countries We Work In": nav.Countries,
     "Contact Us": nav.Contact,
     Candidates: nav["For candidates"],

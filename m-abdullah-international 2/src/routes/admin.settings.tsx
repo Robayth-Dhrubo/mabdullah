@@ -19,8 +19,8 @@ const fields = [
     hint: "Once set, the WhatsApp buttons across the site start working.",
   },
   { name: "openingHours", label: "Opening hours" },
-  { name: "mapsMain", label: "Google Maps link — Fakirapool office" },
-  { name: "mapsSecond", label: "Google Maps link — Purana Paltan office" },
+  { name: "mapsMain", label: "Google Maps link, Fakirapool office" },
+  { name: "mapsSecond", label: "Google Maps link, Purana Paltan office" },
   { name: "facebook", label: "Facebook page" },
   { name: "linkedin", label: "LinkedIn page" },
   { name: "youtube", label: "YouTube channel" },
@@ -65,7 +65,7 @@ function SettingsAdminPage() {
                   result.ok
                     ? "Saved."
                     : Object.entries(result.fieldErrors ?? {})
-                        .map(([k, v]) => k + " — " + v)
+                        .map(([k, v]) => k + ": " + v)
                         .join(", ") || result.message,
                 );
                 if (result.ok) void router.invalidate();

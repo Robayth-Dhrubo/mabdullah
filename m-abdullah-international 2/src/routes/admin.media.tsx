@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 
+import { PictureWordsEditor } from "@/components/admin/file-field";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,7 +35,7 @@ function MediaAdminPage() {
   return (
     <AdminPage
       title="Photographs and video"
-      intro="What appears in the public gallery. Nobody should appear in a photograph here without having agreed to it — that applies to staff, trainees and candidates alike."
+      intro="What appears in the public gallery. Nobody should appear in a photograph here without having agreed to it. That applies to staff, trainees and candidates alike."
     >
       <Panel>
         <form
@@ -142,6 +143,8 @@ function MediaAdminPage() {
               className="mt-2"
             />
           </div>
+
+          {editing && <PictureWordsEditor key={editing.id} url={editing.url} />}
 
           <div>
             <Label htmlFor="videoUrl">Approved video link (optional)</Label>

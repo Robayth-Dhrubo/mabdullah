@@ -30,7 +30,7 @@ const fields: FieldSpec[] = [
     name: "displayName",
     label: "Name to display",
     required: true,
-    hint: "Whatever the candidate agreed to — a first name only is fine.",
+    hint: "Whatever the candidate agreed to. A first name only is fine.",
   },
   {
     kind: "select",
@@ -145,7 +145,7 @@ function StoriesAdminPage() {
         <p className="text-sm leading-relaxed text-ink">
           Never write a story on a candidate's behalf, and never publish one
           without their written permission. The form refuses to publish a story
-          with no consent recorded, and so does the database — but the judgment
+          with no consent recorded, and so does the database, but the judgment
           is yours before either of them sees it.
         </p>
       </div>

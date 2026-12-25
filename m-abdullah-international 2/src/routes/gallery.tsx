@@ -8,12 +8,13 @@ import { useSiteSettings } from "@/lib/use-settings";
 
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
+import { PictureWords } from "@/components/site/poster";
 import { Section } from "@/components/site/section";
 export const Route = createFileRoute("/gallery")({
   loader: galleryLoader,
   head: () => ({
     meta: [
-      { title: "Photo & Video Gallery — M Abdullah International" },
+      { title: "Photo & Video Gallery | M Abdullah International" },
       {
         name: "description",
         content:
@@ -124,6 +125,7 @@ export function GalleryPage() {
                     </a>
                     <figcaption className="p-5 text-sm">
                       {t(a.caption || a.alt)}
+                      <PictureWords words={a.words} />
                       {a.videoUrl && (
                         <a
                           href={a.videoUrl}

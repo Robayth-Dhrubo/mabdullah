@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LocalDate } from "@/components/site/local-date";
 import {
   AirVent,
   BrickWall,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/training")({
   loader: trainingLoader,
   head: () => ({
     meta: [
-      { title: "Raabed Technical Training Center — M Abdullah International" },
+      { title: "Raabed Technical Training Center | M Abdullah International" },
       {
         name: "description",
         content:
@@ -193,7 +194,7 @@ export function TrainingPage() {
                         {tr("Next intake")}
                       </dt>
                       <dd className="mt-1 font-semibold text-ink">
-                        <bdi translate="no">{course.nextIntake}</bdi>
+                        <LocalDate value={course.nextIntake} />
                       </dd>
                     </div>
                   )}

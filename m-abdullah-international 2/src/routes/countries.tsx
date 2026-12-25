@@ -10,7 +10,7 @@ import { NoteBand, Section } from "@/components/site/section";
 export const Route = createFileRoute("/countries")({
   head: () => ({
     meta: [
-      { title: "Countries We Work In — M Abdullah International" },
+      { title: "Countries We Work In | M Abdullah International" },
       {
         name: "description",
         content:
@@ -128,7 +128,7 @@ export function CountriesPage() {
       <Section>
         <NoteBand>
           {tr(
-            "Destination lists change with demand and with government approvals. A country shown here does not mean vacancies are open today — the job circulars page is the only place a live vacancy appears.",
+            "Destination lists change with demand and with government approvals. A country shown here does not mean vacancies are open today. The job circulars page is the only place a live vacancy appears.",
           )}
         </NoteBand>
         <a

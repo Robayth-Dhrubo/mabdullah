@@ -18,7 +18,7 @@ export const steps: Step[] = [
   },
   {
     title: "Read the requirements and terms",
-    body: "Each circular states the qualifications, experience, contract length, working hours and what the employer provides. Read these before applying — they decide whether you are eligible.",
+    body: "Each circular states the qualifications, experience, contract length, working hours and what the employer provides. Read these before applying. They decide whether you are eligible.",
   },
   {
     title: "Contact the recruitment office",
@@ -58,7 +58,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "Can I submit my CV online?",
-    a: "Yes. The Submit your CV page takes your details and your CV file, and gives you a reference number. Your CV is visible only to our recruitment staff — it is never published.",
+    a: "Yes. The Submit your CV page takes your details and your CV file, and gives you a reference number. Your CV is visible only to our recruitment staff. It is never published.",
   },
   {
     q: "How do I know a job circular is genuine?",
@@ -82,7 +82,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "How can I check whether a vacancy is still open?",
-    a: "Each circular carries its status — open, closing soon, or closed — and the closing date. Closed circulars are removed from the active list.",
+    a: "Each circular shows its status (open, closing soon or closed) and the closing date. Closed circulars are removed from the active list.",
   },
 ];
 

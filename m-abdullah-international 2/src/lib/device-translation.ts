@@ -48,6 +48,37 @@ export function keepsFacts(text: string, translated: string) {
     actual.every((value, i) => expected[i] === value)
   );
 }
+// The first digit of each script a translation may write its numbers in.
+const zeros = [
+  0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66,
+  0x0ce6, 0x0d66, 0x0e50, 0x0ed0, 0x0f20, 0x1040, 0x17e0,
+];
+const westernDigits = (text: string) =>
+  text.replace(/\p{Nd}/gu, (digit) => {
+    const code = digit.codePointAt(0)!;
+    const zero = zeros.find((first) => code >= first && code < first + 10);
+    return zero === undefined ? digit : String(code - zero);
+  });
+
+/**
+ * The same promise as `keepsFacts` for a full translation: figures, money,
+ * contacts and names survive. How a number is punctuated may follow the
+ * language, and an everyday abbreviation such as CV may become the word people
+ * actually use.
+ */
+export function keepsNumbers(text: string, translated: string) {
+  const facts = (value: string) =>
+    protectedParts(westernDigits(value))
+      .filter((part) => !/^(?:CV|PDF|JPG|PNG|DOCX|MB|GCC)$/.test(part))
+      .flatMap((part) =>
+        /^[+\p{N} ,.:/%–-]+$/u.test(part)
+          ? (part.match(/\p{N}+/gu) ?? [])
+          : part,
+      )
+      .sort()
+      .join("\n");
+  return facts(text) === facts(translated);
+}
 export function canTranslate(text: string, locale: Locale) {
   if (
     !text ||

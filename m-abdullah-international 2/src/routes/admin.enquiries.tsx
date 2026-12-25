@@ -107,10 +107,10 @@ function EnquiriesAdminPage() {
                         {dueForReview(enquiry.receivedAt, retentionDays) && (
                           <span className="text-amber-800 text-xs">
                             {" "}
-                            · Review period passed — keep or delete
+                            · Review period passed. Keep or delete
                           </span>
                         )}
-                        {enquiry.company ? ` — ${enquiry.company}` : ""}
+                        {enquiry.company ? `, ${enquiry.company}` : ""}
                       </p>
                       <div className="mt-1 flex flex-wrap gap-4 text-sm text-muted-foreground">
                         {enquiry.phone ? (

@@ -162,9 +162,9 @@ export const departments: Department[] = [
   {
     name: "Overseas representatives",
     roles: [
-      "Representative — Saudi Arabia",
-      "Representative — United Arab Emirates",
-      "Representative — Qatar",
+      "Representative, Saudi Arabia",
+      "Representative, United Arab Emirates",
+      "Representative, Qatar",
     ],
   },
 ];

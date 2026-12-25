@@ -167,7 +167,7 @@ export function AdminShell({
         <div className="border-b border-gold/40 bg-gold/15">
           <p className="mx-auto max-w-7xl px-6 py-3 text-sm text-ink">
             <strong className="font-semibold">
-              Development store — nothing here is saved.
+              Development store. Nothing here is saved.
             </strong>{" "}
             {databaseStatus}
           </p>

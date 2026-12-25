@@ -51,13 +51,15 @@ afterEach(() => {
 describe("First visit and explicit language choice", () => {
   it.each([
     ["BD", "", "bn"],
-    ["BD", "en-US", "en"],
+    ["BD", "en-US", "bn"],
     ["FR", "*", "fr"],
-    ["FR", "en", "en"],
+    ["FR", "en", "fr"],
     ["SA", "", "ar"],
     ["SA", "bn-BD, ar;q=0.8", "bn"],
     ["JP", "xx", "ja"],
-    ["JP", "en", "en"],
+    ["JP", "en", "ja"],
+    ["SA", "en-GB,en;q=0.9", "ar"],
+    ["IN", "en-IN", "en"],
     ["BR", "", "pt"],
     ["BR", "es", "es"],
     ["KE", "sw-KE", "sw"],
@@ -87,7 +89,7 @@ describe("First visit and explicit language choice", () => {
     ["ZZ", "*", "en"],
     ["NG", "yo-NG", "yo"],
     ["ZA", "af", "af"],
-    ["CH", "en, it;q=0.9, fr;q=0.8", "en"],
+    ["CH", "en, it;q=0.9, fr;q=0.8", "it"],
     ["ZZ", "es;q=0, ja;q=0.3, pt-BR;q=0.9", "pt"],
     ["", "zh-TW", "zh-Hant"],
     ["", "zz, *;q=0", "en"],
@@ -116,6 +118,7 @@ describe("First visit and explicit language choice", () => {
       const headers = new Headers({ "x-vercel-ip-country": country });
       expect(preferredLanguage(headers), country).toBe(languages[0]);
       for (const locale of allLocales) {
+        if (locale === "en") continue; // a factory setting, not a preference
         headers.set("accept-language", locale + ",en;q=0.2");
         if (preferredLanguage(headers) !== locale)
           throw Error(
@@ -208,7 +211,7 @@ describe("First visit and explicit language choice", () => {
       );
       for (const key of [
         "Work abroad,",
-        "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
+        "Every job we recruit for is published under our licence. Check it, then apply directly, with no brokers in between.",
         "the verified way.",
         "Current job circulars",
         "Job circulars",
@@ -222,7 +225,6 @@ describe("First visit and explicit language choice", () => {
         "For employers",
         "Browse job circulars",
         "Track your application",
-        "Check your status",
       ]) {
         const value = lower.get(key.toLowerCase());
         expect(value?.trim(), lang + ": " + key).toBeTruthy();

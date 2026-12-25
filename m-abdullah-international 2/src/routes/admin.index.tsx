@@ -120,8 +120,8 @@ function OverviewPage() {
             <p className="mt-1">
               A circular goes live under licence RL No. 2205. Publish only
               salary figures, employer names and deadlines the company has
-              approved — leave a field empty rather than guessing, and
-              candidates will be told to ask the office.
+              approved. Leave a field empty rather than guessing, and candidates
+              will be told to ask the office.
             </p>
           </div>
         </div>

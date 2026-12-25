@@ -152,7 +152,7 @@ describe("Public language coverage", () => {
         "Your name, phone number, WhatsApp number and email address",
         "Online applications are not open yet. Please contact the office before sending documents.",
         "We keep CVs and enquiries only for as long as recruitment needs them. The exact period is shown here before online applications open.",
-        "Online service is currently unavailable. Please contact the office by phone.",
+        "Online applications are not open yet. Apply by phone, WhatsApp or at our office.",
         "Submit your CV",
       ]) {
         expect(dictionary[phrase]?.trim(), phrase).toBeTruthy();

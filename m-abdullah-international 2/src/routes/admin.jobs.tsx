@@ -64,10 +64,10 @@ const fields: FieldSpec[] = [
     label: "Status",
     required: true,
     options: [
-      { value: "draft", label: "Draft — not visible to anyone" },
+      { value: "draft", label: "Draft (not visible to anyone)" },
       { value: "open", label: "Open" },
       { value: "closing-soon", label: "Closing soon" },
-      { value: "closed", label: "Closed — moves to the archive" },
+      { value: "closed", label: "Closed (moves to the archive)" },
     ],
   },
   { kind: "number", name: "vacancies", label: "Number of vacancies" },
@@ -111,10 +111,11 @@ const fields: FieldSpec[] = [
   },
   { kind: "text", name: "interview", label: "Interview or trade test details" },
   {
-    kind: "text",
+    kind: "file",
+    folder: "posters",
     name: "posterUrl",
-    label: "Approved circular link",
-    hint: "Optional public HTTPS link to the approved document.",
+    label: "Job poster",
+    hint: "Optional. The approved poster, up to 4 MB. Anyone can open it.",
   },
   { kind: "date", name: "deadline", label: "Closing date" },
 ];

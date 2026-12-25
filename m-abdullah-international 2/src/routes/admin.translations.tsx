@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/lib/device-translation";
 import {
   getTranslationStatus,
+  getTranslatorState,
   publishTranslations,
   type TranslationStatus,
 } from "@/api/i18n";
@@ -36,6 +37,41 @@ function TranslationsAdminPage() {
   return <Review key={locale} status={status} locale={locale} />;
 }
 const size = 20;
+
+const translatorNotes = {
+  checking: "Checking automatic translation.",
+  on: "Automatic translation is on. New text is translated when somebody first opens it, and every night. Check job terms, pay and dates in the languages you recruit in. Your corrections always win.",
+  card: "Automatic translation is waiting for a payment card in Vercel. Add one under Settings, Billing to unlock the free monthly credit.",
+  credit:
+    "Automatic translation has used up its credit in Vercel. It starts again next month, or when credit is added under AI Gateway.",
+  setup:
+    "Automatic translation cannot sign in. In Vercel, open the project, then Settings, Security, and switch on OIDC tokens.",
+  busy: "Automatic translation is busy. It will carry on by itself.",
+} as const;
+
+function TranslatorNotice() {
+  const [state, setState] = useState<keyof typeof translatorNotes>("checking");
+  useEffect(() => {
+    let open = true;
+    getTranslatorState().then(
+      (next) => open && setState(next),
+      () => open && setState("busy"),
+    );
+    return () => {
+      open = false;
+    };
+  }, []);
+  const waiting = state === "card" || state === "credit" || state === "setup";
+  return (
+    <p
+      role="status"
+      className={`mb-6 rounded-xl p-4 text-sm ${waiting ? "bg-gold/25" : "bg-secondary"}`}
+    >
+      {translatorNotes[state]}
+    </p>
+  );
+}
+
 function Review({
   status,
   locale,
@@ -172,11 +208,7 @@ function Review({
         {status.total} phrases · {status.translated} available ·{" "}
         {status.reviewed} reviewed · {status.total - status.translated} missing
       </p>
-      <p className="mb-6 rounded-xl bg-secondary p-4 text-sm">
-        Paid translation is off. Create drafts using this browser for up to 20
-        phrases at a time. Check names, deadlines, pay, job terms and consent
-        wording. Only the changes on the current page will be published.
-      </p>
+      <TranslatorNotice />
       <fieldset disabled={busy} className="space-y-4">
         <Input
           value={filter}

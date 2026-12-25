@@ -19,7 +19,7 @@ import { demandSteps as rawDemandSteps } from "@/lib/employers";
 export const Route = createFileRoute("/request-manpower")({
   head: () => ({
     meta: [
-      { title: "Request Manpower — M Abdullah International" },
+      { title: "Request Manpower | M Abdullah International" },
       {
         name: "description",
         content:
@@ -69,7 +69,7 @@ export function RequestManpowerPage() {
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
                   {tr(
-                    "We will come back to you with what we can realistically supply and by when — including if the answer is that we cannot.",
+                    "We will come back to you with what we can realistically supply and by when, even if the answer is that we cannot.",
                   )}
                 </p>
               </div>
@@ -156,7 +156,7 @@ export function RequestManpowerPage() {
                         value: country.slug,
                         label: country.name,
                       }))}
-                      hint="If your country is not listed, use the message field — we may still be able to help."
+                      hint="If your country is not listed, use the message field. We may still be able to help."
                     />
                   </FormStep>
 

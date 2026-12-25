@@ -10,6 +10,7 @@ import {
 } from "@/components/site/blocks";
 import { EmptySection } from "@/components/site/empty-section";
 import { Flag } from "@/components/site/flag";
+import { LocalDate } from "@/components/site/local-date";
 import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
 import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/notices")({
   loader: noticesLoader,
   head: () => ({
     meta: [
-      { title: "Important Notices — M Abdullah International" },
+      { title: "Important Notices | M Abdullah International" },
       {
         name: "description",
         content:
@@ -97,7 +98,9 @@ export function NoticesPage() {
                         {tr(latest.country)}
                       </span>
                     )}
-                    <bdi className="text-white/75">{latest.publishedOn}</bdi>
+                    <span className="text-white/75">
+                      <LocalDate value={latest.publishedOn} />
+                    </span>
                   </div>
                   <h2 className="mt-6 text-balance text-[clamp(1.75rem,3vw,2.6rem)] font-normal leading-[1.15] !text-white">
                     <a
@@ -157,7 +160,7 @@ export function NoticesPage() {
                     {tr("Applied already?")}
                   </span>
                   <span className="mt-2 block text-muted-foreground">
-                    {tr("Check your status")}
+                    {tr("Track your application")}
                   </span>
                 </a>
                 <div className="rounded-[1.5rem] border p-7">

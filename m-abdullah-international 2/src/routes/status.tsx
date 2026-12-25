@@ -25,7 +25,7 @@ import { lookupStatus, type StatusAnswer } from "@/api/public";
 export const Route = createFileRoute("/status")({
   head: () => ({
     meta: [
-      { title: "Check Application Status — M Abdullah International" },
+      { title: "Track Your Application | M Abdullah International" },
       {
         name: "description",
         content:
@@ -59,7 +59,7 @@ export function StatusPage() {
   return (
     <PageShell
       overlap
-      eyebrow="Application status"
+      eyebrow="Track your application"
       title="Where your application stands."
       intro="Enter the reference number from your application. Lost it? Call us from the phone number you applied with."
     >

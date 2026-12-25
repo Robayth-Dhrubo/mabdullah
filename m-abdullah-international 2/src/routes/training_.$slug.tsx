@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { LocalDate } from "@/components/site/local-date";
 import {
   Award,
   CalendarDays,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/training_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.title} — M Abdullah International`
+          ? `${loaderData.title} | M Abdullah International`
           : "M Abdullah International",
       },
     ],
@@ -59,7 +60,7 @@ export function CourseDetail() {
     { label: "Duration", value: item.duration && t(item.duration) },
     {
       label: "Next intake",
-      value: item.nextIntake && <bdi translate="no">{item.nextIntake}</bdi>,
+      value: item.nextIntake && <LocalDate value={item.nextIntake} />,
     },
     { label: "Schedule", value: item.schedule && t(item.schedule) },
   ].filter((fact) => fact.value);

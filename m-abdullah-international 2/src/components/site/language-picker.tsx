@@ -2,6 +2,7 @@ import { Globe2, RotateCw } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import {
   allLocales,
+  locales,
   isLocale,
   localeNames,
   direction,
@@ -25,14 +26,23 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
       }
     >
       <Globe2 aria-hidden className="size-4" />
-      <span aria-hidden lang={locale}>
-        {compact ? locale.toUpperCase() : localeNames[locale]}
+      {compact && (
+        <span aria-hidden className="uppercase sm:hidden">
+          {locale.split("-")[0]}
+        </span>
+      )}
+      <span
+        aria-hidden
+        lang={locale}
+        className={compact ? "hidden sm:inline" : undefined}
+      >
+        {localeNames[locale]}
       </span>
       <select
         translate="no"
         aria-label={label}
         title={label}
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-white [&>option]:text-ink"
         value={locale}
         onChange={(event) => {
           const code = event.currentTarget.value;
@@ -106,7 +116,10 @@ export function TranslationNotice() {
   const { status, download } = useDeviceStatus();
   const locale = useLocale();
   const t = useT();
-  if (status === "idle" || status === "working") return null;
+  const quiet = status === "idle" || status === "working";
+  // Saved machine translations arrive with the page, so a language nobody has
+  // reviewed says so even when there was nothing left to translate.
+  if (quiet && (locales as readonly string[]).includes(locale)) return null;
   const showButton = status === "pack" || status === "retry";
   const index = showButton ? 0 : status === "fallback" ? 1 : 2;
   const message = notices[locale]?.[index] ?? t(notices.en![index]);

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/apply")({
   loader: applyLoader,
   head: () => ({
     meta: [
-      { title: "Submit Your CV — M Abdullah International" },
+      { title: "Submit Your CV | M Abdullah International" },
       {
         name: "description",
         content:
@@ -92,7 +92,7 @@ export function ApplyPage() {
                   href={localPath("/status")}
                   className="mt-5 inline-flex font-semibold text-primary hover:underline"
                 >
-                  {tr("Check your status")}
+                  {tr("Track your application")}
                 </a>
               </div>
             ) : (
@@ -179,12 +179,12 @@ export function ApplyPage() {
                     <SelectField
                       id="jobSlug"
                       label="Job circular"
-                      placeholder="General registration — no specific circular"
+                      placeholder="General registration, no specific circular"
                       key={selectedJob}
                       defaultValue={selectedJob}
                       options={jobs.map((job) => ({
                         value: job.slug,
-                        label: tr(job.title) + " — " + tr(job.country),
+                        label: tr(job.title) + ", " + tr(job.country),
                       }))}
                       hint="Leave this as general registration if no open circular fits you."
                     />

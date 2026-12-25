@@ -38,7 +38,7 @@ export type Job = {
 export const jobs: Job[] = [
   {
     slug: "construction-mason-carpenter-saudi-arabia",
-    title: "Masons and carpenters — building project",
+    title: "Masons and carpenters for a building project",
     country: "Saudi Arabia",
     category: "Construction",
     status: "open",

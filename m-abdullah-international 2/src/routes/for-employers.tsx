@@ -32,7 +32,7 @@ import { useSiteSettings } from "@/lib/use-settings";
 export const Route = createFileRoute("/for-employers")({
   head: () => ({
     meta: [
-      { title: "For Employers — M Abdullah International" },
+      { title: "For Employers | M Abdullah International" },
       {
         name: "description",
         content:

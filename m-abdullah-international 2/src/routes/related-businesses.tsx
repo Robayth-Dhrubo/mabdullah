@@ -10,11 +10,11 @@ import { useLocalized, useT } from "@/lib/i18n";
 export const Route = createFileRoute("/related-businesses")({
   head: () => ({
     meta: [
-      { title: "Related Businesses — M Abdullah International" },
+      { title: "Related Businesses | M Abdullah International" },
       {
         name: "description",
         content:
-          "Fast Fly, our travel sister concern, and Mahbub Technical Services Est. in the UAE — separate businesses with their own licences.",
+          "Fast Fly, our travel sister concern, and Mahbub Technical Services Est. in the UAE. Separate businesses with their own licences.",
       },
     ],
   }),

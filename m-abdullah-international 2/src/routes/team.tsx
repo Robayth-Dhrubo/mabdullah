@@ -30,7 +30,7 @@ import { useLocalized, useT } from "@/lib/i18n";
 export const Route = createFileRoute("/team")({
   head: () => ({
     meta: [
-      { title: "Our Team — M Abdullah International" },
+      { title: "Our Team | M Abdullah International" },
       {
         name: "description",
         content:

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/jobs/")({
   loader: jobs_indexLoader,
   head: () => ({
     meta: [
-      { title: "Job Circulars — M Abdullah International" },
+      { title: "Job Circulars | M Abdullah International" },
       {
         name: "description",
         content:
