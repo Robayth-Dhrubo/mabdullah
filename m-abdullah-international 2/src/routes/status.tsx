@@ -1,3 +1,4 @@
+import { PublishedText } from "@/components/site/published-text";
 import { useFormReady } from "@/lib/use-form-ready";
 import { useLocale, useT as useTranslate } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
@@ -144,7 +145,7 @@ export function StatusPage() {
                 {answer.jobTitle ? (
                   <p className="mt-4 text-sm text-muted-foreground">
                     {tr("Applied for:")}{" "}
-                    <bdi translate="no">{answer.jobTitle}</bdi>
+                    <PublishedText value={answer.jobTitle} />
                   </p>
                 ) : null}
               </div>

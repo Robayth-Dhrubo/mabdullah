@@ -1,6 +1,7 @@
 import { countryNames, initialCopy } from "./initial-copy";
 import { isPublicDestination } from "@/lib/publication";
 import { stageLabel, stageExplanation } from "@/lib/domain";
+import { readDate } from "@/lib/dates";
 import { sourceLanguage } from "@/lib/device-translation";
 import { publishedCopy } from "./page-copy";
 import bn from "./bn.json";
@@ -55,6 +56,7 @@ export async function reviewSources(locale: string) {
       j.experience,
       j.age,
       j.employer,
+      j.salary,
       j.hours,
       j.contract,
       j.interview,
@@ -76,6 +78,7 @@ export async function reviewSources(locale: string) {
       c.location,
       c.schedule,
       c.certificate,
+      c.nextIntake && !readDate(c.nextIntake) ? c.nextIntake : undefined,
     ]),
     ...countries
       .filter(isPublicDestination)
@@ -85,7 +88,9 @@ export async function reviewSources(locale: string) {
     settings.openingHours,
     settings.intakeApproved ? settings.retention : undefined,
     ...media.flatMap((m) => [m.caption, m.alt]),
-    ...pictures.filter((p) => shown.has(p.source)).map((p) => p.translated),
+    ...pictures
+      .filter((p) => shown.has(p.source))
+      .flatMap((p) => p.translated.split("\n")),
   ];
   return [
     ...new Set([
@@ -93,7 +98,7 @@ export async function reviewSources(locale: string) {
       ...Object.entries(copy)
         .filter(([source]) => sourceLanguage(source) === "en")
         .map(([, value]) => value),
-      ...Object.keys(bn),
+      ...Object.keys(baseCopy("bn")).filter((key) => !countryNames.has(key)),
       ...Object.keys(baseCopy(locale)).filter((key) => !countryNames.has(key)),
       ...Object.values(stageLabel),
       ...Object.values(stageExplanation),

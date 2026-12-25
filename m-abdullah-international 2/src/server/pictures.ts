@@ -4,17 +4,22 @@
  * A job poster or a notice is often a picture, and nobody can translate a
  * picture by reading the page around it. So the words are read out of it once,
  * kept beside the file, and translated like any other text. The picture itself
- * is never altered: a redrawn poster could show the wrong salary or licence.
+ * file is never altered: the page lays the translation over it line by line, and
+ * opening the picture shows what the office issued.
  *
- * Rows live in the `translations` table under a language of their own, with the
- * picture's address as the source and its words as the translation.
+ * Rows live in the `translations` table under two languages of their own, with
+ * the picture's address as the source: its words, one line each, and the place
+ * of each line.
  */
+
+import type { PictureBox } from "@/lib/domain";
 
 import { ask, gatewayToken, tidy, TranslatorOff } from "./auto-translate";
 import { repository } from "./db";
 import { listEntries, saveAutomatic } from "./translate";
 
 export const PICTURE = "picture";
+const PLACES = "picture-places";
 
 const isPdf = (url: string) => /\.pdf(?:[?#]|$)/i.test(url);
 const isPicture = (url: string) => /\.(?:jpe?g|png|webp)(?:[?#]|$)/i.test(url);
@@ -25,6 +30,22 @@ export const isReadable = (url?: string) =>
 export async function pictureWords(): Promise<Map<string, string>> {
   const rows = await listEntries(PICTURE);
   return new Map(rows.map((row) => [row.source, row.translated]));
+}
+
+export async function picturePlaces(): Promise<Map<string, PictureBox[]>> {
+  const rows = await listEntries(PLACES);
+  return new Map(rows.map((row) => [row.source, JSON.parse(row.translated)]));
+}
+
+/** A box in thousandths that has a size and lies inside the picture. */
+export function isBox(value: unknown): value is PictureBox {
+  if (!Array.isArray(value) || value.length !== 4) return false;
+  const [top, left, bottom, right] = value;
+  return (
+    value.every((n) => Number.isFinite(n) && n >= 0 && n <= 1000) &&
+    bottom - top >= 4 &&
+    right - left >= 4
+  );
 }
 
 export async function readPicture(
@@ -41,7 +62,7 @@ export async function readPicture(
       file: { data, media_type: "application/pdf", filename: "poster.pdf" },
     };
   }
-  const { words } = await ask<{ words: string }>(
+  const { lines } = await ask<{ lines: { text: string; box: unknown }[] }>(
     token,
     [
       {
@@ -49,23 +70,45 @@ export async function readPicture(
         content: [
           {
             type: "text",
-            text: "Copy out every word printed in this document, in its own language and in reading order, one line for each line. Copy numbers, dates, phone numbers and licence numbers exactly. Do not translate, describe, explain or add anything. If it holds no words, answer with an empty string.",
+            text: "Copy out every word printed in this document, in its own language and in reading order. Give one item for each printed line; a sentence that runs over several lines of the same size is one item. Copy numbers, dates, phone numbers and licence numbers exactly. Do not translate, describe, explain or add anything. The box of an item is [top, left, bottom, right], whole numbers from 0 to 1000 measured from the top left corner, drawn closely around all of its letters. If the document holds no words, give no items.",
           },
           file,
         ],
       },
     ],
-    { words: { type: "string" } },
+    {
+      lines: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            text: { type: "string" },
+            box: { type: "array", items: { type: "integer" } },
+          },
+          required: ["text", "box"],
+          additionalProperties: false,
+        },
+      },
+    },
   );
-  const text = String(words ?? "")
-    .split("\n")
-    .map(tidy)
-    .filter(Boolean)
-    .join("\n")
-    .slice(0, 8000);
+  const found = (Array.isArray(lines) ? lines : [])
+    .map(({ text, box }) => ({
+      text: tidy(String(text ?? "").replace(/\s+/g, " ")),
+      box,
+    }))
+    .filter(({ text }) => text)
+    .slice(0, 200);
+  const words = found.map(({ text }) => text).join("\n");
+  if (words.length > 8000) throw new Error("Too many words in one picture.");
+  // Saved first, so words never show without the places that go with them. One
+  // wrong place spoils the picture, so then they are listed underneath instead.
+  if (found.length && !isPdf(url) && found.every(({ box }) => isBox(box)))
+    await saveAutomatic(PLACES, {
+      [url]: JSON.stringify(found.map(({ box }) => box)),
+    });
   // An empty answer is saved too, so a plain photograph is read only once.
-  await saveAutomatic(PICTURE, { [url]: text });
-  return text;
+  await saveAutomatic(PICTURE, { [url]: words });
+  return words;
 }
 
 /** After a save. Never fails it: the nightly run tries again. */

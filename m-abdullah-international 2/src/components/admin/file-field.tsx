@@ -112,7 +112,8 @@ export function PictureWordsEditor({ url }: { url: string }) {
       <Label htmlFor={id}>Words in this picture</Label>
       <p className="mt-1 text-xs text-muted-foreground">
         Read automatically and translated for visitors. Compare pay, dates and
-        phone numbers with the picture and correct anything wrong.
+        phone numbers with the picture and correct anything wrong. Keep one line
+        for each line, so every translation lands in the right place.
       </p>
       <Textarea
         id={id}

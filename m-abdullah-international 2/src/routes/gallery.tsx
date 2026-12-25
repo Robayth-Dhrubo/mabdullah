@@ -8,7 +8,7 @@ import { useSiteSettings } from "@/lib/use-settings";
 
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
-import { PictureWords } from "@/components/site/poster";
+import { PictureInLanguage } from "@/components/site/poster";
 import { Section } from "@/components/site/section";
 export const Route = createFileRoute("/gallery")({
   loader: galleryLoader,
@@ -111,21 +111,31 @@ export function GalleryPage() {
                     key={a.id}
                     className="overflow-hidden rounded-2xl border bg-card"
                   >
-                    <a
-                      href={a.videoUrl || a.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        src={a.url}
-                        alt={t(a.alt)}
-                        className="aspect-[4/3] w-full object-cover"
-                        loading="lazy"
-                      />
-                    </a>
+                    {a.words && !a.videoUrl ? (
+                      <div className="bg-secondary p-4">
+                        <PictureInLanguage
+                          url={a.url}
+                          words={a.words}
+                          boxes={a.boxes}
+                          alt={t(a.alt)}
+                        />
+                      </div>
+                    ) : (
+                      <a
+                        href={a.videoUrl || a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <img
+                          src={a.url}
+                          alt={t(a.alt)}
+                          className="aspect-[4/3] w-full object-cover"
+                          loading="lazy"
+                        />
+                      </a>
+                    )}
                     <figcaption className="p-5 text-sm">
                       {t(a.caption || a.alt)}
-                      <PictureWords words={a.words} />
                       {a.videoUrl && (
                         <a
                           href={a.videoUrl}

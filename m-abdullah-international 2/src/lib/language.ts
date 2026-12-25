@@ -174,8 +174,8 @@ function supported(tag: string): Locale | undefined {
   }
 }
 
-// Fallbacks for every ISO 3166-1 code and XK. These are site defaults, not
-// assertions about visitors or a list of active recruitment destinations.
+// Every ISO 3166-1 code and XK, the main written language first. These are site
+// defaults, not a list of active recruitment destinations.
 const regions: Record<string, Locale[]> = Object.create(null);
 function region(countries: string, ...local: Locale[]) {
   for (const country of countries.split(" ")) {
@@ -297,8 +297,8 @@ region("AW BQ CW", "pap", "nl");
 region("SX", "en", "nl");
 region("HT", "ht", "fr");
 region("BZ", "en", "es");
-region("SN", "wo", "fr");
-region("ML", "bm", "fr");
+region("SN", "fr", "wo");
+region("ML", "fr", "bm");
 region("GH", "en", "ak");
 region("MU SC", "fr", "en");
 region("CF", "fr");
@@ -328,10 +328,9 @@ export function countryLanguages(code: string): readonly Locale[] {
   return regions[code.trim().toUpperCase()] ?? [];
 }
 
-/** The browser's supported languages, most wanted first, and any it refuses. */
+/** The browser's supported languages, most wanted first. */
 function browserLanguages(header: string) {
   const wanted: { lang: Locale; weight: number }[] = [];
-  const refused = new Set<Locale>();
   for (const item of header.split(",")) {
     const [tag, ...params] = item.trim().split(";");
     const lang = supported(tag!.trim());
@@ -345,37 +344,28 @@ function browserLanguages(header: string) {
             )
           ? Number(params[0]!.split("=")[1])
           : NaN;
-    if (weight === 0) refused.add(lang);
     if (weight > 0) wanted.push({ lang, weight });
   }
   // Sorting is stable, so equal weights keep the browser's own order.
   wanted.sort((a, b) => b.weight - a.weight);
-  return { wanted: wanted.map(({ lang }) => lang), refused };
+  return wanted.map(({ lang }) => lang);
 }
 
 /**
- * The language a visitor sees first, without being asked.
- *
- * Their own choice always wins. A phone set to any language but English says
- * what its owner reads, so a Bangla phone stays in Bangla in Riyadh. English is
- * only the factory setting on most phones, so there the country decides: Arabic
- * in Saudi Arabia, Japanese in Japan. Where a country has several languages the
- * browser picks between them.
+ * The language a visitor sees first, without being asked: the main language of
+ * the country they are in, whatever their phone is set to. Hindi in India,
+ * Japanese in Japan. A language they pick from the list wins from then on. The
+ * browser's own language is only used when the country is unknown.
  */
 export function preferredLanguage(headers: Headers): Locale {
   const choice = headers
     .get("cookie")
     ?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
   if (isLocale(choice)) return choice;
-  const { wanted, refused } = browserLanguages(
-    headers.get("accept-language") ?? "",
-  );
-  if (wanted[0] && wanted[0] !== "en") return wanted[0];
-  const local = countryLanguages(
-    headers.get("x-vercel-ip-country") ?? "",
-  ).filter((lang) => !refused.has(lang));
   return (
-    wanted.find((lang) => local.includes(lang)) ?? local[0] ?? wanted[0] ?? "en"
+    countryLanguages(headers.get("x-vercel-ip-country") ?? "")[0] ??
+    browserLanguages(headers.get("accept-language") ?? "")[0] ??
+    "en"
   );
 }
 

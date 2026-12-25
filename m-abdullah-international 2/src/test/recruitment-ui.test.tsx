@@ -763,9 +763,12 @@ it("does not fabricate an opening if no jobs or destinations are published", () 
 });
 
 it.each(["ar", "bn", "fr"] as const)(
-  "translates the placeholder in %s while protecting confirmed pay",
+  "shows pay in %s when it is known, and as published when it is not",
   (locale) => {
-    const copy = baseCopy(locale);
+    const copy: Record<string, string> = {
+      ...baseCopy(locale),
+      "SAR 2,500 a month": "2,500 SAR / " + locale,
+    };
     const job = jobs[0]!;
     const page = (
       <LocaleProvider locale={locale} dictionary={copy}>
@@ -777,10 +780,17 @@ it.each(["ar", "bn", "fr"] as const)(
     expect(screen.getByText(copy[job.salary!]!)).toBeInTheDocument();
     initial.unmount();
     vi.mocked(usePageData).mockReturnValue({
+      job: { ...job, salary: "SAR 2,500 a month" },
+      others: [],
+    });
+    const known = render(page);
+    expect(screen.getByText("2,500 SAR / " + locale)).toBeInTheDocument();
+    known.unmount();
+    vi.mocked(usePageData).mockReturnValue({
       job: { ...job, salary: "SAR 2,500" },
       others: [],
     });
     render(page);
-    expect(screen.getByText("SAR 2,500")).toHaveAttribute("translate", "no");
+    expect(screen.getByText("SAR 2,500")).toBeInTheDocument();
   },
 );

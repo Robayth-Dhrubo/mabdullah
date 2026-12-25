@@ -1,3 +1,4 @@
+import { PublishedText } from "@/components/site/published-text";
 import { createFileRoute } from "@tanstack/react-router";
 import { LocalDate } from "@/components/site/local-date";
 import {
@@ -70,7 +71,7 @@ export function JobDetailPage() {
       facts={[
         {
           label: "Salary",
-          value: <Original value={job.salary ?? "Stated by the office"} />,
+          value: <PublishedText value={job.salary ?? "Stated by the office"} />,
         },
         { label: "Vacancies", value: number.format(job.vacancies) },
         { label: "Contract", value: tr(job.contract) },
@@ -91,13 +92,13 @@ export function JobDetailPage() {
           </a>
           <div className="flex flex-wrap items-center gap-3">
             {tr(job.title) !== job.title && (
-              <span
-                className="text-sm text-muted-foreground"
-                translate="no"
-                dir="auto"
+              <a
+                href={"/en/jobs/" + encodeURIComponent(job.slug)}
+                hrefLang="en"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
               >
-                {job.title}
-              </span>
+                {tr("View original circular")}
+              </a>
             )}
             <JobStatusBadge status={job.status} />
           </div>
@@ -150,6 +151,7 @@ export function JobDetailPage() {
                 <Poster
                   url={job.posterUrl}
                   words={job.words}
+                  boxes={job.boxes}
                   label="View original circular"
                 />
               </Block>
@@ -277,12 +279,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <dd className="mt-1 text-lg leading-snug">{children}</dd>
     </div>
   );
-}
-
-/** Pay is shown exactly as published, never machine-translated. */
-function Original({ value }: { value: string }) {
-  const tr = useT();
-  return /\p{N}/u.test(value) ? <bdi translate="no">{value}</bdi> : tr(value);
 }
 
 /** What the loader hands the page, shared by both languages. */

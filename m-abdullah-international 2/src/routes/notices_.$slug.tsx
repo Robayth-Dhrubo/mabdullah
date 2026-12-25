@@ -67,6 +67,7 @@ export function NoticeDetail() {
                 <Poster
                   url={item.attachmentUrl}
                   words={item.words}
+                  boxes={item.boxes}
                   label="View original notice"
                 />
               </div>
