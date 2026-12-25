@@ -2,6 +2,7 @@ import {
   createFileRoute,
   defaultStringifySearch,
 } from "@tanstack/react-router";
+import { LocalDate } from "@/components/site/local-date";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Archive } from "lucide-react";
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/countries_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.country.name} — M Abdullah International`
+          ? `${loaderData.country.name} | M Abdullah International`
           : "M Abdullah International",
       },
     ],
@@ -100,7 +101,7 @@ export function CountryDetail() {
                               {job.deadline && (
                                 <span>
                                   {t("Closing date")}{" "}
-                                  <bdi translate="no">{job.deadline}</bdi>
+                                  <LocalDate value={job.deadline} />
                                 </span>
                               )}
                             </p>

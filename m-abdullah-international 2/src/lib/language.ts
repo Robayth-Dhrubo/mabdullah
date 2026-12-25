@@ -176,7 +176,6 @@ function supported(tag: string): Locale | undefined {
 
 // Fallbacks for every ISO 3166-1 code and XK. These are site defaults, not
 // assertions about visitors or a list of active recruitment destinations.
-// Country is consulted only when the browser has no usable language match.
 const regions: Record<string, Locale[]> = Object.create(null);
 function region(countries: string, ...local: Locale[]) {
   for (const country of countries.split(" ")) {
@@ -329,18 +328,11 @@ export function countryLanguages(code: string): readonly Locale[] {
   return regions[code.trim().toUpperCase()] ?? [];
 }
 
-export function preferredLanguage(headers: Headers): Locale {
-  const choice = headers
-    .get("cookie")
-    ?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
-  if (isLocale(choice)) return choice;
-  // Do not assume the visitor speaks a local language. Prefer their
-  // highest-weight supported language anywhere, including when travelling.
-  let winner: Locale | undefined;
-  let best = 0;
-  const excluded = new Set<Locale>();
-  const preferences = headers.get("accept-language") ?? "";
-  for (const item of preferences.split(",")) {
+/** The browser's supported languages, most wanted first, and any it refuses. */
+function browserLanguages(header: string) {
+  const wanted: { lang: Locale; weight: number }[] = [];
+  const refused = new Set<Locale>();
+  for (const item of header.split(",")) {
     const [tag, ...params] = item.trim().split(";");
     const lang = supported(tag!.trim());
     if (!lang) continue;
@@ -353,16 +345,38 @@ export function preferredLanguage(headers: Headers): Locale {
             )
           ? Number(params[0]!.split("=")[1])
           : NaN;
-    if (weight === 0) excluded.add(lang);
-    if (weight > best) {
-      best = weight;
-      winner = lang;
-      if (weight === 1) break;
-    }
+    if (weight === 0) refused.add(lang);
+    if (weight > 0) wanted.push({ lang, weight });
   }
-  if (winner) return winner;
-  const country = headers.get("x-vercel-ip-country") ?? "";
-  return countryLanguages(country).find((lang) => !excluded.has(lang)) ?? "en";
+  // Sorting is stable, so equal weights keep the browser's own order.
+  wanted.sort((a, b) => b.weight - a.weight);
+  return { wanted: wanted.map(({ lang }) => lang), refused };
+}
+
+/**
+ * The language a visitor sees first, without being asked.
+ *
+ * Their own choice always wins. A phone set to any language but English says
+ * what its owner reads, so a Bangla phone stays in Bangla in Riyadh. English is
+ * only the factory setting on most phones, so there the country decides: Arabic
+ * in Saudi Arabia, Japanese in Japan. Where a country has several languages the
+ * browser picks between them.
+ */
+export function preferredLanguage(headers: Headers): Locale {
+  const choice = headers
+    .get("cookie")
+    ?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
+  if (isLocale(choice)) return choice;
+  const { wanted, refused } = browserLanguages(
+    headers.get("accept-language") ?? "",
+  );
+  if (wanted[0] && wanted[0] !== "en") return wanted[0];
+  const local = countryLanguages(
+    headers.get("x-vercel-ip-country") ?? "",
+  ).filter((lang) => !refused.has(lang));
+  return (
+    wanted.find((lang) => local.includes(lang)) ?? local[0] ?? wanted[0] ?? "en"
+  );
 }
 
 export function saveLanguage(code: Locale) {

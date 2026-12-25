@@ -1,8 +1,8 @@
 /**
  * Site navigation model.
  *
- * The header carries four candidate links only; everything else lives in the
- * Menu dropdown. New pages are added to a menu group below — never to
+ * The header carries four candidate links, and the employers' page on wide
+ * screens; everything else lives in the Menu dropdown. New pages are added to a menu group below — never to
  * `mainLinks` — so the header never has to be redesigned as the site grows.
  *
  * Mirrors the Figma frame "A1 Navigation & menu".
@@ -10,6 +10,8 @@
 
 export type NavLink = {
   label: string;
+  /** Shown in the header bar only where there is room for it. */
+  wide?: boolean;
   /** Route path, or null while the page is not built yet. */
   to: string | null;
 };
@@ -19,12 +21,13 @@ export type MenuGroup = {
   links: NavLink[];
 };
 
-/** The four links shown in the header bar. */
+/** The links shown in the header bar. */
 export const mainLinks: NavLink[] = [
   { label: "Job Circulars", to: "/jobs" },
   { label: "Countries", to: "/countries" },
   { label: "Training", to: "/training" },
   { label: "Contact", to: "/contact" },
+  { label: "For employers", to: "/for-employers", wide: true },
 ];
 
 /** Left and right columns of the Menu dropdown. */
@@ -35,8 +38,8 @@ export const menuColumns: MenuGroup[][] = [
       links: [
         { label: "Job Circulars", to: "/jobs" },
         { label: "Important Notices", to: "/notices" },
-        { label: "Submit Your CV", to: "/apply" },
-        { label: "Check Application Status", to: "/status" },
+        { label: "Submit your CV", to: "/apply" },
+        { label: "Track your application", to: "/status" },
         { label: "Recruitment Process & FAQs", to: "/process" },
         { label: "Pre-departure Checklist", to: "/checklist" },
         { label: "Success Stories", to: "/success-stories" },
@@ -91,8 +94,8 @@ export const footerColumns: MenuGroup[] = [
     heading: "Candidates",
     links: [
       { label: "Job circulars", to: "/jobs" },
-      { label: "Submit CV", to: "/apply" },
-      { label: "Application status", to: "/status" },
+      { label: "Submit your CV", to: "/apply" },
+      { label: "Track your application", to: "/status" },
       { label: "Countries", to: "/countries" },
       { label: "Recruitment process", to: "/process" },
       { label: "Pre-departure checklist", to: "/checklist" },

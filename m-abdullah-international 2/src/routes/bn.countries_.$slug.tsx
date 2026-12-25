@@ -7,7 +7,7 @@ export const Route = createFileRoute("/bn/countries_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.country.name} — M Abdullah International`
+          ? `${loaderData.country.name} | M Abdullah International`
           : "M Abdullah International",
       },
     ],

@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowUpRight, BriefcaseBusiness, FileText } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 
 import { getNotices } from "@/api/public";
 import {
@@ -12,6 +12,7 @@ import {
 import { Flag } from "@/components/site/flag";
 import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
+import { Poster } from "@/components/site/poster";
 import { useLocalPath, useT } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/notices_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.item.title} — M Abdullah International`
+          ? `${loaderData.item.title} | M Abdullah International`
           : "M Abdullah International",
       },
     ],
@@ -62,15 +63,13 @@ export function NoticeDetail() {
               {t(item.body)}
             </p>
             {item.attachmentUrl?.startsWith("https://") && (
-              <a
-                className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full border px-6 font-semibold text-primary hover:border-primary"
-                href={item.attachmentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <FileText aria-hidden className="size-5" />
-                {t("View original notice")}
-              </a>
+              <div className="mt-8 rounded-[1.75rem] bg-secondary p-5 sm:p-7">
+                <Poster
+                  url={item.attachmentUrl}
+                  words={item.words}
+                  label="View original notice"
+                />
+              </div>
             )}
             <div className="mt-8">
               <TextLink label="Back to Notices" href="/notices" />

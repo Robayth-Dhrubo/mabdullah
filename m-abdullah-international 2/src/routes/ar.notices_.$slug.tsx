@@ -6,7 +6,7 @@ export const Route = createFileRoute("/ar/notices_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.item.title} — M Abdullah International`
+          ? `${loaderData.item.title} | M Abdullah International`
           : "M Abdullah International",
       },
     ],

@@ -142,13 +142,19 @@ export interface Repository {
   saveSettings(actor: Actor, input: SettingsInput): Promise<void>;
 
   adminListMedia(): Promise<(MediaAsset & { published: boolean })[]>;
+  /** Returns the address of a newly uploaded picture. */
   saveMedia(
     actor: Actor,
     meta: MediaMeta,
     file: UploadedFile | null,
     id?: string,
-  ): Promise<void>;
+  ): Promise<string | undefined>;
   deleteMedia(actor: Actor, id: string): Promise<void>;
+  /** Stores a poster or document anyone may open, and returns its address. */
+  uploadPublic(
+    folder: "posters" | "attachments",
+    file: UploadedFile,
+  ): Promise<string>;
 
   adminListDestinations(): Promise<Destination[]>;
   saveDestination(

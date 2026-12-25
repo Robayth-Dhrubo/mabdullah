@@ -21,10 +21,18 @@ export const SUPABASE_SERVICE_ROLE_KEY = read("SUPABASE_SERVICE_ROLE_KEY");
 export const OFFICE_NOTIFY_EMAIL = read("OFFICE_NOTIFY_EMAIL");
 export const RESEND_API_KEY = read("RESEND_API_KEY");
 
+/**
+ * Automatic translation. On Vercel neither is needed: the site signs in to the
+ * AI Gateway as itself. The key is for running it anywhere else.
+ */
+export const AI_GATEWAY_API_KEY = read("AI_GATEWAY_API_KEY");
+export const AI_GATEWAY_URL =
+  read("AI_GATEWAY_URL") ?? "https://ai-gateway.vercel.sh/v1";
+
 export const hasDatabase = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 export const hasAuth = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** A one-line explanation for the dashboard when the database is missing. */
 export const databaseStatus = hasDatabase
   ? "Connected to Supabase."
-  : "No database configured — running on the in-memory development store. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Lovable Secrets.";
+  : "No database configured. Running on the in-memory development store. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Lovable Secrets.";

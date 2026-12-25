@@ -168,7 +168,7 @@ function ApplicationRow({
             {dueForReview(application.submittedAt, retentionDays) && (
               <span className="text-amber-800 text-xs">
                 {" "}
-                · Review period passed — keep or delete
+                · Review period passed. Keep or delete
               </span>
             )}
           </p>

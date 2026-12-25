@@ -14,7 +14,7 @@ const names: Record<string, string> = {
   gallery: "Gallery",
   "related-businesses": "Related businesses",
   apply: "Submit your CV",
-  status: "Application status",
+  status: "Track your application",
   process: "Recruitment process",
   checklist: "Pre-departure checklist",
   "for-employers": "For employers",
@@ -42,7 +42,7 @@ export function localizedHead(
   return {
     meta: [
       { httpEquiv: "content-language", content: locale },
-      { title: (title || label || "Home") + " — M Abdullah International" },
+      { title: (title || label || "Home") + " | M Abdullah International" },
       ...(unreviewed ? [{ name: "robots", content: "noindex, follow" }] : []),
     ],
   };

@@ -56,7 +56,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "M Abdullah International — Overseas Employment from Bangladesh",
+        title: "M Abdullah International | Overseas Employment from Bangladesh",
       },
       {
         name: "description",
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "M Abdullah International — Work abroad the verified way",
+        content: "M Abdullah International | Work abroad the verified way",
       },
       {
         property: "og:description",
@@ -172,7 +172,7 @@ function Hero() {
       />
       <div className="absolute inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/90 via-ink/35 to-transparent" />
 
-      <div className="container-x grid items-end gap-12 pb-10 pt-44 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-48">
+      <div className="container-x grid items-end gap-12 pb-10 pt-36 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-40">
         <div className="min-w-0 max-w-2xl animate-rise">
           <p className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-cyan">
             <ShieldCheck className="size-4" />
@@ -184,7 +184,7 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
             {tr(
-              "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
+              "Every job we recruit for is published under our licence. Check it, then apply directly, with no brokers in between.",
             )}
           </p>
 
@@ -438,7 +438,7 @@ function Introduction() {
           <p className="eyebrow text-primary">{tr("Who we are")}</p>
           <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
             {tr(
-              "M Abdullah International — Your Trusted Partner for Overseas Employment",
+              "M Abdullah International, Your Trusted Partner for Overseas Employment",
             )}
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
@@ -1738,7 +1738,10 @@ function Journey() {
                     <span className="text-sm text-ink/75">
                       {tr("Steps")}{" "}
                       <bdi dir="ltr">
-                        {number(phase.from + 1, 2)}–{number(phase.to + 1, 2)}
+                        {Array.from(
+                          { length: phase.to - phase.from + 1 },
+                          (_, i) => number(phase.from + 1 + i),
+                        ).join(", ")}
                       </bdi>
                     </span>
                   </span>
@@ -1805,13 +1808,6 @@ function Journey() {
           })}
         </ol>
         <div className="flex flex-wrap items-center gap-3 lg:col-start-2 lg:ms-16">
-          <a
-            href={localePath("/jobs", locale)}
-            className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-ink-foreground transition-transform hover:-translate-y-0.5"
-          >
-            {tr("Browse job circulars")}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </a>
           <a
             href={localePath("/process", locale)}
             className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-6 font-semibold text-ink transition-colors hover:border-ink"
@@ -1897,21 +1893,17 @@ function Closing() {
   const locale = useLocale();
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
-  const phone = phones[0];
-  const email = emails[0];
   const paths = [
     {
       icon: UserRound,
       eyebrow: "For candidates",
-      title: "Start your application",
-      action: "Submit your CV",
+      title: "Submit your CV",
       href: "/apply",
     },
     {
       icon: Building2,
       eyebrow: "For employers",
-      title: "Build your workforce",
-      action: "Request manpower",
+      title: "Request manpower",
       href: "/request-manpower",
     },
   ];
@@ -1938,7 +1930,7 @@ function Closing() {
             </h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {paths.map(({ icon: Icon, eyebrow, title, action, href }) => (
+            {paths.map(({ icon: Icon, eyebrow, title, href }) => (
               <a
                 key={href}
                 href={localePath(href, locale)}
@@ -1954,31 +1946,12 @@ function Closing() {
                   <span className="mt-1 block font-display text-2xl text-white">
                     {tr(title)}
                   </span>
-                  <span className="mt-1 block text-sm text-white/60">
-                    {tr(action)}
-                  </span>
                 </span>
                 <ArrowUpRight className="size-6 shrink-0 text-white/50 transition-colors group-hover:text-cyan" />
               </a>
             ))}
           </div>
           <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-white/75 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-10">
-            {phone && (
-              <a
-                href={`tel:${phone.number.replace(/[^\d+]/g, "")}`}
-                className="inline-flex items-center gap-2 hover:text-white"
-              >
-                <Phone className="size-4 text-cyan" /> {phone.number}
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email.address}`}
-                className="inline-flex items-center gap-2 hover:text-white"
-              >
-                <Mail className="size-4 text-cyan" /> {email.address}
-              </a>
-            )}
             {whatsapp && (
               <a
                 className="underline underline-offset-4 hover:text-white"

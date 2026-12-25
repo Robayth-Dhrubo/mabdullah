@@ -30,7 +30,7 @@ import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Us — M Abdullah International" },
+      { title: "Contact Us | M Abdullah International" },
       {
         name: "description",
         content:
@@ -224,7 +224,7 @@ export function ContactPage() {
             {sent ? (
               <div>
                 <p className="font-display text-lg font-semibold text-ink">
-                  {tr("Thank you — your enquiry is with the office")}
+                  {tr("Thank you. Your enquiry is with the office")}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
                   {tr(

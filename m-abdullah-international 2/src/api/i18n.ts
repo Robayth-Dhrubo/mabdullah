@@ -16,6 +16,12 @@ import type { Dictionary } from "@/lib/i18n";
 
 import { requireStaff } from "@/server/auth";
 import {
+  translateMissing,
+  translatorState,
+  type TranslatorState,
+} from "@/server/auto-translate";
+import { rateLimit } from "@/server/rate-limit";
+import {
   saveReviewed,
   dictionaryFor,
   type Entry,
@@ -27,6 +33,38 @@ export const getDictionary = createServerFn({ method: "GET" })
     z.object({ locale: language }).parse(input),
   )
   .handler(async ({ data }): Promise<Dictionary> => dictionaryFor(data.locale));
+
+/**
+ * Public. Translates website text a page is missing, and nothing else: the
+ * server ignores anything that is not already published on the site.
+ */
+export const translatePublicText = createServerFn({ method: "POST" })
+  .validator((input: { locale: string; texts: string[] }) =>
+    z
+      .object({
+        locale: language,
+        texts: z.array(z.string().min(1).max(8000)).min(1).max(40),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<{ on: boolean; copy: Dictionary }> => {
+    try {
+      await rateLimit("translate", 200, 60);
+      return {
+        on: true,
+        copy: await translateMissing(data.locale, data.texts),
+      };
+    } catch {
+      return { on: false, copy: {} };
+    }
+  });
+
+export const getTranslatorState = createServerFn({ method: "GET" }).handler(
+  async (): Promise<TranslatorState> => {
+    await requireStaff("translations");
+    return translatorState();
+  },
+);
 
 export type TranslationStatus = {
   entries: Entry[];

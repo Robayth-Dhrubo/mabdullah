@@ -37,6 +37,8 @@ export type Job = {
   employerPublished?: boolean;
   publishedOn: string;
   posterUrl?: string;
+  /** The words inside the poster. See server/pictures.ts. */
+  words?: string;
   /** Destination photograph, resolved to a URL the browser can load. */
   img: string;
 };
@@ -61,6 +63,8 @@ export type Notice = {
   country?: string;
   relatedJob?: { label: string; slug: string };
   attachmentUrl?: string;
+  /** The words inside the attachment. See server/pictures.ts. */
+  words?: string;
   countrySlug?: string;
   publishOn?: string;
   expiresAt?: string;
@@ -110,6 +114,8 @@ export type MediaAsset = {
   url: string;
   alt: string;
   caption?: string;
+  /** The words inside the picture. See server/pictures.ts. */
+  words?: string;
 };
 
 /** Where an application has reached. The candidate sees the label, not the key. */

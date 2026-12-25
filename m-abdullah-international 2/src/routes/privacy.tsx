@@ -12,7 +12,7 @@ const enquiryEmail = emails[0]?.address ?? "the office";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — M Abdullah International" },
+      { title: "Privacy Policy | M Abdullah International" },
       {
         name: "description",
         content:
@@ -42,7 +42,7 @@ const clauses: Clause[] = [
       "Your present address",
       "The destination country and job category you are interested in",
       "Your educational qualifications, work experience and language skills",
-      "Your passport status — whether you hold a valid passport, not the document itself",
+      "Your passport status (whether you hold a valid passport, not the document itself)",
       "Your CV, where you upload one",
       "The circular you are applying to, where you apply to a specific one",
     ],
@@ -69,7 +69,7 @@ const clauses: Clause[] = [
   {
     heading: "Consent",
     paragraphs: [
-      "You tick a consent box before you submit anything. We record which version of this notice you agreed to and when. If you do not consent, we cannot process the application — but you can still call or visit the office.",
+      "You tick a consent box before you submit anything. We record which version of this notice you agreed to and when. If you do not consent, we cannot process the application, but you can still call or visit the office.",
     ],
   },
   {

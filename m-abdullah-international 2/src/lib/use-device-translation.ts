@@ -3,12 +3,13 @@ import type { Locale } from "./language";
 import {
   availability,
   canTranslate,
-  keepsFacts,
+  keepsNumbers,
   sourceLanguage,
   startSession,
   translatePhrase,
   type DeviceSession,
 } from "./device-translation";
+import { translateRemotely } from "./remote-translation";
 
 type State = "idle" | "working" | "pack" | "retry" | "fallback" | "translated";
 type Copy = Record<string, string>;
@@ -21,7 +22,19 @@ const idle: DeviceTranslation = { status: "idle" };
 
 // A page only requests strings passed to its public copy helpers. Never read
 // the DOM, user fields, file contents, URLs, reference numbers or staff records.
-// Nothing is posted to a server. Each translation belongs to the exact source.
+// Each translation belongs to the exact source.
+//
+// The site's own translator goes first: it works on every phone and saves the
+// result for the next visitor. The browser's built-in one is the understudy.
+/** The next request's worth of text: short enough to answer in seconds. */
+function take(items: string[]) {
+  let size = 0;
+  let count = 0;
+  while (count < items.length && count < 30 && (!count || size < 3000))
+    size += items[count++]!.length;
+  return items.splice(0, count);
+}
+
 export function useDeviceTranslation(locale: Locale, enabled: boolean) {
   const [copy, setCopy] = useState<Copy>({});
   const [status, setStatus] = useState<State>("idle");
@@ -54,7 +67,8 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
     const needsPack = new Set<string>();
     const retry = new Set<string>();
     let active = false,
-      failed = false;
+      failed = false,
+      siteTranslator = true;
     function update() {
       if (active)
         setStatus(
@@ -68,6 +82,28 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
                   ? "fallback"
                   : "translated",
         );
+    }
+    // Empties the queue through the site, a few requests at a time. Whatever is
+    // left when the site cannot translate stays queued for the browser.
+    async function askSite(items: string[]) {
+      // Let the rest of the page add its sentences before the first request.
+      await new Promise((done) => setTimeout(done, 20));
+      while (active && siteTranslator && items.length) {
+        const groups: string[][] = [];
+        while (groups.length < 4 && items.length) groups.push(take(items));
+        await Promise.all(
+          groups.map(async (group) => {
+            const { on, copy } = await translateRemotely(locale, group);
+            if (!on) {
+              siteTranslator = false;
+              items.unshift(...group);
+              return;
+            }
+            remember(copy);
+            if (active) setCopy((previous) => ({ ...previous, ...copy }));
+          }),
+        );
+      }
     }
     async function drain(from: string, gesture = false) {
       const items = waiting.get(from);
@@ -87,7 +123,7 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
         const uncached: string[] = [];
         for (const source of items) {
           const match = cache.get(source);
-          if (typeof match === "string" && match && keepsFacts(source, match))
+          if (typeof match === "string" && match && keepsNumbers(source, match))
             cached[source] = match;
           else uncached.push(source);
         }
@@ -95,6 +131,10 @@ export function useDeviceTranslation(locale: Locale, enabled: boolean) {
           items.splice(0, items.length, ...uncached);
           setCopy((previous) => ({ ...previous, ...cached }));
           if (!items.length) return;
+        }
+        if (siteTranslator) {
+          await askSite(items);
+          if (!active || !items.length) return;
         }
         let session = sessions.get(from);
         if (!session) {

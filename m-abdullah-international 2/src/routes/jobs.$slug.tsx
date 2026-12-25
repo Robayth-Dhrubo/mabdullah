@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LocalDate } from "@/components/site/local-date";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   FileText,
   Gift,
+  Image as ImageIcon,
   MessageCircle,
   ShieldCheck,
   UserCheck,
@@ -23,6 +24,7 @@ import {
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
+import { Poster } from "@/components/site/poster";
 import { useLocale, useLocalPath, useT } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
 import { jobs_slugLoader } from "@/lib/page-loaders";
@@ -33,8 +35,8 @@ export const Route = createFileRoute("/jobs/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.job.title} — ${loaderData.job.country} — M Abdullah International`
-          : "Job circular — M Abdullah International",
+          ? `${loaderData.job.title}, ${loaderData.job.country} | M Abdullah International`
+          : "Job circular | M Abdullah International",
       },
       {
         name: "description",
@@ -74,7 +76,7 @@ export function JobDetailPage() {
         { label: "Contract", value: tr(job.contract) },
         {
           label: "Closing date",
-          value: <Original value={job.deadline ?? "Stated by the office"} />,
+          value: <LocalDate value={job.deadline ?? "Stated by the office"} />,
         },
       ]}
     >
@@ -143,6 +145,15 @@ export function JobDetailPage() {
                 ))}
               </ul>
             </Block>
+            {job.posterUrl?.startsWith("https://") && (
+              <Block icon={ImageIcon} title="Original poster">
+                <Poster
+                  url={job.posterUrl}
+                  words={job.words}
+                  label="View original circular"
+                />
+              </Block>
+            )}
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-6">
@@ -150,7 +161,7 @@ export function JobDetailPage() {
               <dl className="space-y-5">
                 <Fact label="Interview">{tr(job.interview)}</Fact>
                 <Fact label="Published">
-                  <Original value={job.publishedOn} />
+                  <LocalDate value={job.publishedOn} />
                 </Fact>
                 <Fact label="Employer">
                   {tr(
@@ -170,17 +181,6 @@ export function JobDetailPage() {
                   />
                 )}
               </div>
-              {job.posterUrl?.startsWith("https://") && (
-                <a
-                  href={job.posterUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan hover:underline"
-                >
-                  {tr("View original circular")}
-                  <ArrowUpRight className="size-4" />
-                </a>
-              )}
             </div>
             <div className="flex items-start gap-4 rounded-[1.75rem] bg-secondary p-6">
               <IconBadge icon={ShieldCheck} />
@@ -279,7 +279,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Pay and dates are shown exactly as published, never machine-translated. */
+/** Pay is shown exactly as published, never machine-translated. */
 function Original({ value }: { value: string }) {
   const tr = useT();
   return /\p{N}/u.test(value) ? <bdi translate="no">{value}</bdi> : tr(value);

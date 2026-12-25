@@ -22,6 +22,7 @@ preview address, so look there before merging.
 | `SUPABASE_ANON_KEY`                     | Yes    | Publishable key, used only to sign staff in                                      |
 | `SUPABASE_SERVICE_ROLE_KEY`             | Yes    | Bypasses every database rule. Production only, never in a public variable        |
 | `RESEND_API_KEY`, `OFFICE_NOTIFY_EMAIL` | No     | Emails the office when something arrives. Needs `mabdint.com` verified in Resend |
+| `AI_GATEWAY_API_KEY`                    | No     | Automatic translation outside Vercel. On Vercel leave it out                     |
 
 If the first or third is missing, the site shows no jobs or notices and keeps
 every form closed.
@@ -68,7 +69,8 @@ own domain does not.
 6. Delete the old test records from Applications and Enquiries. Their email
    address is `demo@example.invalid`.
 7. Replace or delete every entry tagged Starter, and confirm the contact details.
-8. Enter the approved retention terms, turn on the switch and run the smoke test.
+8. Open Translations in the dashboard and check that automatic translation is on.
+9. Enter the approved retention terms, turn on the switch and run the smoke test.
 
 ### Smoke test
 
@@ -132,16 +134,38 @@ Practise one restore in a separate project before relying on it.
 
 ## Languages
 
-English, Bangla and Arabic have the fullest coverage. The menu offers 113 options
-in all; the rest rely on the visitor's browser to translate, or on wording staff
-approve under Translations. An address such as `/bn/jobs` always wins, then the
-visitor's saved choice, then their browser, then their country. Pages in
-unreviewed languages stay out of search engines. Have a fluent person read a
-language before recruiting in it.
+The menu lists 113 languages, English, Bangla and Arabic first. An address such
+as `/bn/jobs` always wins. Otherwise a visitor gets the language they picked
+before, then their phone's language if it is not English, then the language of
+the country they are in, then English.
+
+Bangla and Arabic are mostly written into the site. Everything else, including
+new jobs and notices, is translated automatically the first time somebody needs
+it and saved, so each sentence is paid for once. A job at 2 am Dhaka time
+(`vercel.json`) fills in the rest. Pay and job titles also stay visible exactly
+as published, and a translation that changes a number, phone number or address is
+thrown away. A correction saved under Translations always wins.
+
+The words in an uploaded poster, notice attachment or gallery photo are read the
+same way and shown under the picture in the visitor's language. The picture
+itself is never changed. Staff should compare the words with the picture before
+saving, because a misread salary is worse than none.
+
+**To switch it on,** add a payment card in Vercel under Settings, Billing. That
+unlocks Vercel's AI Gateway and its free monthly credit (5 dollars in December
+2026). There is no key to manage. The Translations page in the dashboard says
+whether it is working and what is missing. Until then, and whenever the credit
+runs out, saved translations still show and the rest appears in the original
+language.
+
+Only published website text and pictures are sent for translation, never a form,
+a CV or anything about a candidate. Pages in unreviewed languages stay out of
+search engines. Have a fluent person read a language before recruiting in it.
 
 ## Known limits
 
 - Creating staff and resetting passwords needs Supabase access.
+- Posters and attachments can be up to 4 MB. Resize larger photos first.
 - Uploaded files are checked for type and structure, not scanned for viruses.
 - One package warning remains in what the site uses: Zod 3 can use too much memory on very large
   lists. The public forms accept no lists, and the fix is a major upgrade.

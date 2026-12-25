@@ -3,6 +3,12 @@ import { z } from "zod";
 import { pageFields, pageChange } from "@/server/page-copy";
 import { correct, dictionaryFor } from "@/server/translate";
 import { validUpload } from "@/server/file-check";
+import {
+  isReadable,
+  PICTURE,
+  pictureWords,
+  readIfNew,
+} from "@/server/pictures";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import { serviceClient } from "@/server/supabase";
 /**
@@ -191,6 +197,7 @@ export const adminSaveJob = createServerFn({ method: "POST" })
     attempt("jobs", async (staff) => {
       const values = jobInputSchema.parse(data.values);
       await repository().saveJob(actorFor(staff), values, data.id);
+      await readIfNew(values.posterUrl);
     }),
   );
 
@@ -217,6 +224,7 @@ export const adminSaveNotice = createServerFn({ method: "POST" })
     attempt("notices", async (staff) => {
       const values = noticeInputSchema.parse(data.values);
       await repository().saveNotice(actorFor(staff), values, data.id);
+      await readIfNew(values.attachmentUrl);
     }),
   );
 
@@ -542,7 +550,7 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
       const id = String(form.get("id") ?? "") || undefined;
       if (!id && !upload) throw new Error("Choose an image to upload.");
 
-      await repository().saveMedia(
+      const url = await repository().saveMedia(
         actorFor(staff),
         mediaInputSchema.parse({
           category: form.get("category"),
@@ -554,6 +562,7 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
         upload,
         id,
       );
+      await readIfNew(url);
     }),
   );
 
@@ -562,6 +571,65 @@ export const adminDeleteMedia = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<WriteResult> =>
     attempt("content", async (staff) => {
       await repository().deleteMedia(actorFor(staff), data.id);
+    }),
+  );
+
+// ---------------------------------------------------- posters and documents
+
+type UploadResult = { ok: true; url: string } | { ok: false; message: string };
+
+export const adminUploadFile = createServerFn({ method: "POST" })
+  .validator((form: FormData) => form)
+  .handler(async ({ data: form }): Promise<UploadResult> => {
+    const folder = form.get("folder") === "posters" ? "posters" : "attachments";
+    let url = "";
+    const result = await attempt(
+      folder === "posters" ? "jobs" : "notices",
+      async () => {
+        const file = form.get("file");
+        if (!(file instanceof File) || !file.size)
+          throw new Error("Choose a file to upload.");
+        if (file.size > 4 * 1024 * 1024)
+          throw new Error("That file is larger than 4 MB.");
+        const upload: UploadedFile = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          bytes: new Uint8Array(await file.arrayBuffer()),
+        };
+        const pdf = file.type === "application/pdf";
+        if (!validUpload(upload, pdf ? "cv" : "image"))
+          throw new Error("Choose a JPEG, PNG, WebP or PDF file.");
+        url = await repository().uploadPublic(folder, upload);
+        await readIfNew(url);
+      },
+    );
+    return result.ok ? { ok: true, url } : result;
+  });
+
+const pictureAddress = z.string().url().startsWith("https://").max(500);
+
+/** Null while a picture has not been read, or when it cannot be. */
+export const adminPictureWords = createServerFn({ method: "GET" })
+  .validator((input: { url: string }) =>
+    z.object({ url: pictureAddress }).parse(input),
+  )
+  .handler(async ({ data }): Promise<string | null> => {
+    await guard("notices");
+    return isReadable(data.url)
+      ? ((await pictureWords()).get(data.url) ?? null)
+      : null;
+  });
+
+export const adminSavePictureWords = createServerFn({ method: "POST" })
+  .validator((input: { url: string; words: string }) =>
+    z
+      .object({ url: pictureAddress, words: z.string().trim().max(8000) })
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("notices", async () => {
+      await correct(PICTURE, data.url, data.words);
     }),
   );
 

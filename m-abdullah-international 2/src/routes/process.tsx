@@ -41,7 +41,7 @@ import {
 export const Route = createFileRoute("/process")({
   head: () => ({
     meta: [
-      { title: "Recruitment Process & FAQs — M Abdullah International" },
+      { title: "Recruitment Process & FAQs | M Abdullah International" },
       {
         name: "description",
         content:
@@ -202,7 +202,7 @@ export function ProcessPage() {
         image={wing}
         actions={[
           { label: "Pre-departure checklist", href: "/checklist" },
-          { label: "Check your status", href: "/status" },
+          { label: "Track your application", href: "/status" },
         ]}
       />
     </PageShell>

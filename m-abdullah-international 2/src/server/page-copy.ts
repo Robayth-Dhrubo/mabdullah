@@ -12,7 +12,7 @@ export const pageFields = [
     id: "home.introduction",
     label: "Home · Introduction",
     source:
-      "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
+      "Every job we recruit for is published under our licence. Check it, then apply directly, with no brokers in between.",
   },
   {
     id: "home.overview",

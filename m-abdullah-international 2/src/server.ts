@@ -122,6 +122,10 @@ export default {
             },
           });
       }
+      if (url.pathname === "/tasks/translate") {
+        const { runNightlyTranslation } = await import("./server/nightly");
+        return runNightlyTranslation(request);
+      }
       if (url.pathname === "/sitemap.xml") {
         return new Response(await buildSitemap(url.origin), {
           headers: {

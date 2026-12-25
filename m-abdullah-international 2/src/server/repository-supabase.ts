@@ -919,17 +919,10 @@ export class SupabaseRepository implements Repository {
     meta: MediaMeta,
     file: UploadedFile | null,
     id?: string,
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     let filePath: string | undefined;
     if (file) {
-      const safeName = file.name.replace(/[^\w.-]+/g, "_").slice(-80);
-      const key = `${meta.category}/${Date.now()}-${safeName}`;
-      const { error: uploadError } = await this.db.storage
-        .from("media")
-        .upload(key, file.bytes, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
-      const { data } = this.db.storage.from("media").getPublicUrl(key);
-      filePath = data.publicUrl;
+      filePath = await this.store("media", meta.category, file);
     }
 
     const row: Row = {
@@ -954,6 +947,25 @@ export class SupabaseRepository implements Repository {
       "media_assets",
       id ?? null,
     );
+    return filePath;
+  }
+
+  uploadPublic(
+    folder: "posters" | "attachments",
+    file: UploadedFile,
+  ): Promise<string> {
+    return this.store(folder, "office", file);
+  }
+
+  /** Puts a file in a public bucket and returns the address it opens at. */
+  private async store(bucket: string, group: string, file: UploadedFile) {
+    const safeName = file.name.replace(/[^\w.-]+/g, "_").slice(-80);
+    const key = `${group}/${Date.now()}-${safeName}`;
+    const { error } = await this.db.storage
+      .from(bucket)
+      .upload(key, file.bytes, { contentType: file.type, upsert: false });
+    if (error) throw error;
+    return this.db.storage.from(bucket).getPublicUrl(key).data.publicUrl;
   }
 
   async deleteMedia(actor: Actor, id: string): Promise<void> {

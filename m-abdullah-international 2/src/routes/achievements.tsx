@@ -28,7 +28,7 @@ import { useLocale, useLocalized, useT } from "@/lib/i18n";
 export const Route = createFileRoute("/achievements")({
   head: () => ({
     meta: [
-      { title: "Achievements — M Abdullah International" },
+      { title: "Achievements | M Abdullah International" },
       {
         name: "description",
         content: "Company registration and industry memberships.",

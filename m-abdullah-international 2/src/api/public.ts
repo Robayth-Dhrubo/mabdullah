@@ -33,6 +33,7 @@ import { repository } from "@/server/db";
 import { notifyOffice } from "@/server/notify";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import type { UploadedFile } from "@/server/repository";
+import { isReadable, pictureWords } from "@/server/pictures";
 import { withoutStarter, withoutStarterHours } from "@/server/starter";
 
 export type SubmitResult =
@@ -82,6 +83,19 @@ function formValues(form: FormData): Record<string, unknown> {
 }
 
 // ------------------------------------------------------------------ reads
+
+/** Adds what each record's picture says, so it can be translated. */
+async function withWords<T extends { words?: string }>(
+  rows: T[],
+  picture: (row: T) => string | undefined,
+): Promise<T[]> {
+  if (!rows.some((row) => isReadable(picture(row)))) return rows;
+  const known = await pictureWords();
+  return rows.map((row) => {
+    const words = known.get(picture(row) ?? "");
+    return words ? { ...row, words } : row;
+  });
+}
 
 export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
   async () => {
@@ -135,11 +149,16 @@ export const getJobBySlug = createServerFn({ method: "GET" })
   .validator((input: { slug: string }) => input)
   .handler(async ({ data }): Promise<Job | null> => {
     const job = await repository().getJob(data.slug);
-    return job && ((await withoutStarter([job]))[0] ?? null);
+    if (!job) return null;
+    const shown = await withoutStarter([job]);
+    return (await withWords(shown, (row) => row.posterUrl))[0] ?? null;
   });
 export const getNotices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Notice[]> =>
-    withoutStarter(await repository().listNotices()),
+    withWords(
+      await withoutStarter(await repository().listNotices()),
+      (row) => row.attachmentUrl,
+    ),
 );
 export const getCourses = createServerFn({ method: "GET" }).handler(
   async (): Promise<Course[]> =>
@@ -151,7 +170,8 @@ export const getStories = createServerFn({ method: "GET" }).handler(
 );
 
 export const getGallery = createServerFn({ method: "GET" }).handler(
-  async (): Promise<MediaAsset[]> => repository().listMedia(),
+  async (): Promise<MediaAsset[]> =>
+    withWords(await repository().listMedia(), (row) => row.url),
 );
 
 async function publicDestinations() {
@@ -257,7 +277,7 @@ export const submitApplication = createServerFn({ method: "POST" })
       const { reference } = await repository().createApplication(input, cv);
       await notifyOffice(
         `New application ${reference}`,
-        `A candidate has applied. Reference ${reference}. Open the dashboard to review it — this message deliberately carries no personal details.`,
+        `A candidate has applied. Reference ${reference}. Open the dashboard to review it. This message carries no personal details on purpose.`,
       );
       return { ok: true, reference };
     } catch (error) {

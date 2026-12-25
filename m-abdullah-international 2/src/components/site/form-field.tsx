@@ -154,7 +154,7 @@ export function NotConnectedYet({ what }: { what: string }) {
       <p className="mt-3 text-sm leading-relaxed text-ink">
         {what}{" "}
         {tr(
-          "is built and validated, but it is not connected to the office yet — the backend that receives it is the next slice of work. Until it is live, please call or visit an office so nothing of yours is lost.",
+          "is built and validated, but it is not connected to the office yet. The backend that receives it is the next slice of work. Until it is live, please call or visit an office so nothing of yours is lost.",
         )}
       </p>
       <a

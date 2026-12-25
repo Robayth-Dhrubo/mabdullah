@@ -24,7 +24,7 @@ select v.slug, v.title, c.id, k.id, v.status::job_status, v.vacancies, v.summary
   v.interview, v.salary, v.employer, true, (now() at time zone 'Asia/Dhaka')::date + v.closes_in,
   now() - make_interval(days => v.published_ago)
 from (values
-  ('masons-and-carpenters-saudi-arabia', 'Masons and carpenters — building project', 'saudi-arabia', 'construction', 'open', 40,
+  ('masons-and-carpenters-saudi-arabia', 'Masons and carpenters for a building project', 'saudi-arabia', 'construction', 'open', 40,
    'Masonry and shuttering carpentry on a building project. Trade test before selection.',
    array['Accommodation provided by the employer', 'Transport to and from site', 'Overtime paid at the contractual rate', 'Annual leave and return ticket per contract']::text[],
    array['Trade certificate or demonstrable trade skill', 'Able to read basic measurements and drawings']::text[],
@@ -64,7 +64,7 @@ from (values
    '8 hours a day, 6 days a week, overtime as offered', '2 years, renewable',
    array['Valid passport', 'Trade certificate, where held', 'Medical fitness certificate', 'Passport-size photographs']::text[],
    'Trade test and interview at the Dhaka office', 'BHD 130 to 170 a month', 'Building services contractor, Manama', 65, 8),
-  ('sewing-machine-operators-jordan', 'Sewing machine operators — garment factory', 'jordan', 'textiles-and-support-roles', 'open', 60,
+  ('sewing-machine-operators-jordan', 'Sewing machine operators for a garment factory', 'jordan', 'textiles-and-support-roles', 'open', 60,
    'Production line sewing for a garment factory. Men and women may apply.',
    array['Accommodation and meals provided', 'Transport to and from work', 'Overtime paid at the contractual rate']::text[],
    array['Able to operate plain and overlock machines', 'Able to meet line targets and quality checks']::text[],
@@ -130,16 +130,16 @@ on conflict (slug) do nothing;
 insert into notices (kind, title, body, country_id, job_id, published_at)
 select v.kind::notice_kind, v.title, v.body, c.id, j.id, now() - make_interval(days => v.published_ago)
 from (values
-  ('interview', 'Interview and trade test schedule — construction trades',
+  ('interview', 'Interview and trade test schedule for construction trades',
    'Candidates shortlisted for the Saudi Arabia construction circular are called to the Dhaka office for a trade test. Bring your passport, your trade certificate if you hold one, and the reference number from your application. Arrive an hour before your slot.',
    'saudi-arabia', 'masons-and-carpenters-saudi-arabia', 1),
-  ('deadline', 'Applications closing — heavy vehicle drivers',
+  ('deadline', 'Applications closing for heavy vehicle drivers',
    'The driver circular for the United Arab Emirates closes shortly. Applications received after the closing date cannot be forwarded to the employer. Candidates who have applied do not need to apply again.',
    'united-arab-emirates', 'heavy-vehicle-drivers-united-arab-emirates', 3),
   ('candidate_instruction', 'Verify any circular issued in our name',
    'Every circular we recruit for appears on this website under licence RL No. 2205. If you are shown a circular in our name that is not listed here, or you are asked for money outside our offices, call the recruitment office before you pay anything. Always ask for a receipt.',
    null, null, 5),
-  ('training', 'Next intake — Raabed Technical Training Center',
+  ('training', 'Next intake at Raabed Technical Training Center',
    'Enrolment for the next trade intake at Raabed Technical Training Center is open. Course dates, fees and the registration procedure are published on the training page once confirmed.',
    null, null, 7),
   ('recruitment_update', 'New circulars for Jordan, Romania and Malaysia',

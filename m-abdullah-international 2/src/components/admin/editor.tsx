@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
+import { FileField } from "@/components/admin/file-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,14 @@ export type FieldSpec =
       hint?: string;
       required?: boolean;
       options: { value: string; label: string }[];
+    }
+  /** A poster or document: upload it, or paste a link to it. */
+  | {
+      kind: "file";
+      name: string;
+      label: string;
+      hint?: string;
+      folder: "posters" | "attachments";
     }
   | { kind: "checkbox"; name: string; label: string; hint?: string };
 
@@ -166,6 +175,13 @@ export function Editor({
                             onChange={(event) =>
                               set(field.name, event.target.value)
                             }
+                          />
+                        ) : field.kind === "file" ? (
+                          <FileField
+                            id={id}
+                            folder={field.folder}
+                            value={String(values[field.name] ?? "")}
+                            onChange={(url) => set(field.name, url)}
                           />
                         ) : field.kind === "select" ? (
                           <select

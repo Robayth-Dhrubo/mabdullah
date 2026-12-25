@@ -17,7 +17,7 @@ import { checklist as rawChecklist } from "@/lib/process";
 export const Route = createFileRoute("/checklist")({
   head: () => ({
     meta: [
-      { title: "Pre-departure Checklist — M Abdullah International" },
+      { title: "Pre-departure Checklist | M Abdullah International" },
       {
         name: "description",
         content:

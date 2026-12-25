@@ -9,7 +9,7 @@ import { adminSignIn, acceptStaffInvitation } from "@/api/admin";
 export const Route = createFileRoute("/admin/login")({
   head: () => ({
     meta: [
-      { title: "Staff sign in — M Abdullah International" },
+      { title: "Staff sign in | M Abdullah International" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -43,7 +43,7 @@ function LoginPage() {
           M Abdullah International
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Staff dashboard. Candidate records are restricted — sign in with your
+          Staff dashboard. Candidate records are restricted. Sign in with your
           own account, not a shared one.
         </p>
 

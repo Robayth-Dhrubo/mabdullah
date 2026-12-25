@@ -483,7 +483,7 @@ export class MemoryRepository implements Repository {
     meta: MediaMeta,
     file: UploadedFile | null,
     mediaId?: string,
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     // The development store has nowhere to put bytes, so an upload here records
     // the entry without an image rather than pretending it saved one.
     const row: MediaAsset = {
@@ -497,6 +497,11 @@ export class MemoryRepository implements Repository {
     const index = this.media.findIndex((asset) => asset.id === mediaId);
     if (index >= 0) this.media[index] = row;
     else this.media.push(row);
+    return undefined;
+  }
+
+  async uploadPublic(): Promise<string> {
+    throw new Error("Uploads need the live database. Paste a link instead.");
   }
 
   async deleteMedia(_actor: Actor, mediaId: string): Promise<void> {

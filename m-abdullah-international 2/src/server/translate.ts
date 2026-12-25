@@ -25,6 +25,7 @@ export async function reviewSources(locale: string) {
     trades,
     stories,
     settings,
+    pictures,
   ] = await Promise.all([
     dictionaryFor("en"),
     repository().listJobs({ includeClosed: true }),
@@ -35,6 +36,12 @@ export async function reviewSources(locale: string) {
     repository().adminListTradeGroups(),
     repository().listStories(),
     repository().getSettings(),
+    listEntries("picture"),
+  ]);
+  const shown = new Set([
+    ...media.map((m) => m.url),
+    ...jobs.map((j) => j.posterUrl),
+    ...notices.map((n) => n.attachmentUrl),
   ]);
   const publicText = [
     ...jobs.flatMap((j) => [
@@ -46,6 +53,8 @@ export async function reviewSources(locale: string) {
       ...j.documents,
       ...j.qualifications,
       j.experience,
+      j.age,
+      j.employer,
       j.hours,
       j.contract,
       j.interview,
@@ -76,6 +85,7 @@ export async function reviewSources(locale: string) {
     settings.openingHours,
     settings.intakeApproved ? settings.retention : undefined,
     ...media.flatMap((m) => [m.caption, m.alt]),
+    ...pictures.filter((p) => shown.has(p.source)).map((p) => p.translated),
   ];
   return [
     ...new Set([
@@ -206,6 +216,27 @@ export async function saveReviewed(
         updated_at: new Date().toISOString(),
       })),
       { onConflict: "locale,source" },
+    );
+  if (error) throw error;
+}
+
+/** Saves machine translations without touching a row that already exists. */
+export async function saveAutomatic(
+  locale: string,
+  copy: Record<string, string>,
+) {
+  const entries = Object.entries(copy);
+  if (!entries.length) return;
+  if (!hasDatabase) {
+    for (const [source, translated] of entries)
+      memory(locale).set(source, translated);
+    return;
+  }
+  const { error } = await serviceClient()
+    .from("translations")
+    .upsert(
+      entries.map(([source, translated]) => ({ locale, source, translated })),
+      { onConflict: "locale,source", ignoreDuplicates: true },
     );
   if (error) throw error;
 }

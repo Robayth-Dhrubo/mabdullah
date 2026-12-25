@@ -24,11 +24,11 @@ import { useLocale, useLocalized } from "@/lib/i18n";
 export const Route = createFileRoute("/ethical-recruitment")({
   head: () => ({
     meta: [
-      { title: "Ethical Recruitment — M Abdullah International" },
+      { title: "Ethical Recruitment | M Abdullah International" },
       {
         name: "description",
         content:
-          "Our commitments on fees, contracts, passports and documentation — what candidates and employers can hold us to.",
+          "Our commitments on fees, contracts, passports and documentation, which candidates and employers can hold us to.",
       },
     ],
   }),

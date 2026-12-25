@@ -26,19 +26,19 @@ export const notices: Notice[] = [
   {
     id: "interview-schedule",
     kind: "Interview",
-    title: "Interview and trade test schedule — construction trades",
+    title: "Interview and trade test schedule for construction trades",
     publishedOn: "1 December 2026",
     body: "Candidates shortlisted for the Saudi Arabia construction circular are called to the Dhaka office for a trade test. Bring your passport, your trade certificate if you hold one, and the reference number from your application. Arrive an hour before your slot.",
     country: "Saudi Arabia",
     relatedJob: {
-      label: "Masons and carpenters — building project",
+      label: "Masons and carpenters for a building project",
       slug: "construction-mason-carpenter-saudi-arabia",
     },
   },
   {
     id: "deadline-reminder",
     kind: "Deadline",
-    title: "Applications closing — heavy vehicle drivers",
+    title: "Applications closing for heavy vehicle drivers",
     publishedOn: "1 December 2026",
     body: "The driver circular for the United Arab Emirates closes shortly. Applications received after the closing date cannot be forwarded to the employer. Candidates who have applied do not need to apply again.",
     country: "United Arab Emirates",
@@ -57,7 +57,7 @@ export const notices: Notice[] = [
   {
     id: "training-intake",
     kind: "Training",
-    title: "Next intake — Raabed Technical Training Center",
+    title: "Next intake at Raabed Technical Training Center",
     publishedOn: "1 December 2026",
     body: "Enrolment for the next trade intake at Raabed Technical Training Center is open. Course dates, fees and the registration procedure are published on the training page once confirmed.",
   },

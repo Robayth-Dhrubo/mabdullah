@@ -20,7 +20,7 @@ export const Route = createFileRoute("/success-stories_/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.name} — M Abdullah International`
+          ? `${loaderData.name} | M Abdullah International`
           : "M Abdullah International",
       },
     ],

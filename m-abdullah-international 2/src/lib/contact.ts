@@ -47,7 +47,7 @@ export const emails = [
   },
   {
     address: "fastfly789@gmail.com",
-    label: "Fast Fly — travel and ticketing",
+    label: "Fast Fly, travel and ticketing",
   },
 ];
 
