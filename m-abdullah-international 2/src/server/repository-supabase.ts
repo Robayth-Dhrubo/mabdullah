@@ -104,11 +104,17 @@ function dateOnly(iso: string | null | undefined): string {
   });
 }
 
+/** No author means the row came from the starter content, not from staff. */
+function isStarter(row: Row): boolean {
+  return !row.created_by && !row.updated_by;
+}
+
 function toJob(row: Row): Job {
   const countryName: string = row.countries?.name ?? "";
   const slug: string = row.countries?.slug ?? "";
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     slug: row.slug,
     title: row.title,
     country: countryName,
@@ -144,6 +150,7 @@ function toJob(row: Row): Job {
 function toNotice(row: Row): Notice {
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     publishOn: officeDate(row.published_at),
     expiresAt: officeDate(row.expires_at, true),
     countrySlug: row.countries?.slug ?? "",
@@ -152,7 +159,9 @@ function toNotice(row: Row): Notice {
     body: row.body,
     publishedOn: dateOnly(row.published_at),
     ...(row.countries?.name ? { country: row.countries.name as string } : {}),
+    // A notice staff have saved never links to a starter job they have not.
     ...(row.jobs?.slug &&
+    (isStarter(row) || !isStarter(row.jobs)) &&
     row.jobs.status !== "draft" &&
     row.jobs.published_at &&
     Date.parse(row.jobs.published_at) <= Date.now()
@@ -172,6 +181,7 @@ function toNotice(row: Row): Notice {
 function toCourse(row: Row): Course {
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     slug: row.slug,
     title: row.title,
     description: row.description ?? "",
@@ -346,7 +356,9 @@ export class SupabaseRepository implements Repository {
     const nowIso = new Date().toISOString();
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .not("published_at", "is", null)
       .lte("published_at", nowIso)
       .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
@@ -401,8 +413,8 @@ export class SupabaseRepository implements Repository {
       .select("value")
       .eq("key", "contact")
       .maybeSingle();
-    // Never treat a failed read as "no settings": that would put the live site
-    // back into demo mode, sample jobs included.
+    // Never treat a failed read as "no settings": that would close the public
+    // forms and hide the office's contact details without anyone noticing.
     if (error) throw error;
     return (data?.value ?? {}) as SettingsInput;
   }
@@ -586,7 +598,9 @@ export class SupabaseRepository implements Repository {
   async adminListNotices(): Promise<Notice[]> {
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).map(toNotice);
@@ -628,7 +642,9 @@ export class SupabaseRepository implements Repository {
           .insert({ ...row, created_by: actor?.id ?? null });
 
     const { data, error } = await query
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .single();
     if (error) throw error;
     await this.audit(

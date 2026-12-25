@@ -28,7 +28,9 @@ describe("Publishing and permissions", () => {
     expect(
       pageChange.safeParse({ id: "home.introduction", value: "  " }).success,
     ).toBe(false);
-    expect(publishedCopy({ "Demo · Fictional data only": "Live" })).toEqual({});
+    expect(publishedCopy({ "Registered Recruitment Licence": "Live" })).toEqual(
+      {},
+    );
     expect(
       pageFields.every(
         (f) => pageChange.safeParse({ id: f.id, value: f.source }).success,
@@ -140,7 +142,7 @@ describe("Public language coverage", () => {
   });
 
   it.each(["bn", "ar"])(
-    "covers status explanations, privacy details and the demo in %s",
+    "covers status explanations, privacy details and closed forms in %s",
     (locale) => {
       const dictionary = baseCopy(locale);
       for (const phrase of [
@@ -148,12 +150,10 @@ describe("Public language coverage", () => {
         ...Object.values(stageExplanation),
         "Your present address",
         "Your name, phone number, WhatsApp number and email address",
-        "Demo · Fictional data only",
-        "This demo accepts only fictional details. Real CV uploads are closed.",
-        "Enter the reference number from a sample application.",
-        "Application demo",
-        "Employer request demo",
-        "Submit demo",
+        "Online applications are not open yet. Please contact the office before sending documents.",
+        "We keep CVs and enquiries only for as long as recruitment needs them. The exact period is shown here before online applications open.",
+        "Online service is currently unavailable. Please contact the office by phone.",
+        "Submit your CV",
       ]) {
         expect(dictionary[phrase]?.trim(), phrase).toBeTruthy();
         expect(dictionary[phrase], phrase).not.toEqual(phrase);

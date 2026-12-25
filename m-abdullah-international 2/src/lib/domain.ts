@@ -9,6 +9,8 @@ export type JobStatus = "draft" | "open" | "closing-soon" | "closed";
 
 export type Job = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   slug: string;
   title: string;
   country: string;
@@ -50,6 +52,8 @@ export type NoticeKind =
 
 export type Notice = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   kind: NoticeKind;
   title: string;
   body: string;
@@ -64,6 +68,8 @@ export type Notice = {
 
 export type Course = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   slug: string;
   title: string;
   description: string;

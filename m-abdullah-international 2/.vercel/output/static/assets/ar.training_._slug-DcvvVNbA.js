@@ -1,0 +1,1 @@
+import{t as e}from"./training_._slug-CdI9D2oU.js";var t=e;export{t as component};

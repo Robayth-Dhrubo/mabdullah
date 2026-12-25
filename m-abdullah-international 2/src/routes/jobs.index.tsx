@@ -63,7 +63,7 @@ export function JobsPage() {
   const tr = useTranslate();
   const locale = useLocale();
   const number = new Intl.NumberFormat(locale);
-  const { jobs, sample: jobsAreSample } = usePageData<LoaderData>();
+  const jobs = usePageData<LoaderData>();
   const published = useMemo(
     () => jobs.filter((job) => job.status !== "draft"),
     [jobs],
@@ -132,16 +132,12 @@ export function JobsPage() {
   const filtered = matches.filter((job) => job.status !== "closed");
   const archivedJobs = matches.filter((job) => job.status === "closed");
   const activeCount = published.filter((job) => job.status !== "closed").length;
-  const resultLabel = jobsAreSample ? tr("examples") : tr("Open");
+  const resultLabel = tr("Open");
 
   return (
     <PageShell
-      title={jobsAreSample ? "Sample job circulars" : "Current job circulars"}
-      intro={
-        jobsAreSample
-          ? "These jobs are examples only. Applications are closed."
-          : "Review the requirements and closing date before applying."
-      }
+      title="Current job circulars"
+      intro="Review the requirements and closing date before applying."
     >
       <Section>
         {!published.length ? (
@@ -201,8 +197,7 @@ export function JobsPage() {
                       {locale === "en" ? (
                         <>
                           {number.format(filtered.length)} of{" "}
-                          {number.format(activeCount)}{" "}
-                          {jobsAreSample ? tr("examples") : tr("active")}
+                          {number.format(activeCount)} {tr("active")}
                         </>
                       ) : (
                         <>
@@ -249,7 +244,7 @@ export function JobsPage() {
                 }
               >
                 {filtered.map((job) => (
-                  <JobCard key={job.slug} job={job} sample={jobsAreSample} />
+                  <JobCard key={job.slug} job={job} />
                 ))}
               </div>
             ) : !archivedJobs.length ? (
@@ -297,7 +292,7 @@ export function JobsPage() {
                     </p>
                   </div>
                 </div>
-                <JobStatusBadge status={job.status} sample={jobsAreSample} />
+                <JobStatusBadge status={job.status} />
               </a>
             ))}
           </div>
@@ -310,8 +305,7 @@ export function JobsPage() {
             href={localPath("/apply")}
             className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
           >
-            {tr(jobsAreSample ? "Try the application demo" : "Submit your CV")}{" "}
-            <ArrowUpRight className="h-4 w-4" />
+            {tr("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
           </a>
           <a
             href={localPath("/notices")}
@@ -357,7 +351,7 @@ function JobFilter({
   );
 }
 
-function JobCard({ job, sample }: { job: Job; sample: boolean }) {
+function JobCard({ job }: { job: Job }) {
   const tr = useTranslate();
   const localPath = useLocalPath();
   const locale = useLocale();
@@ -385,7 +379,7 @@ function JobCard({ job, sample }: { job: Job; sample: boolean }) {
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
             {tr(job.category)}
           </span>
-          <JobStatusBadge status={job.status} sample={sample} />
+          <JobStatusBadge status={job.status} />
         </div>
         <h2 className="mt-3 font-display text-xl font-semibold leading-snug text-ink group-hover:text-primary">
           {tr(job.title)}

@@ -23,7 +23,7 @@ export const indexLoader = () => getHomeUpdates();
 export async function loadCountry({ params }: { params: { slug: string } }) {
   const country = (await getDestinations()).find((c) => c.slug === params.slug);
   if (!country) throw notFound();
-  const [{ jobs, sample }, { notices }] = await Promise.all([
+  const [jobs, notices] = await Promise.all([
     getJobs({ data: { includeClosed: true } }),
     getNotices(),
   ]);
@@ -36,7 +36,6 @@ export async function loadCountry({ params }: { params: { slug: string } }) {
     notices: notices.filter(
       (n) => n.countrySlug === country.slug || n.country === country.name,
     ),
-    sample,
     jobs: localJobs.filter((job) => job.status !== "closed"),
     archiveCount: archive.length,
     archiveCountry: archive[0]?.country,
@@ -56,7 +55,7 @@ export const jobs_slugLoader = async ({
     getJobs({ data: { includeClosed: false } }),
   ]);
   if (!job) throw notFound();
-  return { job, others: all.jobs, sample: all.sample };
+  return { job, others: all };
 };
 
 export const noticesLoader = () => getNotices();
@@ -67,7 +66,4 @@ export const success_storiesLoader = () => getStories();
 
 export const galleryLoader = () => getGallery();
 
-export const applyLoader = async () => {
-  const { jobs, sample } = await getJobs({ data: { includeClosed: false } });
-  return sample ? [] : jobs;
-};
+export const applyLoader = () => getJobs({ data: { includeClosed: false } });

@@ -56,7 +56,6 @@ vi.mock("@tanstack/react-router", async (original) => ({
 vi.mock("@/api/admin", () => ({ adminSaveDestination: vi.fn() }));
 vi.mock("@/lib/page-data", () => ({ usePageData: vi.fn() }));
 const settings = vi.hoisted(() => ({
-  demo: true,
   destinations: [] as unknown[],
 }));
 vi.mock("@/lib/use-settings", () => ({
@@ -79,7 +78,6 @@ it.each(locales)(
       await new MemoryRepository().adminListDestinations();
     vi.mocked(usePageData).mockReturnValue({
       jobs: jobs.slice(0, 2),
-      sample: true,
       notices: [],
     });
     const dictionary = baseCopy(locale);
@@ -165,7 +163,7 @@ it.each(locales)(
     expect(list.querySelectorAll("h4")).toHaveLength(15);
     expect(main).not.toHaveTextContent(/target market/i);
     expect(main.querySelector('a[href$="/apply"]')).toHaveTextContent(
-      t("Try the application demo"),
+      t("Submit your CV"),
     );
     expect(screen.getAllByText(/RL No-2205/)).toHaveLength(2);
     const toggle = screen.getByRole("button", {
@@ -186,7 +184,6 @@ it("sends a soft strand of light from Dhaka to each linked marker", async () => 
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
-    sample: false,
     notices: [],
   });
   render(<Index />);
@@ -242,7 +239,6 @@ it("keeps several lights in transit and shortens the wait on a focused route", a
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
-    sample: false,
     notices: [],
   });
   render(<Index />);
@@ -282,7 +278,6 @@ it("keeps the map and all its links still when reduced motion is requested", asy
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
-    sample: false,
     notices: [],
   });
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -409,7 +404,6 @@ it("adds active destinations outside the original map, reacts to status changes 
   settings.destinations = [...original, ...added];
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
-    sample: false,
     notices: [],
   });
   const { rerender } = render(<Index />);
@@ -449,7 +443,7 @@ it("adds active destinations outside the original map, reacts to status changes 
 
 it("lets readers open steps directly and jump to the start of a phase", async () => {
   settings.destinations = await new MemoryRepository().adminListDestinations();
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  vi.mocked(usePageData).mockReturnValue({ jobs });
   render(<Index />);
   const summary = document.querySelector("#process-step-2 summary")!;
   fireEvent.click(summary);
@@ -471,7 +465,6 @@ it("filters the directory with the phone selector and keeps all guides reachable
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: jobs.slice(0, 2),
-    sample: true,
   });
   render(<Index />);
   const select = screen.getByRole("combobox", { name: "Filter by region" });
@@ -483,14 +476,11 @@ it("filters the directory with the phone selector and keeps all guides reachable
   fireEvent.change(select, { target: { value: "europe" } });
   expect(list).toHaveClass("compact-postings");
   expect(list.querySelectorAll("a")).toHaveLength(5);
-  expect(document.querySelector("#job-circulars")).not.toHaveTextContent(
-    "Sample job postings",
-  );
   expect(list.querySelector('a[href="/countries/italy"]')).toBeInTheDocument();
 });
 
 it("keeps closed jobs in the archive and clears combined search filters", () => {
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  vi.mocked(usePageData).mockReturnValue(jobs);
   render(<JobsPage />);
   expect(screen.queryByRole("option", { name: "Qatar" })).toBeNull();
   expect(screen.queryByRole("option", { name: "Hospitality" })).toBeNull();
@@ -522,10 +512,10 @@ it("keeps closed jobs in the archive and clears combined search filters", () => 
 });
 
 it("matches all search terms, labels archived-only results and excludes drafts", () => {
-  vi.mocked(usePageData).mockReturnValue({
-    jobs: [...jobs, { ...jobs[0], title: "Unpublished role", status: "draft" }],
-    sample: true,
-  });
+  vi.mocked(usePageData).mockReturnValue([
+    ...jobs,
+    { ...jobs[0], title: "Unpublished role", status: "draft" },
+  ]);
   render(<JobsPage />);
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "driver   arab" } });
@@ -542,7 +532,7 @@ it("matches all search terms, labels archived-only results and excludes drafts",
 
 it("saves the last keyword when leaving the search and keeps unrelated parameters", () => {
   route.location.search = { campaign: "office" };
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  vi.mocked(usePageData).mockReturnValue(jobs);
   render(<JobsPage />);
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "driver" } });
@@ -561,7 +551,7 @@ it("saves the last keyword when leaving the search and keeps unrelated parameter
 
 it("opens the linked step while preserving the start of the guide", async () => {
   settings.destinations = await new MemoryRepository().adminListDestinations();
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  vi.mocked(usePageData).mockReturnValue({ jobs });
   const url = window.location.href;
   try {
     window.history.replaceState(null, "", "#process-step-6");
@@ -586,7 +576,7 @@ it("restores a shared search in Bangla and uses local digits", () => {
     q: "রাজমিস্ত্রি",
     trade: "Construction",
   };
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  vi.mocked(usePageData).mockReturnValue(jobs);
   render(
     <LocaleProvider locale="bn" dictionary={baseCopy("bn")}>
       <JobsPage />
@@ -599,15 +589,14 @@ it("restores a shared search in Bangla and uses local digits", () => {
 });
 
 it.each([
-  [true, "open", "/apply"],
-  [false, "closed", "/apply"],
-  [false, "open", "/apply?job=" + jobs[0]!.slug],
-  [false, "closing-soon", "/apply?job=" + jobs[0]!.slug],
+  ["closed", "/apply"],
+  ["open", "/apply?job=" + jobs[0]!.slug],
+  ["closing-soon", "/apply?job=" + jobs[0]!.slug],
 ] as const)(
-  "shows one job summary and respects eligibility (sample %s, %s)",
-  (sample, status, path) => {
+  "shows one job summary and respects eligibility (%s)",
+  (status, path) => {
     const job = { ...jobs[0]!, status };
-    vi.mocked(usePageData).mockReturnValue({ job, sample, others: [] });
+    vi.mocked(usePageData).mockReturnValue({ job, others: [] });
     render(<JobDetailPage />);
     expect(screen.getAllByText(job.summary)).toHaveLength(1);
     const main = screen.getByRole("main");
@@ -666,7 +655,6 @@ it("sends readers to only the closed listings for their destination in the same 
   )!;
   vi.mocked(usePageData).mockReturnValue({
     country: { ...country, img: countryImage(country.slug) },
-    sample: true,
     archiveCountry: country.name,
     archiveCount: 1,
     jobs: [],
@@ -691,7 +679,7 @@ it("sends readers to only the closed listings for their destination in the same 
 
 it("renders the French destination guide and steps before device translation is available", async () => {
   settings.destinations = await new MemoryRepository().adminListDestinations();
-  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true, notices: [] });
+  vi.mocked(usePageData).mockReturnValue({ jobs, notices: [] });
   const dictionary = baseCopy("fr");
   const page = render(
     <LocaleProvider locale="fr" dictionary={dictionary}>
@@ -722,28 +710,10 @@ it("renders the French destination guide and steps before device translation is 
   );
 });
 
-it("keeps the sample-only message on guides with no circulars at all", async () => {
-  const country = (await new MemoryRepository().adminListDestinations()).find(
-    (c) => c.slug === "italy",
-  )!;
-  vi.mocked(usePageData).mockReturnValue({
-    country: { ...country, img: countryImage(country.slug) },
-    sample: true,
-    archiveCount: 0,
-    jobs: [],
-    notices: [],
-  });
-  render(<CountryDetail />);
-  const guide = screen.getByRole("main");
-  expect(guide).toHaveTextContent("No sample circulars for this destination.");
-  expect(guide.querySelector('a[href$="#archive"]')).toBeNull();
-});
-
 it("links to published circulars and notices without showing an empty archive or a trades heading", async () => {
   const country = (await new MemoryRepository().adminListDestinations())[0]!;
   vi.mocked(usePageData).mockReturnValue({
     country: { ...country, img: countryImage(country.slug), trades: [] },
-    sample: false,
     archiveCount: 0,
     jobs: [jobs[0]],
     notices: [{ id: "a b", title: "Interview time" }],
@@ -760,11 +730,10 @@ it("links to published circulars and notices without showing an empty archive or
   expect(within(guide).queryByRole("heading", { name: "Trades" })).toBeNull();
 });
 
-it("keeps example vacancies out of the published destination directory", async () => {
+it("shows only published vacancies in the destination directory", async () => {
   settings.destinations = await new MemoryRepository().adminListDestinations();
   vi.mocked(usePageData).mockReturnValue({
     jobs: [{ ...jobs[0], contract: "Actual published contract" }],
-    sample: false,
     notices: [],
   });
   render(<Index />);
@@ -773,7 +742,7 @@ it("keeps example vacancies out of the published destination directory", async (
     .querySelector("#destination-postings")!;
   expect(directory).toHaveTextContent("Actual published contract");
   expect(directory).not.toHaveTextContent(
-    /Sample posting|Seasonal agricultural workers|2-year contract/i,
+    /Seasonal agricultural workers|2-year contract/i,
   );
   expect(
     directory.querySelector('a[href="/countries/italy"]'),
@@ -784,7 +753,6 @@ it("does not fabricate an opening if no jobs or destinations are published", () 
   settings.destinations = [];
   vi.mocked(usePageData).mockReturnValue({
     jobs: [],
-    sample: false,
     notices: [],
   });
   render(<Index />);
@@ -804,13 +772,12 @@ it.each(["ar", "bn", "fr"] as const)(
         <JobDetailPage />
       </LocaleProvider>
     );
-    vi.mocked(usePageData).mockReturnValue({ job, sample: true, others: [] });
+    vi.mocked(usePageData).mockReturnValue({ job, others: [] });
     const initial = render(page);
     expect(screen.getByText(copy[job.salary!]!)).toBeInTheDocument();
     initial.unmount();
     vi.mocked(usePageData).mockReturnValue({
       job: { ...job, salary: "SAR 2,500" },
-      sample: false,
       others: [],
     });
     render(page);

@@ -53,13 +53,9 @@ export function SiteHeader({
       <div className="border-b border-ink-foreground/10 bg-ink/40 backdrop-blur-sm">
         <div className="container-x flex min-h-11 items-center justify-between gap-1 text-[0.8125rem] text-ink-foreground sm:gap-4 sm:text-sm">
           <span className="min-w-0 text-balance py-1 leading-tight">
-            {settings.demo ? (
-              t("Demo · Fictional data only")
-            ) : (
-              <SiteLink to="/status" className="hover:underline">
-                {t("Check your status")}
-              </SiteLink>
-            )}
+            <SiteLink to="/status" className="hover:underline">
+              {t("Check your status")}
+            </SiteLink>
           </span>
           <div className="flex shrink-0 items-center gap-3 sm:gap-7">
             <SiteLink
@@ -149,11 +145,7 @@ export function SiteHeader({
                     to={to}
                     className="flex min-h-11 items-center justify-between gap-2 font-semibold text-primary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
                   >
-                    {t(
-                      settings.demo && to === "/apply"
-                        ? "Application demo"
-                        : label,
-                    )}
+                    {t(label)}
                     <ArrowUpRight className="size-4" />
                   </SiteLink>
                 ))}
@@ -165,7 +157,6 @@ export function SiteHeader({
                       <NavGroup
                         key={group.heading}
                         group={group}
-                        demo={settings.demo}
                         shortcuts={shortcutPaths}
                       />
                     ))}

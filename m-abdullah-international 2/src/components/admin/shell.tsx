@@ -235,6 +235,15 @@ export function AdminPage({
   );
 }
 
+/** Marks an entry that came with the site and still needs the office's facts. */
+export function StarterTag() {
+  return (
+    <span className="ml-1 rounded-full bg-gold/20 px-2.5 py-0.5 align-middle text-xs font-semibold text-ink">
+      Starter
+    </span>
+  );
+}
+
 export function Panel({ children }: { children: ReactNode }) {
   return <div className="rounded-2xl border bg-card">{children}</div>;
 }

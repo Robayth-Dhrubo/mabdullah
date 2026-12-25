@@ -1,12 +1,6 @@
 /**
- * Job circulars.
- *
- * SAMPLE DATA. The company has not supplied live circulars yet, so these three
- * exist to prove the list, the filters and the detail page. Every page that
- * renders them says so on screen.
- *
- * The shape follows the circular fields in the architecture plan, so the
- * backend slice replaces `jobs` with a fetch and changes nothing else.
+ * Example circulars for development and tests. Production reads jobs from the
+ * database and never falls back to these.
  */
 
 import saudi from "@/assets/country-saudi.jpg";
@@ -41,9 +35,6 @@ export type Job = {
   img: string;
 };
 
-/** True while the list below is placeholder content. */
-export const jobsAreSample = true;
-
 export const jobs: Job[] = [
   {
     slug: "construction-mason-carpenter-saudi-arabia",
@@ -75,7 +66,7 @@ export const jobs: Job[] = [
     ],
     interview: "Trade test and interview at the Dhaka office",
     deadline: "Stated on the live circular",
-    publishedOn: "Sample listing",
+    publishedOn: "1 December 2026",
     summary:
       "Masonry and shuttering carpentry on a building project. Trade test before selection.",
     img: saudi,
@@ -110,7 +101,7 @@ export const jobs: Job[] = [
     ],
     interview: "Driving test and interview, Dhaka",
     deadline: "Stated on the live circular",
-    publishedOn: "Sample listing",
+    publishedOn: "1 December 2026",
     summary:
       "Long-haul and site delivery driving for a transport contractor. Licence verified before selection.",
     img: uae,
@@ -142,9 +133,8 @@ export const jobs: Job[] = [
     ],
     interview: "Employer interview, completed",
     deadline: "Closed",
-    publishedOn: "Sample listing",
-    summary:
-      "Room attendants and laundry staff for a hotel group. This circular is closed and shown here as an archive example.",
+    publishedOn: "1 December 2026",
+    summary: "Room attendants and laundry staff for a hotel group.",
     img: qatar,
   },
 ];

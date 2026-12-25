@@ -62,7 +62,7 @@ const clauses: Clause[] = [
   {
     heading: "How long we keep it",
     paragraphs: [
-      "Fictional records stay in the demo until staff remove them. The company must confirm the retention period before accepting real CVs and enquiries.",
+      "We keep CVs and enquiries only for as long as recruitment needs them. The exact period is shown here before online applications open.",
     ],
   },
   {
@@ -112,7 +112,7 @@ export function PrivacyPage() {
           {!intakeEnabled && (
             <NoteBand>
               {tr(
-                "Demo mode uses fictional details only. Please contact the office before sending documents.",
+                "Online applications are not open yet. Please contact the office before sending documents.",
               )}
             </NoteBand>
           )}

@@ -1,9 +1,8 @@
 import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { PageShell } from "@/components/site/page-shell";
 import { NoteBand, Section, SectionHead } from "@/components/site/section";
@@ -37,20 +36,6 @@ export function StatusPage() {
   const tr = useTranslate();
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
-  const { intakeEnabled: active, demo } = useSiteSettings();
-  const intakeEnabled = active || demo;
-  useEffect(() => {
-    if (!demo) return;
-    try {
-      const saved = sessionStorage.getItem("mai_demo_ref");
-      if (saved) {
-        setReference(saved);
-        sessionStorage.removeItem("mai_demo_ref");
-      }
-    } catch {
-      // Manual entry is always available.
-    }
-  }, [demo]);
   const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
@@ -60,30 +45,13 @@ export function StatusPage() {
       eyebrow="Application status"
       title="Where your application stands."
       intro={
-        demo
-          ? "Enter the reference number from a sample application."
-          : "Enter the reference number we gave you when you submitted your CV. If you have lost it, call the office with the phone number you applied with."
+        "Enter the reference number we gave you when you submitted your CV. If you have lost it, call the office with the phone number you applied with."
       }
     >
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
-              {!intakeEnabled && (
-                <p
-                  role="status"
-                  className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
-                >
-                  {tr("Online service is currently unavailable. Please")}{" "}
-                  <a
-                    className="font-semibold underline"
-                    href={localPath("/contact")}
-                  >
-                    {tr("contact the office by phone")}
-                  </a>
-                  .
-                </p>
-              )}
+            <fieldset disabled={!ready} className="min-w-0">
               <form
                 method="post"
                 className="rounded-2xl border bg-card p-8"
@@ -144,11 +112,7 @@ export function StatusPage() {
                   {tr(stageLabel[answer.stage])}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink">
-                  {tr(
-                    demo && answer.stage === "received"
-                      ? "Sample application saved for staff review."
-                      : stageExplanation[answer.stage],
-                  )}
+                  {tr(stageExplanation[answer.stage])}
                 </p>
                 {answer.jobTitle ? (
                   <p className="mt-4 text-sm text-muted-foreground">

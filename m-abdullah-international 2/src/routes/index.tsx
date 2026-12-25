@@ -142,7 +142,7 @@ function Hero() {
   const locale = useLocale();
   const number = useNumber();
   const { destinations } = useSiteSettings();
-  const { jobs, sample } = usePageData<LoaderData>();
+  const { jobs } = usePageData<LoaderData>();
   const live = destinations.filter((d) => d.active && !d.isTarget);
   const featured = jobs.find(
     (j) => j.status === "open" || j.status === "closing-soon",
@@ -270,15 +270,9 @@ function Hero() {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-                  {tr(sample ? "Sample circular" : "Now recruiting")}
+                  {tr("Now recruiting")}
                 </span>
-                {sample ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                    <FileSearch className="size-3.5" /> {tr("Preview")}
-                  </span>
-                ) : (
-                  <JobStatusBadge status={featured.status} />
-                )}
+                <JobStatusBadge status={featured.status} />
               </div>
               <div className="mt-4 overflow-hidden rounded-xl">
                 <img
@@ -321,7 +315,7 @@ function Hero() {
 /* ------------------------------------------------------------- credentials */
 
 function PublicUpdates() {
-  const { notices = [], sample } = usePageData<LoaderData>();
+  const { notices = [] } = usePageData<LoaderData>();
   const tr = useTranslate();
   const locale = useLocale();
   return (
@@ -349,8 +343,7 @@ function PublicUpdates() {
             href={localePath("/notices", locale)}
             className="eyebrow mb-2 inline-flex items-center gap-2 text-primary hover:underline"
           >
-            {tr(sample ? "Sample notices" : "Notices")}{" "}
-            <ArrowUpRight className="size-4" />
+            {tr("Notices")} <ArrowUpRight className="size-4" />
           </a>
           {notices.length ? (
             notices.map((notice) => (
@@ -691,7 +684,7 @@ function GlobalReach() {
   const locale = useLocale();
   const number = useNumber();
   const { destinations } = useSiteSettings();
-  const { jobs, sample } = usePageData<LoaderData>();
+  const { jobs } = usePageData<LoaderData>();
   const [active, setActive] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterId>("all");
   const [expanded, setExpanded] = useState(false);
@@ -1272,9 +1265,7 @@ function GlobalReach() {
               {tr(
                 !hasPostings
                   ? "Destination guide"
-                  : sample
-                    ? "Sample job postings"
-                    : "Opportunities by destination",
+                  : "Opportunities by destination",
               )}
             </p>
             <h3 className="mt-4 text-balance font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-normal leading-[1.08] !text-white">
@@ -1352,7 +1343,6 @@ function GlobalReach() {
             <PostingCard
               key={posting.slug}
               posting={posting}
-              sample={sample}
               onActive={setActive}
             />
           ))}
@@ -1399,17 +1389,14 @@ function GlobalReach() {
 
 function PostingCard({
   posting,
-  sample,
   onActive,
 }: {
   posting: Posting;
-  sample: boolean;
   onActive: (name: string | null) => void;
 }) {
   const tr = useTranslate();
   const locale = useLocale();
   const number = useNumber();
-  const isSample = sample && posting.positions !== undefined;
   const handlers = {
     onMouseEnter: () => onActive(posting.country),
     onMouseLeave: () => onActive(null),
@@ -1432,12 +1419,10 @@ function PostingCard({
         />
         <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/25 to-transparent" />
         <span className="absolute start-4 top-4">
-          {isSample ? (
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink">
-              {tr("Sample posting")}
+          {posting.status && (
+            <span className="rounded-full bg-white">
+              <JobStatusBadge status={posting.status} />
             </span>
-          ) : (
-            posting.status && <JobStatusBadge status={posting.status} />
           )}
         </span>
         <div className="absolute inset-x-4 bottom-4 flex items-center gap-2.5">
@@ -1531,13 +1516,10 @@ function CircularMock() {
                 M Abdullah International
               </p>
               <p className="text-xs text-muted-foreground">
-                {tr("Job circular · Sample")}
+                {tr("Job circular")}
               </p>
             </div>
           </div>
-          <span className="grid size-16 shrink-0 -rotate-12 place-items-center rounded-full border-2 border-primary text-center text-[9px] font-bold uppercase leading-tight tracking-wider text-primary">
-            {tr("Sample")}
-          </span>
         </div>
         <dl className="divide-y divide-ink/5">
           {rows.map((row) => (
@@ -1920,7 +1902,6 @@ function Closing() {
   const locale = useLocale();
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
-  const { demo } = settings;
   const phone = phones[0];
   const email = emails[0];
   const paths = [
@@ -1928,7 +1909,7 @@ function Closing() {
       icon: UserRound,
       eyebrow: "For candidates",
       title: "Start your application",
-      action: demo ? "Try the application demo" : "Submit your CV",
+      action: "Submit your CV",
       href: "/apply",
     },
     {

@@ -6,7 +6,7 @@ import { centre, tradeAreas } from "@/lib/training";
 import { reasons } from "@/lib/employers";
 
 // Only these public marketing paragraphs are editable. Links, privacy notices,
-// form labels, demo warnings and licence numbers are managed separately.
+// form labels and licence numbers are managed separately.
 export const pageFields = [
   {
     id: "home.introduction",

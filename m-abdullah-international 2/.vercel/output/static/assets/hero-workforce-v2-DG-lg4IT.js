@@ -1,0 +1,1 @@
+var e=`/assets/hero-workforce-v2-5AI4cXNU.jpg`;export{e as t};

@@ -8,7 +8,12 @@ import {
   type FieldSpec,
 } from "@/components/admin/editor";
 import { toPayload } from "@/components/admin/to-payload";
-import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
+import {
+  AdminPage,
+  EmptyState,
+  Panel,
+  StarterTag,
+} from "@/components/admin/shell";
 import type { Course } from "@/lib/domain";
 import {
   adminDeleteCourse,
@@ -115,7 +120,7 @@ function TrainingAdminPage() {
               >
                 <div className="min-w-0">
                   <p className="font-display text-base font-semibold text-ink">
-                    {course.title}
+                    {course.title} {course.starter && <StarterTag />}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {[course.duration, course.nextIntake]

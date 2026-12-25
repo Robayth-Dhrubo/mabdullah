@@ -1,0 +1,1 @@
+import{t as e}from"./contact-BdZgg1Pm.js";var t=e;export{t as component};

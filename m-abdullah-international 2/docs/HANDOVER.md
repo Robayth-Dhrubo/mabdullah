@@ -23,19 +23,34 @@ preview address, so look there before merging.
 | `SUPABASE_SERVICE_ROLE_KEY`             | Yes    | Bypasses every database rule. Production only, never in a public variable        |
 | `RESEND_API_KEY`, `OFFICE_NOTIFY_EMAIL` | No     | Emails the office when something arrives. Needs `mabdint.com` verified in Resend |
 
-If the first or third is missing, the site falls back to sample content and
-keeps every form closed.
+If the first or third is missing, the site shows no jobs or notices and keeps
+every form closed.
 
-## Demo and live
+## Opening online applications
 
 One switch decides it: **Contact details → Applications and enquiries** in the
-dashboard, available to a super administrator. While it is off, the site shows
-sample jobs, a demo label and `noindex`. Turning it on needs written retention
-terms, and it changes the public site at once: sample jobs disappear, real ones
-appear, forms accept real people and search engines are let in. Turning it off
-again pauses intake and keeps every record.
+dashboard, available to a super administrator. It needs written retention terms.
+While it is off, published jobs and notices are visible, but the forms are
+closed and ask people to phone. Turning it off again pauses intake and keeps
+every record.
 
-## Before turning it on
+## Starter content
+
+`docs/backend/launch-content.sql` loaded 12 jobs, 7 notices and 6 courses so the
+whole site can be seen working. **They are invented.** The dashboard tags them
+Starter, and the code in `src/server/starter.ts` shows them only on a
+`vercel.app` address, and only until online applications open. They never show on
+`mabdint.com`.
+
+A starter entry becomes the office's own as soon as someone saves it in the
+dashboard, so correct every detail before pressing Save, and delete the rest.
+The file also filled in WhatsApp, Facebook and map links from the company's
+earlier website, and a draft of the retention terms, for the company to confirm.
+
+The `vercel.app` address always asks search engines to stay away. The company's
+own domain does not.
+
+## Before going live
 
 1. Merge the release and wait for Vercel to finish.
 2. In the Supabase SQL editor, run `docs/backend/production-hardening.sql`.
@@ -45,17 +60,17 @@ again pauses intake and keeps every record.
    `src/server/first-staff.ts` expired on 16 December 2026, so if it was never
    used, create the account as described below.
 5. Connect the domain, as described below.
-6. Delete the demo records from Applications and Enquiries. Their email address
-   is `demo@example.invalid`.
-7. Enter the approved contact details, jobs, notices and retention terms, then
-   turn on the switch and run the smoke test.
+6. Delete the old test records from Applications and Enquiries. Their email
+   address is `demo@example.invalid`.
+7. Replace or delete every entry tagged Starter, and confirm the contact details.
+8. Enter the approved retention terms, turn on the switch and run the smoke test.
 
 ### Smoke test
 
 On a phone, on the real domain: open a job, apply with a test CV, note the
 reference and look it up on the status page. In the dashboard, open the CV, then
 delete the application. Confirm the reference is no longer found. Check that
-the home page has no demo label in English, Bangla and Arabic.
+every job on the site is real, in English, Bangla and Arabic.
 
 Roll back if pages return errors, applications do not reach the dashboard, or
 staff cannot sign in.
@@ -134,5 +149,6 @@ bun install
 bun run dev
 ```
 
-Without Supabase settings the site runs on sample data kept in memory. Before
+Without Supabase settings the development server runs on example data kept in
+memory. Before
 publishing, run `bunx tsc --noEmit`, `bun run test` and `VERCEL=1 bun run build`.

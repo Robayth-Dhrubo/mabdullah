@@ -4,8 +4,9 @@ How the database side is built, and how to set up a **new** Supabase project.
 The live project already exists: do not run `schema.sql` or `seed.sql` on it
 again. For launch, settings and recovery see [the handover](../HANDOVER.md).
 
-Without Supabase credentials the app runs on an in-memory store with sample
-content. Nothing is saved, and the dashboard says so on every page.
+Without Supabase credentials the app runs on an in-memory store. In development
+it holds example jobs and notices; in production it holds none. Nothing is
+saved, and the dashboard says so on every page.
 
 ## 1. Create the database
 
@@ -13,7 +14,9 @@ Hand `docs/backend/schema.sql` to Lovable ("apply this schema"), or paste it
 into the Supabase SQL editor if you are provisioning directly. It creates the
 tables, the enums, the row-level security policies and the four storage
 buckets. Then run `docs/backend/production-hardening.sql`, which closes direct
-table access for the publishable key.
+table access for the publishable key. To see a new site with content in it, run
+`docs/backend/launch-content.sql` last. Its jobs are invented: see "Starter
+content" in the handover.
 
 Three rules are enforced in the database itself, not only in the app:
 

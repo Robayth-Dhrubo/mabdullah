@@ -36,7 +36,7 @@ insert into job_categories (name, slug, roles, display_order)
 values
   ('Construction', 'construction', array['Masons', 'Carpenters', 'Electricians', 'Painters', 'Welders', 'Plumbers']::text[], 0),
   ('Machinery operators', 'machinery-operators', array['Excavator operators', 'Bulldozer operators', 'Crane operators', 'Backhoe operators', 'Loader operators']::text[], 1),
-  ('Transport and cleaning', 'transport-and-cleaning', array['Light and heavy vehicle drivers', 'Truck and bus drivers', 'Delivery and trailer drivers', 'Indoor', 'outdoor and industrial cleaners']::text[], 2),
+  ('Transport and cleaning', 'transport-and-cleaning', array['Light and heavy vehicle drivers', 'Truck and bus drivers', 'Delivery and trailer drivers', 'Indoor, outdoor and industrial cleaners']::text[], 2),
   ('Hospitality', 'hospitality', array['Cooks', 'Pastry chefs', 'Waiters', 'Housekeepers', 'Laundry workers']::text[], 3),
   ('Healthcare support', 'healthcare-support', array['Registered nurses', 'Hospital cleaners', 'Ward boys', 'Lab technicians', 'Patient care assistants']::text[], 4),
   ('Textiles and support roles', 'textiles-and-support-roles', array['Sewing and machine operators', 'Quality controllers', 'Leather technicians', 'Ironing workers', 'Office assistants', 'Security guards', 'Receptionists', 'Data entry operators']::text[], 5)

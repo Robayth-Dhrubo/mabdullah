@@ -1,0 +1,1 @@
+import{n as e}from"./services-BRGdD_YH.js";var t=e;export{t as component};

@@ -8,11 +8,9 @@ import { SiteLink } from "./site-link";
 // keyboard-accessible list per group across mobile and desktop layouts.
 export function NavGroup({
   group,
-  demo,
   shortcuts = [],
 }: {
   group: MenuGroup;
-  demo: boolean;
   shortcuts?: string[];
 }) {
   const t = useT();
@@ -47,9 +45,7 @@ export function NavGroup({
               to={link.to}
               className="flex min-h-11 items-center text-[0.95rem] font-medium leading-snug text-ink hover:text-primary hover:underline sm:min-h-8 sm:py-1"
             >
-              {t(
-                demo && link.to === "/apply" ? "Application demo" : link.label,
-              )}
+              {t(link.label)}
             </SiteLink>
           </li>
         ))}

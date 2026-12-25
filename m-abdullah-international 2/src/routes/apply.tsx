@@ -1,6 +1,5 @@
 import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
@@ -56,17 +55,15 @@ export function ApplyPage() {
   const [consented, setConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const { demo, intakeEnabled, destinations, trades } = useSiteSettings();
+  const { intakeEnabled, destinations, trades } = useSiteSettings();
   const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
     <PageShell
-      title={demo ? "Application demo" : "Submit your CV"}
+      title="Submit your CV"
       intro={
-        demo
-          ? "Use the sample profile below to get a reference number. No personal documents are needed."
-          : "Apply to a specific circular, or register generally and we will contact you when something in your trade comes up."
+        "Apply to a specific circular, or register generally and we will contact you when something in your trade comes up."
       }
     >
       <Section>
@@ -92,8 +89,6 @@ export function ApplyPage() {
                   {tr("Check your status")}
                 </a>
               </div>
-            ) : demo ? (
-              <DemoForm kind="application" />
             ) : (
               <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (
@@ -333,11 +328,7 @@ export function ApplyPage() {
             <div className="rounded-2xl border bg-card p-7">
               <ShieldCheck className="h-7 w-7 text-primary" strokeWidth={1.5} />
               <h2 className="mt-4 font-display text-lg font-semibold text-ink">
-                {tr(
-                  demo
-                    ? "How live applications work"
-                    : "What happens to your CV",
-                )}
+                {tr("What happens to your CV")}
               </h2>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
                 <li>{tr("It is stored privately and never published.")}</li>
@@ -362,7 +353,7 @@ export function ApplyPage() {
                 "Submitting a CV is free. Nobody is authorised to charge you for registering with us, and no payment is ever required to be considered for a circular.",
               )}
             </NoteBand>
-            {!demo && (
+            {
               <div className="rounded-2xl border bg-card p-7">
                 <p className="font-display text-base font-semibold text-ink">
                   {tr("Prefer to apply in person?")}
@@ -379,7 +370,7 @@ export function ApplyPage() {
                   {tr("Office addresses")}
                 </a>
               </div>
-            )}
+            }
           </aside>
         </div>
       </Section>

@@ -1,0 +1,1 @@
+import{n as e}from"./success-stories_._slug-DMXn67F2.js";var t=e;export{t as component};

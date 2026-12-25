@@ -1,0 +1,1 @@
+import{t as e}from"./request-manpower-9cCTAL1c.js";var t=e;export{t as component};

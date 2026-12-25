@@ -1,7 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fictionalCV, saveExample } from "@/server/demo";
 import { validUpload } from "@/server/file-check";
-import { MemoryRepository } from "@/server/repository-memory";
 import {
   publicStatus,
   officeDate,
@@ -9,6 +7,7 @@ import {
   intakeApproved,
 } from "@/lib/publication";
 import { enquirySchema, settingsSchema } from "@/lib/schemas";
+import { pdfFile } from "./pdf-file";
 
 describe("Publication and consent", () => {
   it("keeps a job open through its last Dhaka day", () => {
@@ -37,7 +36,7 @@ describe("Publication and consent", () => {
   it("requires consent and rejects unsafe contact links", () => {
     expect(
       enquirySchema.safeParse({
-        name: "Demo",
+        name: "Rahim",
         phone: "0000000",
         message: "Example",
       }).success,
@@ -47,35 +46,14 @@ describe("Publication and consent", () => {
     ).toBe(false);
   });
 });
-describe("Fictional submissions", () => {
-  it("builds a valid PDF and rejects renamed or mismatched files", () => {
-    const pdf = fictionalCV();
-    expect(validUpload(pdf, "cv")).toBe(true);
-    expect(validUpload({ ...pdf, name: "demo.doc" }, "cv")).toBe(false);
-    expect(validUpload({ ...pdf, bytes: new Uint8Array([0, 1]) }, "cv")).toBe(
-      false,
-    );
-    expect(validUpload(pdf, "image")).toBe(false);
-  });
-  it("stores a demo with a trackable receipt and private document", async () => {
-    const repo = new MemoryRepository();
-    const result = await saveExample(repo, "application");
-    expect(result).toHaveProperty("reference");
-    const [a] = await repo.listApplications();
-    expect(a?.hasCv).toBe(true);
-    expect((await repo.lookupApplication(a!.reference))?.stage).toBe(
-      "received",
-    );
-  });
-  it("keeps employer requests and general enquiries distinct", async () => {
-    const repo = new MemoryRepository();
-    await saveExample(repo, "candidate");
-    await saveExample(repo, "employer");
-    expect((await repo.listEnquiries()).map((e) => e.kind).sort()).toEqual([
-      "candidate",
-      "employer",
-    ]);
-  });
+it("accepts a PDF CV and rejects renamed or mismatched files", () => {
+  const pdf = pdfFile();
+  expect(validUpload(pdf, "cv")).toBe(true);
+  expect(validUpload({ ...pdf, name: "cv.doc" }, "cv")).toBe(false);
+  expect(validUpload({ ...pdf, bytes: new Uint8Array([0, 1]) }, "cv")).toBe(
+    false,
+  );
+  expect(validUpload(pdf, "image")).toBe(false);
 });
 
 import { matchesInvitation } from "@/server/first-staff";

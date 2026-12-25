@@ -1,0 +1,363 @@
+//#region node_modules/.nitro/vite/services/ssr/assets/language-GJ7Ijbtb.js
+/**
+* The public URL list, used by the sitemap and by the language switch.
+*
+* Kept here rather than derived from the route tree so that adding a page is a
+* deliberate act: a page nobody should find in search simply stays off it.
+*/
+var publicPaths = [
+	"/",
+	"/about",
+	"/team",
+	"/achievements",
+	"/services",
+	"/countries",
+	"/jobs",
+	"/notices",
+	"/training",
+	"/success-stories",
+	"/gallery",
+	"/related-businesses",
+	"/contact",
+	"/apply",
+	"/status",
+	"/process",
+	"/checklist",
+	"/for-employers",
+	"/request-manpower",
+	"/ethical-recruitment",
+	"/privacy"
+];
+/** How often each page is worth re-crawling. */
+var changeFrequency = {
+	"/": "weekly",
+	"/jobs": "daily",
+	"/notices": "daily",
+	"/training": "monthly",
+	"/success-stories": "monthly",
+	"/gallery": "monthly"
+};
+function siteUrl(origin, path) {
+	return origin.replace(/\/$/, "") + (path === "/" ? "" : path);
+}
+var locales = [
+	"en",
+	"bn",
+	"ar"
+];
+var localeNames = {
+	en: "English",
+	bn: "বাংলা",
+	ar: "العربية",
+	af: "Afrikaans",
+	sq: "Shqip",
+	am: "አማርኛ",
+	hy: "Հայերեն",
+	az: "Azərbaycanca",
+	eu: "Euskara",
+	be: "Беларуская",
+	bs: "Bosanski",
+	bg: "Български",
+	my: "မြန်မာ",
+	ca: "Català",
+	zh: "简体中文",
+	"zh-Hant": "繁體中文",
+	hr: "Hrvatski",
+	cs: "Čeština",
+	da: "Dansk",
+	nl: "Nederlands",
+	et: "Eesti",
+	fil: "Filipino",
+	fi: "Suomi",
+	fr: "Français",
+	gl: "Galego",
+	ka: "ქართული",
+	de: "Deutsch",
+	el: "Ελληνικά",
+	gu: "ગુજરાતી",
+	ha: "Hausa",
+	he: "עברית",
+	hi: "हिन्दी",
+	hu: "Magyar",
+	is: "Íslenska",
+	ig: "Igbo",
+	id: "Bahasa Indonesia",
+	ga: "Gaeilge",
+	it: "Italiano",
+	ja: "日本語",
+	kn: "ಕನ್ನಡ",
+	kk: "Қазақша",
+	km: "ខ្មែរ",
+	ko: "한국어",
+	ku: "Kurdî",
+	ky: "Кыргызча",
+	lo: "ລາວ",
+	lv: "Latviešu",
+	lt: "Lietuvių",
+	mk: "Македонски",
+	ms: "Bahasa Melayu",
+	ml: "മലയാളം",
+	mt: "Malti",
+	mr: "मराठी",
+	mn: "Монгол",
+	ne: "नेपाली",
+	no: "Norsk",
+	or: "ଓଡ଼ିଆ",
+	ps: "پښتو",
+	fa: "فارسی",
+	pl: "Polski",
+	pt: "Português",
+	pa: "ਪੰਜਾਬੀ",
+	ro: "Română",
+	ru: "Русский",
+	sr: "Српски",
+	si: "සිංහල",
+	sk: "Slovenčina",
+	sl: "Slovenščina",
+	so: "Soomaali",
+	es: "Español",
+	sw: "Kiswahili",
+	sv: "Svenska",
+	ta: "தமிழ்",
+	te: "తెలుగు",
+	th: "ไทย",
+	tr: "Türkçe",
+	uk: "Українська",
+	ur: "اردو",
+	uz: "O‘zbek",
+	vi: "Tiếng Việt",
+	cy: "Cymraeg",
+	yo: "Yorùbá",
+	zu: "isiZulu",
+	ak: "Akan",
+	bm: "Bamanankan",
+	bi: "Bislama",
+	ny: "Chichewa",
+	dv: "ދިވެހި",
+	dz: "རྫོང་ཁ",
+	fo: "Føroyskt",
+	fj: "Na vosa vakaviti",
+	kl: "Kalaallisut",
+	gn: "Avañe’ẽ",
+	ht: "Kreyòl ayisyen",
+	rw: "Ikinyarwanda",
+	rn: "Ikirundi",
+	lb: "Lëtzebuergesch",
+	mg: "Malagasy",
+	mi: "Te reo Māori",
+	pap: "Papiamentu",
+	sm: "Gagana Samoa",
+	"sr-Latn": "Srpski (latinica)",
+	st: "Sesotho",
+	tn: "Setswana",
+	sn: "ChiShona",
+	ss: "SiSwati",
+	tg: "Тоҷикӣ",
+	tet: "Tetun",
+	ti: "ትግርኛ",
+	tpi: "Tok Pisin",
+	to: "Lea fakatonga",
+	tk: "Türkmençe",
+	wo: "Wolof"
+};
+var allLocales = Object.keys(localeNames);
+function isLocale(code) {
+	return typeof code === "string" && Object.hasOwn(localeNames, code);
+}
+function direction(code) {
+	return [
+		"ar",
+		"he",
+		"fa",
+		"ur",
+		"ps",
+		"dv"
+	].includes(code) ? "rtl" : "ltr";
+}
+function urlLanguage(path) {
+	const code = path.split(/[/?#]/)[1];
+	return isLocale(code) ? code : void 0;
+}
+function localePath(path, locale) {
+	const [, pathOnly = "", suffix = ""] = path.match(/^([^?#]*)(.*)$/) ?? [];
+	const old = urlLanguage(pathOnly);
+	const bare = (old ? pathOnly.slice(old.length + 1) : pathOnly) || "/";
+	return (locale === "en" ? bare : "/" + locale + (bare === "/" ? "" : bare)) + suffix;
+}
+function isPublicEntry(path) {
+	const clean = path.replace(/\/$/, "") || "/";
+	return publicPaths.some((p) => p === clean) || /^\/(countries|jobs|notices|training|success-stories)\/[^/.]+$/.test(clean);
+}
+function supported(tag) {
+	if (!tag || tag === "*" || tag.length > 64) return;
+	try {
+		const { language, script, region } = new Intl.Locale(tag.replaceAll("_", "-"));
+		if (language === "zh" && (script === "Hant" || !script && [
+			"TW",
+			"HK",
+			"MO"
+		].includes(region ?? ""))) return "zh-Hant";
+		if (language === "sr" && (script === "Latn" || !script && region === "ME")) return "sr-Latn";
+		if (language === "tl") return "fil";
+		if (language === "nb" || language === "nn") return "no";
+		return isLocale(language) ? language : void 0;
+	} catch {
+		return;
+	}
+}
+var regions = Object.create(null);
+function region(countries, ...local) {
+	for (const country of countries.split(" ")) {
+		if (regions[country]) throw new Error("Duplicate country language rule: " + country);
+		regions[country] = local;
+	}
+}
+region("BD", "bn");
+region("SA AE QA BH OM KW JO EG LY DZ TN IQ SY PS YE SD LB MR EH", "ar");
+region("MA DJ TD KM", "ar", "fr");
+region("JP", "ja");
+region("BR PT AO CV GW MZ ST", "pt");
+region("FR MC GA CI CG CD BF BJ GN NE TG RE GF GP MQ NC PF PM WF YT BL MF TF", "fr");
+region("CA", "en", "fr");
+region("ZA", "en", "zu", "af");
+region("NG", "en", "ha", "yo", "ig");
+region("BE", "nl", "fr", "de");
+region("CH", "de", "fr", "it");
+region("LU", "lb", "fr", "de");
+region("DE AT LI", "de");
+region("IT SM VA", "it");
+region("NL SR", "nl");
+region("ES", "es", "ca", "eu", "gl");
+region("MX AR BO CL CO CR CU DO EC GT HN NI PA PE PR PY SV UY VE", "es");
+region("GQ", "es", "fr", "pt");
+region("AD", "ca", "es", "fr");
+region("CN", "zh");
+region("HK TW MO", "zh-Hant", "zh", "en");
+region("IN", "hi", "en", "bn", "ta", "te", "mr", "gu", "ml", "pa", "kn", "or", "ur");
+region("PK", "ur", "en", "pa", "ps");
+region("LK", "si", "ta", "en");
+region("NP", "ne");
+region("MY", "ms", "en", "zh", "ta");
+region("BN", "ms");
+region("SG", "en", "zh", "ms", "ta");
+region("ID", "id");
+region("PH", "fil", "en");
+region("KR KP", "ko");
+region("TH", "th");
+region("VN", "vi");
+region("MM", "my");
+region("KH", "km");
+region("LA", "lo");
+region("TR", "tr");
+region("GR", "el");
+region("CY", "el", "tr");
+region("IL", "he", "ar");
+region("IR", "fa");
+region("AF", "ps", "fa");
+region("RU", "ru");
+region("BY", "be", "ru");
+region("UA", "uk", "ru");
+region("KG", "ky", "ru");
+region("KZ", "kk", "ru");
+region("UZ", "uz", "ru");
+region("RO MD", "ro");
+region("RS", "sr", "sr-Latn");
+region("ME", "sr-Latn", "sr");
+region("BA", "bs", "hr", "sr");
+region("HR", "hr");
+region("LT", "lt");
+region("LV", "lv");
+region("EE", "et");
+region("CZ", "cs");
+region("PL", "pl");
+region("BG", "bg");
+region("MK", "mk");
+region("AL XK", "sq");
+region("HU", "hu");
+region("SI", "sl");
+region("SK", "sk");
+region("MT", "mt", "en");
+region("IS", "is");
+region("SE AX", "sv");
+region("FI", "fi", "sv");
+region("DK", "da");
+region("NO SJ", "no");
+region("GE", "ka");
+region("AM", "hy");
+region("AZ", "az");
+region("MN", "mn");
+region("SO", "so");
+region("ET", "am");
+region("KE TZ", "sw", "en");
+region("UG", "en", "sw");
+region("CM", "fr", "en");
+region("IE", "en", "ga");
+region("GB", "en", "cy");
+region("US", "en", "es");
+region("AU", "en");
+region("NZ", "en", "mi");
+region("BT", "dz", "en");
+region("MV", "dv", "en");
+region("TJ", "tg", "ru");
+region("TM", "tk", "ru");
+region("TL", "tet", "pt");
+region("FO", "fo", "da");
+region("GL", "kl", "da");
+region("BV", "no");
+region("AW BQ CW", "pap", "nl");
+region("SX", "en", "nl");
+region("HT", "ht", "fr");
+region("BZ", "en", "es");
+region("SN", "wo", "fr");
+region("ML", "bm", "fr");
+region("GH", "en", "ak");
+region("MU SC", "fr", "en");
+region("CF", "fr");
+region("SS", "en", "ar");
+region("RW", "rw", "en", "fr", "sw");
+region("BI", "rn", "fr", "en");
+region("ER", "ti", "ar");
+region("MG", "mg", "fr");
+region("MW", "ny", "en");
+region("LS", "st", "en");
+region("BW", "tn", "en");
+region("SZ", "ss", "en");
+region("ZW", "en", "sn");
+region("NA", "en", "af");
+region("AS WS", "sm", "en");
+region("TO", "to", "en");
+region("VU", "bi", "en", "fr");
+region("PG", "tpi", "en");
+region("FJ", "en", "fj", "hi");
+region("CC", "en", "ms");
+region("AI AQ AG BS BM BB CK CX KY DM FK FM GG GI GM GD GU GY HM IM IO JM JE KI KN LR LC MH MP MS NF NU NR PN PW GS SH SB SL TC TK TT TV UM VC VG VI ZM", "en");
+function countryLanguages(code) {
+	return regions[code.trim().toUpperCase()] ?? [];
+}
+function preferredLanguage(headers) {
+	const choice = headers.get("cookie")?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
+	if (isLocale(choice)) return choice;
+	let winner;
+	let best = 0;
+	const excluded = /* @__PURE__ */ new Set();
+	const preferences = headers.get("accept-language") ?? "";
+	for (const item of preferences.split(",")) {
+		const [tag, ...params] = item.trim().split(";");
+		const lang = supported(tag.trim());
+		if (!lang) continue;
+		const weight = params.length === 0 ? 1 : params.length === 1 && /^\s*q\s*=\s*(?:1(?:\.0{0,3})?|0(?:\.\d{0,3})?|\.\d{1,3})\s*$/i.test(params[0]) ? Number(params[0].split("=")[1]) : NaN;
+		if (weight === 0) excluded.add(lang);
+		if (weight > best) {
+			best = weight;
+			winner = lang;
+			if (weight === 1) break;
+		}
+	}
+	if (winner) return winner;
+	return countryLanguages(headers.get("x-vercel-ip-country") ?? "").find((lang) => !excluded.has(lang)) ?? "en";
+}
+function saveLanguage(code) {
+	document.cookie = "mai_lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+}
+//#endregion
+export { isPublicEntry as a, locales as c, saveLanguage as d, siteUrl as f, isLocale as i, preferredLanguage as l, changeFrequency as n, localeNames as o, urlLanguage as p, direction as r, localePath as s, allLocales as t, publicPaths as u };

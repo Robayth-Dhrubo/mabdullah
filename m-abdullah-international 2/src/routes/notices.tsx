@@ -33,7 +33,7 @@ export function NoticesPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
   const locale = useLocale();
-  const { notices, sample: noticesAreSample } = usePageData<LoaderData>();
+  const notices = usePageData<LoaderData>();
   const [kind, setKind] = useState(ALL);
 
   const kindsInUse = useMemo(
@@ -59,16 +59,6 @@ export function NoticesPage() {
           />
         ) : (
           <>
-            {noticesAreSample ? (
-              <div className="mb-10">
-                <NoteBand tone="sample">
-                  {tr(
-                    "Sample notices, shown so the page can be reviewed. Real announcements replace them once the company begins publishing.",
-                  )}
-                </NoteBand>
-              </div>
-            ) : null}
-
             <div className="flex flex-wrap gap-2 border-b pb-8">
               {[ALL, ...kindsInUse].map((option) => (
                 <button
@@ -108,11 +98,7 @@ export function NoticesPage() {
                       </span>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      <bdi>
-                        {notice.publishedOn === "Sample notice"
-                          ? tr(notice.publishedOn)
-                          : notice.publishedOn}
-                      </bdi>
+                      <bdi>{notice.publishedOn}</bdi>
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">

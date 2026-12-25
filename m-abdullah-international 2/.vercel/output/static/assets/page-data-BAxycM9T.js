@@ -1,0 +1,1 @@
+import{a as e}from"./createLucideIcon-DLdoRryd.js";function t(){return e({strict:!1})}export{t};

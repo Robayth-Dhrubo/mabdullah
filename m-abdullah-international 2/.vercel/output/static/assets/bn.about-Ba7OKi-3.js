@@ -1,0 +1,1 @@
+import{t as e}from"./about-BCOC9NLp.js";var t=e;export{t as component};

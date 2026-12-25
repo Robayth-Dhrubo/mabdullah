@@ -1,0 +1,1 @@
+import{t as e}from"./jobs.index-BKwwIXtZ.js";var t=e;export{t as component};

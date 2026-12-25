@@ -9,7 +9,12 @@ import {
   type FieldSpec,
 } from "@/components/admin/editor";
 import { toPayload } from "@/components/admin/to-payload";
-import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
+import {
+  AdminPage,
+  EmptyState,
+  Panel,
+  StarterTag,
+} from "@/components/admin/shell";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { countries } from "@/lib/countries";
 import type { Job } from "@/lib/domain";
@@ -197,7 +202,7 @@ function JobsAdminPage() {
               >
                 <div className="min-w-0">
                   <p className="font-display text-base font-semibold text-ink">
-                    {job.title}
+                    {job.title} {job.starter && <StarterTag />}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {job.country} · {job.category} · {job.vacancies} vacancies

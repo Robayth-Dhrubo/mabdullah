@@ -1,0 +1,1 @@
+var e=`/assets/training-workshop-C2SxZuKH.jpg`;export{e as t};

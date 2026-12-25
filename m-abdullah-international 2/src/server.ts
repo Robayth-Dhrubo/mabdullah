@@ -62,8 +62,15 @@ function isH3SwallowedErrorBody(body: string): boolean {
  * Headers for every page the server renders. Framing is refused only on the
  * deployed site, because the Lovable editor previews the app inside a frame.
  */
-export function withSecurityHeaders(response: Response, pathname: string) {
+export function withSecurityHeaders(
+  response: Response,
+  { hostname, pathname }: Pick<URL, "hostname" | "pathname">,
+) {
   const { headers } = response;
+  // Search engines should list the company's own domain, not the address
+  // Vercel hands out alongside it.
+  if (hostname.endsWith(".vercel.app"))
+    headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set(
     "Referrer-Policy",
@@ -146,7 +153,7 @@ export default {
           "Vary",
           "Cookie, Accept-Language, X-Vercel-IP-Country",
         );
-      return withSecurityHeaders(result, url.pathname);
+      return withSecurityHeaders(result, url);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

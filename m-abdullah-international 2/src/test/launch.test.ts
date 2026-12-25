@@ -8,10 +8,11 @@ import {
   enquirySchema,
   settingsSchema,
 } from "@/lib/schemas";
-import { fictionalCV } from "@/server/demo";
 import { MemoryRepository } from "@/server/repository-memory";
 import { SupabaseRepository } from "@/server/repository-supabase";
+import { starterAllowed, withoutStarter } from "@/server/starter";
 import { withSecurityHeaders } from "../server";
+import { pdfFile } from "./pdf-file";
 
 const db = vi.hoisted(() => ({ client: null as unknown }));
 vi.mock("@/server/supabase", () => ({ serviceClient: () => db.client }));
@@ -66,7 +67,7 @@ describe("consent records", () => {
     expect(year).toBe(
       consentVersion({ intakeApproved: true, retention: " A year " }),
     );
-    expect(consentVersion({})).toMatch(/-demo$/);
+    expect(consentVersion({})).toMatch(/-draft$/);
   });
 
   it("flag records after the review period the office chose", () => {
@@ -92,7 +93,7 @@ describe("deleting candidate data", () => {
           experience: "Six years as a mason",
           passportStatus: "Valid",
         }),
-        fictionalCV(),
+        pdfFile(),
       );
       await repo.createEnquiry(
         "candidate",
@@ -135,7 +136,7 @@ describe("deleting candidate data", () => {
   });
 });
 
-it("does not fall back to demo mode when the settings cannot be read", async () => {
+it("reports settings that cannot be read instead of treating them as empty", async () => {
   db.client = fakeClient({
     settings: { data: null, error: new Error("timeout") },
   }).client;
@@ -146,28 +147,74 @@ it("does not fall back to demo mode when the settings cannot be read", async () 
   await expect(new SupabaseRepository().getSettings()).resolves.toEqual({});
 });
 
+describe("starter content", () => {
+  const rows = [{ slug: "loaded", starter: true }, { slug: "saved-by-staff" }];
+
+  it("never appears on the company's own address", async () => {
+    for (const host of [
+      "mabdint.com",
+      "www.mabdint.com",
+      "vercel.app.evil.com",
+    ])
+      expect(await withoutStarter(rows, host), host).toEqual([rows[1]]);
+  });
+
+  it("shows on the private address only until real applications open", () => {
+    const host = "mabdullah.vercel.app";
+    expect(starterAllowed(host, {})).toBe(true);
+    expect(
+      starterAllowed(host, { intakeApproved: true, retention: "A year" }),
+    ).toBe(false);
+  });
+});
+
+it("shows no jobs, rather than invented ones, when a live site loses its database", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.resetModules();
+  const { MemoryRepository: Live } = await import("@/server/repository-memory");
+  vi.unstubAllEnvs();
+  expect(await new Live().listJobs({ includeClosed: true })).toEqual([]);
+  expect(await new Live().listNotices()).toEqual([]);
+});
+
 describe("security headers", () => {
+  const at = (hostname: string, pathname: string) => ({ hostname, pathname });
   beforeEach(() => vi.stubEnv("VERCEL", "1"));
   afterEach(() => vi.unstubAllEnvs());
 
   it("refuse framing on the deployed site and hide dashboard addresses", () => {
-    const page = withSecurityHeaders(new Response(), "/jobs").headers;
+    const page = withSecurityHeaders(
+      new Response(),
+      at("mabdint.com", "/jobs"),
+    ).headers;
     expect(page.get("x-frame-options")).toBe("DENY");
     expect(page.get("content-security-policy")).toContain(
       "frame-ancestors 'none'",
     );
     expect(page.get("x-content-type-options")).toBe("nosniff");
     expect(
-      withSecurityHeaders(new Response(), "/admin/login").headers.get(
-        "referrer-policy",
-      ),
+      withSecurityHeaders(
+        new Response(),
+        at("mabdint.com", "/admin/login"),
+      ).headers.get("referrer-policy"),
     ).toBe("no-referrer");
+  });
+
+  it("keep the Vercel address out of search engines, and the company's in", () => {
+    const robots = (hostname: string) =>
+      withSecurityHeaders(new Response(), at(hostname, "/")).headers.get(
+        "x-robots-tag",
+      );
+    expect(robots("mabdullah.vercel.app")).toContain("noindex");
+    expect(robots("mabdint.com")).toBeNull();
   });
 
   it("leave the Lovable preview frame working", () => {
     vi.stubEnv("VERCEL", "");
     expect(
-      withSecurityHeaders(new Response(), "/").headers.has("x-frame-options"),
+      withSecurityHeaders(new Response(), at("mabdint.com", "/")).headers.has(
+        "x-frame-options",
+      ),
     ).toBe(false);
   });
 });

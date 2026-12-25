@@ -102,11 +102,15 @@ function seedNoticeRows(): Notice[] {
   }));
 }
 
+const isProduction = process.env["NODE_ENV"] === "production";
+
 export class MemoryRepository implements Repository {
   readonly persistent = false;
 
-  private jobs = seedJobRows();
-  private notices = seedNoticeRows();
+  // Example entries help development and tests. A deployed site that has lost
+  // its database settings must show no jobs rather than invented ones.
+  private jobs = isProduction ? [] : seedJobRows();
+  private notices = isProduction ? [] : seedNoticeRows();
   private courses: Course[] = [];
   private stories: StoryRow[] = [];
   private media: MediaAsset[] = [];

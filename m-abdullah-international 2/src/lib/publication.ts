@@ -37,7 +37,7 @@ export function intakeApproved(settings: SettingsInput) {
  * shown; the audit history keeps the matching wording.
  */
 export function consentVersion(settings: SettingsInput) {
-  if (!intakeApproved(settings)) return NOTICE_VERSION + "-demo";
+  if (!intakeApproved(settings)) return NOTICE_VERSION + "-draft";
   let hash = 0x811c9dc5;
   for (const char of settings.retention!.trim())
     hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0;

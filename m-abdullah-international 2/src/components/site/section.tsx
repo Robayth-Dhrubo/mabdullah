@@ -37,29 +37,11 @@ export function SectionHead({
   );
 }
 
-/**
- * The banded note used across the designs. `sample` marks content the company
- * has not supplied yet, so a reviewer is never misled by placeholder data.
- */
-export function NoteBand({
-  children,
-  tone = "info",
-}: {
-  children: ReactNode;
-  tone?: "info" | "sample";
-}) {
-  const sample = tone === "sample";
+/** The banded note used across the designs. */
+export function NoteBand({ children }: { children: ReactNode }) {
   return (
-    <div
-      className={`flex items-start gap-3 rounded-2xl border px-5 py-4 text-sm leading-relaxed ${
-        sample
-          ? "border-gold/35 bg-gold/10 text-ink"
-          : "border-border bg-secondary/70 text-ink"
-      }`}
-    >
-      <span
-        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${sample ? "bg-gold" : "bg-primary"}`}
-      />
+    <div className="flex items-start gap-3 rounded-2xl border border-border bg-secondary/70 px-5 py-4 text-sm leading-relaxed text-ink">
+      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
       <p>{children}</p>
     </div>
   );
