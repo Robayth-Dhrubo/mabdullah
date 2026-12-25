@@ -161,7 +161,7 @@ export function JobDetailPage() {
               {job.employer ? (
                 <p className="mt-4 text-sm text-muted-foreground">
                   {tr("Employer:")}{" "}
-                  <span className="text-ink">{job.employer}</span>
+                  <span className="text-ink">{tr(job.employer)}</span>
                 </p>
               ) : (
                 <p className="mt-4 text-sm text-muted-foreground">

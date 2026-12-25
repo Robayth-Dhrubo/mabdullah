@@ -33,7 +33,7 @@ import { repository } from "@/server/db";
 import { notifyOffice } from "@/server/notify";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import type { UploadedFile } from "@/server/repository";
-import { withoutStarter } from "@/server/starter";
+import { withoutStarter, withoutStarterHours } from "@/server/starter";
 
 export type SubmitResult =
   | { ok: true; reference?: string }
@@ -175,7 +175,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
       dictionaryFor("en"),
     ]);
     return {
-      ...settings,
+      ...withoutStarterHours(settings),
       copy,
       destinations,
       trades,

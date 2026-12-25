@@ -18,6 +18,8 @@ import type { SettingsInput } from "@/lib/schemas";
 
 import { repository } from "./db";
 
+const requestHost = () => new URL(getRequest().url).hostname;
+
 export function starterAllowed(hostname: string, settings: SettingsInput) {
   const isPrivate =
     hostname === "localhost" || hostname.endsWith(".vercel.app");
@@ -26,10 +28,20 @@ export function starterAllowed(hostname: string, settings: SettingsInput) {
 
 export async function withoutStarter<T extends { starter?: boolean }>(
   rows: T[],
-  hostname = new URL(getRequest().url).hostname,
+  hostname = requestHost(),
 ): Promise<T[]> {
   if (!rows.some((row) => row.starter)) return rows;
   return starterAllowed(hostname, await repository().getSettings())
     ? rows
     : rows.filter((row) => !row.starter);
+}
+
+/** People travel on the strength of opening hours, so invented ones stay private too. */
+export function withoutStarterHours(
+  { starter, ...settings }: SettingsInput & { starter?: boolean },
+  hostname = requestHost(),
+): SettingsInput {
+  if (!starter || starterAllowed(hostname, settings)) return settings;
+  const { openingHours: _unconfirmed, ...confirmed } = settings;
+  return confirmed;
 }

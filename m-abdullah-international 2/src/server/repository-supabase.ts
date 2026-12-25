@@ -407,16 +407,20 @@ export class SupabaseRepository implements Repository {
     }));
   }
 
-  async getSettings(): Promise<SettingsInput> {
+  async getSettings(): Promise<SettingsInput & { starter?: boolean }> {
     const { data, error } = await this.db
       .from("site_settings")
-      .select("value")
+      .select("value, updated_by")
       .eq("key", "contact")
       .maybeSingle();
     // Never treat a failed read as "no settings": that would close the public
     // forms and hide the office's contact details without anyone noticing.
     if (error) throw error;
-    return (data?.value ?? {}) as SettingsInput;
+    if (!data) return {};
+    return {
+      ...(data.value as SettingsInput),
+      ...(data.updated_by ? {} : { starter: true }),
+    };
   }
 
   // ----------------------------------------------------------- public writes

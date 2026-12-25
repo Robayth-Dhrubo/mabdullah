@@ -10,7 +10,11 @@ import {
 } from "@/lib/schemas";
 import { MemoryRepository } from "@/server/repository-memory";
 import { SupabaseRepository } from "@/server/repository-supabase";
-import { starterAllowed, withoutStarter } from "@/server/starter";
+import {
+  starterAllowed,
+  withoutStarter,
+  withoutStarterHours,
+} from "@/server/starter";
 import { withSecurityHeaders } from "../server";
 import { pdfFile } from "./pdf-file";
 
@@ -157,6 +161,16 @@ describe("starter content", () => {
       "vercel.app.evil.com",
     ])
       expect(await withoutStarter(rows, host), host).toEqual([rows[1]]);
+  });
+
+  it("keeps invented opening hours off the company's address until staff save them", () => {
+    const hours = { openingHours: "10 to 6", whatsapp: "+8801000000000" };
+    const loaded = { ...hours, starter: true };
+    expect(withoutStarterHours(loaded, "mabdullah.vercel.app")).toEqual(hours);
+    expect(withoutStarterHours(loaded, "mabdint.com")).toEqual({
+      whatsapp: hours.whatsapp,
+    });
+    expect(withoutStarterHours(hours, "mabdint.com")).toEqual(hours);
   });
 
   it("shows on the private address only until real applications open", () => {
