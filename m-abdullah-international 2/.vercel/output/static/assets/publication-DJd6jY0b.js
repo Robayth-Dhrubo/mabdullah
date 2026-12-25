@@ -1,1 +1,0 @@
-function e(e,t=1,n=Date.now()){return n-Date.parse(e)>=t*864e5}function t(e){return e.active&&!e.isTarget}export{t as n,e as t};

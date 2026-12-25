@@ -1,1 +1,0 @@
-import{t as e}from"./gallery-KxZZ3LTj.js";var t=e;export{t as component};

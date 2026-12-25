@@ -1,1 +1,0 @@
-import{n as e}from"./team-DHQM-tam.js";var t=e;export{t as component};

@@ -1,1 +1,0 @@
-import{t as e}from"./ethical-recruitment-DCy13VVq.js";var t=e;export{t as component};

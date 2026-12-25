@@ -1,1 +1,0 @@
-import{t as e}from"./achievements-D3zRfxeW.js";var t=e;export{t as component};

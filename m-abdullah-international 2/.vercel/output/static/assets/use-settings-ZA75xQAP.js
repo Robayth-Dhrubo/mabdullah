@@ -1,1 +1,0 @@
-import{a as e}from"./createLucideIcon-DLdoRryd.js";function t(){return e({from:`__root__`})}function n(e){let t=e.whatsapp?.replace(/[^\d]/g,``);return t&&t.length>=8?`https://wa.me/${t}`:null}export{n,t};

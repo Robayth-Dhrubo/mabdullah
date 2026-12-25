@@ -1,1 +1,0 @@
-import{n as e}from"./training-CtKLoZ1d.js";var t=e;export{t as component};
