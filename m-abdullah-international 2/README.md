@@ -1,29 +1,18 @@
-# Welcome to your Lovable project
+# M Abdullah International
 
-This project was built with [Lovable](https://lovable.dev).
+Public website and staff dashboard for M Abdullah International, a licensed
+overseas recruitment agency in Bangladesh (RL No. 2205).
 
-## Build with Lovable
+Built with TanStack Start, React, TypeScript and Tailwind CSS. Hosted on Vercel,
+with Supabase for the database, staff sign-in and private CV storage.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- [Technical handover](docs/HANDOVER.md): deployment, settings, launch and recovery
+- [Backend notes](docs/backend/README.md): database, roles and code layout
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+The project is connected to [Lovable](https://lovable.dev). See `AGENTS.md`
+before changing the database or git history.
