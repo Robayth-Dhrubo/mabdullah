@@ -35,7 +35,8 @@ export function JobDetailPage() {
   const localPath = useLocalPath();
   const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
   const whatsapp = whatsappLink(useSiteSettings());
-  const applyPath = localePath("/apply", useLocale());
+  const locale = useLocale();
+  const applyPath = localePath("/apply", locale);
   const canApply =
     !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
   const related = others.filter((other) => other.slug !== job.slug);
@@ -111,7 +112,10 @@ export function JobDetailPage() {
                 />
                 <Row label="Working hours" value={job.hours} />
                 <Row label="Contract" value={job.contract} />
-                <Row label="Vacancies" value={String(job.vacancies)} />
+                <Row
+                  label="Vacancies"
+                  value={new Intl.NumberFormat(locale).format(job.vacancies)}
+                />
               </dl>
               <ul className="mt-5 space-y-2.5">
                 {job.benefits.map((benefit) => (

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowDown,
+  ChevronDown,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -15,11 +15,9 @@ import {
   Globe,
   GraduationCap,
   Mail,
-  Pause,
   Phone,
   PhoneCall,
   Plane,
-  Play,
   ReceiptText,
   Search,
   ShieldCheck,
@@ -139,43 +137,6 @@ function useMotionInView<T extends HTMLElement>(enabled = true) {
   return { target, inView: enabled && inView };
 }
 
-function useSectionMotion<T extends HTMLElement>() {
-  const { target, inView } = useMotionInView<T>();
-  const [paused, setPaused] = useState(false);
-  return {
-    target,
-    running: inView && !paused,
-    paused,
-    toggle: () => setPaused((value) => !value),
-  };
-}
-
-function MotionToggle({
-  motion,
-  label,
-  className,
-}: {
-  motion: Pick<ReturnType<typeof useSectionMotion>, "paused" | "toggle">;
-  label: string;
-  className: string;
-}) {
-  const Icon = motion.paused ? Play : Pause;
-  return (
-    <button
-      type="button"
-      className={
-        "motion-toggle absolute size-10 place-items-center rounded-full border border-white/25 bg-ink/65 text-white/90 transition-colors hover:border-cyan hover:text-cyan " +
-        className
-      }
-      aria-label={label}
-      title={label}
-      onClick={motion.toggle}
-    >
-      <Icon className="size-4" aria-hidden />
-    </button>
-  );
-}
-
 function Hero() {
   const tr = useTranslate();
   const locale = useLocale();
@@ -186,12 +147,12 @@ function Hero() {
   const featured = jobs.find(
     (j) => j.status === "open" || j.status === "closing-soon",
   );
-  const motion = useSectionMotion<HTMLElement>();
+  const { target, inView } = useMotionInView<HTMLElement>();
 
   return (
     <section
-      ref={motion.target}
-      data-running={motion.running}
+      ref={target}
+      data-running={inView}
       className="home-hero relative isolate flex min-h-[min(100svh,58rem)] items-center overflow-hidden bg-ink text-ink-foreground"
     >
       <img
@@ -209,18 +170,9 @@ function Hero() {
         className="hero-atmosphere pointer-events-none absolute inset-0 -z-20 overflow-hidden rtl:-scale-x-100"
         aria-hidden="true"
       />
-      <MotionToggle
-        motion={motion}
-        label={tr(
-          motion.paused
-            ? "Play background animation"
-            : "Pause background animation",
-        )}
-        className="hero-toggle bottom-5 end-5 z-10 sm:bottom-7 sm:end-8"
-      />
-      <div className="absolute inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/80 to-transparent" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/90 via-ink/35 to-transparent" />
 
-      <div className="container-x grid items-end gap-12 pb-12 pt-44 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-48">
+      <div className="container-x grid items-end gap-12 pb-10 pt-44 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-48">
         <div className="min-w-0 max-w-2xl animate-rise">
           <p className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-cyan">
             <ShieldCheck className="size-4" />
@@ -230,7 +182,7 @@ function Hero() {
             {tr("Work abroad,")}{" "}
             <em className="block text-cyan">{tr("the verified way.")}</em>
           </h1>
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-white/75">
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
             {tr(
               "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
             )}
@@ -252,8 +204,8 @@ function Hero() {
             </a>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-5 border-t border-white/10 pt-7">
-            <div className="flex items-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-white/20 pt-6">
+            <a href="#destinations" className="group flex items-center gap-3">
               <div className="flex -space-x-2.5 rtl:space-x-reverse">
                 {live.slice(0, 5).map((d) => (
                   <span
@@ -268,8 +220,8 @@ function Hero() {
                   </span>
                 ))}
               </div>
-              <p className="text-sm leading-tight text-white/65">
-                <span className="block font-semibold text-white">
+              <p className="text-sm leading-snug text-white/80">
+                <span className="block font-semibold text-white group-hover:underline group-hover:underline-offset-4">
                   {tr("{count} destinations").replace(
                     "{count}",
                     number(live.length),
@@ -281,8 +233,8 @@ function Hero() {
                   ? tr("International network")
                   : tr("Gulf, Europe and Asia")}
               </p>
-            </div>
-            <p className="text-sm leading-tight text-white/65">
+            </a>
+            <p className="text-sm leading-snug text-white/80">
               <span className="block font-semibold text-white">
                 {tr("Since 2016")}
               </span>
@@ -290,7 +242,7 @@ function Hero() {
             </p>
             <a
               href={localePath("/request-manpower", locale)}
-              className="group text-sm leading-tight text-white/65 hover:text-white"
+              className="group text-sm leading-snug text-white/80 hover:text-white"
             >
               <span className="block font-semibold text-white">
                 {tr("Hiring workers?")}
@@ -501,16 +453,13 @@ function Introduction() {
               "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.",
             )}
           </p>
-          <div className="mt-10 grid grid-cols-2 gap-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-6 border-b border-ink/15">
             {stats.map(({ value, label }) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-ink/10 bg-white p-5"
-              >
-                <p className="font-display text-4xl leading-none tracking-[-0.03em] text-ink sm:text-5xl">
+              <div key={label} className="border-t border-ink/15 py-5">
+                <p className="font-display text-4xl leading-none tracking-[-0.03em] text-primary sm:text-5xl">
                   {value}
                 </p>
-                <p className="mt-3 text-sm leading-snug text-muted-foreground">
+                <p className="mt-2 text-sm leading-snug text-muted-foreground">
                   {tr(label)}
                 </p>
               </div>
@@ -539,7 +488,7 @@ function Introduction() {
             decoding="async"
             width={1024}
             height={1280}
-            className="relative aspect-[4/5] w-full rounded-[1.75rem] object-cover shadow-lift"
+            className="relative aspect-[5/4] w-full rounded-[1.75rem] bg-secondary object-cover shadow-lift md:aspect-[4/5]"
           />
           <div className="absolute end-4 top-4 inline-flex items-center gap-2 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-semibold text-white">
             <span className="size-1.5 rounded-full bg-brand" />{" "}
@@ -752,6 +701,7 @@ function GlobalReach() {
   const [active, setActive] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterId>("all");
   const [expanded, setExpanded] = useState(false);
+  const directory = useRef<HTMLDivElement>(null);
   const live = destinations.filter((d) => d.active && !d.isTarget);
   const { plotted, project, scale, world, dotTransform, origin } =
     routeLayout(destinations);
@@ -887,12 +837,23 @@ function GlobalReach() {
     .filter((f) => f.items.length);
   // A dashboard edit may remove the last country in the selected region.
   const chosen = filters.find((f) => f.id === filter) ?? filters[0]!;
-  const visible = chosen.items;
+  // Put destinations with circulars first even when the client adds new countries.
+  const visible = [...chosen.items].sort(
+    (a, b) => Number(Boolean(b.jobSlug)) - Number(Boolean(a.jobSlug)),
+  );
+  const hasPostings = visible.some((item) => item.jobSlug);
+  function toggleDirectory() {
+    setExpanded(!expanded);
+    if (expanded) {
+      directory.current?.scrollIntoView({ block: "start" });
+      directory.current?.focus({ preventScroll: true });
+    }
+  }
 
   return (
     <section
       id="destinations"
-      className="relative bg-ink py-24 text-ink-foreground sm:py-32"
+      className="relative bg-ink py-20 text-ink-foreground sm:py-24"
     >
       <div id="countries" className="container-x">
         <div className="grid gap-8 md:grid-cols-12 md:items-end">
@@ -902,7 +863,7 @@ function GlobalReach() {
               {tr(reachTitle).replace("{count}", number(live.length))}
             </h2>
           </div>
-          <p className="text-lg leading-relaxed text-white/60 md:col-span-5">
+          <p className="text-lg leading-relaxed text-white/80 md:col-span-5">
             {tr(
               hasWorldwideRoutes
                 ? "Our Dhaka offices connect candidates in Bangladesh with overseas employers. Select a destination to see its recruitment details."
@@ -1286,7 +1247,7 @@ function GlobalReach() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-xs text-white/60 sm:mt-6">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-xs text-white/80 sm:mt-6">
             <span className="flex items-center gap-2">
               <span className="size-2.5 rounded-full bg-brand" />{" "}
               {tr("Dhaka head office")}
@@ -1308,20 +1269,55 @@ function GlobalReach() {
         {/* Postings */}
         <div
           id="job-circulars"
-          className="mt-20 flex scroll-mt-6 flex-wrap items-end justify-between gap-6"
+          ref={directory}
+          tabIndex={-1}
+          className="mt-16 flex scroll-mt-6 flex-wrap items-end justify-between gap-6"
         >
           <div className="max-w-xl">
             <p className="eyebrow text-cyan">
               {tr(
-                sample ? "Sample job postings" : "Opportunities by destination",
+                !hasPostings
+                  ? "Destination guide"
+                  : sample
+                    ? "Sample job postings"
+                    : "Opportunities by destination",
               )}
             </p>
             <h3 className="mt-4 text-balance font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-normal leading-[1.08] !text-white">
-              {tr("Explore jobs by destination.")}
+              {tr(
+                hasPostings
+                  ? "Explore jobs by destination."
+                  : "Countries we work in",
+              )}
             </h3>
           </div>
+          <label className="relative flex w-full items-center sm:hidden">
+            <span className="sr-only">{tr("Filter by region")}</span>
+            <Globe
+              className="pointer-events-none absolute start-4 size-5 text-cyan"
+              aria-hidden
+            />
+            <select
+              className="h-12 w-full appearance-none truncate rounded-xl border border-white/30 bg-ink px-12 text-base font-semibold text-white"
+              value={chosen.id}
+              onChange={(event) =>
+                selectRegion(event.currentTarget.value as FilterId)
+              }
+              aria-controls="destination-postings"
+            >
+              {filters.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {tr(f.label)} ({number(f.items.length)})
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute end-4 size-5"
+              aria-hidden
+            />
+          </label>
           <div
-            className="flex flex-wrap gap-2"
+            className="hidden flex-wrap gap-2 sm:flex"
             role="group"
             aria-label={tr("Filter by region")}
           >
@@ -1342,7 +1338,7 @@ function GlobalReach() {
                   }`}
                 >
                   {tr(f.label)}{" "}
-                  <span className={selected ? "text-ink/50" : "text-white/40"}>
+                  <span className={selected ? "text-ink/70" : "text-white/70"}>
                     {number(count)}
                   </span>
                 </button>
@@ -1354,7 +1350,7 @@ function GlobalReach() {
         <div
           id="destination-postings"
           className={
-            "mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" +
+            "mt-6 grid gap-5 sm:mt-9 sm:grid-cols-2 lg:grid-cols-3" +
             (expanded ? "" : " compact-postings")
           }
         >
@@ -1374,10 +1370,24 @@ function GlobalReach() {
               type="button"
               aria-expanded={expanded}
               aria-controls="destination-postings"
-              onClick={() => setExpanded(!expanded)}
-              className="min-h-12 rounded-full border border-white/40 px-6 font-semibold text-white sm:hidden"
+              onClick={toggleDirectory}
+              className={
+                "inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 px-6 font-semibold text-white hover:border-white " +
+                (visible.length <= 4
+                  ? "sm:hidden"
+                  : visible.length <= 6
+                    ? "lg:hidden"
+                    : "")
+              }
             >
               {tr(expanded ? "Show fewer" : "Show all destinations")}
+              {!expanded && (
+                <span className="text-cyan">({number(visible.length)})</span>
+              )}
+              <ChevronDown
+                aria-hidden
+                className={expanded ? "size-4 rotate-180" : "size-4"}
+              />
             </button>
           )}
           <a
@@ -1416,7 +1426,7 @@ function PostingCard({
     "group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-colors hover:border-cyan/50 hover:bg-white/[0.07]";
   const content = (
     <>
-      <div className="relative aspect-[16/10] overflow-hidden bg-white/5">
+      <div className="relative aspect-[16/8] overflow-hidden bg-white/5">
         <img
           src={posting.img}
           alt=""
@@ -1439,7 +1449,7 @@ function PostingCard({
         <div className="absolute inset-x-4 bottom-4 flex items-center gap-2.5">
           <Flag country={posting.country} size={28} />
           <div className="min-w-0">
-            <p className="truncate font-semibold leading-tight text-white">
+            <p className="font-semibold leading-tight text-white">
               {tr(posting.country)}
             </p>
             <p className="text-xs text-white/65">{tr(posting.region)}</p>
@@ -1710,16 +1720,30 @@ function phaseOf(index: number) {
   return phases.find((p) => index >= p.from && index <= p.to) ?? phases[0]!;
 }
 
+function revealStep(id: string) {
+  if (!/^process-step-\d+$/.test(id)) return;
+  const panel = document.getElementById(id)?.querySelector("details");
+  if (panel) panel.open = true;
+}
+
 function Journey() {
   const number = useNumber();
   const tr = useTranslate();
   const locale = useLocale();
 
+  // Phase links, bookmarked steps and language changes all target the same IDs.
+  useEffect(() => {
+    const reveal = () => revealStep(window.location.hash.slice(1));
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, []);
+
   return (
-    <section id="process" className="bg-white py-24 sm:py-32">
-      <div className="container-x">
-        <div className="grid gap-10 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
+    <section id="process" className="bg-white py-20 sm:py-24">
+      <div className="container-x grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-x-16 xl:gap-x-24">
+        <div className="journey-intro lg:sticky lg:top-10 lg:row-span-2">
+          <div>
             <p className="eyebrow text-primary">{tr("The route abroad")}</p>
             <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
               {tr("Seven clear steps, from circular to departure.")}
@@ -1730,27 +1754,25 @@ function Journey() {
               )}
             </p>
           </div>
-          <ol className="grid gap-3 md:col-span-5">
-            {phases.map((phase, i) => (
+          <ol className="mt-7 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
+            {phases.map((phase) => (
               <li key={phase.label} data-phase={phase.tone}>
                 <a
-                  className="phase-link group flex items-center gap-4 rounded-2xl border px-5 py-4"
+                  className="phase-link group flex h-full items-center gap-3 rounded-xl border px-4 py-3 sm:flex-wrap sm:gap-y-1 lg:flex-nowrap"
                   href={"#process-step-" + (phase.from + 1)}
+                  onClick={() => revealStep("process-step-" + (phase.from + 1))}
                 >
-                  <span className="phase-number grid size-10 shrink-0 place-items-center rounded-full font-display text-lg text-white">
-                    {number(i + 1)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-bold">{tr(phase.label)}</span>
-                    <span className="block text-sm text-ink/70">
+                  <span className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className="font-bold">{tr(phase.label)}</span>
+                    <span className="text-sm text-ink/75">
                       {tr("Steps")}{" "}
                       <bdi dir="ltr">
                         {number(phase.from + 1, 2)}–{number(phase.to + 1, 2)}
                       </bdi>
                     </span>
                   </span>
-                  <ArrowDown
-                    className="ms-auto size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
+                  <ChevronDown
+                    className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
                     aria-hidden
                   />
                 </a>
@@ -1759,7 +1781,7 @@ function Journey() {
           </ol>
         </div>
 
-        <ol className="journey-track relative mt-20">
+        <ol className="journey-track relative">
           {steps.map((step, i) => {
             const Icon = stepIcons[i] ?? Check;
             const phase = phaseOf(i);
@@ -1768,63 +1790,63 @@ function Journey() {
                 id={"process-step-" + (i + 1)}
                 key={step.title}
                 data-phase={phase.tone}
-                className={`relative scroll-mt-12 pb-8 last:pb-0 md:grid md:grid-cols-2 md:gap-20 md:pb-0 ${i > 0 ? "md:-mt-16" : ""}`}
+                className="relative scroll-mt-8 pb-3 last:pb-0"
               >
-                <span className="phase-pin absolute start-6 top-6 z-10 grid size-12 -translate-x-1/2 place-items-center rounded-full text-white rtl:translate-x-1/2 md:start-1/2">
-                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-                </span>
-                <article
-                  className={`ms-16 rounded-[1.5rem] border p-6 sm:p-7 md:ms-0 ${i % 2 ? "md:col-start-2" : "md:col-start-1"}`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="phase-caption text-xs font-bold uppercase tracking-[0.14em]">
-                      {tr("Step")} {number(i + 1, 2)}
-                    </span>
-                    <span className="phase-tag rounded-full px-3 py-1 text-xs font-semibold">
-                      {tr(phase.label)}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-display text-2xl font-normal leading-snug">
-                    {tr(step.title)}
-                  </h3>
-                  <p className="mt-3 leading-relaxed text-ink/75">
-                    {tr(step.body)}
-                  </p>
-                  <p className="phase-tip mt-5 flex items-start gap-2 border-t pt-4 text-sm font-semibold">
-                    <CheckCircle2
-                      className="mt-0.5 size-4 shrink-0"
-                      aria-hidden
-                    />{" "}
-                    {tr(stepTips[i] ?? "")}
-                  </p>
+                <article className="ms-12 rounded-2xl border sm:ms-16">
+                  <details open={i === 0} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 sm:px-6 sm:py-5">
+                      <span className="phase-pin absolute start-0 top-5 grid size-9 place-items-center rounded-full text-white sm:size-11">
+                        <Icon
+                          className="size-5"
+                          strokeWidth={1.75}
+                          aria-hidden
+                        />
+                      </span>
+                      <span>
+                        <span className="phase-caption block text-xs font-bold uppercase tracking-[0.12em]">
+                          {tr("Step")} {number(i + 1, 2)}
+                        </span>
+                        <span className="mt-1 block font-display text-xl leading-snug text-ink sm:text-2xl">
+                          {tr(step.title)}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className="size-5 shrink-0 motion-safe:transition-transform group-open:rotate-180"
+                        aria-hidden
+                      />
+                    </summary>
+                    <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+                      <p className="leading-relaxed text-ink/85">
+                        {tr(step.body)}
+                      </p>
+                      <p className="phase-tip mt-4 flex items-start gap-2 border-t pt-4 text-sm font-semibold">
+                        <CheckCircle2
+                          className="mt-0.5 size-4 shrink-0"
+                          aria-hidden
+                        />
+                        {tr(stepTips[i] ?? "")}
+                      </p>
+                    </div>
+                  </details>
                 </article>
               </li>
             );
           })}
         </ol>
-
-        <div className="mt-14 flex flex-col items-center text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-ink text-cyan shadow-lift">
-            <Plane className="size-7" strokeWidth={1.5} />
-          </span>
-          <h3 className="mt-5 font-display text-3xl font-normal">
-            {tr("Ready for step one?")}
-          </h3>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a
-              href={localePath("/jobs", locale)}
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-ink-foreground transition-transform hover:-translate-y-0.5"
-            >
-              {tr("Browse job circulars")}
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
-            <a
-              href={localePath("/process", locale)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-6 font-semibold text-ink transition-colors hover:border-ink"
-            >
-              {tr("Process and FAQs")}
-            </a>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 lg:col-start-2 lg:ms-16">
+          <a
+            href={localePath("/jobs", locale)}
+            className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-ink-foreground transition-transform hover:-translate-y-0.5"
+          >
+            {tr("Browse job circulars")}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </a>
+          <a
+            href={localePath("/process", locale)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-6 font-semibold text-ink transition-colors hover:border-ink"
+          >
+            {tr("Process and FAQs")}
+          </a>
         </div>
       </div>
     </section>

@@ -29,10 +29,19 @@ import { Index } from "@/routes/index";
 import { JobsPage } from "@/routes/jobs.index";
 import { JobDetailPage } from "@/routes/jobs.$slug";
 
+const route = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  location: {
+    pathname: "/",
+    searchStr: "",
+    search: {} as Record<string, unknown>,
+  },
+}));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
-  useRouterState: () => "/",
-  useRouter: () => ({ invalidate: vi.fn() }),
+  useRouterState: ({ select }: { select: (state: typeof route) => unknown }) =>
+    select(route),
+  useRouter: () => ({ invalidate: vi.fn(), navigate: route.navigate }),
   Link: ({
     to,
     params,
@@ -56,6 +65,7 @@ vi.mock("@/lib/use-settings", () => ({
 
 afterEach(() => {
   cleanup();
+  route.location.search = {};
   vi.clearAllMocks();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -100,20 +110,11 @@ it.each(locales)(
     );
     const hero = main.querySelector(".home-hero")!;
     expect(hero).toHaveAttribute("data-running", "true");
-    fireEvent.click(
-      within(main).getByRole("button", {
-        name: t("Pause background animation"),
-      }),
+    expect(hero.querySelector(".motion-toggle")).toBeNull();
+    expect(main.querySelectorAll("#process details[open]")).toHaveLength(1);
+    expect(main.querySelector("#process-step-1 details")).toHaveAttribute(
+      "open",
     );
-    expect(hero).toHaveAttribute("data-running", "false");
-    expect(routes).toHaveAttribute("data-running", "true");
-    fireEvent.click(
-      within(main).getByRole("button", {
-        name: t("Play background animation"),
-      }),
-    );
-    expect(hero).toHaveAttribute("data-running", "true");
-
     expect(main.querySelectorAll("#process article")).toHaveLength(7);
     const shortcuts = main.querySelectorAll("#process .phase-link");
     expect([...shortcuts].map((link) => link.getAttribute("href"))).toEqual([
@@ -292,6 +293,10 @@ it("keeps the map and all its links still when reduced motion is requested", asy
   const map = screen.getByRole("group", {
     name: "Map of recruitment routes from Dhaka to each destination",
   });
+  expect(document.querySelector(".home-hero")).toHaveAttribute(
+    "data-running",
+    "false",
+  );
   expect(map.querySelector(".route-flow")).toBeNull();
   expect(map.querySelectorAll('path[id^="arc-"]')).toHaveLength(15);
   expect(map.querySelectorAll("a[href]")).toHaveLength(15);
@@ -441,11 +446,56 @@ it("adds active destinations outside the original map, reacts to status changes 
   );
 });
 
+it("lets readers open steps directly and jump to the start of a phase", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  render(<Index />);
+  const summary = document.querySelector("#process-step-2 summary")!;
+  fireEvent.click(summary);
+  expect(summary.closest("details")).toHaveAttribute("open");
+  fireEvent.click(summary);
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  const shortcut = document.querySelector('a[href="#process-step-4"]')!;
+  shortcut.addEventListener("click", (event) => event.preventDefault());
+  fireEvent.click(shortcut);
+  expect(document.querySelector("#process-step-4 details")).toHaveAttribute(
+    "open",
+  );
+  expect(document.querySelector("#process-step-1 details")).toHaveAttribute(
+    "open",
+  );
+});
+
+it("filters the directory with the phone selector and keeps all guides reachable", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: jobs.slice(0, 2),
+    sample: true,
+  });
+  render(<Index />);
+  const select = screen.getByRole("combobox", { name: "Filter by region" });
+  const list = document.querySelector("#destination-postings")!;
+  const more = screen.getByRole("button", { name: /Show all destinations/ });
+  expect(list).toHaveClass("compact-postings");
+  fireEvent.click(more);
+  expect(list).not.toHaveClass("compact-postings");
+  fireEvent.change(select, { target: { value: "europe" } });
+  expect(list).toHaveClass("compact-postings");
+  expect(list.querySelectorAll("a")).toHaveLength(5);
+  expect(document.querySelector("#job-circulars")).not.toHaveTextContent(
+    "Sample job postings",
+  );
+  expect(list.querySelector('a[href="/countries/italy"]')).toBeInTheDocument();
+});
+
 it("keeps closed jobs in the archive and clears combined search filters", () => {
   vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
   render(<JobsPage />);
   expect(screen.queryByRole("option", { name: "Qatar" })).toBeNull();
   expect(screen.queryByRole("option", { name: "Hospitality" })).toBeNull();
+  expect(
+    screen.getByRole("option", { name: "Qatar · Closed" }),
+  ).toBeInTheDocument();
   expect(screen.getByText(jobs[2]!.title)).toBeInTheDocument();
   const country = screen.getByRole("combobox", { name: "Destination" });
   const trade = screen.getByRole("combobox", { name: "Trade" });
@@ -453,6 +503,14 @@ it("keeps closed jobs in the archive and clears combined search filters", () => 
   fireEvent.change(country, { target: { value: "Saudi Arabia" } });
   fireEvent.change(trade, { target: { value: "Construction" } });
   expect(screen.getByRole("status")).toHaveTextContent("1 of 2");
+  expect(screen.queryByText(jobs[2]!.title)).toBeNull();
+  expect(route.navigate).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      href: "/jobs?country=Saudi+Arabia&trade=Construction",
+      replace: true,
+      resetScroll: false,
+    }),
+  );
   fireEvent.change(search, { target: { value: "drivers" } });
   expect(screen.getByRole("status")).toHaveTextContent("0 of 2");
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
@@ -460,6 +518,83 @@ it("keeps closed jobs in the archive and clears combined search filters", () => 
   expect(search).toHaveValue("");
   expect(country).toHaveValue("All");
   expect(trade).toHaveValue("All");
+});
+
+it("matches all search terms, labels archived-only results and excludes drafts", () => {
+  vi.mocked(usePageData).mockReturnValue({
+    jobs: [...jobs, { ...jobs[0], title: "Unpublished role", status: "draft" }],
+    sample: true,
+  });
+  render(<JobsPage />);
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "driver   arab" } });
+  expect(screen.getByText(jobs[1]!.title)).toBeInTheDocument();
+  expect(document.querySelector("#archive")).toBeNull();
+  fireEvent.change(search, { target: { value: "QATAR" } });
+  expect(document.querySelector("#archive")).toHaveTextContent(jobs[2]!.title);
+  expect(screen.queryByText(/No circular matches/)).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent(/Archive 1/);
+  fireEvent.change(search, { target: { value: "unpublished" } });
+  expect(document.querySelector("#archive")).toBeNull();
+  expect(screen.getByText(/No circular matches/)).toBeVisible();
+});
+
+it("saves the last keyword when leaving the search and keeps unrelated parameters", () => {
+  route.location.search = { campaign: "office" };
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  render(<JobsPage />);
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "driver" } });
+  fireEvent.blur(search);
+  expect(route.navigate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      href: "/jobs?campaign=office&q=driver",
+      replace: true,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(route.navigate).toHaveBeenLastCalledWith(
+    expect.objectContaining({ href: "/jobs?campaign=office" }),
+  );
+});
+
+it("opens the linked step while preserving the start of the guide", async () => {
+  settings.destinations = await new MemoryRepository().adminListDestinations();
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  const url = window.location.href;
+  try {
+    window.history.replaceState(null, "", "#process-step-6");
+    render(<Index />);
+    expect(document.querySelector("#process-step-6 details")).toHaveAttribute(
+      "open",
+    );
+    expect(document.querySelector("#process-step-1 details")).toHaveAttribute(
+      "open",
+    );
+    expect(
+      document.querySelector("#process-step-3 details"),
+    ).not.toHaveAttribute("open");
+  } finally {
+    window.history.replaceState(null, "", url);
+  }
+});
+
+it("restores a shared search in Bangla and uses local digits", () => {
+  route.location.search = {
+    country: "Saudi Arabia",
+    q: "রাজমিস্ত্রি",
+    trade: "Construction",
+  };
+  vi.mocked(usePageData).mockReturnValue({ jobs, sample: true });
+  render(
+    <LocaleProvider locale="bn" dictionary={baseCopy("bn")}>
+      <JobsPage />
+    </LocaleProvider>,
+  );
+  expect(screen.getByRole("searchbox")).toHaveValue("রাজমিস্ত্রি");
+  expect(screen.getByRole("status")).toHaveTextContent("১ / ২");
+  expect(screen.getByText(/৪০ শূন্যপদ/)).toBeInTheDocument();
+  expect(document.querySelector("#archive")).toBeNull();
 });
 
 it.each([

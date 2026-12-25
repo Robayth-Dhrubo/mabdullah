@@ -19,6 +19,7 @@ import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
 const shortcuts = [
   { to: "/jobs", label: "Job circulars" },
+  { to: "/status", label: "Check Application Status" },
   { to: "/apply", label: "Submit your CV" },
   { to: "/request-manpower", label: "Hire workers" },
   { to: "/contact", label: "Contact us" },
@@ -93,12 +94,12 @@ export function SiteHeader({
       <div className="container-x flex min-h-20 items-center justify-between gap-2 py-3 sm:gap-4">
         <Logo light />
 
-        <nav className="hidden min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2 lg:flex">
+        <nav className="hidden min-w-0 flex-wrap items-center justify-end gap-x-6 gap-y-1 lg:flex">
           {mainLinks.map((link) => (
             <SiteLink
-              key={t(link.label)}
+              key={link.to}
               to={link.to}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-foreground hover:underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-foreground decoration-2 underline-offset-[7px] hover:underline hover:decoration-cyan/75 aria-[current=page]:text-cyan aria-[current=page]:underline"
             >
               {t(link.label)}
             </SiteLink>
@@ -146,7 +147,7 @@ export function SiteHeader({
                   <SiteLink
                     key={to}
                     to={to}
-                    className="flex min-h-11 items-center justify-between gap-2 font-semibold text-primary"
+                    className="flex min-h-11 items-center justify-between gap-2 font-semibold text-primary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
                   >
                     {t(
                       settings.demo && to === "/apply"
