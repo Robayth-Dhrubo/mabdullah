@@ -7,7 +7,11 @@
  * at most a few times an hour whoever calls it.
  */
 
-import { gatewayToken, translateEverything } from "./auto-translate";
+import {
+  gatewayToken,
+  translateEverything,
+  TranslatorOff,
+} from "./auto-translate";
 import { hasDatabase } from "./env";
 import { readNewPictures } from "./pictures";
 import { rateLimit, TooManyRequests } from "./rate-limit";
@@ -33,6 +37,8 @@ export async function runNightlyTranslation(request: Request) {
   } catch (error) {
     if (error instanceof TooManyRequests) return answer(429, { ok: false });
     console.error("The nightly translation stopped:", error);
-    return answer(503, { ok: false });
+    // "card", "credit" or "setup": what somebody has to fix in Vercel.
+    const reason = error instanceof TranslatorOff ? error.state : "busy";
+    return answer(503, { ok: false, reason });
   }
 }

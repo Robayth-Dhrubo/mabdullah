@@ -154,7 +154,8 @@ saving, because a misread salary is worse than none.
 **To switch it on,** add a payment card in Vercel under Settings, Billing. That
 unlocks Vercel's AI Gateway and its free monthly credit (5 dollars in December
 2026). There is no key to manage. The Translations page in the dashboard says
-whether it is working and what is missing. Until then, and whenever the credit
+whether it is working and what is missing. `/tasks/translate` answers with the
+same reason: `card`, `credit`, `setup` or `busy`. Until then, and whenever the credit
 runs out, saved translations still show and the rest appears in the original
 language.
 
