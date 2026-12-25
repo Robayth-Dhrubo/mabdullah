@@ -38,7 +38,9 @@ export function localizedHead(
       ? localized[slug.replace(/-/g, " ")]
       : section
         ? localized[label.toLowerCase()]
-        : [copy[label], copy["the verified way."]].filter(Boolean).join(" ");
+        : [label, "the verified way."]
+            .map((text) => copy[text] ?? text)
+            .join(" ");
   return {
     meta: [
       { httpEquiv: "content-language", content: locale },
