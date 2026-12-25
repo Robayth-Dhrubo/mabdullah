@@ -1,7 +1,4 @@
 import { dictionaryFor } from "@/server/translate";
-import { MemoryRepository } from "@/server/repository-memory";
-import { saveExample } from "@/server/demo";
-import { z } from "zod";
 import { isPublicDestination, intakeApproved } from "@/lib/publication";
 import { validUpload } from "@/server/file-check";
 import { countryImage } from "@/lib/countries";
@@ -36,6 +33,7 @@ import { repository } from "@/server/db";
 import { notifyOffice } from "@/server/notify";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import type { UploadedFile } from "@/server/repository";
+import { withoutStarter } from "@/server/starter";
 
 export type SubmitResult =
   | { ok: true; reference?: string }
@@ -85,19 +83,15 @@ function formValues(form: FormData): Record<string, unknown> {
 
 // ------------------------------------------------------------------ reads
 
-async function catalog() {
-  if (!repository().persistent) return { repo: repository(), sample: true };
-  const settings = await repository().getSettings();
-  return intakeApproved(settings)
-    ? { repo: repository(), sample: false }
-    : { repo: new MemoryRepository(), sample: true };
-}
 export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
   async () => {
-    const { repo, sample } = await catalog();
     const [jobs, notices] = await Promise.all([
-      repo.listJobs({ includeClosed: false }),
-      repo.listNotices(),
+      repository()
+        .listJobs({ includeClosed: false })
+        .then((rows) => withoutStarter(rows)),
+      repository()
+        .listNotices()
+        .then((rows) => withoutStarter(rows)),
     ]);
     // Feature the newest open circular for each country, in feed order.
     // The map and hero need only the public summary fields.
@@ -121,7 +115,6 @@ export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
       },
     );
     return {
-      sample,
       jobs: featured,
       notices: notices
         .slice(0, 3)
@@ -131,43 +124,26 @@ export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
 );
 export const getJobs = createServerFn({ method: "GET" })
   .validator((input: { includeClosed?: boolean } | undefined) => input ?? {})
-  .handler(async ({ data }): Promise<{ jobs: Job[]; sample: boolean }> => {
-    const { repo, sample } = await catalog();
-    return {
-      jobs: await repo.listJobs({ includeClosed: data.includeClosed ?? true }),
-      sample,
-    };
-  });
+  .handler(async ({ data }): Promise<Job[]> =>
+    withoutStarter(
+      await repository().listJobs({
+        includeClosed: data.includeClosed ?? true,
+      }),
+    ),
+  );
 export const getJobBySlug = createServerFn({ method: "GET" })
   .validator((input: { slug: string }) => input)
-  .handler(async ({ data }): Promise<Job | null> =>
-    (await catalog()).repo.getJob(data.slug),
-  );
-export const getNotices = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ notices: Notice[]; sample: boolean }> => {
-    const { repo, sample } = await catalog();
-    return { notices: await repo.listNotices(), sample };
-  },
-);
-export const submitExample = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    z
-      .object({ kind: z.enum(["application", "candidate", "employer"]) })
-      .strict()
-      .parse(input),
-  )
-  .handler(async ({ data }): Promise<SubmitResult> => {
-    try {
-      if (!repository().persistent || (await intakeAvailable()))
-        return { ok: false, message: "Demo submissions are closed." };
-      await rateLimit("demo", 12, 60);
-      return { ok: true, ...(await saveExample(repository(), data.kind)) };
-    } catch (e) {
-      return failed(e);
-    }
+  .handler(async ({ data }): Promise<Job | null> => {
+    const job = await repository().getJob(data.slug);
+    return job && ((await withoutStarter([job]))[0] ?? null);
   });
+export const getNotices = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Notice[]> =>
+    withoutStarter(await repository().listNotices()),
+);
 export const getCourses = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Course[]> => repository().listCourses(),
+  async (): Promise<Course[]> =>
+    withoutStarter(await repository().listCourses()),
 );
 
 export const getStories = createServerFn({ method: "GET" }).handler(
@@ -203,7 +179,6 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
       copy,
       destinations,
       trades,
-      demo: repository().persistent && !intakeApproved(settings),
       intakeEnabled: await intakeAvailable(settings),
     };
   },
@@ -340,8 +315,6 @@ export const lookupStatus = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<StatusAnswer> => {
     try {
-      if (!repository().persistent && !(await intakeAvailable()))
-        return { found: false, message: intakeUnavailable.message };
       // Tighter than the forms: a lookup endpoint is how you enumerate
       // reference numbers, so it gets a short leash.
       await rateLimit("status", 10, 15);

@@ -1,4 +1,3 @@
-import { useSiteSettings } from "@/lib/use-settings";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ShieldAlert } from "lucide-react";
@@ -31,27 +30,7 @@ export const Route = createFileRoute("/process")({
 export function ProcessPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
-  const { demo } = useSiteSettings();
-  const faqs = useLocalized(
-    demo
-      ? rawFaqs.map((faq) => {
-          switch (faq.q) {
-            case "Can I submit my CV online?":
-              return {
-                ...faq,
-                a: "This demo accepts only fictional details. Real CV uploads are closed.",
-              };
-            case "How do I apply for an overseas job?":
-              return {
-                ...faq,
-                a: "Try the sample application to see how tracking works. The example jobs are fictional.",
-              };
-            default:
-              return faq;
-          }
-        })
-      : rawFaqs,
-  );
+  const faqs = useLocalized(rawFaqs);
   const steps = useLocalized(rawSteps);
   return (
     <PageShell

@@ -23,7 +23,6 @@ import type {
   Story,
   TradeGroup,
 } from "@/lib/domain";
-import { CONSENT_VERSION } from "@/lib/domain";
 import {
   countries as seedCountries,
   countryImage,
@@ -103,11 +102,15 @@ function seedNoticeRows(): Notice[] {
   }));
 }
 
+const isProduction = process.env["NODE_ENV"] === "production";
+
 export class MemoryRepository implements Repository {
   readonly persistent = false;
 
-  private jobs = seedJobRows();
-  private notices = seedNoticeRows();
+  // Example entries help development and tests. A deployed site that has lost
+  // its database settings must show no jobs rather than invented ones.
+  private jobs = isProduction ? [] : seedJobRows();
+  private notices = isProduction ? [] : seedNoticeRows();
   private courses: Course[] = [];
   private stories: StoryRow[] = [];
   private media: MediaAsset[] = [];
@@ -370,6 +373,12 @@ export class MemoryRepository implements Repository {
     if (notes !== undefined) match.internalNotes = notes;
   }
 
+  async deleteApplication(_actor: Actor, applicationId: string): Promise<void> {
+    this.applications = this.applications.filter(
+      (application) => application.id !== applicationId,
+    );
+  }
+
   async cvDownloadUrl(): Promise<string | null> {
     // Nothing to download: the development store keeps the bytes in memory and
     // deliberately does not expose them over a URL.
@@ -389,6 +398,12 @@ export class MemoryRepository implements Repository {
   ): Promise<void> {
     const match = this.enquiries.find((enquiry) => enquiry.id === enquiryId);
     if (match) match.handled = handled;
+  }
+
+  async deleteEnquiry(_actor: Actor, enquiryId: string): Promise<void> {
+    this.enquiries = this.enquiries.filter(
+      (enquiry) => enquiry.id !== enquiryId,
+    );
   }
 
   // ----------------------------------------------------------- admin content
@@ -559,5 +574,3 @@ export class MemoryRepository implements Repository {
     };
   }
 }
-
-export const CONSENT = CONSENT_VERSION;

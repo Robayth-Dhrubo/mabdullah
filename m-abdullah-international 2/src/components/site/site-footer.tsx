@@ -46,7 +46,7 @@ export function SiteFooter() {
           <LanguagePicker />
         </div>
         {footerColumns.map((column) => (
-          <NavGroup key={column.heading} group={column} demo={settings.demo} />
+          <NavGroup key={column.heading} group={column} />
         ))}
       </div>
       <div className="border-t">

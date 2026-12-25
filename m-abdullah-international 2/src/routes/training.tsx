@@ -94,7 +94,14 @@ export function TrainingPage() {
         <Section>
           <SectionHead
             eyebrow="Courses"
-            title={`${courses.length} course${courses.length === 1 ? "" : "s"} taking students.`}
+            title={
+              courses.length === 1
+                ? "1 course taking students."
+                : tr("{count} courses taking students.").replace(
+                    "{count}",
+                    new Intl.NumberFormat(locale).format(courses.length),
+                  )
+            }
             intro="Each one below is confirmed by the centre. Register at either office."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2">

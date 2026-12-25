@@ -1,6 +1,5 @@
 import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { DemoForm } from "@/components/site/demo-form";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -49,17 +48,15 @@ export function RequestManpowerPage() {
 
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { demo, intakeEnabled } = useSiteSettings();
+  const { intakeEnabled } = useSiteSettings();
   const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
   return (
     <PageShell
-      title={demo ? "Employer request demo" : "Request manpower"}
+      title="Request manpower"
       intro={
-        demo
-          ? "Preview a fictional request for five workers. No employer will be contacted."
-          : "The more precise the brief, the more useful our answer. Salary and terms stay between us until you approve what we publish."
+        "The more precise the brief, the more useful our answer. Salary and terms stay between us until you approve what we publish."
       }
     >
       <Section>
@@ -76,8 +73,6 @@ export function RequestManpowerPage() {
                   )}
                 </p>
               </div>
-            ) : demo ? (
-              <DemoForm kind="employer" />
             ) : (
               <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (

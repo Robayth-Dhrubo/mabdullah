@@ -1,4 +1,3 @@
-import { publicStatus, officeDate, publicationTime } from "@/lib/publication";
 /**
  * The real store. Every write goes through the service client, so row-level
  * security is a second line of defence rather than the only one: the server
@@ -25,7 +24,12 @@ import type {
   Story,
   TradeGroup,
 } from "@/lib/domain";
-import { CONSENT_VERSION } from "@/lib/domain";
+import {
+  consentVersion,
+  officeDate,
+  publicationTime,
+  publicStatus,
+} from "@/lib/publication";
 import type {
   ApplicationInput,
   CourseInput,
@@ -100,11 +104,17 @@ function dateOnly(iso: string | null | undefined): string {
   });
 }
 
+/** No author means the row came from the starter content, not from staff. */
+function isStarter(row: Row): boolean {
+  return !row.created_by && !row.updated_by;
+}
+
 function toJob(row: Row): Job {
   const countryName: string = row.countries?.name ?? "";
   const slug: string = row.countries?.slug ?? "";
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     slug: row.slug,
     title: row.title,
     country: countryName,
@@ -140,6 +150,7 @@ function toJob(row: Row): Job {
 function toNotice(row: Row): Notice {
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     publishOn: officeDate(row.published_at),
     expiresAt: officeDate(row.expires_at, true),
     countrySlug: row.countries?.slug ?? "",
@@ -148,7 +159,9 @@ function toNotice(row: Row): Notice {
     body: row.body,
     publishedOn: dateOnly(row.published_at),
     ...(row.countries?.name ? { country: row.countries.name as string } : {}),
+    // A notice staff have saved never links to a starter job they have not.
     ...(row.jobs?.slug &&
+    (isStarter(row) || !isStarter(row.jobs)) &&
     row.jobs.status !== "draft" &&
     row.jobs.published_at &&
     Date.parse(row.jobs.published_at) <= Date.now()
@@ -168,6 +181,7 @@ function toNotice(row: Row): Notice {
 function toCourse(row: Row): Course {
   return {
     id: row.id,
+    ...(isStarter(row) ? { starter: true } : {}),
     slug: row.slug,
     title: row.title,
     description: row.description ?? "",
@@ -342,7 +356,9 @@ export class SupabaseRepository implements Repository {
     const nowIso = new Date().toISOString();
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .not("published_at", "is", null)
       .lte("published_at", nowIso)
       .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
@@ -392,11 +408,14 @@ export class SupabaseRepository implements Repository {
   }
 
   async getSettings(): Promise<SettingsInput> {
-    const { data } = await this.db
+    const { data, error } = await this.db
       .from("site_settings")
       .select("value")
       .eq("key", "contact")
       .maybeSingle();
+    // Never treat a failed read as "no settings": that would close the public
+    // forms and hide the office's contact details without anyone noticing.
+    if (error) throw error;
     return (data?.value ?? {}) as SettingsInput;
   }
 
@@ -407,6 +426,7 @@ export class SupabaseRepository implements Repository {
     cv: UploadedFile | null,
   ): Promise<{ reference: string }> {
     const reference = newReference();
+    const consent = consentVersion(await this.getSettings());
 
     const [countryId, categoryId, jobId] = await Promise.all([
       this.idForSlug("countries", input.countrySlug),
@@ -441,7 +461,7 @@ export class SupabaseRepository implements Repository {
       cv_path: cvPath,
       cv_size: cv?.size ?? null,
       cv_mime: cv?.type ?? null,
-      consent_version: CONSENT_VERSION,
+      consent_version: consent,
       stage: "received",
     });
     if (error) {
@@ -457,6 +477,7 @@ export class SupabaseRepository implements Repository {
     kind: EnquiryKind,
     input: EnquiryInput | ManpowerRequestInput,
   ): Promise<void> {
+    const consent = consentVersion(await this.getSettings());
     const base = {
       kind,
       country_id: await this.idForSlug("countries", input.countrySlug),
@@ -475,7 +496,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message || "",
-          payload: { ...manpowerExtra(input), consentVersion: CONSENT_VERSION },
+          payload: { ...manpowerExtra(input), consentVersion: consent },
         }
       : {
           ...base,
@@ -487,7 +508,7 @@ export class SupabaseRepository implements Repository {
             input.categorySlug,
           ),
           message: input.message,
-          payload: { consentVersion: CONSENT_VERSION },
+          payload: { consentVersion: consent },
         };
 
     const { error } = await this.db.from("enquiries").insert(row);
@@ -577,7 +598,9 @@ export class SupabaseRepository implements Repository {
   async adminListNotices(): Promise<Notice[]> {
     const { data, error } = await this.db
       .from("notices")
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).map(toNotice);
@@ -619,7 +642,9 @@ export class SupabaseRepository implements Repository {
           .insert({ ...row, created_by: actor?.id ?? null });
 
     const { data, error } = await query
-      .select("*, countries(name,slug), jobs(slug, title,status,published_at)")
+      .select(
+        "*, countries(name,slug), jobs(slug, title, status, published_at, created_by, updated_by)",
+      )
       .single();
     if (error) throw error;
     await this.audit(
@@ -676,6 +701,30 @@ export class SupabaseRepository implements Repository {
     await this.audit(actor, "application.stage", "applications", id, { stage });
   }
 
+  async deleteApplication(actor: Actor, id: string): Promise<void> {
+    const { data, error } = await this.db
+      .from("applications")
+      .select("cv_path")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return;
+    // The file goes first. If that fails the record stays, so the CV is never
+    // left in storage with nothing pointing to it.
+    if (data.cv_path) {
+      const { error: fileError } = await this.db.storage
+        .from("cvs")
+        .remove([data.cv_path]);
+      if (fileError) throw fileError;
+    }
+    const { error: rowError } = await this.db
+      .from("applications")
+      .delete()
+      .eq("id", id);
+    if (rowError) throw rowError;
+    await this.audit(actor, "application.delete", "applications", id);
+  }
+
   async cvDownloadUrl(id: string): Promise<string | null> {
     const { data } = await this.db
       .from("applications")
@@ -713,6 +762,12 @@ export class SupabaseRepository implements Repository {
       .eq("id", id);
     if (error) throw error;
     await this.audit(actor, "enquiry.handled", "enquiries", id, { handled });
+  }
+
+  async deleteEnquiry(actor: Actor, id: string): Promise<void> {
+    const { error } = await this.db.from("enquiries").delete().eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "enquiry.delete", "enquiries", id);
   }
 
   // ----------------------------------------------------------- admin content
@@ -830,6 +885,9 @@ export class SupabaseRepository implements Repository {
     if (error) throw error;
     await this.audit(actor, "settings.update", "site_settings", "contact", {
       intake: input.intakeApproved === true,
+      // The wording behind each consent version.
+      ...(input.retention ? { retention: input.retention } : {}),
+      consentVersion: consentVersion(input),
     });
   }
 

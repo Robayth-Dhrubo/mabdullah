@@ -1,6 +1,5 @@
 import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { DemoForm } from "@/components/site/demo-form";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
@@ -54,7 +53,7 @@ export function ContactPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const { demo, intakeEnabled, destinations, trades } = settings;
+  const { intakeEnabled, destinations, trades } = settings;
   const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
@@ -193,7 +192,7 @@ export function ContactPage() {
           </div>
 
           <div className="rounded-2xl border bg-card p-8 md:p-10">
-            {!demo && (
+            {
               <>
                 <h2 className="font-display text-2xl font-semibold text-ink">
                   {tr("Send an enquiry")}
@@ -204,7 +203,7 @@ export function ContactPage() {
                   )}
                 </p>
               </>
-            )}
+            }
             {sent ? (
               <div className="mt-8 rounded-2xl border border-brand/40 bg-brand/10 p-8">
                 <p className="font-display text-lg font-semibold text-ink">
@@ -216,8 +215,6 @@ export function ContactPage() {
                   )}
                 </p>
               </div>
-            ) : demo ? (
-              <DemoForm kind="candidate" />
             ) : (
               <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
                 {!intakeEnabled && (

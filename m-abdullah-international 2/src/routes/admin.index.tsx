@@ -16,7 +16,7 @@ function OverviewPage() {
   const stats = Route.useLoaderData();
   const { session } = Route.useRouteContext();
   const permissions = rolePermissions[session.staff!.role];
-  const { demo } = useSiteSettings();
+  const { intakeEnabled } = useSiteSettings();
 
   const tiles = [
     {
@@ -67,12 +67,14 @@ function OverviewPage() {
       title="Overview"
       intro="What needs attention today. Everything here links to the page where you can act on it."
     >
-      {demo && (
+      {!intakeEnabled && (
         <p className="mb-6 rounded-xl bg-secondary p-5 text-sm" role="status">
-          <strong>Demo mode.</strong> The public job board and notices use
-          examples. The three forms accept fictional submissions only. Test
-          records stay in the dashboard until the owner removes them. Published
-          page text and gallery media are visible to everyone.
+          <strong>Online forms are closed.</strong> Published jobs, notices and
+          pages are visible to everyone, but nobody can apply or send an enquiry
+          online. A super administrator opens the forms under Contact details.
+          Entries tagged Starter came with the site: replace the details and
+          save, or delete them. They never show on the company&apos;s own
+          address.
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

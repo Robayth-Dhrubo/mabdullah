@@ -25,7 +25,7 @@ export const Route = createFileRoute("/countries_/$slug")({
 });
 
 export function CountryDetail() {
-  const { country, jobs, archiveCount, archiveCountry, sample, notices } =
+  const { country, jobs, archiveCount, archiveCountry, notices } =
     usePageData<Awaited<ReturnType<typeof loadCountry>>>();
   const localPath = useLocalPath();
   const number = new Intl.NumberFormat(useLocale());
@@ -75,7 +75,7 @@ export function CountryDetail() {
           <div className="min-w-0 space-y-8 lg:col-span-7">
             <section>
               <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                {t(sample ? "Sample job circulars" : "Open job circulars")}
+                {t("Open job circulars")}
               </h2>
               {jobs.length > 0 ? (
                 <ul className="mt-4 divide-y border-y">
@@ -88,11 +88,11 @@ export function CountryDetail() {
                         className="group flex items-center justify-between gap-4 py-5"
                       >
                         <div className="min-w-0">
-                          <JobStatusBadge status={job.status} sample={sample} />
+                          <JobStatusBadge status={job.status} />
                           <h3 className="mt-3 text-lg font-semibold text-primary group-hover:underline">
                             {t(job.title)}
                           </h3>
-                          {!sample && (job.salary || job.deadline) && (
+                          {(job.salary || job.deadline) && (
                             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                               {job.salary && (
                                 <bdi translate="no">{job.salary}</bdi>
@@ -116,11 +116,7 @@ export function CountryDetail() {
                 </ul>
               ) : (
                 <p className="mt-4 border-s-2 border-primary/45 bg-secondary/60 px-5 py-4 leading-relaxed">
-                  {t(
-                    sample && !archiveCount
-                      ? "No sample circulars for this destination."
-                      : "No open circulars for this destination.",
-                  )}
+                  {t("No open circulars for this destination.")}
                 </p>
               )}
               {archiveCount > 0 && archiveCountry && (
@@ -140,7 +136,7 @@ export function CountryDetail() {
             {notices.length > 0 && (
               <section>
                 <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                  {t(sample ? "Sample notices" : "Notices")}
+                  {t("Notices")}
                 </h2>
                 <ul className="mt-3 divide-y border-t">
                   {notices.map((n) => (

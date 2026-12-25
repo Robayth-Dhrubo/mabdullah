@@ -6,10 +6,11 @@ import { localePath, locales } from "@/lib/language";
  * deploy, so it is built per request and cached for an hour at the edge.
  */
 
-import { isPublicDestination, intakeApproved } from "@/lib/publication";
+import { isPublicDestination } from "@/lib/publication";
 import { publicPaths, changeFrequency, siteUrl } from "@/lib/sitemap";
 
 import { repository } from "./db";
+import { withoutStarter } from "./starter";
 
 function escape(value: string): string {
   return value
@@ -50,26 +51,26 @@ export async function buildSitemap(origin: string): Promise<string> {
   );
 
   const repo = repository();
-  const [destinations, settings] = await Promise.all([
-    repo.adminListDestinations(),
-    repo.getSettings(),
-  ]);
+  const destinations = await repo.adminListDestinations();
   for (const country of destinations) {
     if (isPublicDestination(country))
       urls.push(
         entry(origin, "/countries/" + encodeURIComponent(country.slug)),
       );
   }
-  const published = repo.persistent && intakeApproved(settings);
+  const published = repo.persistent;
+  const { hostname } = new URL(origin);
   if (published) {
     const sections = await Promise.allSettled([
       repo
         .listNotices()
+        .then((rows) => withoutStarter(rows, hostname))
         .then((rows) =>
           rows.map((row) => "/notices/" + encodeURIComponent(row.id)),
         ),
       repo
         .listCourses()
+        .then((rows) => withoutStarter(rows, hostname))
         .then((rows) =>
           rows.map((row) => "/training/" + encodeURIComponent(row.slug)),
         ),
@@ -88,7 +89,12 @@ export async function buildSitemap(origin: string): Promise<string> {
   // Closed circulars stay out: a candidate who finds one through search and
   // travels to the office for it has been wasted.
   try {
-    const jobs = published ? await repo.listJobs({ includeClosed: false }) : [];
+    const jobs = published
+      ? await withoutStarter(
+          await repo.listJobs({ includeClosed: false }),
+          hostname,
+        )
+      : [];
     for (const job of jobs) {
       urls.push(entry(origin, `/jobs/${job.slug}`, "daily"));
     }

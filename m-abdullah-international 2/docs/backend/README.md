@@ -1,19 +1,22 @@
-# Backend — what exists and how to turn it on
+# Backend
 
-The application code is complete. The database is not provisioned, because
-`AGENTS.md` reserves `supabase/migrations/` for Lovable. Everything below is
-the handover.
+How the database side is built, and how to set up a **new** Supabase project.
+The live project already exists: do not run `schema.sql` or `seed.sql` on it
+again. For launch, settings and recovery see [the handover](../HANDOVER.md).
 
-Until Supabase credentials are present the app runs on an in-memory store, so
-the site and the dashboard both work for review. Nothing is saved: a restart
-clears it, and the dashboard says so in an amber band on every page.
+Without Supabase credentials the app runs on an in-memory store. In development
+it holds example jobs and notices; in production it holds none. Nothing is
+saved, and the dashboard says so on every page.
 
 ## 1. Create the database
 
 Hand `docs/backend/schema.sql` to Lovable ("apply this schema"), or paste it
 into the Supabase SQL editor if you are provisioning directly. It creates the
 tables, the enums, the row-level security policies and the four storage
-buckets.
+buckets. Then run `docs/backend/production-hardening.sql`, which closes direct
+table access for the publishable key. To see a new site with content in it, run
+`docs/backend/launch-content.sql` last. Its jobs are invented: see "Starter
+content" in the handover.
 
 Three rules are enforced in the database itself, not only in the app:
 
@@ -27,16 +30,16 @@ Three rules are enforced in the database itself, not only in the app:
 
 ## 2. Set the secrets
 
-In Lovable Secrets, never in the repo:
+In Vercel (or Lovable Secrets for the Lovable preview), never in the repo:
 
-| Name | What it is |
-| --- | --- |
-| `SUPABASE_URL` | Project URL |
-| `SUPABASE_ANON_KEY` | Public key, used to verify a signed-in member of staff |
+| Name                        | What it is                                                                |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `SUPABASE_URL`              | Project URL                                                               |
+| `SUPABASE_ANON_KEY`         | Public key, used to verify a signed-in member of staff                    |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Bypasses row-level security — never expose it to the browser |
-| `OFFICE_NOTIFY_EMAIL` | Optional. Where "a new application arrived" goes |
-| `RESEND_API_KEY` | Optional. Needed only if you want those emails |
-| `DEV_ADMIN_PASSWORD` | Local development only. Leave unset everywhere else |
+| `OFFICE_NOTIFY_EMAIL`       | Optional. Where "a new application arrived" goes                          |
+| `RESEND_API_KEY`            | Optional. Needed only if you want those emails                            |
+| `DEV_ADMIN_PASSWORD`        | Local development only. Leave unset everywhere else                       |
 
 With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` present the app switches to
 the real database by itself. There is no other flag to flip.
@@ -63,16 +66,17 @@ insert into staff (id, full_name, role)
 values ('<the auth user id>', 'Full Name', 'super_admin');
 ```
 
-That person can then create the rest from Staff and roles in the dashboard.
+Add other staff the same way with their own role. Staff and roles in the
+dashboard then changes a role or suspends someone; it does not create accounts.
 
 ## Roles
 
-| Role | Can reach |
-| --- | --- |
-| Super administrator | Everything, including staff accounts and the audit log |
-| Recruitment officer | Applications and CVs, job circulars, notices |
-| Content editor | Training, stories, gallery, contact details. **No candidate data** |
-| Translation reviewer | Translations only, once localisation is built |
+| Role                 | Can reach                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Super administrator  | Everything, including staff accounts and the audit log                             |
+| Recruitment officer  | Applications and CVs, job circulars, notices                                       |
+| Content editor       | Pages, notices, training, stories, gallery, contact details. **No candidate data** |
+| Translation reviewer | Translations only                                                                  |
 
 Permissions live in one place — `rolePermissions` in `src/lib/domain.ts` — and
 both the dashboard navigation and every server function read from it. Hiding a
@@ -100,25 +104,3 @@ inside a handler.
 
 To swap Supabase for something else, implement `Repository` and change the one
 line in `src/server/db.ts`. Nothing else should need to move.
-
-## What is deliberately not built
-
-- **Translations.** The schema has a reviewer role waiting, but the workflow
-  needs the Bangla URL decision first (`/bn/jobs` or a cookie). Building it
-  before that decision means building it twice.
-- **A page-content CMS.** Page copy lives in `src/lib/*.ts` and changes a few
-  times a year; a deploy is a reasonable price for that, and a CMS over it is
-  a lot of surface to secure for little gain.
-- **Media uploads from the dashboard.** The `media_assets` table and the
-  public gallery read path exist; the upload screen does not. The company has
-  not supplied the photographs yet, so there is nothing to upload.
-
-## Before going live
-
-- Run the schema and confirm the policies with a test anon key: `applications`
-  must return nothing.
-- Check that a CV link expires. It is signed for five minutes.
-- Set a real `from` address in `src/server/notify.ts` on a verified domain.
-- Point the privacy policy's consent version at the final approved wording —
-  it is stored with each submission, so changing it later leaves an accurate
-  record of what each candidate actually agreed to.

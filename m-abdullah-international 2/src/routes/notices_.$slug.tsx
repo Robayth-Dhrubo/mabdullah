@@ -5,10 +5,9 @@ import { localePath, useLocale, useT } from "@/lib/i18n";
 import { getNotices } from "@/api/public";
 
 export async function loadNotice({ params }: { params: { slug: string } }) {
-  const { notices, sample } = await getNotices();
-  const item = notices.find((notice) => notice.id === params.slug);
+  const item = (await getNotices()).find((notice) => notice.id === params.slug);
   if (!item) throw notFound();
-  return { item, sample };
+  return { item };
 }
 
 export const Route = createFileRoute("/notices_/$slug")({
@@ -26,27 +25,15 @@ export const Route = createFileRoute("/notices_/$slug")({
 });
 
 export function NoticeDetail() {
-  const { item, sample } =
-    usePageData<Awaited<ReturnType<typeof loadNotice>>>();
+  const { item } = usePageData<Awaited<ReturnType<typeof loadNotice>>>();
   const locale = useLocale();
   const t = useT();
   return (
     <PageShell title={item.title} eyebrow={item.kind}>
       <article className="container-x max-w-3xl space-y-6 py-14 text-ink [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:text-xl [&_dt]:font-semibold [&_ul]:list-inside [&_ul]:list-disc">
-        {sample && (
-          <p className="rounded-xl bg-secondary p-4">
-            {t(
-              "This example is for review only. Do not pay or travel in response to it.",
-            )}
-          </p>
-        )}
         <p>
-          <bdi>
-            {item.publishedOn === "Sample notice"
-              ? t(item.publishedOn)
-              : item.publishedOn}
-          </bdi>{" "}
-          · {t(item.country ?? "All destinations")}
+          <bdi>{item.publishedOn}</bdi> ·{" "}
+          {t(item.country ?? "All destinations")}
         </p>
         <p className="whitespace-pre-line">{t(item.body)}</p>
         {item.relatedJob && (

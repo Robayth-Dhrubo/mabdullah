@@ -1,12 +1,19 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Download, ShieldCheck } from "lucide-react";
+import { Download, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Textarea } from "@/components/ui/textarea";
 import type { Application, ApplicationStage } from "@/lib/domain";
 import { stageLabel } from "@/lib/domain";
-import { adminCvLink, adminGetApplications, adminSetStage } from "@/api/admin";
+import { dueForReview } from "@/lib/publication";
+import { useSiteSettings } from "@/lib/use-settings";
+import {
+  adminCvLink,
+  adminDeleteApplication,
+  adminGetApplications,
+  adminSetStage,
+} from "@/api/admin";
 
 export const Route = createFileRoute("/admin/applications")({
   loader: () => adminGetApplications({ data: {} }),
@@ -102,6 +109,26 @@ function ApplicationRow({
   const [notes, setNotes] = useState(application.internalNotes ?? "");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { retentionDays } = useSiteSettings();
+
+  const remove = () => {
+    if (
+      !confirm(
+        `Delete the application from ${application.fullName} (${application.reference}) and its CV? This cannot be undone.`,
+      )
+    )
+      return;
+    setBusy(true);
+    void adminDeleteApplication({ data: { id: application.id } })
+      .then((result) => {
+        if (result.ok) onChanged();
+        else setMessage(result.message);
+      })
+      .catch(() =>
+        setMessage("Could not confirm the deletion. Refresh and check."),
+      )
+      .finally(() => setBusy(false));
+  };
 
   const setStage = (stage: ApplicationStage) => {
     setBusy(true);
@@ -138,10 +165,10 @@ function ApplicationRow({
         <div className="min-w-0">
           <p className="font-display text-base font-semibold text-ink">
             {application.fullName}{" "}
-            {Date.now() - Date.parse(application.submittedAt) >= 86400000 && (
+            {dueForReview(application.submittedAt, retentionDays) && (
               <span className="text-amber-800 text-xs">
                 {" "}
-                · Over 24 hours — review retention
+                · Review period passed — keep or delete
               </span>
             )}
           </p>
@@ -222,6 +249,15 @@ function ApplicationRow({
                 No CV was uploaded with this application.
               </p>
             )}
+
+            <button
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              className="mt-5 flex h-10 items-center gap-2 rounded-full border border-destructive/40 px-5 text-sm font-semibold text-destructive disabled:opacity-40"
+            >
+              <Trash2 className="h-4 w-4" /> Delete application and CV
+            </button>
 
             {message ? (
               <p className="mt-4 text-sm text-primary">{message}</p>

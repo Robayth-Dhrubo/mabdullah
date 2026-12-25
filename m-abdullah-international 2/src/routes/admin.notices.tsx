@@ -9,7 +9,12 @@ import {
   type FieldSpec,
 } from "@/components/admin/editor";
 import { toPayload } from "@/components/admin/to-payload";
-import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
+import {
+  AdminPage,
+  EmptyState,
+  Panel,
+  StarterTag,
+} from "@/components/admin/shell";
 import { countries } from "@/lib/countries";
 import type { Notice } from "@/lib/domain";
 import { noticeKinds } from "@/lib/notices";
@@ -158,7 +163,7 @@ function NoticesAdminPage() {
                     </span>
                   </div>
                   <p className="mt-2 font-display text-base font-semibold text-ink">
-                    {notice.title}
+                    {notice.title} {notice.starter && <StarterTag />}
                   </p>
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                     {notice.body}

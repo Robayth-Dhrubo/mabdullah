@@ -209,9 +209,8 @@ describe("First visit and explicit language choice", () => {
       for (const key of [
         "Work abroad,",
         "Every job we recruit for is published under our licence. Check it, then apply directly — no brokers in between.",
-        "These jobs are examples only. Applications are closed.",
         "the verified way.",
-        "Sample job circulars",
+        "Current job circulars",
         "Job circulars",
         "Training",
         "Countries",
@@ -223,14 +222,14 @@ describe("First visit and explicit language choice", () => {
         "For employers",
         "Browse job circulars",
         "Track your application",
-        "Demo · Fictional data only",
+        "Check your status",
       ]) {
         const value = lower.get(key.toLowerCase());
         expect(value?.trim(), lang + ": " + key).toBeTruthy();
         expect(keepsFacts(key, value!), lang + ": " + key).toBe(true);
       }
       expect(copy["Work abroad,"]).not.toBe("Work abroad,");
-      expect(copy["Sample job circulars"]).not.toBe("Sample job circulars");
+      expect(copy["Current job circulars"]).not.toBe("Current job circulars");
     }
   });
   it("keeps automatic country names and the extended dictionaries", () => {

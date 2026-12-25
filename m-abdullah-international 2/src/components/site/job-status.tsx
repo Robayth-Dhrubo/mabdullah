@@ -18,21 +18,8 @@ const dot: Record<JobStatus, string> = {
 };
 
 /** Open / Closing soon / Closed, shown the same way everywhere. */
-export function JobStatusBadge({
-  status,
-  sample = false,
-}: {
-  status: JobStatus;
-  sample?: boolean;
-}) {
+export function JobStatusBadge({ status }: { status: JobStatus }) {
   const tr = useTranslate();
-  if (sample)
-    return (
-      <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-ink">
-        {tr("Sample")}
-        {status === "closed" ? " · " + tr(statusLabel[status]) : ""}
-      </span>
-    );
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${tone[status]}`}

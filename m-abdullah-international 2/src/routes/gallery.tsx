@@ -27,11 +27,11 @@ export function GalleryPage() {
   const localPath = useLocalPath();
   const t = useT();
   const assets = usePageData<LoaderData>();
-  const { demo, destinations } = useSiteSettings();
-  const samples =
-    demo && !assets.length
-      ? destinations.filter((c) => c.active && !c.isTarget && c.img)
-      : [];
+  const { destinations } = useSiteSettings();
+  // Until the office uploads its own photographs, show the destinations.
+  const places = assets.length
+    ? []
+    : destinations.filter((c) => c.active && !c.isTarget && c.img);
   const groups = Array.from(new Set(assets.map((a) => a.category)));
   return (
     <PageShell
@@ -41,18 +41,18 @@ export function GalleryPage() {
       intro="Explore recruitment, training and life at our offices."
     >
       <Section>
-        {samples.length > 0 && (
+        {places.length > 0 && (
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold">
               {t("Destination gallery")}
             </h2>
             <p className="mb-7 text-sm text-muted-foreground">
               {t(
-                "Demo images of destinations. Select a photo to explore the country.",
+                "The countries we work in. Select a photo to explore the country.",
               )}
             </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {samples.map((c) => (
+              {places.map((c) => (
                 <a
                   href={localPath("/countries/" + c.slug)}
                   key={c.slug}
@@ -72,7 +72,7 @@ export function GalleryPage() {
             </div>
           </section>
         )}
-        {!assets.length && !samples.length && (
+        {!assets.length && !places.length && (
           <EmptySection
             title="No gallery items yet"
             body="Explore the trades and facilities at our training centre."

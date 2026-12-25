@@ -46,16 +46,6 @@ const phrases: [
     "ہم ہر آسامی اپنے لائسنس کے تحت شائع کرتے ہیں۔ تفصیل کی تصدیق کریں اور کسی واسطے کے بغیر براہِ راست درخواست دیں۔",
   ],
   [
-    "Demo · Fictional data only",
-    "Démo · Données fictives uniquement",
-    "デモ用・架空の情報のみ",
-    "Demonstração · Apenas dados fictícios",
-    "Onyesho · Taarifa za kubuni tu",
-    "Demostración · Solo datos ficticios",
-    "डेमो · केवल काल्पनिक जानकारी",
-    "ڈیمو · صرف فرضی معلومات",
-  ],
-  [
     "Home",
     "Accueil",
     "ホーム",
@@ -149,7 +139,7 @@ const phrases: [
     "ملازمتیں دیکھیں",
   ],
   [
-    "Track your application",
+    "Check your status",
     "Suivre ma candidature",
     "応募状況を確認",
     "Acompanhar candidatura",
@@ -159,24 +149,14 @@ const phrases: [
     "درخواست کی پیش رفت دیکھیں",
   ],
   [
-    "Sample job circulars",
-    "Exemples d’offres d’emploi",
-    "求人掲載例",
-    "Exemplos de vagas",
-    "Mifano ya matangazo ya kazi",
-    "Ejemplos de ofertas de empleo",
-    "नौकरी विज्ञापन के उदाहरण",
-    "ملازمت کے نمونہ اشتہارات",
-  ],
-  [
-    "These jobs are examples only. Applications are closed.",
-    "Ces offres sont fictives. Les candidatures sont fermées.",
-    "これらは掲載例です。応募は受け付けていません。",
-    "Estas vagas são apenas exemplos. As inscrições estão encerradas.",
-    "Hii ni mifano tu. Maombi yamefungwa.",
-    "Estas ofertas son ejemplos. No se aceptan solicitudes.",
-    "ये केवल उदाहरण हैं। आवेदन बंद हैं।",
-    "یہ صرف مثالیں ہیں۔ درخواستیں بند ہیں۔",
+    "Track your application",
+    "Suivre ma candidature",
+    "応募状況を確認",
+    "Acompanhar candidatura",
+    "Fuatilia ombi lako",
+    "Seguir mi solicitud",
+    "आवेदन की स्थिति देखें",
+    "درخواست کی پیش رفت دیکھیں",
   ],
   [
     "Current job circulars",
@@ -197,17 +177,6 @@ const phrases: [
     "Buscar empleo",
     "नौकरियाँ खोजें",
     "ملازمت تلاش کریں",
-  ],
-  ["Sample", "Exemple", "例", "Exemplo", "Mfano", "Ejemplo", "नमूना", "نمونہ"],
-  [
-    "Sample circular",
-    "Exemple d’offre",
-    "求人例",
-    "Exemplo de vaga",
-    "Tangazo la mfano",
-    "Oferta de ejemplo",
-    "उदाहरण विज्ञापन",
-    "نمونہ اشتہار",
   ],
   [
     "Preview",
@@ -320,26 +289,6 @@ const phrases: [
     "اپنا CV جمع کرائیں",
   ],
   [
-    "Application demo",
-    "Démonstration de candidature",
-    "応募デモ",
-    "Demonstração de candidatura",
-    "Mfano wa maombi",
-    "Demostración de solicitud",
-    "आवेदन डेमो",
-    "درخواست کا ڈیمو",
-  ],
-  [
-    "Try the application demo",
-    "Essayer la démo",
-    "応募デモを試す",
-    "Testar a candidatura",
-    "Jaribu mfano wa maombi",
-    "Probar la solicitud",
-    "डेमो आज़माएँ",
-    "ڈیمو آزمائیں",
-  ],
-  [
     "Where your application stands.",
     "État de votre candidature",
     "現在の応募状況",
@@ -388,16 +337,6 @@ const phrases: [
     "Cerrada",
     "बंद",
     "بند",
-  ],
-  [
-    "Sample notices",
-    "Exemples d’avis",
-    "お知らせの例",
-    "Exemplos de avisos",
-    "Mifano ya taarifa",
-    "Avisos de ejemplo",
-    "नमूना सूचनाएँ",
-    "نمونہ اعلانات",
   ],
   [
     "Notices",
@@ -500,11 +439,6 @@ const additions: Record<string, [string, string]> = {
     "প্রশিক্ষণ কেন্দ্রের কর্মশালায় কাজ করছেন প্রশিক্ষণার্থীরা",
     "متدربون يعملون في ورشة مركز التدريب",
   ],
-  "Fictional records stay in the demo until staff remove them. The company must confirm the retention period before accepting real CVs and enquiries.":
-    [
-      "কর্মীরা মুছে ফেলার আগ পর্যন্ত কাল্পনিক তথ্য ডেমোতে থাকবে। প্রকৃত জীবনবৃত্তান্ত ও অনুসন্ধান গ্রহণের আগে কোম্পানিকে তথ্য সংরক্ষণের মেয়াদ নিশ্চিত করতে হবে।",
-      "تبقى السجلات التجريبية حتى يزيلها الموظفون. يجب أن تحدد الشركة مدة الاحتفاظ بالبيانات قبل استقبال السير الذاتية والاستفسارات الحقيقية.",
-    ],
   "Licensed overseas manpower recruitment from Bangladesh.": [
     "বাংলাদেশ থেকে বিদেশে কর্মী নিয়োগের লাইসেন্সপ্রাপ্ত প্রতিষ্ঠান।",
     "وكالة مرخصة لتوظيف العمالة البنغلاديشية في الخارج.",
@@ -515,10 +449,6 @@ const additions: Record<string, [string, string]> = {
   "No current notices.": [
     "বর্তমানে কোনো নোটিশ নেই।",
     "لا توجد إعلانات حاليًا.",
-  ],
-  "No sample circulars for this destination.": [
-    "এই গন্তব্যের জন্য কোনো নমুনা বিজ্ঞপ্তি নেই।",
-    "لا توجد نماذج إعلانات لهذه الوجهة.",
   ],
   "This circular is unavailable. Choose another open job or continue with general registration.":
     [

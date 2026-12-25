@@ -56,6 +56,7 @@ function SettingsAdminPage() {
               data: {
                 ...values,
                 retention: String(form.get("retention") ?? ""),
+                retentionDays: Number(form.get("retentionDays")) || undefined,
                 intakeApproved: form.has("intakeApproved"),
               },
             })
@@ -102,19 +103,28 @@ function SettingsAdminPage() {
                 id="retention"
                 maxLength={600}
                 className="w-full rounded-lg border p-3"
-                defaultValue={
-                  settings.retention ??
-                  "Staff review CVs and enquiries for manual removal after one day."
-                }
+                placeholder="How long CVs and enquiries are kept, and what happens then. Candidates see this wording in the privacy notice."
+                defaultValue={settings.retention ?? ""}
+              />
+              <Label htmlFor="retentionDays">
+                Flag records for removal after this many days
+              </Label>
+              <Input
+                id="retentionDays"
+                name="retentionDays"
+                type="number"
+                min={1}
+                max={3650}
+                defaultValue={settings.retentionDays ?? ""}
               />
               <p className="text-sm">
                 Review the{" "}
                 <a href="/privacy" target="_blank" className="underline">
                   privacy notice
                 </a>{" "}
-                and agree on a review schedule before opening intake. Demo
-                records are kept until the owner removes them. No automatic
-                deletion is scheduled.
+                and agree on a review schedule before opening intake. Nothing is
+                deleted automatically: staff remove flagged records from
+                Applications and Enquiries.
               </p>
               <label className="flex items-start gap-3">
                 <input

@@ -15,7 +15,7 @@ export async function notifyOffice(
   if (!RESEND_API_KEY || !OFFICE_NOTIFY_EMAIL) return;
 
   try {
-    await fetch("https://api.resend.com/emails", {
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -28,8 +28,11 @@ export async function notifyOffice(
         text: body,
       }),
     });
-  } catch {
+    if (!response.ok)
+      console.error("Office notification was refused:", response.status);
+  } catch (error) {
     // A failed notification must never lose the submission: it is already
     // saved, and the dashboard is the system of record.
+    console.error("Office notification failed:", error);
   }
 }

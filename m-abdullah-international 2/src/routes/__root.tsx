@@ -83,15 +83,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: ({ loaderData }) => ({
-      // Replace these placeholders with the app's name and description when first building the app.
+    head: () => ({
       // Each content route, / included, must still set its own head(). Never add og:image or
       // twitter:image here: every page without its own would inherit the root's preview image.
       meta: [
         { charSet: "utf-8" },
-        ...(loaderData?.demo
-          ? [{ name: "robots", content: "noindex, nofollow" }]
-          : []),
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { title: "M Abdullah International — Overseas Recruitment" },
         {

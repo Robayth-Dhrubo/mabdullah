@@ -9,6 +9,8 @@ export type JobStatus = "draft" | "open" | "closing-soon" | "closed";
 
 export type Job = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   slug: string;
   title: string;
   country: string;
@@ -50,6 +52,8 @@ export type NoticeKind =
 
 export type Notice = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   kind: NoticeKind;
   title: string;
   body: string;
@@ -64,6 +68,8 @@ export type Notice = {
 
 export type Course = {
   id: string;
+  /** Loaded with the site and never saved by staff. See server/starter.ts. */
+  starter?: boolean;
   slug: string;
   title: string;
   description: string;
@@ -271,5 +277,5 @@ export type StaffMember = {
   active: boolean;
 };
 
-/** Bumped whenever the privacy notice changes, and stored with each consent. */
-export const CONSENT_VERSION = "2026-12-13-24h";
+/** Bumped whenever the wording of the privacy notice changes. */
+export const NOTICE_VERSION = "2026-12-25";

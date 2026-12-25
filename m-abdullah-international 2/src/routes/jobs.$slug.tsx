@@ -33,12 +33,11 @@ export const Route = createFileRoute("/jobs/$slug")({
 export function JobDetailPage() {
   const tr = useTranslate();
   const localPath = useLocalPath();
-  const { job, others, sample: jobsAreSample } = usePageData<LoaderData>();
+  const { job, others } = usePageData<LoaderData>();
   const whatsapp = whatsappLink(useSiteSettings());
   const locale = useLocale();
   const applyPath = localePath("/apply", locale);
-  const canApply =
-    !jobsAreSample && (job.status === "open" || job.status === "closing-soon");
+  const canApply = job.status === "open" || job.status === "closing-soon";
   const related = others.filter((other) => other.slug !== job.slug);
 
   return (
@@ -64,15 +63,11 @@ export function JobDetailPage() {
           >
             <ArrowLeft className="h-4 w-4" /> {tr("All job circulars")}
           </a>
-          <JobStatusBadge sample={jobsAreSample} status={job.status} />
+          <JobStatusBadge status={job.status} />
         </div>
         <div className="mt-3 flex flex-col gap-4 rounded-2xl bg-secondary p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <p className="text-[0.95rem] leading-relaxed text-ink">
-            {jobsAreSample ? (
-              tr(
-                "This is an example. No applications are being accepted for this job.",
-              )
-            ) : job.status === "closed" ? (
+            {job.status === "closed" ? (
               tr(
                 "This circular is closed. Submit your CV and we will contact you when something in your trade opens.",
               )
@@ -92,13 +87,7 @@ export function JobDetailPage() {
             }
             className="inline-flex min-h-12 w-full shrink-0 px-6 py-2 text-center sm:w-auto items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground"
           >
-            {tr(
-              jobsAreSample
-                ? "Try the application demo"
-                : canApply
-                  ? "Apply with your CV"
-                  : "Register your CV",
-            )}
+            {tr(canApply ? "Apply with your CV" : "Register your CV")}
             <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
@@ -167,9 +156,7 @@ export function JobDetailPage() {
             <div className="rounded-2xl border bg-card p-5 md:p-7">
               <dl className="space-y-4 text-sm">
                 <Stat label="Interview" value={job.interview} />
-                {!jobsAreSample && (
-                  <Stat label="Published" value={job.publishedOn} />
-                )}
+                <Stat label="Published" value={job.publishedOn} />
               </dl>
               {job.employer ? (
                 <p className="mt-4 text-sm text-muted-foreground">
@@ -177,13 +164,11 @@ export function JobDetailPage() {
                   <span className="text-ink">{job.employer}</span>
                 </p>
               ) : (
-                !jobsAreSample && (
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    {tr(
-                      "The employer's name is published only where the employer has approved it. Ask the office.",
-                    )}
-                  </p>
-                )
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {tr(
+                    "The employer's name is published only where the employer has approved it. Ask the office.",
+                  )}
+                </p>
               )}
               {job.posterUrl?.startsWith("https://") && (
                 <a
@@ -218,9 +203,7 @@ export function JobDetailPage() {
               </p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {tr(
-                  jobsAreSample
-                    ? "This example is for review only. Do not pay or travel in response to it."
-                    : "This circular is published under recruitment licence RL No. 2205. Nobody is authorised to collect money for it outside our offices. Ask for a receipt for every payment you make.",
+                  "This circular is published under recruitment licence RL No. 2205. Nobody is authorised to collect money for it outside our offices. Ask for a receipt for every payment you make.",
                 )}
               </p>
             </div>
@@ -231,7 +214,7 @@ export function JobDetailPage() {
       {related.length ? (
         <Section tone="surface">
           <h2 className="font-display text-2xl font-semibold text-ink">
-            {tr(jobsAreSample ? "Other examples" : "Other open circulars")}
+            {tr("Other open circulars")}
           </h2>
           <div className="mt-8 space-y-4">
             {related.map((other) => (
@@ -255,7 +238,7 @@ export function JobDetailPage() {
                     </p>
                   </div>
                 </div>
-                <JobStatusBadge sample={jobsAreSample} status={other.status} />
+                <JobStatusBadge status={other.status} />
               </a>
             ))}
           </div>
