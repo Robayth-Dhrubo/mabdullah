@@ -22,6 +22,7 @@ preview address, so look there before merging.
 | `SUPABASE_ANON_KEY`                     | Yes    | Publishable key, used only to sign staff in                                      |
 | `SUPABASE_SERVICE_ROLE_KEY`             | Yes    | Bypasses every database rule. Production only, never in a public variable        |
 | `RESEND_API_KEY`, `OFFICE_NOTIFY_EMAIL` | No     | Emails the office when something arrives. Needs `mabdint.com` verified in Resend |
+| `CRON_SECRET`                           | No     | Lets only Vercel start the nightly translation                                   |
 | `AI_GATEWAY_API_KEY`                    | No     | Automatic translation outside Vercel. On Vercel leave it out                     |
 
 If the first or third is missing, the site shows no jobs or notices and keeps
@@ -106,6 +107,38 @@ values ('<the auth user id>', 'Full Name', 'recruitment_officer');
 Roles are `super_admin`, `recruitment_officer`, `content_editor` and
 `translation_reviewer`. Keep two super administrators, so one lost password
 cannot lock the company out.
+
+## Security
+
+What the site does by itself:
+
+- Every dashboard action checks the person's role on the server. Sign-in allows
+  10 tries in 15 minutes from one address and 30 for one account. Signing out
+  ends the session on the server too.
+- The public forms, status lookup and translation have limits per visitor that
+  hold when many requests arrive together (`src/server/rate-limit.ts`).
+- Uploads are checked by content, not by name. CVs are private, open through a
+  link that lasts five minutes, and every opening is recorded.
+- A page runs only its own scripts (`src/lib/content-policy.ts`), cannot be
+  framed, and is always served over HTTPS. A new outside service such as
+  analytics or a map has to be added to that file or it will not load.
+- Public reads come from memory for 30 seconds and Vercel keeps a copy of each
+  language page for a minute. A change made by staff can therefore take up to
+  two minutes to reach every visitor.
+- `docs/backend/production-hardening.sql` closes the database and the file
+  storage to everything except the site's own server.
+
+What only the account owner can switch on:
+
+- Vercel, Firewall: turn on Bot Protection, and add one rate limit rule for the
+  whole site, for example 300 requests a minute from one address. Under attack,
+  switch on Attack Mode there.
+- Vercel, Settings, Environment Variables: a long random `CRON_SECRET`, so only
+  Vercel can start the nightly translation.
+- Supabase, Authentication: switch off public sign-ups and ask for passwords of
+  at least 12 characters. On the Pro plan, also refuse leaked passwords.
+- Two-step sign-in on the Vercel, Supabase, GitHub, domain and email accounts.
+- A private GitHub repository, and a paid Supabase plan for daily backups.
 
 ## Candidate data
 

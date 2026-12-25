@@ -31,6 +31,7 @@ import {
 } from "@/lib/schemas";
 
 import { repository } from "@/server/db";
+import { remembered } from "@/server/fresh";
 import { notifyOffice } from "@/server/notify";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import type { UploadedFile } from "@/server/repository";
@@ -85,13 +86,23 @@ function formValues(form: FormData): Record<string, unknown> {
 
 // ------------------------------------------------------------------ reads
 
+const listJobs = (includeClosed: boolean) =>
+  remembered("jobs:" + includeClosed, () =>
+    repository().listJobs({ includeClosed }),
+  );
+const listNotices = () =>
+  remembered("notices", () => repository().listNotices());
+
 /** Adds what each record's picture says and where, so it can be translated. */
 async function withWords<T extends { words?: string; boxes?: PictureBox[] }>(
   rows: T[],
   picture: (row: T) => string | undefined,
 ): Promise<T[]> {
   if (!rows.some((row) => isReadable(picture(row)))) return rows;
-  const [known, places] = await Promise.all([pictureWords(), picturePlaces()]);
+  const [known, places] = await Promise.all([
+    remembered("picture-words", pictureWords),
+    remembered("picture-places", picturePlaces),
+  ]);
   return rows.map((row) => {
     const url = picture(row) ?? "";
     const words = known.get(url);
@@ -104,12 +115,8 @@ async function withWords<T extends { words?: string; boxes?: PictureBox[] }>(
 export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
   async () => {
     const [jobs, notices] = await Promise.all([
-      repository()
-        .listJobs({ includeClosed: false })
-        .then((rows) => withoutStarter(rows)),
-      repository()
-        .listNotices()
-        .then((rows) => withoutStarter(rows)),
+      listJobs(false).then((rows) => withoutStarter(rows)),
+      listNotices().then((rows) => withoutStarter(rows)),
     ]);
     // Feature the newest open circular for each country, in feed order.
     // The map and hero need only the public summary fields.
@@ -143,16 +150,16 @@ export const getHomeUpdates = createServerFn({ method: "GET" }).handler(
 export const getJobs = createServerFn({ method: "GET" })
   .validator((input: { includeClosed?: boolean } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<Job[]> =>
-    withoutStarter(
-      await repository().listJobs({
-        includeClosed: data.includeClosed ?? true,
-      }),
-    ),
+    withoutStarter(await listJobs(data.includeClosed !== false)),
   );
 export const getJobBySlug = createServerFn({ method: "GET" })
-  .validator((input: { slug: string }) => input)
+  .validator((input: { slug: string }) => ({
+    slug: String(input?.slug ?? "").slice(0, 200),
+  }))
   .handler(async ({ data }): Promise<Job | null> => {
-    const job = await repository().getJob(data.slug);
+    const job = await remembered("job:" + data.slug, () =>
+      repository().getJob(data.slug),
+    );
     if (!job) return null;
     const shown = await withoutStarter([job]);
     return (await withWords(shown, (row) => row.posterUrl))[0] ?? null;
@@ -160,26 +167,34 @@ export const getJobBySlug = createServerFn({ method: "GET" })
 export const getNotices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Notice[]> =>
     withWords(
-      await withoutStarter(await repository().listNotices()),
+      await withoutStarter(await listNotices()),
       (row) => row.attachmentUrl,
     ),
 );
 export const getCourses = createServerFn({ method: "GET" }).handler(
   async (): Promise<Course[]> =>
-    withoutStarter(await repository().listCourses()),
+    withoutStarter(
+      await remembered("courses", () => repository().listCourses()),
+    ),
 );
 
 export const getStories = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Story[]> => repository().listStories(),
+  async (): Promise<Story[]> =>
+    remembered("stories", () => repository().listStories()),
 );
 
 export const getGallery = createServerFn({ method: "GET" }).handler(
   async (): Promise<MediaAsset[]> =>
-    withWords(await repository().listMedia(), (row) => row.url),
+    withWords(
+      await remembered("media", () => repository().listMedia()),
+      (row) => row.url,
+    ),
 );
 
 async function publicDestinations() {
-  const rows = await repository().adminListDestinations();
+  const rows = await remembered("destinations", () =>
+    repository().adminListDestinations(),
+  );
   return rows.filter(isPublicDestination).map((c) => ({
     ...c,
     // Older destination records stored a status label in the region field.
@@ -193,10 +208,10 @@ export const getDestinations = createServerFn({ method: "GET" }).handler(() =>
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
   async () => {
     const [settings, destinations, trades, copy] = await Promise.all([
-      repository().getSettings(),
+      remembered("settings", () => repository().getSettings()),
       publicDestinations(),
-      repository().adminListTradeGroups(),
-      dictionaryFor("en"),
+      remembered("trades", () => repository().adminListTradeGroups()),
+      remembered("words:en", () => dictionaryFor("en")),
     ]);
     return {
       ...withoutStarterHours(settings),

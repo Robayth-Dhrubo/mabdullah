@@ -61,6 +61,7 @@ import {
   signOut,
 } from "@/server/auth";
 import { repository } from "@/server/db";
+import { forget } from "@/server/fresh";
 import { databaseStatus } from "@/server/env";
 import type { DashboardStats, UploadedFile } from "@/server/repository";
 
@@ -88,6 +89,7 @@ async function attempt(
   try {
     const staff = await requireStaff(permission);
     await run(staff);
+    forget();
     return { ok: true };
   } catch (error) {
     if (error instanceof NotAuthorised) {
@@ -146,6 +148,13 @@ export const adminSignIn = createServerFn({ method: "POST" })
     }
     try {
       await rateLimit("staff-login", 10, 15);
+      // And per account, for guesses spread over many addresses.
+      await rateLimit(
+        "staff-account",
+        30,
+        15,
+        parsed.data.email.trim().toLowerCase(),
+      );
     } catch (error) {
       return {
         ok: false,
@@ -161,7 +170,7 @@ export const adminSignIn = createServerFn({ method: "POST" })
 
 export const adminSignOut = createServerFn({ method: "POST" }).handler(
   async (): Promise<WriteResult> => {
-    signOut();
+    await signOut();
     return { ok: true };
   },
 );
@@ -286,7 +295,9 @@ export const adminCvLink = createServerFn({ method: "POST" })
       try {
         actor = await requireStaff("candidates");
       } catch {
-        if (repository().persistent)
+        // Recorded for staff who lack the role. A stranger could otherwise
+        // fill the history with thousands of refusals.
+        if (repository().persistent && (await currentStaff()))
           await serviceClient()
             .from("audit_log")
             .insert({

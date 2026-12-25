@@ -1,7 +1,13 @@
-import { isPublicEntry, localePath, preferredLanguage } from "./lib/language";
+import {
+  isLocale,
+  isPublicEntry,
+  localePath,
+  preferredLanguage,
+} from "./lib/language";
 import { oldSiteRedirect } from "./lib/old-site";
 import "./lib/error-capture";
 
+import { contentPolicy } from "./lib/content-policy";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { buildRobots, buildSitemap } from "./server/sitemap";
@@ -59,6 +65,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 /**
+ * A page whose address names its language is the same for everybody, so
+ * Vercel's network may answer with a copy for a minute. A post that goes round
+ * Facebook then costs one request a minute instead of thousands, and if the
+ * database is down the copy stays up. Everything else depends on who is asking.
+ */
+export function shareable(request: Request, path: string, response: Response) {
+  return (
+    request.method === "GET" &&
+    response.status === 200 &&
+    /^\/[a-z]{2,3}(?:-[A-Za-z]{2,4})?(?:\/|$)/.test(path) &&
+    isLocale(path.split("/")[1]) &&
+    !response.headers.has("set-cookie") &&
+    (response.headers.get("content-type") ?? "").startsWith("text/html")
+  );
+}
+
+/**
  * Headers for every page the server renders. Framing is refused only on the
  * deployed site, because the Lovable editor previews the app inside a frame.
  */
@@ -84,10 +107,10 @@ export function withSecurityHeaders(
   );
   if (process.env["VERCEL"]) {
     headers.set("X-Frame-Options", "DENY");
-    headers.set(
-      "Content-Security-Policy",
-      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
-    );
+    if (!headers.has("Content-Security-Policy"))
+      headers.set("Content-Security-Policy", contentPolicy());
+    headers.set("Strict-Transport-Security", "max-age=63072000");
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
   }
   return response;
 }
@@ -152,6 +175,11 @@ export default {
         url.pathname.startsWith("/_serverFn/")
       )
         result.headers.set("cache-control", "private, no-store");
+      else if (shareable(request, url.pathname, result))
+        result.headers.set(
+          "cache-control",
+          "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=3600",
+        );
       if (isPublicEntry(url.pathname))
         result.headers.append(
           "Vary",

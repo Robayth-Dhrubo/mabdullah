@@ -15,6 +15,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Dictionary } from "@/lib/i18n";
 
 import { requireStaff } from "@/server/auth";
+import { forget, remembered } from "@/server/fresh";
 import {
   translateMissing,
   translatorState,
@@ -32,7 +33,9 @@ export const getDictionary = createServerFn({ method: "GET" })
   .validator((input: { locale: string }) =>
     z.object({ locale: language }).parse(input),
   )
-  .handler(async ({ data }): Promise<Dictionary> => dictionaryFor(data.locale));
+  .handler(async ({ data }): Promise<Dictionary> =>
+    remembered("words:" + data.locale, () => dictionaryFor(data.locale)),
+  );
 
 /**
  * Public. Translates website text a page is missing, and nothing else: the
@@ -142,6 +145,7 @@ export const publishTranslations = createServerFn({ method: "POST" })
           };
       }
       await saveReviewed(data.locale, data.entries);
+      forget();
       return { ok: true, message: "Reviewed translations published." };
     } catch {
       return {
