@@ -226,12 +226,20 @@ export function batches(texts: string[], items = 40, characters = 4000) {
 }
 
 // Which sentences are published changes rarely, and finding out takes several
-// queries, so a server remembers the answer for a minute.
+// queries, so a server remembers the answer for a minute. A sentence it does not
+// know may have been published since, so then it looks again, but not for every
+// made-up text somebody sends.
 const published = new Map<Locale, { at: number; texts: Set<string> }>();
 
-async function publishedTexts(locale: Locale) {
+async function publishedTexts(locale: Locale, wanted: string[]) {
   const known = published.get(locale);
-  if (known && Date.now() - known.at < 60_000) return known.texts;
+  const age = known ? Date.now() - known.at : Infinity;
+  if (
+    known &&
+    age < 60_000 &&
+    (age < 3_000 || wanted.every((text) => known.texts.has(text)))
+  )
+    return known.texts;
   const texts = new Set(await reviewSources(locale));
   published.set(locale, { at: Date.now(), texts });
   return texts;
@@ -246,10 +254,9 @@ export async function translateMissing(
   texts: string[],
   token = gatewayToken(),
 ): Promise<Copy> {
-  const [allowed, known] = await Promise.all([
-    publishedTexts(locale),
-    dictionaryFor(locale),
-  ]);
+  const known = await dictionaryFor(locale);
+  const unknown = texts.filter((text) => !Object.hasOwn(known, text));
+  const allowed = await publishedTexts(locale, unknown);
   const copy: Copy = {};
   const missing: string[] = [];
   for (const text of new Set(texts)) {

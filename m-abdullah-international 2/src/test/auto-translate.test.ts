@@ -10,7 +10,9 @@ import {
   TranslatorOff,
 } from "@/server/auto-translate";
 import { isReadable } from "@/server/pictures";
-import { dictionaryFor, saveReviewed } from "@/server/translate";
+import type { MediaAsset } from "@/lib/domain";
+import { repository } from "@/server/db";
+import { dictionaryFor, saveAutomatic, saveReviewed } from "@/server/translate";
 
 /** Stands in for the AI Gateway: answers each item through `translate`. */
 function gateway(translate: (text: string, all: string[]) => string | null) {
@@ -47,6 +49,25 @@ describe("automatic translation", () => {
     expect((await dictionaryFor("fi"))[text]).toBe("FI " + text);
     await translateMissing("fi", [text], "token");
     expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("translates something published a moment after the language was used", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      gateway((text) => "SQ " + text);
+      await translateMissing("sq", ["Welding"], "token");
+      const url = "https://x.example/new.png";
+      vi.spyOn(repository(), "listMedia").mockResolvedValue([
+        { url, alt: "", caption: "" } as MediaAsset,
+      ]);
+      await saveAutomatic("picture", { [url]: "Welders needed today" });
+      vi.setSystemTime(Date.now() + 5_000);
+      expect(
+        await translateMissing("sq", ["Welders needed today"], "token"),
+      ).toEqual({ "Welders needed today": "SQ Welders needed today" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("is no use as a free translator for anything that is not on the site", async () => {
