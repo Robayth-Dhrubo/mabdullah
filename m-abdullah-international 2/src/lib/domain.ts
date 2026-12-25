@@ -5,6 +5,9 @@
  * A repository turns rows into these; the pages never see a row.
  */
 
+/** Top, left, bottom and right of a line, in thousandths of the picture. */
+export type PictureBox = [number, number, number, number];
+
 export type JobStatus = "draft" | "open" | "closing-soon" | "closed";
 
 export type Job = {
@@ -39,6 +42,8 @@ export type Job = {
   posterUrl?: string;
   /** The words inside the poster. See server/pictures.ts. */
   words?: string;
+  /** Where each line of `words` sits in the picture. */
+  boxes?: PictureBox[];
   /** Destination photograph, resolved to a URL the browser can load. */
   img: string;
 };
@@ -65,6 +70,8 @@ export type Notice = {
   attachmentUrl?: string;
   /** The words inside the attachment. See server/pictures.ts. */
   words?: string;
+  /** Where each line of `words` sits in the picture. */
+  boxes?: PictureBox[];
   countrySlug?: string;
   publishOn?: string;
   expiresAt?: string;
@@ -116,6 +123,8 @@ export type MediaAsset = {
   caption?: string;
   /** The words inside the picture. See server/pictures.ts. */
   words?: string;
+  /** Where each line of `words` sits in the picture. */
+  boxes?: PictureBox[];
 };
 
 /** Where an application has reached. The candidate sees the label, not the key. */

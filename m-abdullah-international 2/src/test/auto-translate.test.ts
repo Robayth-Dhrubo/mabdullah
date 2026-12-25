@@ -4,6 +4,7 @@ import { keepsFacts, keepsNumbers } from "@/lib/device-translation";
 import {
   ask,
   batches,
+  keepPhones,
   tidy,
   translateMissing,
   TranslatorOff,
@@ -62,6 +63,20 @@ describe("automatic translation", () => {
     expect(keepsNumbers("SAR 1,200 to 1,500", "SAR 1.200-1.500")).toBe(true);
     expect(keepsNumbers("Age 21 to 45", "বয়স ২১ থেকে ৪৫")).toBe(true);
     expect(keepsNumbers("Age 21 to 45", "বয়স ২১ থেকে ৫৪")).toBe(false);
+    // Spelled numbers, months and evening hours become digits in many places.
+    expect(
+      keepsNumbers("Two year contract, 48 hours a week", "2年契約、週48時間"),
+    ).toBe(true);
+    expect(
+      keepsNumbers("Trade test on 14 January 2027", "2027年1月14日 実技試験"),
+    ).toBe(true);
+    expect(keepsNumbers("10 am to 6 pm", "10:00–18:00")).toBe(true);
+    expect(keepsNumbers("10 am to 6 pm", "10:00–19:00")).toBe(false);
+    expect(keepsNumbers("Two year contract", "3年契約")).toBe(false);
+    expect(keepsNumbers("RON 5,000 a month", "RON 5 000")).toBe(true);
+    expect(keepsNumbers("RON 5,000 a month", "RON 500")).toBe(false);
+    expect(keepsNumbers("RON 5,000 a month", "EUR 5,000")).toBe(false);
+    expect(keepsNumbers("Call 01840 050041", "電話 1840 050041")).toBe(false);
     // CV may become the word people use, though staff corrections stay strict.
     expect(keepsNumbers("Submit your CV", "সিভি জমা দিন")).toBe(true);
     expect(keepsFacts("Submit your CV", "সিভি জমা দিন")).toBe(false);
@@ -120,6 +135,25 @@ describe("automatic translation", () => {
     expect(tidy("semi-skilled, +880 1840-050041")).toBe(
       "semi-skilled, +880 1840-050041",
     );
+  });
+
+  it("asks once more for an item it had to refuse", async () => {
+    let calls = 0;
+    gateway(() => (++calls === 1 ? "Ikä 21" : "Ikä 21 ja 45"));
+    vi.spyOn(console, "error");
+    const text = "Age 21 to 45";
+    const { translateBatch } = await import("@/server/auto-translate");
+    expect(await translateBatch("fi", [text], "token")).toEqual({
+      [text]: "Ikä 21 ja 45",
+    });
+    expect(calls).toBe(2);
+  });
+
+  it("keeps a phone number in order between Arabic words", () => {
+    expect(keepPhones("اتصل على +880 1840-050041 الآن")).toBe(
+      "اتصل على \u2066+880 1840-050041\u2069 الآن",
+    );
+    expect(keepPhones("شهريًا SAR 1,200 إلى 1,500")).not.toMatch(/\u2066/);
   });
 
   it("splits a long page into small requests", () => {

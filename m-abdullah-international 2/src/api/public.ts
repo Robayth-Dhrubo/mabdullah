@@ -17,6 +17,7 @@ import type {
   Job,
   MediaAsset,
   Notice,
+  PictureBox,
   Story,
 } from "@/lib/domain";
 import {
@@ -33,7 +34,7 @@ import { repository } from "@/server/db";
 import { notifyOffice } from "@/server/notify";
 import { rateLimit, TooManyRequests } from "@/server/rate-limit";
 import type { UploadedFile } from "@/server/repository";
-import { isReadable, pictureWords } from "@/server/pictures";
+import { isReadable, picturePlaces, pictureWords } from "@/server/pictures";
 import { withoutStarter, withoutStarterHours } from "@/server/starter";
 
 export type SubmitResult =
@@ -84,16 +85,19 @@ function formValues(form: FormData): Record<string, unknown> {
 
 // ------------------------------------------------------------------ reads
 
-/** Adds what each record's picture says, so it can be translated. */
-async function withWords<T extends { words?: string }>(
+/** Adds what each record's picture says and where, so it can be translated. */
+async function withWords<T extends { words?: string; boxes?: PictureBox[] }>(
   rows: T[],
   picture: (row: T) => string | undefined,
 ): Promise<T[]> {
   if (!rows.some((row) => isReadable(picture(row)))) return rows;
-  const known = await pictureWords();
+  const [known, places] = await Promise.all([pictureWords(), picturePlaces()]);
   return rows.map((row) => {
-    const words = known.get(picture(row) ?? "");
-    return words ? { ...row, words } : row;
+    const url = picture(row) ?? "";
+    const words = known.get(url);
+    if (!words) return row;
+    const boxes = places.get(url);
+    return { ...row, words, ...(boxes ? { boxes } : {}) };
   });
 }
 

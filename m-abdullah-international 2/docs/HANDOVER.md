@@ -135,21 +135,27 @@ Practise one restore in a separate project before relying on it.
 ## Languages
 
 The menu lists 113 languages, English, Bangla and Arabic first. An address such
-as `/bn/jobs` always wins. Otherwise a visitor gets the language they picked
-before, then their phone's language if it is not English, then the language of
-the country they are in, then English.
+as `/bn/jobs` always wins, then the language a visitor picked before. Everybody
+else gets the main language of the country they are in, whatever their phone is
+set to: Hindi in India, Japanese in Japan. The list of countries is in
+`src/lib/language.ts`. The browser's language is used only when the country is
+unknown. The company's written requirements asked for the phone's language first
+and the country as a hint; the developer chose location first in December 2026.
 
-Bangla and Arabic are mostly written into the site. Everything else, including
-new jobs and notices, is translated automatically the first time somebody needs
-it and saved, so each sentence is paid for once. A job at 2 am Dhaka time
-(`vercel.json`) fills in the rest. Pay and job titles also stay visible exactly
-as published, and a translation that changes a number, phone number or address is
-thrown away. A correction saved under Translations always wins.
+Bangla and Arabic are written into the site. Everything else, including new jobs
+and notices, is translated automatically the first time somebody needs it and
+saved, so each sentence is paid for once. A job at 2 am Dhaka time
+(`vercel.json`) fills in the rest. A translation that changes a number, a
+currency, a phone number or an address is asked for once more and then thrown
+away. A correction saved under Translations always wins. Names, email and postal
+addresses stay as they are. A translated job links to its English original.
 
 The words in an uploaded poster, notice attachment or gallery photo are read the
-same way and shown under the picture in the visitor's language. The picture
-itself is never changed. Staff should compare the words with the picture before
-saving, because a misread salary is worse than none.
+same way, and their translation is laid over the picture line by line in the
+picture's own colours. The file itself is never changed: opening the picture
+shows the original. PDFs, and pictures too small to read, get the words listed
+underneath. Staff should compare the words with the picture before saving,
+because a misread salary is worse than none.
 
 **To switch it on,** add a payment card in Vercel under Settings, Billing. That
 unlocks Vercel's AI Gateway and its free monthly credit (5 dollars in December

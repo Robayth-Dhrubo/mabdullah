@@ -982,14 +982,14 @@ function GlobalReach() {
                 fillOpacity="0.22"
                 fontSize="22"
                 fontWeight="600"
-                letterSpacing="9"
+                letterSpacing={locale === "en" ? 9 : 0}
                 className="max-sm:hidden"
               >
                 <text x={project([14, 8])[0]} y={project([14, 8])[1]}>
-                  {tr("AFRICA")}
+                  {tr("Africa").toLocaleUpperCase(locale)}
                 </text>
                 <text x={project([96, 52])[0]} y={project([96, 52])[1]}>
-                  {tr("ASIA")}
+                  {tr("Asia").toLocaleUpperCase(locale)}
                 </text>
                 <text
                   x={project([76, -9])[0]}

@@ -1,13 +1,12 @@
+import { PublishedText } from "@/components/site/published-text";
 import { formatDate, readDate } from "@/lib/dates";
-import { useLocale, useT } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 
-/** A published date in the reader's language. Other wording goes to `useT`. */
+/** A published date in the reader's language. Other wording is translated. */
 export function LocalDate({ value }: { value: string }) {
   const locale = useLocale();
-  const tr = useT();
   const date = readDate(value);
-  if (!date)
-    return /\p{N}/u.test(value) ? <bdi translate="no">{value}</bdi> : tr(value);
+  if (!date) return <PublishedText value={value} />;
   // Server and browser may abbreviate a rare language differently. Either is
   // right, so whichever arrived first stays.
   return (

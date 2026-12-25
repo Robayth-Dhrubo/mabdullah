@@ -16,6 +16,7 @@ import { canTranslate, keepsNumbers } from "@/lib/device-translation";
 import {
   allLocales,
   countryLanguages,
+  direction,
   localeNames,
   type Locale,
 } from "@/lib/language";
@@ -150,15 +151,23 @@ function instructions(locale: Locale) {
 
 type Copy = Record<string, string>;
 
-async function translateBatch(
+export async function translateBatch(
   locale: Locale,
   texts: string[],
   token: string | undefined,
+  again = false,
 ): Promise<Copy> {
   const { translations } = await ask<{ translations: unknown }>(
     token,
     [
-      { role: "system", content: instructions(locale) },
+      {
+        role: "system",
+        content:
+          instructions(locale) +
+          (again
+            ? "\nThese items were refused once because a number, a code or a name was missing or changed. Check each of them against its source."
+            : ""),
+      },
       { role: "user", content: JSON.stringify(texts) },
     ],
     { translations: { type: "array", items: { type: "string" } } },
@@ -168,20 +177,35 @@ async function translateBatch(
     if (texts.length === 1) return {};
     const half = Math.ceil(texts.length / 2);
     return {
-      ...(await translateBatch(locale, texts.slice(0, half), token)),
-      ...(await translateBatch(locale, texts.slice(half), token)),
+      ...(await translateBatch(locale, texts.slice(0, half), token, again)),
+      ...(await translateBatch(locale, texts.slice(half), token, again)),
     };
   }
   const copy: Copy = {};
+  const refused: string[] = [];
   texts.forEach((source, i) => {
     const text = tidy(String(translations[i] ?? ""));
-    // A wrong salary or phone number is worse than an English sentence.
-    if (!text || !keepsNumbers(source, text)) return;
-    // A whole sentence that came back untouched was not translated.
-    if (text === source && source.split(/\s+/).length > 3) return;
-    copy[source] = text;
+    // A wrong salary or phone number is worse than an English sentence, and a
+    // whole sentence that came back untouched was not translated.
+    if (
+      !text ||
+      !keepsNumbers(source, text) ||
+      (text === source && source.split(/\s+/).length > 3)
+    )
+      refused.push(source);
+    else copy[source] = direction(locale) === "rtl" ? keepPhones(text) : text;
   });
+  if (refused.length && !again)
+    Object.assign(copy, await translateBatch(locale, refused, token, true));
   return copy;
+}
+
+/** Between Arabic words a phone number would otherwise show back to front. */
+export function keepPhones(text: string) {
+  return text.replace(
+    /\+\p{N}[\p{N} ()-]{6,}\p{N}|(?<!\p{N})0\p{N}{2,4}[ -]?\p{N}{6,}/gu,
+    "\u2066$&\u2069",
+  );
 }
 
 /** Splits work into requests small enough to come back in a few seconds. */

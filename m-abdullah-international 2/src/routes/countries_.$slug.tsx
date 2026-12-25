@@ -1,3 +1,4 @@
+import { PublishedText } from "@/components/site/published-text";
 import {
   createFileRoute,
   defaultStringifySearch,
@@ -96,7 +97,7 @@ export function CountryDetail() {
                           {(job.salary || job.deadline) && (
                             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                               {job.salary && (
-                                <bdi translate="no">{job.salary}</bdi>
+                                <PublishedText value={job.salary} />
                               )}
                               {job.deadline && (
                                 <span>

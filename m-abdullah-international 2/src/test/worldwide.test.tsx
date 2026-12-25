@@ -51,46 +51,36 @@ afterEach(() => {
 });
 describe("First visit and explicit language choice", () => {
   it.each([
-    ["BD", "", "bn"],
-    ["BD", "en-US", "bn"],
-    ["FR", "*", "fr"],
-    ["FR", "en", "fr"],
-    ["SA", "", "ar"],
-    ["SA", "bn-BD, ar;q=0.8", "bn"],
-    ["JP", "xx", "ja"],
+    // The country decides, whatever the phone is set to.
+    ["IN", "en-IN", "hi"],
+    ["IN", "bn-IN, en;q=0.8", "hi"],
     ["JP", "en", "ja"],
+    ["JP", "it-IT", "ja"],
+    ["BD", "en-US", "bn"],
+    ["SA", "bn-BD, ar;q=0.8", "ar"],
     ["SA", "en-GB,en;q=0.9", "ar"],
-    ["IN", "en-IN", "en"],
-    ["BR", "", "pt"],
-    ["BR", "es", "es"],
-    ["KE", "sw-KE", "sw"],
-    ["CA", "fr-CA, en;q=0.8", "fr"],
-    ["CA", "ar", "ar"],
-    ["CA", "bn-BD,fr-CA;q=0.8,en;q=0.6", "bn"],
-    ["CA", "bn;q=0.3, yue;q=0.9,ja;q=0.8", "ja"],
-    ["DE", "fr;q=0.5,bn;q=0.5", "fr"],
-    ["CA", "en;q=0", "fr"],
-    ["DE", "de;q=0,xy;q=0.8", "en"],
-    ["BR", "ja;q=1.1,uk;Q=0.8", "uk"],
-    ["IN", "es;q=nonsense,bn;q=.8", "bn"],
-    ["GB", "en-US;q=0, bn_BD", "bn"],
-    ["US", "zh-Hans-TW", "zh"],
-    ["US", "zh-Hant-US", "zh-Hant"],
-    ["US", "sr-Latn-RS", "sr-Latn"],
-    ["US", "tl-PH", "fil"],
-    ["US", "iw-IL", "he"],
-    ["US", "nn-NO", "no"],
-    ["US", "dv-MV", "dv"],
-    [" mv ", "", "dv"],
-    ["TG", "tg-TJ", "tg"],
-    ["SN", "rw", "rw"],
-    ["HT", "ht-HT", "ht"],
+    ["BR", "es", "pt"],
+    ["DE", "de;q=0,xy;q=0.8", "de"],
+    ["CA", "fr-CA, en;q=0.8", "en"],
+    ["CH", "en, it;q=0.9, fr;q=0.8", "de"],
+    ["SN", "rw", "fr"],
+    ["FR", "*", "fr"],
     ["WS", "", "sm"],
     ["XK", "", "sq"],
+    [" mv ", "", "dv"],
+    // Only an unknown country leaves it to the browser.
+    ["", "bn;q=0.3, yue;q=0.9,ja;q=0.8", "ja"],
+    ["", "fr;q=0.5,bn;q=0.5", "fr"],
+    ["", "ja;q=1.1,uk;Q=0.8", "uk"],
+    ["", "es;q=nonsense,bn;q=.8", "bn"],
+    ["", "en-US;q=0, bn_BD", "bn"],
+    ["", "zh-Hans-TW", "zh"],
+    ["", "zh-Hant-US", "zh-Hant"],
+    ["", "sr-Latn-RS", "sr-Latn"],
+    ["", "tl-PH", "fil"],
+    ["", "iw-IL", "he"],
+    ["", "nn-NO", "no"],
     ["ZZ", "*", "en"],
-    ["NG", "yo-NG", "yo"],
-    ["ZA", "af", "af"],
-    ["CH", "en, it;q=0.9, fr;q=0.8", "it"],
     ["ZZ", "es;q=0, ja;q=0.3, pt-BR;q=0.9", "pt"],
     ["", "zh-TW", "zh-Hant"],
     ["", "zz, *;q=0", "en"],
@@ -119,12 +109,9 @@ describe("First visit and explicit language choice", () => {
       const headers = new Headers({ "x-vercel-ip-country": country });
       expect(preferredLanguage(headers), country).toBe(languages[0]);
       for (const locale of allLocales) {
-        if (locale === "en") continue; // a factory setting, not a preference
         headers.set("accept-language", locale + ",en;q=0.2");
-        if (preferredLanguage(headers) !== locale)
-          throw Error(
-            "Browser preference lost in " + country + " for " + locale,
-          );
+        if (preferredLanguage(headers) !== languages[0])
+          throw Error("The phone overruled " + country + " with " + locale);
       }
       headers.set("cookie", "mai_lang=bn");
       expect(preferredLanguage(headers)).toBe("bn");
@@ -148,7 +135,7 @@ describe("First visit and explicit language choice", () => {
           cookie: "mai_lang=invalid",
         }),
       ),
-    ).toBe("it");
+    ).toBe("ja");
     expect(direction("dv")).toBe("rtl");
   });
   it("recognizes only registered locales, handles all public URLs and keeps job links intact", () => {
