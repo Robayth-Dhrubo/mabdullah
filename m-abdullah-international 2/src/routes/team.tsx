@@ -1,12 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  Calculator,
+  FileCheck2,
+  GraduationCap,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
-import { useLocalized, useT } from "@/lib/i18n";
+import qatar from "@/assets/country-qatar.jpg";
+import saudi from "@/assets/country-saudi.jpg";
+import uae from "@/assets/country-uae.jpg";
+import consultation from "@/assets/recruitment-consultation.jpg";
+import {
+  Band,
+  Head,
+  IconBadge,
+  PageClosing,
+  useOfficeActions,
+} from "@/components/site/blocks";
+import { Flag } from "@/components/site/flag";
+import { LeaderCard } from "@/components/site/leader-card";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
   departments as rawDepartments,
   leadership as rawLeadership,
 } from "@/lib/company";
+import { useLocalized, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/team")({
   head: () => ({
@@ -22,73 +41,109 @@ export const Route = createFileRoute("/team")({
   component: TeamPage,
 });
 
+const departmentIcons: LucideIcon[] = [
+  UsersRound,
+  FileCheck2,
+  Calculator,
+  GraduationCap,
+];
+const representatives = [
+  { country: "Saudi Arabia", img: saudi },
+  { country: "United Arab Emirates", img: uae },
+  { country: "Qatar", img: qatar },
+];
+
 export function TeamPage() {
   const tr = useT();
-  const departments = useLocalized(rawDepartments);
   const leadership = useLocalized(rawLeadership);
+  // The last group is the overseas representatives, shown by country instead.
+  const departments = useLocalized(rawDepartments).slice(0, -1);
+  const { call, chat } = useOfficeActions();
   return (
     <PageShell
-      breadcrumb="Home / About / Our Team"
       eyebrow="Our team"
       title="The people behind the company."
-      intro="Each person handles a specific part of the process, so candidates and employers know exactly who to contact."
+      intro="Every step has someone responsible for it."
     >
-      <Section>
-        <SectionHead
-          eyebrow="Management"
-          title="Who runs the company."
-          intro="The two people responsible for the agency and its overseas operations."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {leadership.map((person) => (
+      <Band>
+        <Head eyebrow="Management" title="Who runs the company." />
+        <div className="mt-10 grid gap-4 lg:grid-cols-2">
+          {leadership.map((person, i) => (
+            <LeaderCard key={person.name} person={person} accent={i === 0} />
+          ))}
+        </div>
+      </Band>
+
+      <Band tone="sand">
+        <Head eyebrow="Departments" title="Who you will deal with." />
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {departments.map((department, i) => (
             <article
-              key={person.name}
-              className="flex flex-col overflow-hidden rounded-3xl border bg-card sm:flex-row"
+              key={tr(department.name)}
+              className="rounded-[1.5rem] bg-white p-6 sm:p-8"
             >
-              <div className="flex-1 p-7">
-                <p className="eyebrow mb-3 text-primary">{person.role}</p>
-                <h3 className="font-display text-xl font-semibold text-ink">
-                  {person.name}
+              <div className="flex items-center gap-4">
+                <IconBadge icon={departmentIcons[i] ?? UsersRound} />
+                <h3 className="text-2xl font-normal leading-tight">
+                  {tr(department.name)}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {person.bio}
-                </p>
               </div>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {department.roles.map((role) => (
+                  <li
+                    key={role}
+                    className="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-ink"
+                  >
+                    {role}
+                  </li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
-      </Section>
+      </Band>
 
-      <Section tone="surface">
-        <SectionHead
-          eyebrow="Departments"
-          title="Who you will deal with."
-          intro="Recruitment, documentation, accounts, training and our overseas representatives."
+      <Band tone="ink">
+        <Head
+          light
+          eyebrow="Overseas representatives"
+          title="Someone near you in the Gulf."
         />
-        <div className="mt-10 space-y-10">
-          {departments.map((department) => (
-            <div key={department.name}>
-              <p className="eyebrow mb-5 text-muted-foreground">
-                {tr(department.name)}
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {department.roles.map((role) => (
-                  <article
-                    key={role}
-                    className="overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-soft"
-                  >
-                    <div className="p-5">
-                      <p className="mt-1 text-sm font-medium text-primary">
-                        {role}
-                      </p>
-                    </div>
-                  </article>
-                ))}
+        <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+          {representatives.map(({ country, img }) => (
+            <li
+              key={country}
+              className="relative isolate flex min-h-64 flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:min-h-80"
+            >
+              <img
+                src={img}
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 -z-20 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/20 to-transparent" />
+              <Flag country={country} size={36} />
+              <div>
+                <h3 className="text-2xl font-normal !text-white">
+                  {tr(country)}
+                </h3>
+                <p className="mt-1 text-white/75">{tr("Representative")}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ul>
+      </Band>
+
+      <PageClosing
+        eyebrow="Contact"
+        title="Not sure who to ask? Start with the office."
+        image={consultation}
+        actions={[
+          call,
+          chat,
+          { label: "All contact details", href: "/contact" },
+        ]}
+      />
     </PageShell>
   );
 }

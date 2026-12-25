@@ -1,10 +1,17 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import {
+  Check,
+  FileCheck2,
+  Luggage,
+  MapPinned,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
-import { useLocalized } from "@/lib/i18n";
+import wing from "@/assets/business-fastfly.jpg";
+import { Band, PageClosing, useOfficeActions } from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { useLocale, useLocalized, useT } from "@/lib/i18n";
 import { checklist as rawChecklist } from "@/lib/process";
 
 export const Route = createFileRoute("/checklist")({
@@ -21,58 +28,121 @@ export const Route = createFileRoute("/checklist")({
   component: ChecklistPage,
 });
 
+const icons: LucideIcon[] = [FileCheck2, Luggage, MapPinned];
+const STORE = "mai_checklist";
+const total = rawChecklist.flatMap((group) => group.items).length;
+
 export function ChecklistPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
+  const tr = useT();
+  const number = new Intl.NumberFormat(useLocale());
   const checklist = useLocalized(rawChecklist);
+  const { call, chat } = useOfficeActions();
+  const [done, setDone] = useState<string[]>([]);
+
+  // Ticks stay on this phone only, so a candidate can come back to them.
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(STORE) ?? "[]");
+      if (Array.isArray(saved))
+        setDone(saved.filter((key) => typeof key === "string"));
+    } catch {
+      // Private browsing can refuse storage. The list still works for the visit.
+    }
+  }, []);
+  function toggle(key: string) {
+    const next = done.includes(key)
+      ? done.filter((item) => item !== key)
+      : [...done, key];
+    setDone(next);
+    try {
+      localStorage.setItem(STORE, JSON.stringify(next));
+    } catch {
+      // See above.
+    }
+  }
+
   return (
     <PageShell
-      breadcrumb="Home / Pre-departure checklist"
       eyebrow="Before you fly"
       title="Leave nothing to sort out at the airport."
-      intro="Work through this before departure day. Your employer and your destination may require more — this is the floor, not the ceiling."
+      intro="Tick each item as you finish it. Your list is saved on this device."
+      image={wing}
     >
-      <Section>
-        <div className="space-y-14">
-          {checklist.map((group, index) => (
-            <div key={group.name}>
-              <SectionHead eyebrow={`Part ${index + 1}`} title={group.name} />
-              <ul className="mt-8 space-y-3">
-                {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-4 rounded-2xl border bg-card px-6 py-5"
-                  >
-                    <input
-                      type="checkbox"
-                      aria-label={item}
-                      className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
-                    />
-                    <p className="text-base leading-relaxed text-ink">{item}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <Band tone="sand">
+        <div className="rounded-[1.5rem] bg-ink p-6 text-white sm:p-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="font-display text-2xl sm:text-3xl">
+              {tr(done.length === total ? "Ready to fly." : "Your progress")}
+            </p>
+            <p className="font-display text-2xl text-cyan" role="status">
+              <bdi dir="ltr">
+                {number.format(done.length)} / {number.format(total)}
+              </bdi>
+            </p>
+          </div>
+          <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-brand-gradient transition-[width] duration-500"
+              style={{ width: `${(done.length / total) * 100}%` }}
+            />
+          </div>
         </div>
-      </Section>
 
-      <Section tone="surface">
-        <div className="max-w-3xl space-y-6">
-          <NoteBand>
-            {tr(
-              "General guidance. The requirements of your destination and of your employer always come first — the recruitment office will tell you what applies to your contract.",
-            )}
-          </NoteBand>
-          <a
-            href={localPath("/contact")}
-            className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            {tr("Ask the office about your departure")}{" "}
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+          {checklist.map((group, g) => {
+            const Icon = icons[g]!;
+            return (
+              <section
+                key={group.name}
+                className="rounded-[1.5rem] bg-white p-6 sm:p-7"
+              >
+                <Icon
+                  aria-hidden
+                  className="size-9 text-primary"
+                  strokeWidth={1.4}
+                />
+                <h2 className="mt-4 text-2xl font-normal">{tr(group.name)}</h2>
+                <ul className="mt-5 divide-y">
+                  {group.items.map((item, i) => {
+                    const key = `${g}.${i}`;
+                    const ticked = done.includes(key);
+                    return (
+                      <li key={key}>
+                        <label className="flex min-h-14 cursor-pointer items-center gap-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={ticked}
+                            onChange={() => toggle(key)}
+                            className="peer sr-only"
+                          />
+                          <span
+                            aria-hidden
+                            className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-primary/40 text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-primary"
+                          >
+                            <Check className="size-4" strokeWidth={3} />
+                          </span>
+                          <span
+                            className={`leading-snug ${ticked ? "text-muted-foreground line-through" : "text-ink"}`}
+                          >
+                            {item}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </div>
-      </Section>
+      </Band>
+
+      <PageClosing
+        eyebrow="Ask the office"
+        title="Your employer or country may need more."
+        body="We will tell you what applies to your contract."
+        actions={[call, chat]}
+      />
     </PageShell>
   );
 }

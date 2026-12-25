@@ -1,10 +1,30 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  Globe2,
+  GraduationCap,
+  Landmark,
+  Plane,
+  ShieldCheck,
+  Stamp,
+  UsersRound,
+} from "lucide-react";
 
-import { useLocalized } from "@/lib/i18n";
+import qatar from "@/assets/country-qatar.jpg";
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import consultation from "@/assets/recruitment-consultation.jpg";
+import workshop from "@/assets/training-workshop.jpg";
+import {
+  Band,
+  Head,
+  IconBadge,
+  PageClosing,
+  Photo,
+  TextLink,
+} from "@/components/site/blocks";
+import { LeaderCard } from "@/components/site/leader-card";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
   credentials as rawCredentials,
   leadership as rawLeadership,
@@ -14,9 +34,9 @@ import {
   values as rawValues,
   vision as rawVision,
 } from "@/lib/company";
-
-import hero from "@/assets/hero-workforce-v2.jpg";
-import training from "@/assets/training-workshop.jpg";
+import { useLocale, useLocalized, useT } from "@/lib/i18n";
+import { isPublicDestination } from "@/lib/publication";
+import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -32,206 +52,186 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
+const strengthIcons = [
+  Landmark,
+  BriefcaseBusiness,
+  Globe2,
+  UsersRound,
+  ShieldCheck,
+  GraduationCap,
+];
+const credentialIcons = [Landmark, BadgeCheck, Plane, Stamp];
+
 export function AboutPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
-  const credentials = useLocalized(rawCredentials);
-  const leadership = useLocalized(rawLeadership);
-  const mission = useLocalized(rawMission);
+  const tr = useT();
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale, { useGrouping: false });
+  const { destinations, trades } = useSiteSettings();
   const profile = useLocalized(rawProfile);
+  const mission = useLocalized(rawMission);
   const strengths = useLocalized(rawStrengths);
-  const values = useLocalized(rawValues);
-  const vision = useLocalized(rawVision);
+  const leadership = useLocalized(rawLeadership);
+  const credentials = useLocalized(rawCredentials);
+  // The two widest tiles carry a photograph, the other four an icon.
+  const photos: Record<number, string> = { 2: qatar, 5: workshop };
+  const order = [0, 2, 4, 5, 1, 3];
+
   return (
     <PageShell
-      breadcrumb="Home / About"
       eyebrow="About the company"
       title="A decade of licensed recruitment."
-      intro="Company history, leadership, values and the credentials behind the work."
+      intro="A government-approved agency in Dhaka, connecting Bangladeshi workers with employers abroad."
+      image={consultation}
+      imagePosition="50% 30%"
+      facts={[
+        { label: "Established", value: number.format(rawProfile.established) },
+        { label: "Recruitment licence", value: rawProfile.licence },
+        {
+          label: "Destinations",
+          value: number.format(destinations.filter(isPublicDestination).length),
+        },
+        { label: "Trade groups", value: number.format(trades.length) },
+      ]}
     >
-      <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <Band>
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
-            <SectionHead eyebrow="Company overview" title="Who we are." />
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
+            <Head eyebrow="Company overview" title="Who we are." />
+            <p className="mt-5 max-w-lg text-xl leading-relaxed text-muted-foreground">
               {profile.intro}
             </p>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              {tr(
-                "Our workforce spans construction, hospitality, manufacturing, healthcare support and agriculture — electricians, welders, masons, drivers, cleaners, nurses, cooks and more.",
-              )}
-            </p>
-            <dl className="mt-10 overflow-hidden rounded-2xl border">
-              {[
-                ["Company name", profile.name],
-                ["Established", String(profile.established)],
-                ["Recruitment licence", profile.licence],
-                ["Business", profile.business],
-                ["Country of origin", profile.origin],
-              ].map(([label, value], i) => (
-                <div
-                  key={label}
-                  className={`flex items-center justify-between gap-6 px-5 py-4 text-sm ${
-                    i % 2 === 0 ? "bg-secondary/50" : "bg-card"
-                  }`}
-                >
-                  <dt className="text-muted-foreground">{tr(label ?? "")}</dt>
-                  <dd className="text-right font-semibold text-ink">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <img
-            src={hero}
-            alt="Workers on a construction site"
-            loading="lazy"
-            width={900}
-            height={1100}
-            className="aspect-[4/5] w-full rounded-3xl object-cover shadow-soft"
-          />
-        </div>
-      </Section>
-
-      <Section tone="surface">
-        <SectionHead
-          eyebrow="Mission, vision and values"
-          title="What we work towards."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-3xl bg-ink p-9">
-            <p className="eyebrow mb-4 text-cyan">{tr("Our vision")}</p>
-            <p className="text-lg leading-relaxed text-ink-foreground/85">
-              {vision}
-            </p>
-          </div>
-          <div className="rounded-3xl border bg-card p-9">
-            <p className="eyebrow mb-4 text-primary">{tr("Our mission")}</p>
-            <ul className="space-y-4">
-              {mission.map((item) => (
-                <li
-                  key={item}
-                  className="flex gap-3 text-base leading-relaxed text-muted-foreground"
-                >
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {values.map((value) => (
-            <span
-              key={value}
-              className="rounded-full border bg-card px-4 py-2 text-sm font-medium text-ink"
-            >
-              {value}
-            </span>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <SectionHead
-          eyebrow="Management"
-          title="The people responsible."
-          intro="Two people carry the company and its overseas operations."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {leadership.map((person) => (
-            <article
-              key={person.name}
-              className="overflow-hidden rounded-3xl border bg-card"
-            >
-              <div className="p-8">
-                <p className="eyebrow mb-3 text-primary">{person.role}</p>
-                <h3 className="font-display text-2xl font-semibold text-ink">
-                  {person.name}
-                </h3>
-                <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                  {person.bio}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-        <Link
-          to={localPath("/team") as "/team"}
-          className="mt-8 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-        >
-          {tr("Meet the whole team")} <ArrowUpRight className="h-4 w-4" />
-        </Link>
-      </Section>
-
-      <Section tone="ink">
-        <SectionHead
-          eyebrow="Why choose us"
-          light
-          title="Strengths employers and candidates rely on."
-        />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {strengths.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/5 p-6"
-            >
-              <h3 className="font-semibold text-ink-foreground">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-foreground/70">
-                {item.body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.1fr]">
-          <img
-            src={training}
-            alt="Trainees at the technical training centre"
-            loading="lazy"
-            width={900}
-            height={700}
-            className="aspect-[4/3] w-full rounded-3xl object-cover shadow-soft"
-          />
-          <div>
-            <SectionHead
-              eyebrow="Licences and memberships"
-              title="Credentials, and whose they are."
-              intro="Documents are published only once the company confirms they are current and approved for public display."
-            />
-            <ul className="mt-8 space-y-4">
-              {credentials.map((item) => (
-                <li key={item.name} className="rounded-2xl border bg-card p-5">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="font-semibold text-ink">{tr(item.name)}</h3>
-                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                      {item.detail}
-                    </span>
-                    {item.heldBy ? (
-                      <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-ink">
-                        {tr("Held by")} {item.heldBy}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {item.issuer}
-                  </p>
-                </li>
-              ))}
-            </ul>
             <div className="mt-6">
-              <NoteBand>
-                {tr(
-                  "IATA and ATAB accreditation belongs to Fast Fly, our travel sister concern, not to the recruitment agency. We keep the two separate so nobody is misled about which company holds which credential.",
-                )}
-              </NoteBand>
+              <TextLink label="See our services" href="/services" />
             </div>
           </div>
+          <Photo
+            src={workforce}
+            alt="Workers on a construction site"
+            badge="BAIRA member"
+            badgeIcon={BadgeCheck}
+            className="aspect-[16/11]"
+          />
         </div>
-      </Section>
+      </Band>
+
+      <Band tone="ink">
+        <p className="eyebrow text-cyan">{tr("Our vision")}</p>
+        <blockquote className="mt-6 max-w-5xl text-balance font-display text-[clamp(1.6rem,3.1vw,2.7rem)] font-normal leading-[1.25] text-white">
+          {tr(rawVision)}
+        </blockquote>
+        <ul className="mt-8 flex flex-wrap gap-2.5">
+          {rawValues.map((value) => (
+            <li
+              key={value}
+              className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85"
+            >
+              {tr(value)}
+            </li>
+          ))}
+        </ul>
+        <p className="eyebrow mt-14 text-cyan">{tr("Our mission")}</p>
+        <ol className="mt-6 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {mission.map((item, i) => (
+            <li key={item} className="border-t border-white/20 pt-5">
+              <span className="font-display text-3xl text-cyan">
+                {number.format(i + 1)}
+              </span>
+              <p className="mt-3 text-lg leading-snug text-white">{item}</p>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
+      <Band tone="sand">
+        <Head eyebrow="Why choose us" title="What sets us apart." />
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {order.map((index) => {
+            const item = strengths[index]!;
+            const photo = photos[index];
+            return (
+              <li
+                key={item.title}
+                className={`relative isolate flex min-h-60 flex-col justify-between gap-10 overflow-hidden rounded-[1.5rem] p-6 ${
+                  photo
+                    ? "bg-ink text-white sm:col-span-2"
+                    : index === 0
+                      ? "bg-primary text-white"
+                      : "bg-white"
+                }`}
+              >
+                {photo && (
+                  <>
+                    <img
+                      src={photo}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 -z-20 h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/45 to-ink/5" />
+                  </>
+                )}
+                <IconBadge
+                  icon={strengthIcons[index]!}
+                  tone={photo ? "ink" : index === 0 ? "light" : "soft"}
+                />
+                <div>
+                  <h3
+                    className={`text-2xl font-normal leading-tight ${photo || index === 0 ? "!text-white" : ""}`}
+                  >
+                    {item.title}
+                  </h3>
+                  <p
+                    className={`mt-2 leading-relaxed ${photo || index === 0 ? "text-white/80" : "text-muted-foreground"}`}
+                  >
+                    {item.body}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Band>
+
+      <Band>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Head eyebrow="Management" title="The people responsible." />
+          <TextLink label="Meet the whole team" href="/team" />
+        </div>
+        <div className="mt-10 grid gap-4 lg:grid-cols-2">
+          {leadership.map((person, i) => (
+            <LeaderCard key={person.name} person={person} accent={i === 0} />
+          ))}
+        </div>
+
+        <ul className="mt-16 grid gap-px overflow-hidden rounded-[1.5rem] border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {credentials.map((item, i) => (
+            <li key={item.name} className="flex flex-col gap-5 bg-white p-6">
+              <IconBadge icon={credentialIcons[i] ?? Stamp} />
+              <div>
+                <h3 className="text-lg font-normal">{tr(item.name)}</h3>
+                <p className="mt-1 font-semibold text-primary">{item.detail}</p>
+                {item.heldBy && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {tr("Held by")} {item.heldBy}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-muted-foreground">
+          {tr("Fast Fly is our travel sister company, with its own licences.")}
+        </p>
+      </Band>
+
+      <PageClosing
+        eyebrow="Take the first step"
+        title="Looking for work abroad, or for workers?"
+        actions={[
+          { label: "Browse job circulars", href: "/jobs" },
+          { label: "Request manpower", href: "/request-manpower" },
+        ]}
+      />
     </PageShell>
   );
 }

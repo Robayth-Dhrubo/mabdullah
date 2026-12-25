@@ -1,16 +1,20 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { EmptySection } from "@/components/site/empty-section";
-import { localePath, useLocale } from "@/lib/i18n";
-import { noticesLoader } from "@/lib/page-loaders";
-import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import {
+  ActionLink,
+  Band,
+  IconBadge,
+  useOfficeActions,
+} from "@/components/site/blocks";
+import { EmptySection } from "@/components/site/empty-section";
 import { Flag } from "@/components/site/flag";
+import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section } from "@/components/site/section";
-import { getNotices } from "@/api/public";
+import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
+import { usePageData } from "@/lib/page-data";
+import { noticesLoader } from "@/lib/page-loaders";
 
 export const Route = createFileRoute("/notices")({
   loader: noticesLoader,
@@ -31,45 +35,47 @@ const ALL = "All";
 
 export function NoticesPage() {
   const localPath = useLocalPath();
-  const tr = useTranslate();
+  const tr = useT();
   const locale = useLocale();
   const notices = usePageData<LoaderData>();
   const [kind, setKind] = useState(ALL);
+  const { call } = useOfficeActions();
 
   const kindsInUse = useMemo(
     () => [...new Set(notices.map((notice) => notice.kind))],
     [notices],
   );
-  const filtered = notices.filter(
+  const [latest, ...older] = notices.filter(
     (notice) => kind === ALL || notice.kind === kind,
   );
+  const link = (id: string) =>
+    localePath("/notices/" + encodeURIComponent(id), locale);
 
   return (
     <PageShell
-      breadcrumb="Home / Notices"
       eyebrow="Notices"
       title="Announcements worth acting on."
-      intro="Interview calls, closing dates, training intakes and anything we need every candidate to know. Check here before you travel to the office."
+      intro="Interviews, closing dates and intakes. Check here before you travel."
     >
-      <Section>
-        {!notices.length ? (
+      <Band>
+        {!latest ? (
           <EmptySection
             title="No current notices"
             body="For interview dates or changes to a circular, contact the office before travelling."
           />
         ) : (
           <>
-            <div className="flex flex-wrap gap-2 border-b pb-8">
+            <div className="flex flex-wrap gap-2">
               {[ALL, ...kindsInUse].map((option) => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => setKind(option)}
                   aria-pressed={kind === option}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                  className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors ${
                     kind === option
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-card text-ink hover:border-primary/40"
+                      ? "border-ink bg-ink text-white"
+                      : "bg-white text-ink hover:border-primary/40"
                   }`}
                 >
                   {tr(option)}
@@ -77,83 +83,97 @@ export function NoticesPage() {
               ))}
             </div>
 
-            <div className="mt-10 space-y-5">
-              {filtered.map((notice) => (
-                <article
-                  key={notice.id}
-                  className="rounded-2xl border bg-card p-7 md:p-8"
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                      {tr(notice.kind)}
+            <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-12">
+              <div>
+                <article className="relative rounded-[1.75rem] bg-ink p-7 text-white sm:p-10">
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 font-semibold">
+                      <Bell aria-hidden className="size-4 text-cyan" />
+                      {tr(latest.kind)}
                     </span>
-                    {notice.country ? (
-                      <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <Flag
-                          country={notice.country}
-                          size={18}
-                          className="!ring-border"
-                        />
-                        {tr(notice.country)}
+                    {latest.country && (
+                      <span className="inline-flex items-center gap-2 text-white/75">
+                        <Flag country={latest.country} size={20} />
+                        {tr(latest.country)}
                       </span>
-                    ) : null}
-                    <span className="text-xs text-muted-foreground">
-                      <bdi>{notice.publishedOn}</bdi>
-                    </span>
+                    )}
+                    <bdi className="text-white/75">{latest.publishedOn}</bdi>
                   </div>
-                  <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink">
+                  <h2 className="mt-6 text-balance text-[clamp(1.75rem,3vw,2.6rem)] font-normal leading-[1.15] !text-white">
                     <a
-                      className="hover:underline"
-                      href={localePath(
-                        "/notices/" + encodeURIComponent(notice.id),
-                        locale,
-                      )}
+                      className="after:absolute after:inset-0 after:rounded-[1.75rem] hover:underline"
+                      href={link(latest.id)}
                     >
-                      {tr(notice.title)}
+                      {tr(latest.title)}
                     </a>
                   </h2>
-                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                    {tr(notice.body)}
+                  <p className="mt-4 line-clamp-3 max-w-xl text-lg leading-relaxed text-white/75">
+                    {tr(latest.body)}
                   </p>
-                  {notice.relatedJob ? (
-                    <a
-                      href={localPath(
-                        "/jobs/" + encodeURIComponent(notice.relatedJob.slug),
-                      )}
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-                    >
-                      {tr(notice.relatedJob.label)}{" "}
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  ) : null}
+                  <span className="mt-7 inline-flex items-center gap-2 font-semibold text-cyan">
+                    {tr("Read the notice")} <ArrowRight className="size-4" />
+                  </span>
                 </article>
-              ))}
+
+                <ul className="mt-4">
+                  {older.map((notice) => (
+                    <li
+                      key={notice.id}
+                      className="group relative flex items-center gap-5 border-b py-6"
+                    >
+                      <NoticeDate value={notice.publishedOn} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-primary">
+                          {tr(notice.kind)}
+                        </p>
+                        <h2 className="mt-1 text-xl font-normal leading-snug">
+                          <a
+                            className="after:absolute after:inset-0 group-hover:text-primary"
+                            href={link(notice.id)}
+                          >
+                            {tr(notice.title)}
+                          </a>
+                        </h2>
+                      </div>
+                      <ArrowRight
+                        aria-hidden
+                        className="size-5 shrink-0 text-primary/50 group-hover:text-primary"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                <a
+                  href={localPath("/status")}
+                  className="group rounded-[1.5rem] bg-secondary p-7"
+                >
+                  <span className="flex items-start justify-between">
+                    <IconBadge icon={Search} />
+                    <ArrowUpRight className="size-6 text-primary/50 group-hover:text-primary" />
+                  </span>
+                  <span className="mt-6 block font-display text-2xl text-ink">
+                    {tr("Applied already?")}
+                  </span>
+                  <span className="mt-2 block text-muted-foreground">
+                    {tr("Check your status")}
+                  </span>
+                </a>
+                <div className="rounded-[1.5rem] border p-7">
+                  <p className="font-display text-2xl text-ink">
+                    {tr("Coming from outside Dhaka?")}
+                  </p>
+                  <p className="mb-5 mt-2 text-muted-foreground">
+                    {tr("Call before you travel.")}
+                  </p>
+                  {call && <ActionLink action={call} tone="primary" />}
+                </div>
+              </aside>
             </div>
           </>
-        )}{" "}
-      </Section>
-
-      <Section tone="surface">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border bg-card px-8 py-7">
-          <div>
-            <p className="font-display text-xl font-semibold text-ink">
-              {tr("Applied already?")}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {tr(
-                "Check where your application stands with the reference number we gave you.",
-              )}
-            </p>
-          </div>
-          <a
-            href={localPath("/status")}
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
-          >
-            {tr("Check application status")}{" "}
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
-      </Section>
+        )}
+      </Band>
     </PageShell>
   );
 }

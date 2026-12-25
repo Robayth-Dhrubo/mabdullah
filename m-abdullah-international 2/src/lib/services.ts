@@ -15,35 +15,35 @@ export type Service = {
 export const services: Service[] = [
   {
     title: "Overseas manpower recruitment",
-    body: "Our main service. We connect Bangladeshi candidates with employers abroad who need skilled, semi-skilled and non-skilled workers.",
+    body: "Bangladeshi workers matched with employers abroad.",
   },
   {
     title: "Candidate sourcing and screening",
-    body: "We find candidates through our own network and district contacts, then check trade background, experience and documents before anyone reaches an employer.",
+    body: "Trade, experience and documents checked before any shortlist.",
   },
   {
     title: "Skilled and semi-skilled recruitment",
-    body: "Trade-specific hiring for construction, machinery operation, hospitality, healthcare support and manufacturing roles.",
+    body: "Construction, machinery, hospitality, healthcare and manufacturing.",
   },
   {
     title: "Candidate registration and CV collection",
-    body: "Candidates register with us and keep a profile on file, so they can be matched to a circular as soon as one opens.",
+    body: "Register once and be matched when a job opens.",
   },
   {
     title: "Interview and selection coordination",
-    body: "We arrange employer interviews and trade tests, whether the employer attends in person, sends a representative or interviews online.",
+    body: "Trade tests and interviews, in person or online.",
   },
   {
     title: "Employment documentation guidance",
-    body: "We guide candidates through the paperwork each destination requires, including BMET clearance and the employer's own documents.",
+    body: "BMET clearance and each country's paperwork, step by step.",
   },
   {
     title: "Pre-departure guidance",
-    body: "Briefing on the destination, the employment terms and what to expect on arrival, where the role calls for it.",
+    body: "Know the job, the terms and the country before you fly.",
   },
   {
     title: "Recruitment information and candidate support",
-    body: "A verified point of contact for candidates during the process, so nobody has to rely on a broker for answers.",
+    body: "A verified contact, so nobody needs a broker.",
   },
 ];
 

@@ -1,11 +1,21 @@
 import { useFormReady } from "@/lib/use-form-ready";
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
+import { useLocale, useT as useTranslate } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import {
+  BadgeCheck,
+  FileCheck2,
+  Inbox,
+  ListChecks,
+  MessagesSquare,
+  PlaneTakeoff,
+  ScanSearch,
+  Search,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { Band, Head } from "@/components/site/blocks";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { phones } from "@/lib/contact";
@@ -26,14 +36,21 @@ export const Route = createFileRoute("/status")({
   component: StatusPage,
 });
 
-const stages = Object.entries(stageLabel).map(([stage, name]) => ({
-  name,
-  body: stageExplanation[stage as keyof typeof stageExplanation],
-}));
+// The last stage, a closed application, is explained when it is looked up.
+const stages = Object.values(stageLabel).slice(0, -1);
+const stageIcons: LucideIcon[] = [
+  Inbox,
+  ScanSearch,
+  ListChecks,
+  MessagesSquare,
+  BadgeCheck,
+  FileCheck2,
+  PlaneTakeoff,
+];
 
 export function StatusPage() {
-  const localPath = useLocalPath();
   const tr = useTranslate();
+  const number = new Intl.NumberFormat(useLocale());
   const [reference, setReference] = useState("");
   const [answer, setAnswer] = useState<StatusAnswer | null>(null);
   const ready = useFormReady();
@@ -41,20 +58,23 @@ export function StatusPage() {
 
   return (
     <PageShell
-      breadcrumb="Home / Application status"
+      overlap
       eyebrow="Application status"
       title="Where your application stands."
-      intro={
-        "Enter the reference number we gave you when you submitted your CV. If you have lost it, call the office with the phone number you applied with."
-      }
+      intro="Enter the reference number from your application. Lost it? Call us from the phone number you applied with."
     >
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div>
+      <div
+        className="relative z-10"
+        style={{
+          background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
+        }}
+      >
+        <div className="container-x">
+          <div className="mx-auto max-w-3xl">
             <fieldset disabled={!ready} className="min-w-0">
               <form
                 method="post"
-                className="rounded-2xl border bg-card p-8"
+                className="rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-9"
                 onSubmit={(event) => {
                   event.preventDefault();
                   setBusy(true);
@@ -70,30 +90,37 @@ export function StatusPage() {
                     .finally(() => setBusy(false));
                 }}
               >
-                <Label htmlFor="reference">{tr("Reference number")}</Label>
-                <Input
-                  id="reference"
-                  disabled={busy}
-                  name="reference"
-                  required
-                  value={reference}
-                  onChange={(event) => {
-                    setReference(event.target.value);
-                    setAnswer(null);
-                  }}
-                  dir="ltr"
-                  placeholder="MAI-2026-ACDEF349HJKT"
-                  className="mt-2"
-                  autoComplete="off"
-                />
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
-                >
-                  <Search className="h-4 w-4" />
-                  {tr(busy ? "Checking…" : "Check status")}
-                </button>
+                <Label htmlFor="reference" className="text-base font-semibold">
+                  {tr("Reference number")}
+                </Label>
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                  <Input
+                    id="reference"
+                    disabled={busy}
+                    name="reference"
+                    required
+                    value={reference}
+                    onChange={(event) => {
+                      setReference(event.target.value);
+                      setAnswer(null);
+                    }}
+                    dir="ltr"
+                    placeholder="MAI-2026-ACDEF349HJKT"
+                    className="h-14 rounded-full px-6 text-lg"
+                    autoComplete="off"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-8 font-semibold text-primary-foreground disabled:opacity-60"
+                  >
+                    <Search className="h-4 w-4" />
+                    {tr(busy ? "Checking…" : "Check status")}
+                  </button>
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {tr("Checking is free. Nobody may ask you to pay for it.")}
+                </p>
               </form>
             </fieldset>
 
@@ -145,41 +172,40 @@ export function StatusPage() {
                 </ul>
               </div>
             ) : null}
-
-            <div className="mt-6">
-              <NoteBand>
-                {tr(
-                  "Nobody will ever ask you for a payment to release your status. Checking where your application stands is free, here and on the phone.",
-                )}
-              </NoteBand>
-            </div>
-          </div>
-
-          <div>
-            <SectionHead eyebrow="The stages" title="What each status means." />
-            <ol className="mt-8 space-y-3">
-              {stages.map((stage, index) => (
-                <li
-                  key={stage.name}
-                  className="flex gap-5 rounded-2xl border bg-card px-6 py-5"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <p className="font-display text-base font-semibold text-ink">
-                      {tr(stage.name)}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {tr(stage.body)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
         </div>
-      </Section>
+      </div>
+      <Band>
+        <Head eyebrow="The stages" title="From received to ready to travel." />
+        <ol className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+          {stages.map((name, index) => {
+            const Icon = stageIcons[index]!;
+            return (
+              <li
+                key={name}
+                className="flex min-h-36 flex-col justify-between gap-6 rounded-[1.25rem] bg-secondary p-3.5 min-[22rem]:p-4 sm:p-5 xl:p-4 last:col-span-2 xl:min-h-44 xl:last:col-span-1"
+              >
+                <span className="flex items-center justify-between">
+                  <Icon
+                    aria-hidden
+                    className="size-7 text-primary"
+                    strokeWidth={1.5}
+                  />
+                  <span
+                    aria-hidden
+                    className="font-display text-xl text-primary/40"
+                  >
+                    {number.format(index + 1)}
+                  </span>
+                </span>
+                <span className="font-display text-[0.9rem] leading-tight text-ink min-[22rem]:text-base sm:text-xl xl:text-base">
+                  {tr(name)}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </Band>
     </PageShell>
   );
 }

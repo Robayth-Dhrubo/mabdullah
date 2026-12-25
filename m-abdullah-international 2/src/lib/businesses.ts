@@ -28,23 +28,19 @@ export const relatedBusinesses: RelatedBusiness[] = [
     name: "Fast Fly",
     tagline: "Travel, ticketing and visit visas",
     country: "Bangladesh",
-    intro:
-      "Fast Fly is our travel sister concern. It handles air ticketing and travel arrangements, and operates as a travel agency in its own name.",
+    intro: "Our travel sister company, for air tickets, tours and visit visas.",
     services: ["Air ticketing", "Tour packages", "Visit visa processing"],
     img: fastflyImg,
-    credentials: [
-      "IATA accredited agent",
-      "ATAB member — Association of Travel Agents of Bangladesh",
-    ],
+    credentials: ["IATA accredited agent", "ATAB member"],
     credentialNote:
-      "These accreditations belong to Fast Fly as a travel agency. They are not recruitment credentials and say nothing about M Abdullah International's recruitment licence.",
+      "These belong to Fast Fly. They are not recruitment licences.",
   },
   {
     name: "Mahbub Technical Services Est.",
     tagline: "Construction and maintenance, United Arab Emirates",
     country: "United Arab Emirates",
     intro:
-      "Mahbub Technical Services Est. is a UAE-registered technical services business carrying out building maintenance and finishing work.",
+      "A UAE technical services business for building maintenance and finishing.",
     services: [
       "Plastering",
       "Tiling",
@@ -56,7 +52,6 @@ export const relatedBusinesses: RelatedBusiness[] = [
     ],
     img: mahbubImg,
     credentials: ["UAE business licence — subject to verification"],
-    credentialNote:
-      "The UAE licence is displayed under this business name once verified. It does not authorise recruitment, and recruitment enquiries go to M Abdullah International.",
+    credentialNote: "This licence does not cover recruitment.",
   },
 ];

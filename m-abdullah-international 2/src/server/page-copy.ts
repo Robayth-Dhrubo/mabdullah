@@ -2,7 +2,7 @@ import { relatedBusinesses } from "@/lib/businesses";
 import { z } from "zod";
 import { profile, mission, vision } from "@/lib/company";
 import { services } from "@/lib/services";
-import { centre, tradeAreas } from "@/lib/training";
+import { centre } from "@/lib/training";
 import { reasons } from "@/lib/employers";
 
 // Only these public marketing paragraphs are editable. Links, privacy notices,
@@ -54,11 +54,6 @@ export const pageFields = [
     source: item.body,
   })),
   { id: "training.intro", label: "Training · Overview", source: centre.intro },
-  ...tradeAreas.map((item) => ({
-    id: "training." + item.name,
-    label: "Training · " + item.name,
-    source: item.body,
-  })),
 ];
 export const pageChange = z
   .object({

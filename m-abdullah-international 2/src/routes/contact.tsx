@@ -1,7 +1,14 @@
 import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -12,16 +19,13 @@ import {
 import { submitEnquiry } from "@/api/public";
 import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { countries as rawCountries } from "@/lib/countries";
-import { slugify } from "@/lib/utils";
+import { Band, Head, tel } from "@/components/site/blocks";
 import {
   emails as rawEmails,
   offices as rawOffices,
   phones as rawPhones,
 } from "@/lib/contact";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
-import { jobCategories as rawJobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -36,8 +40,6 @@ export const Route = createFileRoute("/contact")({
   }),
   component: ContactPage,
 });
-
-const tel = (number: string) => `tel:${number.replace(/[^+\d]/g, "")}`;
 
 export function ContactPage() {
   const localPath = useLocalPath();
@@ -57,155 +59,170 @@ export function ContactPage() {
   const ready = useFormReady();
   const [busy, setBusy] = useState(false);
 
+  const [phone, ...otherPhones] = phones;
+  const [email, ...otherEmails] = emails;
+  const methods = [
+    phone && {
+      icon: Phone,
+      title: "Call us",
+      value: phone.number,
+      href: tel(phone.number),
+    },
+    whatsapp && {
+      icon: MessageCircle,
+      title: "Message us on WhatsApp",
+      value: settings.whatsapp ?? "",
+      href: whatsapp,
+    },
+    email && {
+      icon: Mail,
+      title: "Write to us",
+      value: email.address,
+      href: "mailto:" + email.address,
+    },
+  ].filter((method) => !!method);
+
   return (
     <PageShell
-      breadcrumb="Home / Contact"
+      overlap
       eyebrow="Contact"
       title="Talk to the office, not to a middleman."
-      intro="These are our verified channels. Anyone collecting money or documents in our name elsewhere is not acting for us."
+      intro="Only the numbers and addresses on this page are ours."
     >
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
-          <div className="space-y-10">
-            <div>
-              <SectionHead eyebrow="Offices" title="Two addresses in Dhaka." />
-              <div className="mt-8 space-y-5">
-                {offices.map((office, index) => (
-                  <article
-                    key={office.address}
-                    className="rounded-2xl border bg-card p-7"
+      <div
+        className="relative z-10"
+        style={{
+          background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
+        }}
+      >
+        <ul className="container-x grid gap-4 lg:grid-cols-3">
+          {methods.map(({ icon: Icon, title, value, href }) => (
+            <li key={href}>
+              <a
+                href={href}
+                data-words
+                {...(href.startsWith("https:")
+                  ? { target: "_blank", rel: "noreferrer noopener" }
+                  : {})}
+                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-7"
+              >
+                <span className="flex items-start justify-between">
+                  <span className="grid size-14 place-items-center rounded-full bg-primary text-white">
+                    <Icon aria-hidden className="size-6" strokeWidth={1.6} />
+                  </span>
+                  <ArrowUpRight className="size-6 text-primary/50 group-hover:text-primary" />
+                </span>
+                <span>
+                  <span className="block text-muted-foreground">
+                    {tr(title)}
+                  </span>
+                  <bdi
+                    dir="ltr"
+                    translate="no"
+                    className="mt-1 block break-all rtl:text-right font-display text-lg text-ink sm:text-2xl lg:text-lg xl:text-[1.3rem]"
                   >
-                    <p className="eyebrow text-primary">{office.label}</p>
-                    <div className="mt-3 flex gap-3">
-                      <MapPin
-                        className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
-                        strokeWidth={1.5}
-                      />
-                      <div>
-                        <p className="text-base leading-relaxed text-ink">
-                          {office.address}
-                        </p>
-                        {maps[index] ? (
-                          <a
-                            href={maps[index]}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            className="mt-2 inline-flex text-sm font-semibold text-primary hover:underline"
-                          >
-                            {tr("Open in Google Maps")}
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
+                    {value}
+                  </bdi>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-            <div>
-              <h2 className="font-display text-xl font-semibold text-ink">
-                {tr("Phone")}
-              </h2>
-              <ul className="mt-5 space-y-3">
-                {phones.map((phone) => (
-                  <li
-                    key={phone.number}
-                    className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-4"
-                  >
-                    <span className="flex items-center gap-3">
-                      <Phone
-                        className="h-4 w-4 text-muted-foreground"
-                        strokeWidth={1.5}
-                      />
-                      <a
-                        href={tel(phone.number)}
-                        className="font-medium text-ink hover:text-primary"
-                      >
-                        {phone.number}
-                      </a>
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {phone.place}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {whatsapp || settings.openingHours ? (
-              <div className="space-y-3">
-                {whatsapp ? (
+      <Band>
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <Head eyebrow="Offices" title="Two addresses in Dhaka." />
+          {settings.openingHours ? (
+            <p className="flex items-center gap-3 rounded-full bg-secondary px-5 py-3 font-semibold text-ink">
+              <Clock aria-hidden className="size-5 text-primary" />
+              {tr(settings.openingHours)}
+            </p>
+          ) : null}
+        </div>
+        <ul className="mt-10 grid gap-4 lg:grid-cols-2">
+          {offices.map((office, index) => (
+            <li
+              key={office.address}
+              className="page-intro relative isolate flex min-h-72 flex-col justify-between gap-10 overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white sm:p-9"
+            >
+              <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
+                <MapPin aria-hidden className="size-6" strokeWidth={1.8} />
+              </span>
+              <div>
+                <h3 className="text-2xl font-normal !text-white">
+                  {office.label}
+                </h3>
+                <p className="mt-2 max-w-md text-lg leading-relaxed text-white/80">
+                  {office.address}
+                </p>
+                {maps[index] ? (
                   <a
-                    href={whatsapp}
+                    href={maps[index]}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-4 font-medium text-ink hover:border-primary/30"
+                    className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan hover:underline"
                   >
-                    <MessageCircle
-                      className="h-4 w-4 text-muted-foreground"
-                      strokeWidth={1.5}
-                    />
-                    {tr("Message us on WhatsApp")}
+                    {tr("Open in Google Maps")}
+                    <ArrowUpRight className="size-4" />
                   </a>
                 ) : null}
-                {settings.openingHours ? (
-                  <p className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-4 text-sm text-ink">
-                    <Clock
-                      className="h-4 w-4 shrink-0 text-muted-foreground"
-                      strokeWidth={1.5}
-                    />
-                    {tr(settings.openingHours)}
-                  </p>
-                ) : null}
               </div>
-            ) : null}
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+          {[
+            ...otherPhones.map(({ number, place }) => ({
+              icon: Phone,
+              value: number,
+              note: place,
+              href: tel(number),
+            })),
+            ...otherEmails.map(({ address, label }) => ({
+              icon: Mail,
+              value: address,
+              note: label,
+              href: "mailto:" + address,
+            })),
+          ].map(({ icon: Icon, value, note, href }) => (
+            <li
+              key={value}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b py-5"
+            >
+              <Icon aria-hidden className="size-5 shrink-0 text-primary" />
+              <a
+                href={href}
+                className="font-semibold text-ink hover:text-primary"
+              >
+                {value}
+              </a>
+              <span className="ms-auto text-sm text-muted-foreground">
+                {note}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Band>
 
-            <div>
-              <h2 className="font-display text-xl font-semibold text-ink">
-                {tr("Email")}
-              </h2>
-              <ul className="mt-5 space-y-3">
-                {emails.map((email) => (
-                  <li
-                    key={email.address}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-6 py-4"
-                  >
-                    <span className="flex items-center gap-3">
-                      <Mail
-                        className="h-4 w-4 text-muted-foreground"
-                        strokeWidth={1.5}
-                      />
-                      <a
-                        href={`mailto:${email.address}`}
-                        className="font-medium text-ink hover:text-primary"
-                      >
-                        {email.address}
-                      </a>
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {email.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <Band tone="sand">
+        <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div>
+            <Head
+              eyebrow="Send an enquiry"
+              title="Tell us what you need."
+              intro="Applying for a job? Submit your CV instead."
+            />
+            <a
+              href={localPath("/apply")}
+              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+            >
+              {tr("Submit your CV")} <ArrowUpRight className="size-4" />
+            </a>
           </div>
-
-          <div className="rounded-2xl border bg-card p-8 md:p-10">
-            {
-              <>
-                <h2 className="font-display text-2xl font-semibold text-ink">
-                  {tr("Send an enquiry")}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {tr(
-                    "For a specific job circular, submit your CV instead — it reaches the recruitment desk with your trade and documents attached.",
-                  )}
-                </p>
-              </>
-            }
+          <div className="min-w-0 rounded-[1.75rem] bg-white p-6 sm:p-9">
             {sent ? (
-              <div className="mt-8 rounded-2xl border border-brand/40 bg-brand/10 p-8">
+              <div>
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Thank you — your enquiry is with the office")}
                 </p>
@@ -220,21 +237,16 @@ export function ContactPage() {
                 {!intakeEnabled && (
                   <p
                     role="status"
-                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
+                    className="mb-7 rounded-[1.25rem] bg-ink px-5 py-4 text-white"
                   >
-                    {tr("Online service is currently unavailable. Please")}{" "}
-                    <a
-                      className="font-semibold underline"
-                      href={phones[0] ? tel(phones[0].number) : "#offices"}
-                    >
-                      {tr("call the office")}
-                    </a>
-                    .
+                    {tr(
+                      "This form is not open yet. Please call, message or write to us.",
+                    )}
                   </p>
                 )}
                 <form
                   method="post"
-                  className="mt-8 space-y-6"
+                  className="space-y-6"
                   onSubmit={(event) => {
                     event.preventDefault();
                     const form = new FormData(event.currentTarget);
@@ -365,7 +377,7 @@ export function ContactPage() {
             )}
           </div>
         </div>
-      </Section>
+      </Band>
     </PageShell>
   );
 }

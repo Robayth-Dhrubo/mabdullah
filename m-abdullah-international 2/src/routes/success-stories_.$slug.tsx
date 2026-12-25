@@ -1,7 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Quote } from "lucide-react";
+
+import { Band, TextLink } from "@/components/site/blocks";
+import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { usePageData } from "@/lib/page-data";
-import { localePath, useLocale, useT } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { getStories } from "@/api/public";
 
 export async function loadStory({ params }: { params: { slug: string } }) {
@@ -26,7 +30,6 @@ export const Route = createFileRoute("/success-stories_/$slug")({
 
 export function StoryDetail() {
   const item = usePageData<Awaited<ReturnType<typeof loadStory>>>();
-  const locale = useLocale();
   const t = useT();
   return (
     <PageShell
@@ -34,22 +37,34 @@ export function StoryDetail() {
       title={item.name}
       eyebrow={"Success stories"}
     >
-      <article className="container-x max-w-3xl space-y-6 py-14 text-ink [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:text-xl [&_dt]:font-semibold [&_ul]:list-inside [&_ul]:list-disc">
-        <p>
-          {t(item.occupation)} · {t(item.country)}
-        </p>
-        <p className="whitespace-pre-line">{t(item.story)}</p>
-        {item.mediaUrl?.startsWith("https://") && (
-          <a href={item.mediaUrl} target="_blank" rel="noopener noreferrer">
-            {t("View photo or video")}
-          </a>
-        )}
-        <p>
-          <a href={localePath("/success-stories", locale)}>
-            {t("Back to " + "Success Stories")}
-          </a>
-        </p>
-      </article>
+      <Band>
+        <article className="mx-auto max-w-3xl">
+          <p className="flex items-center gap-3 text-lg font-semibold text-ink">
+            <Flag country={item.country} size={24} className="!ring-border" />
+            {t(item.occupation)} · {t(item.country)}
+          </p>
+          <Quote
+            aria-hidden
+            className="mt-10 size-12 text-primary/25 rtl:-scale-x-100"
+          />
+          <p className="mt-4 whitespace-pre-line text-xl leading-[1.75] text-ink sm:text-2xl sm:leading-[1.65]">
+            {t(item.story)}
+          </p>
+          {item.mediaUrl?.startsWith("https://") && (
+            <a
+              href={item.mediaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex min-h-12 items-center rounded-full border px-6 font-semibold text-primary hover:border-primary"
+            >
+              {t("View photo or video")}
+            </a>
+          )}
+          <div className="mt-8">
+            <TextLink label="Back to Success Stories" href="/success-stories" />
+          </div>
+        </article>
+      </Band>
     </PageShell>
   );
 }

@@ -1,18 +1,33 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-
-import heroImg from "@/assets/hero-workforce-v2.jpg";
-import { Flag } from "@/components/site/flag";
-import { useLocalized } from "@/lib/i18n";
-import { PageShell } from "@/components/site/page-shell";
-import { Section, SectionHead } from "@/components/site/section";
 import {
-  credentials as rawCredentials,
-  profile as rawProfile,
-} from "@/lib/company";
+  Archive,
+  GraduationCap,
+  Landmark,
+  MapPinned,
+  Route as RouteIcon,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
+
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import workshop from "@/assets/training-workshop.jpg";
+import uae from "@/assets/country-uae.jpg";
+import {
+  ActionLink,
+  Band,
+  Feature,
+  Head,
+  PageClosing,
+  Photo,
+} from "@/components/site/blocks";
+import { Flag } from "@/components/site/flag";
+import { PageShell } from "@/components/site/page-shell";
+import { TradeIcon } from "@/components/site/trade-icon";
+import { profile } from "@/lib/company";
+import { demandSteps, reasons as rawReasons } from "@/lib/employers";
+import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
+import { isPublicDestination } from "@/lib/publication";
 import { useSiteSettings } from "@/lib/use-settings";
-import { reasons as rawReasons } from "@/lib/employers";
 
 export const Route = createFileRoute("/for-employers")({
   head: () => ({
@@ -28,162 +43,142 @@ export const Route = createFileRoute("/for-employers")({
   component: EmployersPage,
 });
 
+const icons: LucideIcon[] = [
+  Landmark,
+  GraduationCap,
+  UsersRound,
+  RouteIcon,
+  MapPinned,
+  Archive,
+];
+
 export function EmployersPage() {
+  const tr = useT();
   const localPath = useLocalPath();
-  const tr = useTranslate();
-  const credentials = useLocalized(rawCredentials);
-  const profile = useLocalized(rawProfile);
-  const { destinations, trades: workerCategories } = useSiteSettings();
-  const activeCountries = destinations.filter((c) => !c.isTarget);
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale, { useGrouping: false });
+  const { destinations, trades } = useSiteSettings();
+  const countries = destinations.filter(isPublicDestination);
   const reasons = useLocalized(rawReasons);
+  const steps = useLocalized(demandSteps);
 
   return (
     <PageShell
-      breadcrumb="Home / For employers"
       eyebrow="For employers"
       title="Workers who can do the job on day one."
-      intro="We recruit from Bangladesh for employers in the Gulf, Europe and Asia — under our own licence, from our own candidate pool, trade-tested at our own centre."
+      intro="Recruited in Bangladesh under our own licence, and trade-tested at our own centre."
+      image={workforce}
+      imagePosition="30% 30%"
+      actions={[
+        { label: "Request manpower", href: "/request-manpower" },
+        { label: "Contact us", href: "/contact" },
+      ]}
+      facts={[
+        { label: "Established", value: number.format(profile.established) },
+        { label: "Recruitment licence", value: profile.licence },
+        { label: "Destinations", value: number.format(countries.length) },
+        { label: "Trade groups", value: number.format(trades.length) },
+      ]}
     >
-      <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-2">
+      <Band>
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          <Photo
+            src={workshop}
+            alt="Trainees at the technical training centre"
+            badge="Trade-tested before selection"
+            badgeIcon={GraduationCap}
+            className="aspect-[4/3] lg:aspect-[4/5]"
+          />
           <div>
-            <SectionHead
+            <Head
               eyebrow="Why us"
-              title="What you get from working with the licence holder directly."
+              title="Work directly with the licence holder."
             />
-            <dl className="mt-8 grid gap-6 sm:grid-cols-2">
-              <Fact label="Established" value={String(profile.established)} />
-              <Fact label="Recruitment licence" value={profile.licence} />
-              <Fact
-                label="Active destinations"
-                value={String(activeCountries.length)}
-              />
-              <Fact
-                label="Trade groups recruited"
-                value={String(workerCategories.length)}
-              />
-            </dl>
+            <div className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+              {reasons.map((reason, i) => (
+                <Feature
+                  key={reason.title}
+                  icon={icons[i]!}
+                  title={reason.title}
+                  body={reason.body}
+                />
+              ))}
+            </div>
           </div>
-          <img
-            src={heroImg}
-            alt="Workers on site"
-            loading="lazy"
-            width={1600}
-            height={1100}
-            className="aspect-[4/3] w-full rounded-2xl object-cover"
+        </div>
+      </Band>
+
+      <Band tone="ink">
+        <Head light eyebrow="Worker categories" title="Who you can hire." />
+        <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-6">
+          {trades.map((trade) => (
+            <li
+              key={trade.slug}
+              className="flex min-h-40 flex-col justify-between gap-6 rounded-[1.25rem] border border-white/15 p-4 sm:p-5 lg:p-4 xl:p-5"
+            >
+              <TradeIcon slug={trade.slug} />
+              <p className="font-display text-base leading-tight text-white sm:text-lg lg:text-base xl:text-lg">
+                {tr(trade.name)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="eyebrow mt-14 text-cyan">{tr("Where we place")}</p>
+        <ul className="mt-6 flex flex-wrap gap-2.5">
+          {countries.map((country) => (
+            <li key={country.slug}>
+              <a
+                href={localPath(
+                  "/countries/" + encodeURIComponent(country.slug),
+                )}
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 px-4 font-semibold text-white hover:border-cyan"
+              >
+                <Flag country={country.name} size={20} />
+                {tr(country.name)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      <Band tone="sand">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <Head
+            eyebrow="How it works"
+            title="From your request to their arrival."
+          />
+          <ActionLink
+            action={{ label: "Start a request", href: "/request-manpower" }}
+            tone="primary"
           />
         </div>
-
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {reasons.map((reason) => (
-            <article
-              key={reason.title}
-              className="rounded-2xl border bg-card p-7"
-            >
-              <h3 className="font-display text-lg font-semibold text-ink">
-                {reason.title}
+        <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, i) => (
+            <li key={step.title} className="border-t-2 border-primary/30 pt-5">
+              <span className="font-display text-3xl text-primary">
+                {number.format(i + 1)}
+              </span>
+              <h3 className="mt-2 text-xl font-normal leading-snug">
+                {step.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {reason.body}
+              <p className="mt-1.5 leading-relaxed text-muted-foreground">
+                {step.body}
               </p>
-            </article>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ol>
+      </Band>
 
-      <Section tone="surface">
-        <SectionHead
-          eyebrow="Where we place"
-          title="Destinations we already supply."
-          intro="Workers we have placed are working in these markets. We will tell you honestly whether we have depth in yours."
-        />
-        <div className="mt-8 flex flex-wrap gap-3">
-          {activeCountries.map((country) => (
-            <span
-              key={country.name}
-              className="inline-flex items-center gap-2.5 rounded-full border bg-card px-4 py-2 text-sm font-medium text-ink"
-            >
-              <Flag country={country.name} size={20} className="!ring-border" />
-              {tr(country.name)}
-            </span>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <SectionHead
-              eyebrow="Credentials"
-              title="What we hold, and what we don't claim."
-            />
-            <ul className="mt-8 space-y-4">
-              {credentials.map((credential) => (
-                <li
-                  key={tr(credential.name)}
-                  className="flex flex-wrap items-baseline justify-between gap-3 rounded-2xl border bg-card px-6 py-5"
-                >
-                  <div>
-                    <p className="font-display text-base font-semibold text-ink">
-                      {tr(credential.name)}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {credential.issuer}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-primary">
-                      {credential.detail}
-                    </p>
-                    {credential.heldBy ? (
-                      <p className="text-xs text-muted-foreground">
-                        {tr("Held by")} {credential.heldBy}
-                      </p>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border bg-ink p-8 md:p-10">
-            <h2 className="font-display text-2xl font-semibold !text-ink-foreground">
-              {tr("Tell us what you need")}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-foreground/75">
-              {tr(
-                "Send the trades, the headcount and the timeline. We will tell you what we can realistically supply and by when — including when the answer is that we cannot.",
-              )}
-            </p>
-            <a
-              href={localPath("/request-manpower")}
-              className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 font-semibold text-ink"
-            >
-              {tr("Request manpower")} <ArrowUpRight className="h-4 w-4" />
-            </a>
-            <a
-              href={localPath("/ethical-recruitment")}
-              className="mt-4 block text-sm font-semibold text-brand hover:underline"
-            >
-              {tr("How we recruit, and what we will not do")}
-            </a>
-          </div>
-        </div>
-      </Section>
+      <PageClosing
+        eyebrow="Tell us what you need"
+        title="Send the trades, the headcount and the date."
+        body="You get a realistic answer, even when it is no."
+        image={uae}
+        actions={[
+          { label: "Request manpower", href: "/request-manpower" },
+          { label: "Our ethical commitments", href: "/ethical-recruitment" },
+        ]}
+      />
     </PageShell>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  const tr = useTranslate();
-  return (
-    <div className="rounded-2xl border bg-card px-6 py-5">
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-        {tr(label)}
-      </dt>
-      <dd className="mt-1.5 font-display text-2xl font-semibold text-ink">
-        {value}
-      </dd>
-    </div>
   );
 }

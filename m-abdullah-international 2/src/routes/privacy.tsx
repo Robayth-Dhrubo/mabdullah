@@ -1,9 +1,10 @@
 import { useT as useTranslate } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
+import { Ban, EyeOff, Lock, Trash2 } from "lucide-react";
 
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section } from "@/components/site/section";
+import { Band, IconBadge } from "@/components/site/blocks";
 import { emails } from "@/lib/contact";
 
 const enquiryEmail = emails[0]?.address ?? "the office";
@@ -97,35 +98,77 @@ const clauses: Clause[] = [
   },
 ];
 
+const summary = [
+  { icon: EyeOff, text: "Never published on this website" },
+  { icon: Lock, text: "Opened only by recruitment staff" },
+  { icon: Ban, text: "Never sold" },
+  { icon: Trash2, text: "Deleted when you ask" },
+];
+
 export function PrivacyPage() {
   const tr = useTranslate();
   const { intakeEnabled, retention } = useSiteSettings();
   return (
     <PageShell
-      breadcrumb="Home / Privacy"
       eyebrow="Privacy"
       title="What happens to what you send us."
-      intro="Plain terms. If any part of this is unclear, ask us before you submit anything."
+      intro="The short version first. The full policy is below it."
     >
-      <Section>
-        <div className="max-w-3xl">
-          {!intakeEnabled && (
-            <NoteBand>
-              {tr(
-                "Online applications are not open yet. Please contact the office before sending documents.",
-              )}
-            </NoteBand>
-          )}
-          <div className="mt-12 space-y-10">
-            {clauses.map((clause) => (
-              <section key={clause.heading}>
-                <h2 className="font-display text-xl font-semibold text-ink">
+      <Band>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {summary.map(({ icon, text }) => (
+            <li
+              key={text}
+              className="flex min-h-44 flex-col justify-between gap-6 rounded-[1.5rem] bg-secondary p-4 sm:p-6"
+            >
+              <IconBadge icon={icon} />
+              <p className="font-display text-lg leading-snug text-ink sm:text-xl">
+                {tr(text)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {!intakeEnabled && (
+          <p className="mt-4 rounded-[1.5rem] bg-ink px-6 py-5 text-white">
+            {tr(
+              "Online applications are not open yet. Please contact the office before sending documents.",
+            )}
+          </p>
+        )}
+
+        <div className="mt-16 grid items-start gap-10 lg:grid-cols-[17rem_1fr] lg:gap-20">
+          <nav
+            aria-label={tr("On this page")}
+            className="hidden lg:sticky lg:top-8 lg:block"
+          >
+            <p className="eyebrow text-primary">{tr("On this page")}</p>
+            <ul className="mt-4 border-s">
+              {clauses.map((clause, i) => (
+                <li key={clause.heading}>
+                  <a
+                    href={"#clause-" + (i + 1)}
+                    className="-ms-px block border-s-2 border-transparent py-2 ps-5 text-muted-foreground hover:border-primary hover:text-ink"
+                  >
+                    {tr(clause.heading)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="max-w-2xl divide-y">
+            {clauses.map((clause, i) => (
+              <section
+                key={clause.heading}
+                id={"clause-" + (i + 1)}
+                className="scroll-mt-6 py-9 first:pt-0"
+              >
+                <h2 className="text-2xl font-normal sm:text-[1.75rem]">
                   {tr(clause.heading)}
                 </h2>
                 {clause.paragraphs.map((paragraph) => (
                   <p
                     key={paragraph}
-                    className="mt-4 text-base leading-relaxed text-muted-foreground"
+                    className="mt-4 text-lg leading-relaxed text-muted-foreground"
                   >
                     {tr(
                       clause.heading === "How long we keep it" &&
@@ -137,13 +180,13 @@ export function PrivacyPage() {
                   </p>
                 ))}
                 {clause.list ? (
-                  <ul className="mt-5 space-y-2.5">
+                  <ul className="mt-5 space-y-3">
                     {clause.list.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2.5 text-base text-muted-foreground"
+                        className="flex items-start gap-3 text-lg text-ink"
                       >
-                        <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                        <span className="mt-[0.65rem] size-2 shrink-0 rounded-full bg-primary/60" />
                         {tr(item)}
                       </li>
                     ))}
@@ -153,7 +196,7 @@ export function PrivacyPage() {
             ))}
           </div>
         </div>
-      </Section>
+      </Band>
     </PageShell>
   );
 }

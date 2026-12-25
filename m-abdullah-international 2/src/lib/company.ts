@@ -13,17 +13,17 @@ export const profile = {
   origin: "Bangladesh",
   city: "Dhaka, Bangladesh",
   intro:
-    "Established in 2016, M Abdullah International is a government-approved manpower recruiting agency based in Bangladesh. We supply skilled, semi-skilled and non-skilled workers to employers abroad, with a strong focus on the Gulf, alongside markets in Europe and Asia.",
+    "Licensed since 2016, we supply skilled, semi-skilled and general workers to employers abroad, with a strong focus on the Gulf.",
 } as const;
 
 export const vision =
   "To be the leading manpower recruiting agency in Bangladesh, recognised globally for delivering reliable and skilled workforce solutions, and contributing to the success of businesses and individuals worldwide.";
 
 export const mission = [
-  "Provide top-quality manpower recruitment across industries, so the right worker meets the right employer.",
-  "Expand our global footprint while keeping client and candidate satisfaction first.",
-  "Connect Bangladeshi workers with legitimate international opportunities.",
-  "Offer complete travel and visa support through our sister concern, Fast Fly.",
+  "The right worker for the right employer.",
+  "Growth that keeps clients and candidates satisfied.",
+  "Legitimate opportunities abroad for Bangladeshi workers.",
+  "Complete travel and visa support through Fast Fly.",
 ];
 
 export const values = [
@@ -38,23 +38,23 @@ export const values = [
 export const strengths = [
   {
     title: "Government approved",
-    body: "Licensed by the Government of Bangladesh under recruitment licence RL No. 2205.",
+    body: "Recruitment licence RL No. 2205.",
   },
   {
     title: "Industry expertise",
-    body: "Recruiting across construction, hospitality, manufacturing, healthcare support and agriculture.",
+    body: "Construction, hospitality, manufacturing, healthcare and agriculture.",
   },
   {
     title: "Global reach",
-    body: "Active destinations across the Gulf, Europe and Asia, with representatives in the GCC.",
+    body: "Destinations across the Gulf, Europe and Asia.",
   },
   {
     title: "Diverse workforce",
-    body: "Skilled, semi-skilled and general workers, from electricians and welders to drivers and cooks.",
+    body: "From electricians and welders to drivers and cooks.",
   },
   {
     title: "Quality assurance",
-    body: "Candidates are screened, and trade-tested at our own training centre where a role calls for it.",
+    body: "Screened, and trade-tested where the role needs it.",
   },
   {
     title: "Own training centre",
@@ -105,18 +105,20 @@ export type Leader = {
   name: string;
   role: string;
   bio: string;
+  education?: string;
 };
 
 export const leadership: Leader[] = [
   {
     name: "Md Mahbub Alam",
     role: "Proprietor",
-    bio: "Holds a Bachelor and a Master of Social Sciences from Jagannath University, where he specialised in sociology. Responsible for the company, its recruitment licence and its employer relationships.",
+    bio: "Leads the company, its recruitment licence and its employer relationships.",
+    education: "Bachelor and Master of Social Sciences, Jagannath University",
   },
   {
     name: "Mehedi Hasan Shayem",
     role: "Representative, GCC",
-    bio: "Manages manpower supply and project operations across the GCC region, working directly with employers and their site teams.",
+    bio: "Works directly with employers and their site teams across the GCC.",
   },
 ];
 
