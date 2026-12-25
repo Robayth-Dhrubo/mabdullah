@@ -29,6 +29,9 @@ export const AI_GATEWAY_API_KEY = read("AI_GATEWAY_API_KEY");
 export const AI_GATEWAY_URL =
   read("AI_GATEWAY_URL") ?? "https://ai-gateway.vercel.sh/v1";
 
+/** Optional. Vercel sends it with the nightly run, which then refuses others. */
+export const CRON_SECRET = read("CRON_SECRET");
+
 export const hasDatabase = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 export const hasAuth = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 

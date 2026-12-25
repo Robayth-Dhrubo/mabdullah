@@ -245,6 +245,10 @@ async function publishedTexts(locale: Locale, wanted: string[]) {
   return texts;
 }
 
+// Sentences the translator could not get right. Every visitor would otherwise
+// ask, and pay, for the same failure again.
+const gaveUp = new Map<string, number>();
+
 /**
  * Translates what a page is missing. Anything that is not published website
  * text is ignored, so the public cannot use this as a free translator.
@@ -259,15 +263,23 @@ export async function translateMissing(
   const allowed = await publishedTexts(locale, unknown);
   const copy: Copy = {};
   const missing: string[] = [];
+  const hour = Date.now() - 3_600_000;
   for (const text of new Set(texts)) {
     if (Object.hasOwn(known, text)) copy[text] = known[text]!;
-    else if (allowed.has(text) && canTranslate(text, locale))
+    else if (
+      allowed.has(text) &&
+      canTranslate(text, locale) &&
+      (gaveUp.get(locale + text) ?? 0) < hour
+    )
       missing.push(text);
   }
   for (const group of batches(missing)) {
     const fresh = await translateBatch(locale, group, token);
     await saveAutomatic(locale, fresh);
     Object.assign(copy, fresh);
+    if (gaveUp.size > 5000) gaveUp.clear();
+    for (const text of group)
+      if (!Object.hasOwn(fresh, text)) gaveUp.set(locale + text, Date.now());
   }
   return copy;
 }

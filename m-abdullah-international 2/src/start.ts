@@ -1,5 +1,10 @@
-import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
+import {
+  createStart,
+  createCsrfMiddleware,
+  createMiddleware,
+} from "@tanstack/react-start";
 
+import { contentPolicy } from "./lib/content-policy";
 import { renderErrorPage } from "./lib/error-page";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -17,6 +22,19 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// A new number for every response. The router puts it on the page's own scripts.
+const scriptPolicy = createMiddleware().server(async ({ next }) => {
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const result = await next({ context: { nonce } });
+  // The Lovable editor adds scripts of its own to its preview.
+  if (process.env["VERCEL"])
+    result.response.headers.set(
+      "Content-Security-Policy",
+      contentPolicy(nonce),
+    );
+  return result;
+});
+
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
@@ -31,5 +49,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, scriptPolicy, csrfMiddleware],
 }));

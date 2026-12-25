@@ -16,9 +16,9 @@ import type { StaffMember } from "@/lib/domain";
 import { rolePermissions } from "@/lib/domain";
 
 import { repository } from "./db";
-import { hasAuth } from "./env";
+import { hasAuth, hasDatabase } from "./env";
 import type { Actor } from "./repository";
-import { anonClient, userClient } from "./supabase";
+import { anonClient, serviceClient, userClient } from "./supabase";
 
 const ACCESS_COOKIE = "mai_at";
 const REFRESH_COOKIE = "mai_rt";
@@ -105,7 +105,13 @@ export async function signIn(
   return { ok: true };
 }
 
-export function signOut(): void {
+/** Ends the session on the server too, so a copied cookie stops working. */
+export async function signOut(): Promise<void> {
+  const token = getCookie(ACCESS_COOKIE);
+  if (token && hasDatabase)
+    await serviceClient()
+      .auth.admin.signOut(token, "local")
+      .catch(() => undefined);
   deleteCookie(ACCESS_COOKIE);
   deleteCookie(REFRESH_COOKIE);
   deleteCookie(DEV_COOKIE);
@@ -134,7 +140,7 @@ export async function currentStaff(): Promise<StaffMember | null> {
     refresh_token: refresh,
   });
   if (error || !data.session) {
-    signOut();
+    await signOut();
     return null;
   }
 

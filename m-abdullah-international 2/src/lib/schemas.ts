@@ -24,9 +24,7 @@ const optionalEmail = z.union([email, z.literal("")]).optional();
 
 /** Rejects a submission whose consent box was not ticked. */
 const consent = z.literal(true, {
-  errorMap: () => ({
-    message: "We cannot process an application without this",
-  }),
+  error: "We cannot process an application without this",
 });
 
 export const CV_MAX_BYTES = 4 * 1024 * 1024;

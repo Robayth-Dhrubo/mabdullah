@@ -17,6 +17,7 @@ import { intakeApproved } from "@/lib/publication";
 import type { SettingsInput } from "@/lib/schemas";
 
 import { repository } from "./db";
+import { remembered } from "./fresh";
 
 const requestHost = () => new URL(getRequest().url).hostname;
 
@@ -31,7 +32,10 @@ export async function withoutStarter<T extends { starter?: boolean }>(
   hostname = requestHost(),
 ): Promise<T[]> {
   if (!rows.some((row) => row.starter)) return rows;
-  return starterAllowed(hostname, await repository().getSettings())
+  const settings = await remembered("settings", () =>
+    repository().getSettings(),
+  );
+  return starterAllowed(hostname, settings)
     ? rows
     : rows.filter((row) => !row.starter);
 }
