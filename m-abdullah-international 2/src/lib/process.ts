@@ -99,33 +99,50 @@ export const checklist: ChecklistGroup[] = [
   {
     name: "Documents to carry",
     items: [
-      "Passport, with the work visa stamped and enough validity for the contract",
-      "Signed employment contract, in a language you can read",
+      "Passport with your work visa",
+      "Signed contract, in a language you can read",
       "BMET clearance card",
-      "Medical fitness certificate from the approved centre",
-      "Trade or training certificates, and your Smart Card if you have one",
-      "Air ticket and any employer joining letter",
-      "Photocopies of everything above, kept separately from the originals",
+      "Medical fitness certificate",
+      "Trade certificates and Smart Card",
+      "Air ticket and employer's joining letter",
+      "Photocopies, kept separately",
     ],
   },
   {
     name: "Before you travel",
     items: [
-      "Check your name and date of birth match across passport, visa and contract",
-      "Note your employer's name, site address and a phone number that answers",
-      "Save the Bangladesh embassy or high commission number for your destination",
-      "Tell your family your flight details and who is receiving you on arrival",
-      "Arrange how you will send money home, through a bank or a licensed channel",
-      "Keep a record of every payment you have made, with receipts",
+      "Name and birth date match on every document",
+      "Employer's name, address and phone number",
+      "Bangladesh embassy number saved",
+      "Family knows your flight and who meets you",
+      "A bank or licensed way to send money home",
+      "Receipts for every payment",
     ],
   },
   {
     name: "On arrival",
     items: [
-      "Keep your passport with you — it is yours, and handing it over is not a requirement you have to accept",
-      "Confirm your job, salary and hours match the contract you signed",
-      "Register with the Bangladesh mission in that country if it is required there",
-      "Call the recruitment office if what you find differs from what you were told",
+      "Keep your passport with you. It is yours.",
+      "Job, salary and hours match your contract",
+      "Register with the Bangladesh mission if required",
+      "Call us if anything differs from the promise",
     ],
   },
+];
+
+/** The process page in brief: three phases, with one short line per step. */
+export const phases = [
+  { name: "Find and check", steps: [0, 1, 2] },
+  { name: "Apply and assess", steps: [3, 4] },
+  { name: "Prepare and travel", steps: [5, 6] },
+];
+
+export const stepNotes = [
+  "Every real vacancy is on this website.",
+  "Check the trade, pay, hours and contract.",
+  "Call or visit. Only the numbers on this site are ours.",
+  "Online or at the office. You get a reference number.",
+  "Some trades are tested at our own centre.",
+  "Medical, contract and BMET clearance.",
+  "You fly only when every document is in order.",
 ];

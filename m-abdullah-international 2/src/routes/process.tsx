@@ -1,17 +1,42 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, ShieldAlert } from "lucide-react";
+import {
+  BadgeCheck,
+  ClipboardList,
+  FileCheck2,
+  FileUp,
+  IdCard,
+  PhoneCall,
+  PlaneTakeoff,
+  ReceiptText,
+  Search,
+  UserRoundCheck,
+  type LucideIcon,
+} from "lucide-react";
 
-import { useLocalized } from "@/lib/i18n";
+import departure from "@/assets/departure-hall.jpg";
+import wing from "@/assets/business-fastfly.jpg";
+import {
+  ActionLink,
+  Band,
+  Feature,
+  Head,
+  PageClosing,
+  useOfficeActions,
+} from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { faqs as rawFaqs, steps as rawSteps } from "@/lib/process";
+import { useLocale, useLocalized, useT } from "@/lib/i18n";
+import {
+  faqs as rawFaqs,
+  phases as rawPhases,
+  stepNotes as rawNotes,
+  steps as rawSteps,
+} from "@/lib/process";
 
 export const Route = createFileRoute("/process")({
   head: () => ({
@@ -27,90 +52,159 @@ export const Route = createFileRoute("/process")({
   component: ProcessPage,
 });
 
+const stepIcons: LucideIcon[] = [
+  Search,
+  ClipboardList,
+  PhoneCall,
+  FileUp,
+  UserRoundCheck,
+  FileCheck2,
+  PlaneTakeoff,
+];
+// The same three colours as the steps on the homepage.
+const phaseColours = [
+  { card: "bg-[#e5f5fc]", ink: "text-[#08638a]", pin: "bg-[#08638a]" },
+  { card: "bg-[#fff1d6]", ink: "text-[#8a4708]", pin: "bg-[#924d09]" },
+  { card: "bg-[#e2f6eb]", ink: "text-[#086743]", pin: "bg-[#086743]" },
+];
+
 export function ProcessPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
-  const faqs = useLocalized(rawFaqs);
+  const tr = useT();
+  const number = new Intl.NumberFormat(useLocale());
   const steps = useLocalized(rawSteps);
+  const notes = useLocalized(rawNotes);
+  const phases = useLocalized(rawPhases);
+  const faqs = useLocalized(rawFaqs);
+  const { call, chat } = useOfficeActions();
   return (
     <PageShell
-      breadcrumb="Home / Recruitment process"
       eyebrow="How it works"
       title="From the circular to the airport."
-      intro="The exact route depends on the job, the employer and the destination. This is the shape of it, so you know what is coming and what should never be asked of you."
+      intro="Seven steps, in three stages. This is what happens, and in what order."
+      image={departure}
+      imagePosition="65% 60%"
+      actions={[{ label: "Browse job circulars", href: "/jobs" }]}
     >
-      <Section>
-        <SectionHead eyebrow="The steps" title="Seven stages." />
-        <ol className="mt-10 space-y-4">
-          {steps.map((step, index) => (
+      <Band>
+        <Head eyebrow="The steps" title="Seven clear steps." />
+        <ol className="mt-10 grid gap-4 lg:grid-cols-3">
+          {phases.map((phase, p) => (
             <li
-              key={step.title}
-              className="flex gap-5 rounded-2xl border bg-card p-6 sm:gap-7 sm:p-7"
+              key={phase.name}
+              className={`rounded-[1.75rem] p-6 sm:p-8 ${phaseColours[p]!.card}`}
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-semibold text-primary">
-                {index + 1}
-              </span>
-              <div>
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.body}
-                </p>
-              </div>
+              <h3
+                className={`text-[1.75rem] font-normal ${phaseColours[p]!.ink}`}
+              >
+                {tr(phase.name)}
+              </h3>
+              <ol className="mt-7 space-y-7">
+                {phase.steps.map((index) => {
+                  const Icon = stepIcons[index]!;
+                  return (
+                    <li key={index} className="flex gap-4">
+                      <span
+                        className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${phaseColours[p]!.pin}`}
+                      >
+                        <Icon aria-hidden className="size-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p
+                          className={`text-sm font-bold ${phaseColours[p]!.ink}`}
+                        >
+                          {tr("Step")} {number.format(index + 1)}
+                        </p>
+                        <h4 className="mt-0.5 font-display text-xl leading-snug text-ink">
+                          {steps[index]!.title}
+                        </h4>
+                        <p className="mt-1.5 leading-relaxed text-ink/70">
+                          {notes[index]}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </li>
           ))}
         </ol>
-      </Section>
+      </Band>
 
-      <Section tone="ink">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-          <ShieldAlert
-            className="h-9 w-9 shrink-0 text-brand"
-            strokeWidth={1.5}
-          />
+      <Band tone="ink">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <h2 className="font-display text-2xl font-semibold !text-ink-foreground sm:text-3xl">
-              {tr("Protect yourself")}
-            </h2>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-foreground/75">
-              {tr(
-                "Every circular we recruit for is published on this website under licence RL No. 2205. If you are shown a circular in our name that is not listed here, or you are asked to pay someone outside our offices, stop and call us first. Ask for a receipt for every payment, and never hand over your passport to anyone who is not processing your visa.",
-              )}
-            </p>
-            <a
-              href={localPath("/contact")}
-              className="mt-6 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
-            >
-              {tr("Verified office contacts")}{" "}
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+            <Head
+              light
+              eyebrow="Protect yourself"
+              title="Stop and call us if anything differs."
+            />
+            {call && (
+              <div className="mt-7">
+                <ActionLink action={call} tone="white" />
+              </div>
+            )}
+          </div>
+          <div className="grid content-center gap-8">
+            <Feature
+              light
+              icon={BadgeCheck}
+              title="Every real job is on this website."
+              body="Look for licence RL No. 2205 on the circular."
+            />
+            <Feature
+              light
+              icon={ReceiptText}
+              title="Pay only at our offices, and take a receipt."
+              body="Nobody collects money for us anywhere else."
+            />
+            <Feature
+              light
+              icon={IdCard}
+              title="Keep your passport safe."
+              body="Give it only to whoever is processing your visa."
+            />
           </div>
         </div>
-      </Section>
+      </Band>
 
-      <Section>
-        <SectionHead eyebrow="Questions" title="What candidates ask us most." />
-        <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {faqs.map((faq) => (
-            <AccordionItem key={faq.q} value={faq.q}>
-              <AccordionTrigger className="text-left font-display text-base font-semibold text-ink">
-                {faq.q}
-              </AccordionTrigger>
-              <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                {faq.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-        <div className="mt-10 max-w-3xl">
-          <NoteBand>
-            {tr(
-              "Confirm fees directly with the office and request an official receipt for each payment.",
+      <Band tone="sand">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div>
+            <Head eyebrow="Questions" title="What candidates ask us most." />
+            {chat && (
+              <div className="mt-7">
+                <ActionLink action={chat} tone="primary" />
+              </div>
             )}
-          </NoteBand>
+          </div>
+          <Accordion
+            type="single"
+            collapsible
+            className="rounded-[1.5rem] bg-white px-6 sm:px-8"
+          >
+            {faqs.map((faq) => (
+              <AccordionItem key={faq.q} value={faq.q}>
+                <AccordionTrigger className="py-5 text-start font-display text-lg font-normal text-ink">
+                  {faq.q}
+                </AccordionTrigger>
+                <AccordionContent className="pb-6 text-base leading-relaxed text-muted-foreground">
+                  {faq.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
-      </Section>
+      </Band>
+
+      <PageClosing
+        eyebrow="Before you fly"
+        title="Already selected? Check your documents."
+        image={wing}
+        actions={[
+          { label: "Pre-departure checklist", href: "/checklist" },
+          { label: "Check your status", href: "/status" },
+        ]}
+      />
     </PageShell>
   );
 }

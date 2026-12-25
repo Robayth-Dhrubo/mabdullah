@@ -2,7 +2,7 @@ import { useFormReady } from "@/lib/use-form-ready";
 import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { BadgeCheck, EyeOff, Hash, MapPin, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -13,14 +13,12 @@ import {
 } from "@/components/site/form-field";
 import { submitApplication } from "@/api/public";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section } from "@/components/site/section";
+import { Band, FormsClosed, TextLink } from "@/components/site/blocks";
+import { FormStep } from "@/components/site/form-step";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { countries } from "@/lib/countries";
 import { usePageData } from "@/lib/page-data";
 import { applyLoader } from "@/lib/page-loaders";
-import { slugify } from "@/lib/utils";
-import { jobCategories } from "@/lib/services";
 
 export const Route = createFileRoute("/apply")({
   loader: applyLoader,
@@ -44,6 +42,13 @@ const passportOptions = [
   "I do not have a passport yet",
 ];
 
+const promises = [
+  { icon: BadgeCheck, text: "Free. Nobody may charge you to register." },
+  { icon: EyeOff, text: "Private. Only recruitment staff can open it." },
+  { icon: Hash, text: "You get a reference number to check your status." },
+  { icon: Trash2, text: "Ask us to delete it at any time." },
+];
+
 export function ApplyPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
@@ -62,15 +67,16 @@ export function ApplyPage() {
   return (
     <PageShell
       title="Submit your CV"
-      intro={
-        "Apply to a specific circular, or register generally and we will contact you when something in your trade comes up."
-      }
+      intro="Apply for one job, or register once and we will call when your trade opens."
     >
-      <Section>
-        <div className="grid items-start gap-7 lg:gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <div className="min-w-0 rounded-2xl border bg-card p-5 sm:p-8 lg:p-10">
+      <Band tone="sand">
+        {!intakeEnabled && !reference && (
+          <FormsClosed text="Online applications are not open yet. Apply by phone, WhatsApp or at our office." />
+        )}
+        <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
+          <div className="min-w-0">
             {reference ? (
-              <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
+              <div className="rounded-[1.75rem] bg-white p-8 sm:p-10">
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Your application is with us")}
                 </p>
@@ -91,24 +97,9 @@ export function ApplyPage() {
               </div>
             ) : (
               <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
-                {!intakeEnabled && (
-                  <p
-                    role="status"
-                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
-                  >
-                    {tr("Online service is currently unavailable. Please")}{" "}
-                    <a
-                      className="font-semibold underline"
-                      href={localPath("/contact")}
-                    >
-                      {tr("contact the office by phone")}
-                    </a>
-                    .
-                  </p>
-                )}
                 <form
                   method="post"
-                  className="space-y-8"
+                  className="space-y-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     const form = new FormData(event.currentTarget);
@@ -137,10 +128,7 @@ export function ApplyPage() {
                       .finally(() => setBusy(false));
                   }}
                 >
-                  <fieldset className="space-y-6">
-                    <legend className="font-display text-xl font-semibold text-ink">
-                      {tr("About you")}
-                    </legend>
+                  <FormStep step={1} title="About you">
                     <TextField
                       id="fullName"
                       label="Full name"
@@ -175,12 +163,9 @@ export function ApplyPage() {
                       rows={3}
                       required
                     />
-                  </fieldset>
+                  </FormStep>
 
-                  <fieldset className="space-y-6">
-                    <legend className="font-display text-xl font-semibold text-ink">
-                      {tr("What you are applying for")}
-                    </legend>
+                  <FormStep step={2} title="What you are applying for">
                     {requestedJob && !selectedJob && (
                       <p
                         role="alert"
@@ -225,12 +210,9 @@ export function ApplyPage() {
                         required
                       />
                     </div>
-                  </fieldset>
+                  </FormStep>
 
-                  <fieldset className="space-y-6">
-                    <legend className="font-display text-xl font-semibold text-ink">
-                      {tr("Your background")}
-                    </legend>
+                  <FormStep step={3} title="Your background">
                     <TextAreaField
                       id="education"
                       label="Educational qualifications"
@@ -271,9 +253,9 @@ export function ApplyPage() {
                         className="cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
                       />
                     </Field>
-                  </fieldset>
+                  </FormStep>
 
-                  <div className="flex items-start gap-3 rounded-2xl border bg-secondary/60 p-5">
+                  <div className="flex items-start gap-3 rounded-[1.5rem] bg-white p-6 sm:p-7">
                     <Checkbox
                       id="consent"
                       checked={consented}
@@ -315,7 +297,7 @@ export function ApplyPage() {
                   <button
                     type="submit"
                     disabled={!consented || busy}
-                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {tr(busy ? "Sending…" : "Submit application")}
                   </button>
@@ -324,56 +306,45 @@ export function ApplyPage() {
             )}
           </div>
 
-          <aside className="space-y-6">
-            <div className="rounded-2xl border bg-card p-7">
-              <ShieldCheck className="h-7 w-7 text-primary" strokeWidth={1.5} />
-              <h2 className="mt-4 font-display text-lg font-semibold text-ink">
+          <aside className="space-y-4 lg:sticky lg:top-6">
+            <div className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8">
+              <h2 className="text-2xl font-normal !text-white">
                 {tr("What happens to your CV")}
               </h2>
-              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <li>{tr("It is stored privately and never published.")}</li>
-                <li>{tr("Only our recruitment staff can open it.")}</li>
-                <li>
-                  {tr(
-                    "It goes to an employer only when you are put forward for a specific job.",
-                  )}
-                </li>
-                <li>
-                  {tr(
-                    "You get a reference number you can use to check your status.",
-                  )}
-                </li>
-                <li>
-                  {tr("You can ask us to delete your details at any time.")}
-                </li>
+              <ul className="mt-6 space-y-5">
+                {promises.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-4">
+                    <Icon
+                      aria-hidden
+                      className="size-6 shrink-0 text-cyan"
+                      strokeWidth={1.6}
+                    />
+                    <span className="leading-snug text-white/85">
+                      {tr(text)}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
-            <NoteBand>
-              {tr(
-                "Submitting a CV is free. Nobody is authorised to charge you for registering with us, and no payment is ever required to be considered for a circular.",
-              )}
-            </NoteBand>
-            {
-              <div className="rounded-2xl border bg-card p-7">
-                <p className="font-display text-base font-semibold text-ink">
-                  {tr("Prefer to apply in person?")}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {tr(
-                    "Bring your CV, passport and any trade certificates to either office. We will register you there.",
-                  )}
-                </p>
-                <a
-                  href={localPath("/contact")}
-                  className="mt-4 inline-flex font-semibold text-primary hover:underline"
-                >
-                  {tr("Office addresses")}
-                </a>
+            <div className="rounded-[1.75rem] bg-white p-7 sm:p-8">
+              <MapPin
+                aria-hidden
+                className="size-8 text-primary"
+                strokeWidth={1.4}
+              />
+              <p className="mt-4 font-display text-2xl text-ink">
+                {tr("Prefer to apply in person?")}
+              </p>
+              <p className="mt-2 leading-relaxed text-muted-foreground">
+                {tr("Bring your CV, passport and trade certificates.")}
+              </p>
+              <div className="mt-3">
+                <TextLink label="Office addresses" href="/contact" />
               </div>
-            }
+            </div>
           </aside>
         </div>
-      </Section>
+      </Band>
     </PageShell>
   );
 }

@@ -1,8 +1,27 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { PageShell } from "@/components/site/page-shell";
-import { usePageData } from "@/lib/page-data";
-import { localePath, useLocale, useT } from "@/lib/i18n";
+import {
+  Award,
+  CalendarDays,
+  Check,
+  Clock,
+  MapPin,
+  UserRound,
+  Wallet,
+} from "lucide-react";
+
 import { getCourses } from "@/api/public";
+import workshop from "@/assets/training-workshop.jpg";
+import {
+  ActionLink,
+  Band,
+  Head,
+  IconBadge,
+  TextLink,
+  useOfficeActions,
+} from "@/components/site/blocks";
+import { PageShell } from "@/components/site/page-shell";
+import { useT } from "@/lib/i18n";
+import { usePageData } from "@/lib/page-data";
 
 export async function loadCourse({ params }: { params: { slug: string } }) {
   const item = (await getCourses()).find(
@@ -28,52 +47,83 @@ export const Route = createFileRoute("/training_/$slug")({
 
 export function CourseDetail() {
   const item = usePageData<Awaited<ReturnType<typeof loadCourse>>>();
-  const locale = useLocale();
   const t = useT();
+  const { call, chat } = useOfficeActions();
+  const details = [
+    { icon: UserRound, label: "Eligibility", value: item.eligibility },
+    { icon: MapPin, label: "Location", value: item.location },
+    { icon: Wallet, label: "Fees", value: item.fees },
+    { icon: Award, label: "Certificate", value: item.certificate },
+  ].filter((detail) => detail.value);
+  const facts = [
+    { label: "Duration", value: item.duration && t(item.duration) },
+    {
+      label: "Next intake",
+      value: item.nextIntake && <bdi translate="no">{item.nextIntake}</bdi>,
+    },
+    { label: "Schedule", value: item.schedule && t(item.schedule) },
+  ].filter((fact) => fact.value);
   return (
-    <PageShell title={item.title} eyebrow={"Training"}>
-      <article className="container-x max-w-3xl space-y-6 py-14 text-ink [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:text-xl [&_dt]:font-semibold [&_ul]:list-inside [&_ul]:list-disc">
-        <p>{t(item.description)}</p>
-        <ul>
-          {item.skills.map((skill) => (
-            <li key={skill}>{t(skill)}</li>
-          ))}
-        </ul>
-        <dl>
-          {[
-            ["Eligibility", item.eligibility],
-            ["Duration", item.duration],
-            ["Location", item.location],
-            ["Schedule", item.schedule],
-            ["Next intake", item.nextIntake],
-            ["Fees", item.fees],
-            ["Certificate", item.certificate],
-          ].map(
-            ([label, value]) =>
-              value && (
-                <div key={label}>
-                  <dt>{t(label!)}</dt>
-                  <dd>
-                    {label === "Fees" || label === "Next intake" ? (
-                      <bdi translate="no">{value}</bdi>
-                    ) : (
-                      t(value)
-                    )}
-                  </dd>
+    <PageShell
+      title={item.title}
+      eyebrow="Training"
+      intro={item.description}
+      image={workshop}
+      imagePosition="50% 40%"
+      facts={facts}
+    >
+      <Band>
+        <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <div>
+            <Head eyebrow="Skills" title="What you will learn." />
+            <ul className="mt-8 divide-y border-y">
+              {item.skills.map((skill) => (
+                <li
+                  key={skill}
+                  className="flex items-center gap-4 py-5 font-display text-xl text-ink"
+                >
+                  <IconBadge icon={Check} /> {t(skill)}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6">
+              <TextLink label="Back to Training" href="/training" />
+            </div>
+          </div>
+          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-9">
+            <dl className="space-y-6">
+              {details.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex gap-4">
+                  <Icon
+                    aria-hidden
+                    className="mt-1 size-5 shrink-0 text-cyan"
+                    strokeWidth={1.6}
+                  />
+                  <div className="min-w-0">
+                    <dt className="text-sm text-white/60">{t(label)}</dt>
+                    <dd className="mt-0.5 text-lg leading-snug">
+                      {label === "Fees" ? (
+                        <bdi translate="no">{value}</bdi>
+                      ) : (
+                        t(value!)
+                      )}
+                    </dd>
+                  </div>
                 </div>
-              ),
-          )}
-        </dl>
-        {item.registration && <p>{t(item.registration)}</p>}
-        <a href={localePath("/contact", locale)}>
-          {t("Contact the training office")}
-        </a>
-        <p>
-          <a href={localePath("/training", locale)}>
-            {t("Back to " + "Training")}
-          </a>
-        </p>
-      </article>
+              ))}
+            </dl>
+            {item.registration && (
+              <p className="mt-8 border-t border-white/15 pt-6 text-white/75">
+                {t(item.registration)}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {call && <ActionLink action={call} tone="white" />}
+              {chat && <ActionLink action={chat} tone="outline" />}
+            </div>
+          </aside>
+        </div>
+      </Band>
     </PageShell>
   );
 }

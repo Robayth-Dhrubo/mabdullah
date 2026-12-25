@@ -11,6 +11,8 @@ import {
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import { PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
@@ -299,22 +301,15 @@ export function JobsPage() {
         </Section>
       ) : null}
 
-      <Section>
-        <div className="flex flex-wrap gap-6">
-          <a
-            href={localPath("/apply")}
-            className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            {tr("Submit your CV")} <ArrowUpRight className="h-4 w-4" />
-          </a>
-          <a
-            href={localPath("/notices")}
-            className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            {tr("Interview announcements")} <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
-      </Section>
+      <PageClosing
+        eyebrow="Not on the list?"
+        title="Register once. We call when your trade opens."
+        image={workforce}
+        actions={[
+          { label: "Submit your CV", href: "/apply" },
+          { label: "Interview announcements", href: "/notices" },
+        ]}
+      />
     </PageShell>
   );
 }

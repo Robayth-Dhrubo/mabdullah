@@ -1,11 +1,11 @@
-import { useT as useTranslate } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertCircle } from "lucide-react";
+import { BadgeCheck, Building2, Plane, UsersRound } from "lucide-react";
 
-import { useLocalized } from "@/lib/i18n";
+import { Band, Head, IconBadge } from "@/components/site/blocks";
+import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
 import { relatedBusinesses as rawRelatedBusinesses } from "@/lib/businesses";
+import { useLocalized, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/related-businesses")({
   head: () => ({
@@ -21,112 +21,109 @@ export const Route = createFileRoute("/related-businesses")({
   component: RelatedBusinessesPage,
 });
 
+const routes = [
+  {
+    icon: UsersRound,
+    need: "Work abroad or hiring",
+    company: "M Abdullah International",
+  },
+  { icon: Plane, need: "Tickets, tours and visit visas", company: "Fast Fly" },
+  {
+    icon: Building2,
+    need: "Building work in the UAE",
+    company: "Mahbub Technical Services Est.",
+  },
+];
+
 export function RelatedBusinessesPage() {
-  const tr = useTranslate();
-  const relatedBusinesses = useLocalized(rawRelatedBusinesses);
+  const tr = useT();
+  const businesses = useLocalized(rawRelatedBusinesses);
   return (
     <PageShell
-      breadcrumb="Home / Related businesses"
       eyebrow="Related businesses"
       title="Two other companies in the group."
-      intro="They share ownership with us, not credentials. Each operates in its own name, under its own licence, with its own contact details."
+      intro="Same owner. Separate names, licences and contact details."
     >
-      <Section>
-        <div className="space-y-10">
-          {relatedBusinesses.map((business) => (
+      <Band>
+        <div className="space-y-16 lg:space-y-24">
+          {businesses.map((business, i) => (
             <article
               key={business.name}
-              className="overflow-hidden rounded-2xl border bg-card lg:flex"
+              className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16"
             >
               <img
                 src={business.img}
-                alt={business.name}
+                alt=""
                 loading="lazy"
-                width={800}
-                height={600}
-                className="h-56 w-full object-cover lg:h-auto lg:w-80"
+                className={`aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-soft ${i % 2 ? "lg:order-last" : ""}`}
               />
-              <div className="flex-1 p-8 md:p-10">
-                <p className="eyebrow text-primary">{business.country}</p>
-                <h2 className="mt-3 font-display text-2xl font-semibold text-ink">
+              <div>
+                <p className="flex items-center gap-3 font-semibold text-primary">
+                  <Flag
+                    country={rawRelatedBusinesses[i]!.country}
+                    size={28}
+                    className="!ring-border"
+                  />
+                  {business.country}
+                </p>
+                <h2 className="mt-4 text-[clamp(1.95rem,3.6vw,3.1rem)] font-normal leading-[1.1]">
                   {business.name}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {business.tagline}
-                </p>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                <p className="mt-4 text-xl leading-relaxed text-muted-foreground">
                   {business.intro}
                 </p>
-
-                <div className="mt-7 grid gap-7 sm:grid-cols-2">
-                  <div>
-                    <p className="eyebrow text-muted-foreground">
-                      {tr("Services")}
-                    </p>
-                    <ul className="mt-3 space-y-2">
-                      {business.services.map((service) => (
-                        <li
-                          key={service}
-                          className="flex items-start gap-2.5 text-sm text-ink"
-                        >
-                          <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                          {service}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="eyebrow text-muted-foreground">
-                      {tr("Its own credentials")}
-                    </p>
-                    <ul className="mt-3 space-y-2">
-                      {business.credentials.map((credential) => (
-                        <li
-                          key={credential}
-                          className="flex items-start gap-2.5 text-sm text-ink"
-                        >
-                          <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                          {credential}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {business.services.map((service) => (
+                    <li
+                      key={service}
+                      className="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-ink"
+                    >
+                      {service}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-7 flex gap-3 border-t pt-5">
+                  <BadgeCheck
+                    aria-hidden
+                    className="mt-0.5 size-5 shrink-0 text-primary"
+                  />
+                  <p className="text-ink">
+                    <span className="font-semibold">
+                      {business.credentials.join(" · ")}
+                    </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">
                       {business.credentialNote}
-                    </p>
-                  </div>
+                    </span>
+                  </p>
                 </div>
               </div>
             </article>
           ))}
         </div>
-      </Section>
+      </Band>
 
-      <Section tone="surface">
-        <div className="max-w-3xl">
-          <SectionHead
-            eyebrow="Why we separate them"
-            title="One licence does not cover another company."
-          />
-          <div className="mt-8 space-y-5">
-            <div className="flex items-start gap-4 rounded-2xl border bg-card p-7">
-              <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-gold"
-                strokeWidth={1.75}
-              />
-              <p className="text-sm leading-relaxed text-ink">
-                {tr(
-                  "A travel agency accreditation is not a recruitment licence, and a UAE technical services licence does not authorise recruitment anywhere. Presenting them together would overstate what each company is permitted to do — so this page keeps them apart.",
-                )}
-              </p>
-            </div>
-            <NoteBand>
-              {tr(
-                "Recruitment enquiries go to M Abdullah International under RL No. 2205. Travel and ticketing enquiries go to Fast Fly. Construction and maintenance work in the UAE goes to Mahbub Technical Services Est.",
-              )}
-            </NoteBand>
-          </div>
-        </div>
-      </Section>
+      <Band tone="ink">
+        <Head light eyebrow="Who to contact" title="One need, one company." />
+        <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          {routes.map(({ icon, need, company }) => (
+            <li
+              key={company}
+              className="flex min-h-36 flex-col md:min-h-52 justify-between gap-8 rounded-[1.5rem] border border-white/15 p-6 sm:p-7"
+            >
+              <IconBadge icon={icon} tone="light" />
+              <div>
+                <p className="text-white/65">{tr(need)}</p>
+                <p
+                  translate="no"
+                  className="mt-1 font-display text-2xl leading-tight text-white"
+                >
+                  {company}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Band>
     </PageShell>
   );
 }

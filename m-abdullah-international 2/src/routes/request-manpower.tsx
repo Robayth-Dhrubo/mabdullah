@@ -1,5 +1,5 @@
 import { useFormReady } from "@/lib/use-form-ready";
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
+import { useLocale, useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -12,11 +12,9 @@ import {
 import { submitManpowerRequest } from "@/api/public";
 import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { activeCountries as rawActiveCountries } from "@/lib/countries";
+import { Band, FormsClosed } from "@/components/site/blocks";
+import { FormStep } from "@/components/site/form-step";
 import { demandSteps as rawDemandSteps } from "@/lib/employers";
-import { workerCategories as rawWorkerCategories } from "@/lib/services";
-import { slugify } from "@/lib/utils";
 
 export const Route = createFileRoute("/request-manpower")({
   head: () => ({
@@ -45,6 +43,7 @@ export function RequestManpowerPage() {
   const { destinations, trades: workerCategories } = useSiteSettings();
   const activeCountries = destinations.filter((c) => !c.isTarget);
   const demandSteps = useLocalized(rawDemandSteps);
+  const number = new Intl.NumberFormat(useLocale());
 
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,15 +54,16 @@ export function RequestManpowerPage() {
   return (
     <PageShell
       title="Request manpower"
-      intro={
-        "The more precise the brief, the more useful our answer. Salary and terms stay between us until you approve what we publish."
-      }
+      intro="Tell us who you need. Your salary and terms stay between us."
     >
-      <Section>
-        <div className="grid items-start gap-7 lg:gap-12 lg:grid-cols-[1.3fr_1fr]">
-          <div className="min-w-0 rounded-2xl border bg-card p-5 sm:p-8 lg:p-10">
+      <Band tone="sand">
+        {!intakeEnabled && !sent && (
+          <FormsClosed text="Online requests are not open yet. Call or message us with your requirement." />
+        )}
+        <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
+          <div className="min-w-0">
             {sent ? (
-              <div className="rounded-2xl border border-brand/40 bg-brand/10 p-8">
+              <div className="rounded-[1.75rem] bg-white p-8 sm:p-10">
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Your requirement is with us")}
                 </p>
@@ -75,24 +75,9 @@ export function RequestManpowerPage() {
               </div>
             ) : (
               <fieldset disabled={!intakeEnabled || !ready} className="min-w-0">
-                {!intakeEnabled && (
-                  <p
-                    role="status"
-                    className="mb-5 rounded-xl bg-secondary p-4 text-sm text-ink"
-                  >
-                    {tr("Online service is currently unavailable. Please")}{" "}
-                    <a
-                      className="font-semibold underline"
-                      href={localPath("/contact")}
-                    >
-                      {tr("contact the office by phone")}
-                    </a>
-                    .
-                  </p>
-                )}
                 <form
                   method="post"
-                  className="space-y-8"
+                  className="space-y-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     const form = new FormData(event.currentTarget);
@@ -128,10 +113,7 @@ export function RequestManpowerPage() {
                       .finally(() => setBusy(false));
                   }}
                 >
-                  <fieldset className="space-y-6">
-                    <legend className="font-display text-xl font-semibold text-ink">
-                      {tr("Your company")}
-                    </legend>
+                  <FormStep step={1} title="Your company">
                     <TextField
                       id="company"
                       label="Company name"
@@ -176,12 +158,9 @@ export function RequestManpowerPage() {
                       }))}
                       hint="If your country is not listed, use the message field — we may still be able to help."
                     />
-                  </fieldset>
+                  </FormStep>
 
-                  <fieldset className="space-y-6">
-                    <legend className="font-display text-xl font-semibold text-ink">
-                      {tr("The requirement")}
-                    </legend>
+                  <FormStep step={2} title="The requirement">
                     <div className="grid gap-6 sm:grid-cols-2">
                       <SelectField
                         id="categorySlug"
@@ -225,14 +204,14 @@ export function RequestManpowerPage() {
                       label="Anything else"
                       rows={3}
                     />
-                  </fieldset>
+                  </FormStep>
 
                   {error ? (
                     <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                       {error}
                     </p>
                   ) : null}
-                  <label className="flex items-start gap-3 text-sm">
+                  <label className="flex items-start gap-3 rounded-[1.5rem] bg-white p-6 text-sm">
                     <input
                       name="consent"
                       required
@@ -256,7 +235,7 @@ export function RequestManpowerPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-60"
                   >
                     {tr(busy ? "Sending…" : "Send requirement")}
                   </button>
@@ -270,38 +249,28 @@ export function RequestManpowerPage() {
             )}
           </div>
 
-          <aside>
-            <SectionHead eyebrow="After you send it" title="How it proceeds." />
-            <ol className="mt-8 space-y-3">
+          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8 lg:sticky lg:top-6">
+            <h2 className="text-2xl font-normal !text-white">
+              {tr("What happens next")}
+            </h2>
+            <ol className="mt-7">
               {demandSteps.map((step, index) => (
                 <li
                   key={step.title}
-                  className="flex gap-4 rounded-2xl border bg-card px-6 py-5"
+                  className="relative flex gap-4 pb-6 last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:start-[1.06rem] [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-white/20"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary">
-                    {index + 1}
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-cyan/60 text-sm font-semibold text-cyan">
+                    {number.format(index + 1)}
                   </span>
-                  <div>
-                    <p className="font-display text-base font-semibold text-ink">
-                      {step.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {step.body}
-                    </p>
-                  </div>
+                  <span className="pt-1.5 leading-snug text-white/90">
+                    {step.title}
+                  </span>
                 </li>
               ))}
             </ol>
-            <div className="mt-6">
-              <NoteBand>
-                {tr(
-                  "If we cannot fill your requirement in the time you need, we say so rather than take the demand letter and keep you waiting.",
-                )}
-              </NoteBand>
-            </div>
           </aside>
         </div>
-      </Section>
+      </Band>
     </PageShell>
   );
 }

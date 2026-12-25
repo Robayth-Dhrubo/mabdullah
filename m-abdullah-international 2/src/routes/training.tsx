@@ -1,19 +1,37 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { EmptySection } from "@/components/site/empty-section";
-import { localePath, useLocale, useLocalized } from "@/lib/i18n";
-import { trainingLoader } from "@/lib/page-loaders";
-import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import {
+  AirVent,
+  BrickWall,
+  CalendarDays,
+  Car,
+  Clock,
+  Construction,
+  Droplets,
+  Flame,
+  Hammer,
+  HardHat,
+  Languages,
+  PaintRoller,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
-import trainingImg from "@/assets/training-workshop.jpg";
+import workshop from "@/assets/training-workshop.jpg";
+import {
+  Band,
+  Head,
+  IconBadge,
+  PageClosing,
+  useOfficeActions,
+} from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { localePath, useLocale, useLocalized, useT } from "@/lib/i18n";
+import { usePageData } from "@/lib/page-data";
+import { trainingLoader } from "@/lib/page-loaders";
 import {
   centre as rawCentre,
   tradeAreas as rawTradeAreas,
 } from "@/lib/training";
-import { getCourses } from "@/api/public";
 
 export const Route = createFileRoute("/training")({
   loader: trainingLoader,
@@ -30,89 +48,124 @@ export const Route = createFileRoute("/training")({
   component: TrainingPage,
 });
 
+const areaIcons: LucideIcon[] = [
+  Zap,
+  HardHat,
+  Hammer,
+  Flame,
+  Droplets,
+  AirVent,
+  BrickWall,
+  Languages,
+  Car,
+  Construction,
+  PaintRoller,
+];
+/** Matches a course to its picture by the words the office uses for it. */
+const courseIcons: [RegExp, LucideIcon][] = [
+  [/weld/, Flame],
+  [/electric/, Zap],
+  [/plumb|pipe/, Droplets],
+  [/mason|plaster/, BrickWall],
+  [/scaffold/, Construction],
+  [/language|english|arabic/, Languages],
+  [/carpent/, Hammer],
+  [/paint/, PaintRoller],
+  [/hvac|air|refriger/, AirVent],
+  [/auto|vehicle|driv/, Car],
+];
+const courseIcon = (slug: string) =>
+  courseIcons.find(([words]) => words.test(slug))?.[1] ?? HardHat;
+
 export function TrainingPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
+  const tr = useT();
   const locale = useLocale();
+  const number = new Intl.NumberFormat(locale);
   const centre = useLocalized(rawCentre);
-  const tradeAreas = useLocalized(rawTradeAreas);
+  const areas = useLocalized(rawTradeAreas);
   const courses = usePageData<LoaderData>();
+  const { call, chat } = useOfficeActions();
 
   return (
     <PageShell
-      breadcrumb="Home / Training"
       eyebrow="Raabed Technical Training Center"
       title="Trained here. Tested here. Then sent."
-      intro="Our own centre, not a partner's. Candidates are taught the trade and assessed on it before an employer ever sees their name."
+      intro={rawCentre.intro}
+      image={workshop}
+      imagePosition="50% 40%"
+      actions={
+        courses.length
+          ? [{ label: "See open courses", href: "#courses" }, call]
+          : [call]
+      }
     >
-      <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-2">
+      <Band tone="ink">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <SectionHead eyebrow="The centre" title={centre.name} />
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              {centre.intro}
-            </p>
+            <Head
+              light
+              eyebrow="What we teach"
+              title="Trades and languages, under one roof."
+            />
             <ul className="mt-8 space-y-4">
               {centre.why.map((line) => (
-                <li key={line} className="flex items-start gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" />
-                  <p className="text-base leading-relaxed text-ink">{line}</p>
+                <li
+                  key={line}
+                  className="flex items-center gap-3 text-lg text-white/80"
+                >
+                  <span className="size-2 shrink-0 rounded-full bg-brand" />
+                  {line}
                 </li>
               ))}
             </ul>
           </div>
-          <img
-            src={trainingImg}
-            alt={tr("Trainees at work in the training centre workshop")}
-            loading="lazy"
-            width={1600}
-            height={1104}
-            className="aspect-[4/3] w-full rounded-2xl object-cover"
-          />
+          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.5rem] bg-white/15 sm:grid-cols-3">
+            {areas.map((area, i) => {
+              const Icon = areaIcons[i] ?? HardHat;
+              return (
+                <li
+                  key={area.name}
+                  className="flex min-h-32 flex-col justify-between gap-5 bg-ink p-5"
+                >
+                  <Icon
+                    aria-hidden
+                    className="size-7 text-cyan"
+                    strokeWidth={1.5}
+                  />
+                  <span className="font-display text-lg leading-tight text-white">
+                    {tr(area.name)}
+                  </span>
+                </li>
+              );
+            })}
+            <li className="bg-ink" aria-hidden />
+          </ul>
         </div>
-      </Section>
-      <Section tone="surface">
-        <SectionHead
-          eyebrow="What we teach"
-          title={`${tradeAreas.length} trade and language programmes.`}
-          intro="These are the areas the centre covers. Course dates and enrolment are published below once each intake is confirmed."
-        />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {tradeAreas.map((area) => (
-            <article key={area.name} className="rounded-2xl border bg-card p-6">
-              <h3 className="font-display text-lg font-semibold text-ink">
-                {tr(area.name)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {area.body}
-              </p>
-            </article>
-          ))}
-        </div>
-      </Section>
-      {courses.length > 0 ? (
-        <Section>
-          <SectionHead
+      </Band>
+
+      {courses.length > 0 && (
+        <Band id="courses">
+          <Head
             eyebrow="Courses"
             title={
               courses.length === 1
                 ? "1 course taking students."
                 : tr("{count} courses taking students.").replace(
                     "{count}",
-                    new Intl.NumberFormat(locale).format(courses.length),
+                    number.format(courses.length),
                   )
             }
-            intro="Each one below is confirmed by the centre. Register at either office."
           />
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
-              <article
+              <li
                 key={course.id}
-                className="rounded-2xl border bg-card p-8"
+                className="group relative flex flex-col rounded-[1.5rem] border bg-white p-6 transition-shadow hover:shadow-soft sm:p-7"
               >
-                <h3 className="font-display text-xl font-semibold text-ink">
+                <IconBadge icon={courseIcon(course.slug)} large />
+                <h3 className="mt-5 text-2xl font-normal leading-tight">
                   <a
-                    className="hover:underline"
+                    className="after:absolute after:inset-0 after:rounded-[1.5rem] group-hover:text-primary"
                     href={localePath(
                       "/training/" + encodeURIComponent(course.slug),
                       locale,
@@ -121,69 +174,50 @@ export function TrainingPage() {
                     {tr(course.title)}
                   </a>
                 </h3>
-                {course.description ? (
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {tr(course.description)}
-                  </p>
-                ) : null}
-                {course.skills.length > 0 ? (
-                  <ul className="mt-4 space-y-2">
-                    {course.skills.map((skill) => (
-                      <li
-                        key={skill}
-                        className="flex items-start gap-2.5 text-sm text-muted-foreground"
-                      >
-                        <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                        {tr(skill)}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <dl className="mt-5 space-y-2 border-t pt-5 text-sm">
-                  {[
-                    ["Duration", course.duration],
-                    ["Schedule", course.schedule],
-                    ["Next intake", course.nextIntake],
-                    ["Location", course.location],
-                    ["Who can enrol", course.eligibility],
-                    ["Fees", course.fees],
-                    ["Certificate", course.certificate],
-                  ]
-                    .filter(([, value]) => Boolean(value))
-                    .map(([label, value]) => (
-                      <div key={label} className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">
-                          {tr(label ?? "")}
-                        </dt>
-                        <dd className="text-right font-medium text-ink">
-                          {label === "Next intake" || label === "Fees" ? (
-                            <bdi translate="no">{value}</bdi>
-                          ) : (
-                            tr(value ?? "")
-                          )}
-                        </dd>
-                      </div>
-                    ))}
+                <dl className="mt-auto grid grid-cols-2 gap-4 pt-7">
+                  {course.duration && (
+                    <div>
+                      <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <Clock aria-hidden className="size-4" />{" "}
+                        {tr("Duration")}
+                      </dt>
+                      <dd className="mt-1 font-semibold text-ink">
+                        {tr(course.duration)}
+                      </dd>
+                    </div>
+                  )}
+                  {course.nextIntake && (
+                    <div>
+                      <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <CalendarDays aria-hidden className="size-4" />{" "}
+                        {tr("Next intake")}
+                      </dt>
+                      <dd className="mt-1 font-semibold text-ink">
+                        <bdi translate="no">{course.nextIntake}</bdi>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
-                {course.registration ? (
-                  <p className="mt-5 text-sm leading-relaxed text-ink">
-                    {tr(course.registration)}
-                  </p>
-                ) : null}
-              </article>
+              </li>
             ))}
-          </div>
-        </Section>
-      ) : (
-        <Section>
-          <EmptySection
-            title="No open training intakes"
-            body="Ask the training centre about the next intake, eligibility and fees."
-            href={localPath("/contact")}
-            label="Contact the office"
-          />
-        </Section>
-      )}{" "}
+          </ul>
+        </Band>
+      )}
+
+      <PageClosing
+        eyebrow="Raabed Technical Training Center"
+        title={
+          courses.length
+            ? "Register at either Dhaka office."
+            : "Ask us about the next intake."
+        }
+        body="Bring your passport or national ID."
+        image={workshop}
+        actions={[
+          { label: "Office addresses", href: "/contact" },
+          chat ?? call,
+        ]}
+      />
     </PageShell>
   );
 }

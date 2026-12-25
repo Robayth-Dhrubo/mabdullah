@@ -1,11 +1,25 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import {
+  FileSignature,
+  IdCard,
+  MessagesSquare,
+  ReceiptText,
+  ScanSearch,
+  Stamp,
+  type LucideIcon,
+} from "lucide-react";
 
-import { useLocalized } from "@/lib/i18n";
+import consultation from "@/assets/recruitment-consultation.jpg";
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import {
+  Band,
+  IconBadge,
+  PageClosing,
+  useOfficeActions,
+} from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
-import { Section, SectionHead } from "@/components/site/section";
 import { commitments as rawCommitments } from "@/lib/employers";
+import { useLocale, useLocalized } from "@/lib/i18n";
 
 export const Route = createFileRoute("/ethical-recruitment")({
   head: () => ({
@@ -21,58 +35,58 @@ export const Route = createFileRoute("/ethical-recruitment")({
   component: EthicalPage,
 });
 
+const icons: LucideIcon[] = [
+  Stamp,
+  ReceiptText,
+  FileSignature,
+  IdCard,
+  ScanSearch,
+  MessagesSquare,
+];
+
 export function EthicalPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
+  const number = new Intl.NumberFormat(useLocale());
   const commitments = useLocalized(rawCommitments);
+  const { call } = useOfficeActions();
   return (
     <PageShell
-      breadcrumb="Home / Ethical recruitment"
       eyebrow="Ethical recruitment"
-      title="What we will not do, in writing."
-      intro="Most of what goes wrong in overseas recruitment goes wrong in the same few ways. These are our commitments on each of them — written so a candidate or an employer can hold us to them."
+      title="Six promises you can hold us to."
+      intro="In writing, for every candidate and every employer."
+      image={consultation}
+      imagePosition="50% 32%"
     >
-      <Section>
-        <div className="grid gap-5 md:grid-cols-2">
-          {commitments.map((commitment, index) => (
-            <article
-              key={commitment.title}
-              className="rounded-2xl border bg-card p-8"
-            >
-              <p className="font-display text-sm text-primary">
-                {String(index + 1).padStart(2, "0")}
-              </p>
-              <h2 className="mt-3 font-display text-xl font-semibold text-ink">
+      <Band>
+        <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-14">
+          {commitments.map((commitment, i) => (
+            <li key={commitment.title} className="border-t py-9">
+              <div className="flex items-center justify-between">
+                <IconBadge icon={icons[i]!} large />
+                <span
+                  aria-hidden
+                  className="font-display text-5xl text-primary/25"
+                >
+                  {number.format(i + 1)}
+                </span>
+              </div>
+              <h2 className="mt-6 text-balance text-2xl font-normal leading-tight">
                 {commitment.title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
                 {commitment.body}
               </p>
-            </article>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ol>
+      </Band>
 
-      <Section tone="ink">
-        <div className="max-w-3xl">
-          <SectionHead
-            light
-            eyebrow="If we fall short"
-            title="Tell us, and tell us in writing."
-          />
-          <p className="mt-6 text-base leading-relaxed text-ink-foreground/75">
-            {tr(
-              "If a candidate has been charged something they should not have been, sent on terms they did not agree to, or left without an answer, the office wants to know. Write to us or call, and keep a copy of what you send. A complaint we never hear is one we cannot fix.",
-            )}
-          </p>
-          <a
-            href={localPath("/contact")}
-            className="mt-7 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
-          >
-            {tr("Office contacts")} <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
-      </Section>
+      <PageClosing
+        eyebrow="If we fall short"
+        title="Tell us, and tell us in writing."
+        body="Charged wrongly, sent on different terms, or left without an answer? The office wants to know."
+        image={workforce}
+        actions={[call, { label: "Office contacts", href: "/contact" }]}
+      />
     </PageShell>
   );
 }

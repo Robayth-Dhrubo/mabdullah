@@ -10,11 +10,11 @@ export const centre = {
   name: "Raabed Technical Training Center",
   owner: "M Abdullah International",
   intro:
-    "Raabed Technical Training Center is our own training facility. It prepares candidates for the trades we recruit for, so a worker arrives at a site abroad already able to do the job and already assessed.",
+    "Our own centre teaches and tests the trades we recruit for, so workers arrive ready for the job.",
   why: [
-    "Candidates are trade-tested here before they are put to an employer, which is why employers accept our shortlists.",
-    "Workers who train before departure start on better terms than workers who arrive untrained.",
-    "Training is open to candidates we recruit and to anyone preparing for overseas work.",
+    "Taught by trade instructors",
+    "Trade-tested before selection",
+    "Open to anyone preparing for work abroad",
   ],
 };
 

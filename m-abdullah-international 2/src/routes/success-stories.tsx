@@ -1,15 +1,20 @@
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
-import { EmptySection } from "@/components/site/empty-section";
-import { localePath, useLocale } from "@/lib/i18n";
-import { success_storiesLoader } from "@/lib/page-loaders";
-import { usePageData } from "@/lib/page-data";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Quote } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  GraduationCap,
+  Quote,
+  Route as RouteIcon,
+  ArrowUpRight,
+} from "lucide-react";
 
+import departure from "@/assets/departure-hall.jpg";
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import { Band, Head, IconBadge, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
-import { getStories } from "@/api/public";
+import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
+import { usePageData } from "@/lib/page-data";
+import { success_storiesLoader } from "@/lib/page-loaders";
 
 export const Route = createFileRoute("/success-stories")({
   loader: success_storiesLoader,
@@ -26,49 +31,58 @@ export const Route = createFileRoute("/success-stories")({
   component: StoriesPage,
 });
 
+const starts = [
+  { icon: BriefcaseBusiness, title: "Find a job", href: "/jobs" },
+  { icon: GraduationCap, title: "Learn a trade", href: "/training" },
+  { icon: RouteIcon, title: "See the seven steps", href: "/process" },
+];
+
 export function StoriesPage() {
   const localPath = useLocalPath();
-  const tr = useTranslate();
+  const tr = useT();
   const locale = useLocale();
-  const successStories = usePageData<LoaderData>();
+  const stories = usePageData<LoaderData>();
 
   return (
     <PageShell
-      breadcrumb="Home / Success stories"
       eyebrow="Success stories"
-      title="Candidate experiences abroad"
-      intro="Personal accounts from candidates who have given permission to share their experiences."
+      title={stories.length ? "In their own words." : "Your story starts here."}
+      intro="We publish a story only with that person's written permission."
+      image={departure}
+      imagePosition="65% 60%"
     >
-      {successStories.length ? (
-        <Section>
-          <div className="grid gap-6 md:grid-cols-2">
-            {successStories.map((story) => (
+      {stories.length > 0 && (
+        <Band>
+          <div className="grid gap-4 md:grid-cols-2">
+            {stories.map((story) => (
               <article
-                key={story.name}
-                className="rounded-2xl border bg-card p-8"
+                key={story.id}
+                className="flex flex-col rounded-[1.75rem] bg-secondary p-7 sm:p-9"
               >
-                <Quote className="h-7 w-7 text-primary/40" strokeWidth={1.5} />
-                <p className="mt-4 text-base leading-relaxed text-ink">
+                <Quote
+                  aria-hidden
+                  className="size-9 text-primary/40"
+                  strokeWidth={1.4}
+                />
+                <p className="mt-5 line-clamp-6 font-display text-xl leading-relaxed text-ink">
                   {tr(story.story)}
                 </p>
-                <div className="mt-6 flex items-center gap-3 border-t pt-5">
+                <div className="mt-auto flex items-center gap-3 pt-7">
                   <Flag
                     country={story.country}
-                    size={28}
+                    size={32}
                     className="!ring-border"
                   />
                   <div>
-                    <p className="font-display text-base font-semibold text-ink">
-                      <a
-                        className="hover:underline"
-                        href={localePath(
-                          "/success-stories/" + encodeURIComponent(story.id),
-                          locale,
-                        )}
-                      >
-                        {story.name}
-                      </a>
-                    </p>
+                    <a
+                      className="font-semibold text-ink hover:underline"
+                      href={localePath(
+                        "/success-stories/" + encodeURIComponent(story.id),
+                        locale,
+                      )}
+                    >
+                      {story.name}
+                    </a>
                     <p className="text-sm text-muted-foreground">
                       {tr(story.occupation)} · {tr(story.country)}
                     </p>
@@ -77,17 +91,35 @@ export function StoriesPage() {
               </article>
             ))}
           </div>
-        </Section>
-      ) : (
-        <Section>
-          <EmptySection
-            title="No published stories yet"
-            body="Learn how candidates prepare for interviews, training and departure."
-            href={localPath("/process")}
-            label="Recruitment process"
-          />
-        </Section>
-      )}{" "}
+        </Band>
+      )}
+      <Band tone="sand">
+        <Head eyebrow="Take the first step" title="Three ways to begin." />
+        <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          {starts.map(({ icon, title, href }) => (
+            <li key={href}>
+              <a
+                href={localPath(href)}
+                className="group flex min-h-36 flex-col md:min-h-52 justify-between rounded-[1.5rem] bg-white p-6 transition-shadow hover:shadow-soft sm:p-7"
+              >
+                <span className="flex items-start justify-between">
+                  <IconBadge icon={icon} large />
+                  <ArrowUpRight className="size-6 text-primary/50 group-hover:text-primary" />
+                </span>
+                <span className="font-display text-2xl text-ink">
+                  {tr(title)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Band>
+      <PageClosing
+        eyebrow="Worked abroad through us?"
+        title="Tell us how it went."
+        image={workforce}
+        actions={[{ label: "Contact the office", href: "/contact" }]}
+      />
     </PageShell>
   );
 }

@@ -1,12 +1,30 @@
-import { useSiteSettings } from "@/lib/use-settings";
-import { useT as useTranslate, useLocalPath } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import {
+  Building2,
+  ClipboardList,
+  FileCheck2,
+  Globe2,
+  Headset,
+  PlaneTakeoff,
+  Search,
+  UserRoundCheck,
+  type LucideIcon,
+} from "lucide-react";
 
-import { useLocalized } from "@/lib/i18n";
+import uae from "@/assets/country-uae.jpg";
+import workforce from "@/assets/hero-workforce-v2.jpg";
+import {
+  Band,
+  Feature,
+  Head,
+  IconBadge,
+  PageClosing,
+} from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
-import { NoteBand, Section, SectionHead } from "@/components/site/section";
+import { TradeIcon } from "@/components/site/trade-icon";
+import { useLocalized, useT } from "@/lib/i18n";
 import { services as rawServices } from "@/lib/services";
+import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -22,96 +40,95 @@ export const Route = createFileRoute("/services")({
   component: ServicesPage,
 });
 
+const icons: LucideIcon[] = [
+  Globe2,
+  Search,
+  Building2,
+  ClipboardList,
+  UserRoundCheck,
+  FileCheck2,
+  PlaneTakeoff,
+  Headset,
+];
+
 export function ServicesPage() {
-  const localPath = useLocalPath();
-  const tr = useTranslate();
-  const services = useLocalized(rawServices);
-  const workerCategories = useLocalized(useSiteSettings().trades);
+  const tr = useT();
+  const [main, ...others] = useLocalized(rawServices);
+  const { trades } = useSiteSettings();
+  const categories = useLocalized(trades);
   return (
     <PageShell
-      breadcrumb="Home / Services"
       eyebrow="What we do"
-      title="Overseas manpower recruitment, end to end."
-      intro="We connect Bangladeshi candidates with employers abroad who need skilled, semi-skilled and non-skilled workers — and we stay with both sides through the whole process."
+      title="Overseas recruitment, end to end."
+      intro="One team, from the first CV to the flight."
+      image={uae}
+      imagePosition="50% 42%"
+      actions={[
+        { label: "Browse job circulars", href: "/jobs" },
+        { label: "Request manpower", href: "/request-manpower" },
+      ]}
     >
-      <Section>
-        <SectionHead
-          eyebrow="Our services"
-          title="Eight services, one recruitment desk."
-          intro="Employers deal with one team from the demand letter to departure. Candidates deal with the same team from registration to arrival."
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {services.map((service, index) => (
-            <article
-              key={service.title}
-              className="rounded-2xl border bg-card p-7"
-            >
-              <p className="font-display text-sm text-primary">
-                {String(index + 1).padStart(2, "0")}
-              </p>
-              <h3 className="mt-3 font-display text-xl font-semibold text-ink">
-                {service.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {service.body}
-              </p>
-            </article>
-          ))}
+      <Band>
+        <Head eyebrow="Our services" title="One recruitment desk." />
+        <div className="mt-10 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+          <article className="relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[1.75rem] p-7 sm:p-9">
+            <img
+              src={workforce}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 -z-20 h-full w-full object-cover object-[32%_center]"
+            />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/50 to-ink/0" />
+            <IconBadge icon={Globe2} tone="ink" large />
+            <h3 className="mt-5 text-3xl font-normal !text-white">
+              {main?.title}
+            </h3>
+            <p className="mt-2 text-lg text-white/80">{main?.body}</p>
+          </article>
+          <div className="grid content-between gap-x-10 gap-y-9 sm:grid-cols-2 lg:py-3">
+            {others.map((service, i) => (
+              <div key={service.title} className="sm:last:col-span-2">
+                <Feature
+                  icon={icons[i + 1]!}
+                  title={service.title}
+                  body={service.body}
+                />
+              </div>
+            ))}
+          </div>
         </div>
-      </Section>
+      </Band>
 
-      <Section tone="surface">
-        <SectionHead
+      <Band tone="ink">
+        <Head
+          light
           eyebrow="Worker categories"
           title="The trades we recruit for."
-          intro="Taken from our company profile. A trade listed here is one we source for — it does not mean a vacancy is open today."
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {workerCategories.map((category) => (
-            <article
-              key={tr(category.name)}
-              className="rounded-2xl border bg-card p-7"
-            >
-              <h3 className="font-display text-lg font-semibold text-ink">
+        <ul className="mt-10 grid gap-px overflow-hidden rounded-[1.5rem] bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category, i) => (
+            <li key={category.slug} className="bg-ink p-6 sm:p-8">
+              <TradeIcon slug={trades[i]!.slug} />
+              <h3 className="mt-5 text-2xl font-normal !text-white">
                 {tr(category.name)}
               </h3>
-              <ul className="mt-4 space-y-2">
-                {category.roles.map((role) => (
-                  <li
-                    key={role}
-                    className="flex items-start gap-2.5 text-sm text-muted-foreground"
-                  >
-                    <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                    {role}
-                  </li>
-                ))}
-              </ul>
-            </article>
+              <p className="mt-2 leading-relaxed text-white/65">
+                {category.roles.join(" · ")}
+              </p>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ul>
+      </Band>
 
-      <Section>
-        <NoteBand>
-          {tr(
-            "Recruitment capacity changes with employer demand and with government approvals. Before advertising a particular position, check the job circulars page — that is the only place a live vacancy appears.",
-          )}
-        </NoteBand>
-        <div className="mt-8 flex flex-wrap gap-6">
-          <a
-            href={localPath("/jobs")}
-            className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            {tr("Current job circulars")} <ArrowUpRight className="h-4 w-4" />
-          </a>
-          <a
-            href={localPath("/for-employers")}
-            className="inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            {tr("Hiring from Bangladesh?")} <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
-      </Section>
+      <PageClosing
+        eyebrow="Current job circulars"
+        title="See what is open today."
+        body="A trade listed here is not always hiring. The job circulars show every real vacancy."
+        actions={[
+          { label: "Browse job circulars", href: "/jobs" },
+          { label: "Submit your CV", href: "/apply" },
+        ]}
+      />
     </PageShell>
   );
 }
