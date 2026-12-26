@@ -1,8 +1,14 @@
-import { direction } from "@/lib/language";
+import { direction, locales } from "@/lib/language";
 import { LanguagePicker } from "./language-picker";
 import { useFormReady } from "@/lib/use-form-ready";
 import { useState } from "react";
-import { ArrowUpRight, Menu as MenuIcon, MessageCircle, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  LogIn,
+  Menu as MenuIcon,
+  MessageCircle,
+  X,
+} from "lucide-react";
 
 import {
   Popover,
@@ -25,6 +31,24 @@ const shortcuts = [
 ];
 const shortcutPaths = shortcuts.map(({ to }) => to);
 
+/** The way in for the office. Not a localised page, so a plain link. */
+function StaffSignIn({ className }: { className: string }) {
+  const t = useT();
+  return (
+    <a
+      href="/admin/login"
+      rel="nofollow"
+      className={
+        "min-h-11 items-center gap-2 whitespace-nowrap text-sm font-semibold text-ink-foreground " +
+        className
+      }
+    >
+      <LogIn aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+      {t("Staff sign in")}
+    </a>
+  );
+}
+
 export function SiteHeader({
   variant = "solid",
 }: {
@@ -37,6 +61,9 @@ export function SiteHeader({
   const ready = useFormReady();
   const [open, setOpen] = useState(false);
   const overlay = variant === "overlay";
+  // Wordings we wrote ourselves are known to fit beside the links on a wide
+  // screen. Every other language keeps the line above the bar.
+  const fits = (locales as readonly string[]).includes(locale);
 
   return (
     <header
@@ -46,6 +73,13 @@ export function SiteHeader({
           : "relative z-30 bg-ink"
       }
     >
+      <div
+        className={`border-b border-white/15 ${fits ? "min-[1460px]:hidden" : ""}`}
+      >
+        <div className="container-x flex justify-end">
+          <StaffSignIn className="inline-flex hover:underline" />
+        </div>
+      </div>
       <div className="container-x flex min-h-20 items-center justify-between gap-2 py-3 sm:gap-4">
         <Logo light />
 
@@ -63,6 +97,9 @@ export function SiteHeader({
 
         <div className="flex shrink-0 items-center gap-0.5 text-ink-foreground sm:gap-3">
           <LanguagePicker compact />
+          {fits && (
+            <StaffSignIn className="hidden rounded-full border border-white/35 px-4 transition-colors hover:bg-white/10 min-[1460px]:inline-flex" />
+          )}
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <button
