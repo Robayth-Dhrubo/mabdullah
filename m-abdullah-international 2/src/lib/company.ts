@@ -5,6 +5,7 @@
  * has not confirmed belongs in a page marked as sample, not in this file.
  */
 
+import mahbub from "@/assets/company/mahbub-alam.jpg";
 import rakib from "@/assets/team/rakib-hosen.jpg";
 import shakib from "@/assets/team/shakib-hasan.jpg";
 import sohrab from "@/assets/team/sohrab-uddin.jpg";
@@ -111,6 +112,7 @@ export type Leader = {
   role: string;
   bio: string;
   education?: string;
+  photo?: string;
 };
 
 export const leadership: Leader[] = [
@@ -119,6 +121,7 @@ export const leadership: Leader[] = [
     role: "Proprietor",
     bio: "Leads the company, its recruitment licence and its employer relationships.",
     education: "Bachelor and Master of Social Sciences, Jagannath University",
+    photo: mahbub,
   },
   {
     name: "Mehedi Hasan Shayem",

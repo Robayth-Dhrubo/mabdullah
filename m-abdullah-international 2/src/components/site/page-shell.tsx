@@ -52,6 +52,9 @@ export function PageShell({
           />
           <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/85 to-ink/60 lg:hidden" />
           <div className="absolute inset-0 -z-10 hidden bg-linear-to-r from-ink from-36% via-ink/75 via-58% to-ink/10 lg:block rtl:bg-linear-to-l" />
+          {facts && (
+            <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-44 bg-linear-to-t from-ink via-ink/70 to-transparent lg:block" />
+          )}
           <div className="container-x pb-8 pt-24 sm:pt-28 lg:pb-10 lg:pt-24">
             {eyebrow && <p className="eyebrow text-cyan">{t(eyebrow)}</p>}
             <h1 className="mt-4 max-w-2xl text-balance text-[clamp(2.35rem,5vw,4.25rem)] font-normal leading-[1.04] !text-white">

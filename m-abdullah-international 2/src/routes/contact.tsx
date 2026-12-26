@@ -4,13 +4,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Clock,
+  FileText,
+  IdCard,
+  Image,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
+  Stethoscope,
+  type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 
+import office from "@/assets/company/office-welcome.jpg";
 import {
   SelectField,
   TextAreaField,
@@ -19,12 +25,14 @@ import {
 import { submitEnquiry } from "@/api/public";
 import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
-import { Band, Head, tel } from "@/components/site/blocks";
+import { Band, Head, IconBadge, tel } from "@/components/site/blocks";
+import { Flag } from "@/components/site/flag";
 import {
   emails as rawEmails,
   offices as rawOffices,
   phones as rawPhones,
 } from "@/lib/contact";
+import { bring } from "@/lib/company-life";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/contact")({
@@ -41,6 +49,8 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+const bringIcons: LucideIcon[] = [IdCard, FileText, Image, Stethoscope];
+
 export function ContactPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
@@ -50,7 +60,6 @@ export function ContactPage() {
 
   const settings = useSiteSettings();
   const whatsapp = whatsappLink(settings);
-  const maps = [settings.mapsMain, settings.mapsSecond];
 
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,69 +149,118 @@ export function ContactPage() {
             </p>
           ) : null}
         </div>
-        <ul className="mt-10 grid gap-4 lg:grid-cols-2">
-          {offices.map((office, index) => (
+        <ul className="mt-10 grid gap-4 lg:grid-cols-[1.7fr_1fr]">
+          {offices.map(({ label, address, map }, index) => (
             <li
-              key={office.address}
-              className="page-intro relative isolate flex min-h-72 flex-col justify-between gap-10 overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white sm:p-9"
+              key={address}
+              className={`page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white ${index ? "" : "sm:grid sm:grid-cols-2"}`}
             >
-              <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
-                <MapPin aria-hidden className="size-6" strokeWidth={1.8} />
-              </span>
-              <div>
-                <h3 className="text-2xl font-normal !text-white">
-                  {office.label}
-                </h3>
-                <p className="mt-2 max-w-md text-lg leading-relaxed text-white/80">
-                  {office.address}
-                </p>
-                {maps[index] ? (
-                  <a
-                    href={maps[index]}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan hover:underline"
-                  >
-                    {tr("Open in Google Maps")}
-                    <ArrowUpRight className="size-4" />
-                  </a>
-                ) : null}
+              {index === 0 && (
+                <img
+                  src={office}
+                  alt={tr("The reception at our Dhaka office")}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover sm:aspect-auto sm:h-full"
+                />
+              )}
+              <div className="flex flex-1 flex-col justify-between gap-10 p-7 sm:p-9">
+                <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
+                  <MapPin aria-hidden className="size-6" strokeWidth={1.8} />
+                </span>
+                <div>
+                  <h3 className="text-2xl font-normal !text-white">{label}</h3>
+                  <p className="mt-2 max-w-md text-lg leading-relaxed text-white/80">
+                    {address}
+                  </p>
+                  {settings[map] ? (
+                    <a
+                      href={settings[map]}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan hover:underline"
+                    >
+                      {tr("Open in Google Maps")}
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </li>
           ))}
         </ul>
-        <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
-          {[
-            ...otherPhones.map(({ number, place }) => ({
-              icon: Phone,
-              value: number,
-              note: place,
-              href: tel(number),
-            })),
-            ...otherEmails.map(({ address, label }) => ({
-              icon: Mail,
-              value: address,
-              note: label,
-              href: "mailto:" + address,
-            })),
-          ].map(({ icon: Icon, value, note, href }) => (
-            <li
-              key={value}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b py-5"
-            >
-              <Icon aria-hidden className="size-5 shrink-0 text-primary" />
-              <a
-                href={href}
-                className="font-semibold text-ink hover:text-primary"
-              >
-                {value}
-              </a>
-              <span className="ms-auto text-sm text-muted-foreground">
-                {note}
-              </span>
-            </li>
-          ))}
-        </ul>
+
+        <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <Head eyebrow="Before you come" title="Bring these with you." />
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              {bring.map((item, i) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-4 rounded-[1.25rem] bg-secondary p-4 sm:flex-col sm:items-start sm:gap-6 sm:p-6"
+                >
+                  <IconBadge icon={bringIcons[i]!} />
+                  <span className="font-display text-lg leading-snug text-ink">
+                    {tr(item)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <Head eyebrow="Other lines" title="More ways to reach us." />
+            <ul className="mt-6">
+              {[
+                ...otherPhones.map(({ number, place }, i) => ({
+                  icon: Phone,
+                  flag:
+                    rawPhones[i + 1]!.place === "Saudi Arabia"
+                      ? "Saudi Arabia"
+                      : "Bangladesh",
+                  value: number,
+                  note: place,
+                  href: tel(number),
+                })),
+                ...otherEmails.map(({ address, label }) => ({
+                  icon: Mail,
+                  flag: undefined,
+                  value: address,
+                  note: label,
+                  href: "mailto:" + address,
+                })),
+              ].map(({ icon: Icon, flag, value, note, href }) => (
+                <li key={value} className="border-b last:border-0">
+                  <a
+                    href={href}
+                    className="group flex flex-wrap items-center gap-x-4 gap-y-1 py-4"
+                  >
+                    <span className="grid w-8 shrink-0 place-items-center">
+                      {flag ? (
+                        <Flag
+                          country={flag}
+                          size={28}
+                          className="!ring-border"
+                        />
+                      ) : (
+                        <Icon aria-hidden className="size-5 text-primary" />
+                      )}
+                    </span>
+                    <bdi
+                      dir="ltr"
+                      translate="no"
+                      className="font-semibold text-ink group-hover:text-primary"
+                    >
+                      {value}
+                    </bdi>
+                    <span className="ms-auto text-sm text-muted-foreground">
+                      {note}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </Band>
 
       <Band tone="sand">
@@ -366,7 +424,7 @@ export function ContactPage() {
                     )}{" "}
                     <a
                       href={localPath("/privacy")}
-                      className="text-primary hover:underline"
+                      className="text-primary underline"
                     >
                       {tr("privacy policy")}
                     </a>

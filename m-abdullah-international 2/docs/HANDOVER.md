@@ -44,6 +44,10 @@ Starter, and the code in `src/server/starter.ts` shows them only on a
 `vercel.app` address, and only until online applications open. They never show on
 `mabdint.com`.
 
+The invented notices have been replaced. `docs/backend/company-notices.sql` holds
+six real ones, taken from the company's Facebook page, Instagram account and
+earlier website. They show on every address, including `mabdint.com`.
+
 A starter entry becomes the office's own as soon as someone saves it in the
 dashboard, so correct every detail before pressing Save, and delete the rest.
 The pay and employers on those jobs are invented too. Employers are descriptions
@@ -70,6 +74,9 @@ own domain does not.
 6. Delete the old test records from Applications and Enquiries. Their email
    address is `demo@example.invalid`.
 7. Replace or delete every entry tagged Starter, and confirm the contact details.
+   Get written permission from everyone shown in the photographs in
+   `src/lib/company-life.ts`, above all Md Raihan Shihab, who is named. The company
+   had already published them; the privacy policy promises permission in writing.
 8. Open Translations in the dashboard and check that automatic translation is on.
 9. Enter the approved retention terms, turn on the switch and run the smoke test.
 

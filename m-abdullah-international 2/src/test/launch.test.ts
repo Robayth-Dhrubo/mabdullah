@@ -9,7 +9,7 @@ import {
   settingsSchema,
 } from "@/lib/schemas";
 import { MemoryRepository } from "@/server/repository-memory";
-import { SupabaseRepository } from "@/server/repository-supabase";
+import { SupabaseRepository, isStarter } from "@/server/repository-supabase";
 import {
   starterAllowed,
   withoutStarter,
@@ -153,6 +153,17 @@ it("reports settings that cannot be read instead of treating them as empty", asy
 
 describe("starter content", () => {
   const rows = [{ slug: "loaded", starter: true }, { slug: "saved-by-staff" }];
+
+  it("is told apart from real entries by its author and its loading date", () => {
+    const loaded = { created_at: "2026-12-25T05:28:10.64351+00:00" };
+    expect(isStarter(loaded)).toBe(true);
+    // A job read through a notice arrives without its date.
+    expect(isStarter({})).toBe(true);
+    expect(isStarter({ ...loaded, updated_by: "a member of staff" })).toBe(
+      false,
+    );
+    expect(isStarter({ created_at: "2026-12-27T00:30:00+00:00" })).toBe(false);
+  });
 
   it("never appears on the company's own address", async () => {
     for (const host of [

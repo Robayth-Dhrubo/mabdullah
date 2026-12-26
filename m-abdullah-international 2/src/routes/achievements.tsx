@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowUpRight,
   BadgeCheck,
   GraduationCap,
+  HardHat,
   Plane,
   Stamp,
+  Tv,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,11 +21,20 @@ import {
   Photo,
   TextLink,
 } from "@/components/site/blocks";
+import { LocalDate } from "@/components/site/local-date";
 import { PageShell } from "@/components/site/page-shell";
 import {
   credentials as rawCredentials,
+  leadership,
   profile as rawProfile,
 } from "@/lib/company";
+import {
+  baira,
+  broadcasts,
+  companyPhotos,
+  facebookFollowers,
+  siteTeam,
+} from "@/lib/company-life";
 import { useLocale, useLocalized, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/achievements")({
@@ -31,7 +43,8 @@ export const Route = createFileRoute("/achievements")({
       { title: "Achievements | M Abdullah International" },
       {
         name: "description",
-        content: "Company registration and industry memberships.",
+        content:
+          "Government licence RL No. 2205, BAIRA membership, live television discussions and workers on major projects abroad.",
       },
     ],
   }),
@@ -39,19 +52,30 @@ export const Route = createFileRoute("/achievements")({
 });
 
 const icons: LucideIcon[] = [BadgeCheck, Plane, Stamp];
+const studio = companyPhotos.find((item) => item.group === "On television")!;
 
 export function AchievementsPage() {
   const tr = useT();
   const locale = useLocale();
-  const year = new Intl.NumberFormat(locale, { useGrouping: false }).format(
-    rawProfile.established,
-  );
+  const number = new Intl.NumberFormat(locale, { useGrouping: false });
+  const year = number.format(rawProfile.established);
   const [licence, ...memberships] = useLocalized(rawCredentials);
   return (
     <PageShell
       eyebrow="Achievements"
       title="Our achievements and recognition."
-      intro="Every licence, and exactly who holds it."
+      intro="A licence you can check, and work you can see."
+      image={studio.photo}
+      imagePosition="38% 50%"
+      facts={[
+        { label: "Established", value: year },
+        { label: "Recruitment licence", value: rawProfile.licence },
+        {
+          label: "Live TV discussions in 2026",
+          value: number.format(broadcasts.length),
+        },
+        { label: "Followers on Facebook", value: facebookFollowers },
+      ]}
     >
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -74,10 +98,16 @@ export function AchievementsPage() {
                 RL No. 2205
               </p>
               <p className="mt-5 text-lg text-white/75">{licence?.issuer}</p>
-              <p className="mx-auto mt-8 inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold">
-                <BadgeCheck className="size-4 text-brand" />
-                {tr("Established")} {year}
-              </p>
+              <a
+                href={baira.record}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-ink transition-colors hover:bg-white/90"
+              >
+                <BadgeCheck className="size-4 text-primary" />
+                {tr("Check it on the BAIRA website")}
+                <ArrowUpRight className="size-4" />
+              </a>
             </div>
           </div>
           <div>
@@ -109,8 +139,90 @@ export function AchievementsPage() {
         </div>
       </Band>
 
+      <Band tone="ink">
+        <div className="grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
+          <figure className="flex items-center gap-5 lg:block">
+            <img
+              src={leadership[0]!.photo}
+              alt=""
+              width={432}
+              height={474}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/5] w-32 shrink-0 rounded-[1.5rem] object-cover sm:w-44 lg:w-full"
+            />
+            <figcaption className="lg:mt-5">
+              <span
+                translate="no"
+                className="block font-display text-2xl leading-tight text-white"
+              >
+                {leadership[0]!.name}
+              </span>
+              <span className="mt-1 block font-semibold text-cyan">
+                {tr(leadership[0]!.role)}
+              </span>
+            </figcaption>
+          </figure>
+          <div>
+            <Head
+              light
+              eyebrow="On television"
+              title="Asked to speak on jobs abroad."
+              intro="Bangladeshi news channels invite our proprietor to discuss manpower export, live."
+            />
+            <ol className="mt-8 divide-y divide-white/15 border-y border-white/15">
+              {broadcasts.map(({ date, channel, topic }) => (
+                <li
+                  key={date}
+                  className="grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[11rem_1fr]"
+                >
+                  <div>
+                    <p
+                      translate="no"
+                      className="flex items-center gap-2.5 font-display text-xl text-white"
+                    >
+                      <Tv aria-hidden className="size-5 text-cyan" />
+                      {channel}
+                    </p>
+                    <p className="mt-1 text-sm text-white/60">
+                      <LocalDate value={date} />
+                    </p>
+                  </div>
+                  <p className="text-lg leading-snug text-white/85">
+                    {tr(topic)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Band>
+
       <Band tone="sand">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <article className="relative isolate overflow-hidden rounded-[2rem] bg-ink">
+          <div className="relative">
+            <img
+              src={siteTeam.photo}
+              alt={tr(siteTeam.alt)}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full object-cover object-[45%_50%] sm:aspect-[5/2]"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/35 via-45% to-transparent max-sm:via-transparent max-sm:via-30%" />
+          </div>
+          <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
+            <p className="flex items-center gap-2.5 font-semibold text-cyan">
+              <HardHat aria-hidden className="size-5" />
+              {tr("Work abroad")}
+            </p>
+            <h2 className="mt-3 text-[clamp(1.75rem,3.4vw,2.9rem)] font-normal leading-[1.1] !text-white">
+              {tr(siteTeam.title)}
+            </h2>
+            <p className="mt-2 text-lg text-white/80">{tr(siteTeam.body)}</p>
+          </div>
+        </article>
+
+        <div className="mt-14 grid items-center gap-10 sm:mt-20 lg:grid-cols-2 lg:gap-16">
           <Photo
             src={workshop}
             alt="Trainees at the technical training centre"

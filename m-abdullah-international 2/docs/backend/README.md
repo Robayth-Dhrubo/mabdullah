@@ -15,8 +15,8 @@ into the Supabase SQL editor if you are provisioning directly. It creates the
 tables, the enums, the row-level security policies and the four storage
 buckets. Then run `docs/backend/production-hardening.sql`, which closes direct
 table access for the publishable key. To see a new site with content in it, run
-`docs/backend/launch-content.sql` last. Its jobs are invented: see "Starter
-content" in the handover.
+`docs/backend/launch-content.sql` and then `docs/backend/company-notices.sql`. The jobs in the first are invented: see
+"Starter content" in the handover. The notices in the second are real.
 
 Three rules are enforced in the database itself, not only in the app:
 
