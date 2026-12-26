@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AdminPage, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { pendingDetails } from "@/lib/contact";
 import { adminGetSettings, adminSaveSettings } from "@/api/admin";
 
@@ -16,7 +17,7 @@ const fields = [
   {
     name: "whatsapp",
     label: "WhatsApp number",
-    hint: "Once set, the WhatsApp buttons across the site start working.",
+    hint: "With the country code, such as +880.",
   },
   { name: "openingHours", label: "Opening hours" },
   { name: "mapsMain", label: "Google Maps link, Fakirapool office" },
@@ -35,12 +36,12 @@ function SettingsAdminPage() {
   return (
     <AdminPage
       title="Contact details"
-      intro="The details the office can change without a developer. Everything here appears on the public contact page."
+      intro="Shown on the public contact page and in the footer."
     >
       <Panel>
         <form
           method="post"
-          className="space-y-6 p-8"
+          className="space-y-6 p-5 sm:p-8"
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
@@ -70,70 +71,83 @@ function SettingsAdminPage() {
                 );
                 if (result.ok) void router.invalidate();
               })
+              .catch(() =>
+                setMessage("That could not be saved. Please try again."),
+              )
               .finally(() => setBusy(false));
           }}
         >
-          {fields.map((field) => (
-            <div key={field.name}>
-              <Label htmlFor={field.name}>{field.label}</Label>
-              <Input
-                id={field.name}
-                name={field.name}
-                defaultValue={settings[field.name] ?? ""}
-                className="mt-2"
-              />
-              {"hint" in field && field.hint ? (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  {field.hint}
-                </p>
-              ) : null}
-            </div>
-          ))}
+          <div className="grid gap-6 sm:grid-cols-2">
+            {fields.map((field) => (
+              <div key={field.name}>
+                <Label htmlFor={field.name}>{field.label}</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  defaultValue={settings[field.name] ?? ""}
+                  className="mt-2"
+                />
+                {"hint" in field && field.hint ? (
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {field.hint}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
 
           {settings.canApprove && (
-            <fieldset className="space-y-4 rounded-xl border p-5">
-              <legend className="font-semibold">
+            <fieldset className="space-y-6 border-t pt-6">
+              <legend className="float-start mb-6 w-full font-display text-xl font-semibold text-ink">
                 Applications and enquiries
               </legend>
-              <Label htmlFor="retention">
-                Company-approved retention terms for CVs and enquiries
-              </Label>
-              <textarea
-                name="retention"
-                id="retention"
-                maxLength={600}
-                className="w-full rounded-lg border p-3"
-                placeholder="How long CVs and enquiries are kept, and what happens then. Candidates see this wording in the privacy notice."
-                defaultValue={settings.retention ?? ""}
-              />
-              <Label htmlFor="retentionDays">
-                Flag records for removal after this many days
-              </Label>
-              <Input
-                id="retentionDays"
-                name="retentionDays"
-                type="number"
-                min={1}
-                max={3650}
-                defaultValue={settings.retentionDays ?? ""}
-              />
-              <p className="text-sm">
-                Review the{" "}
-                <a href="/privacy" target="_blank" className="underline">
-                  privacy notice
-                </a>{" "}
-                and agree on a review schedule before opening intake. Nothing is
-                deleted automatically: staff remove flagged records from
-                Applications and Enquiries.
-              </p>
-              <label className="flex items-start gap-3">
+              <div className="clear-both">
+                <Label htmlFor="retention">
+                  How long CVs and enquiries are kept
+                </Label>
+                <Textarea
+                  name="retention"
+                  id="retention"
+                  maxLength={600}
+                  rows={4}
+                  className="mt-2"
+                  placeholder="How long they are kept, and what happens then."
+                  defaultValue={settings.retention ?? ""}
+                />
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Candidates read these words in the{" "}
+                  <a href="/privacy" target="_blank" className="underline">
+                    privacy notice
+                  </a>
+                  .
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="retentionDays">
+                  Remind staff to review records after this many days
+                </Label>
+                <Input
+                  id="retentionDays"
+                  name="retentionDays"
+                  type="number"
+                  min={1}
+                  max={3650}
+                  defaultValue={settings.retentionDays ?? ""}
+                  className="mt-2 sm:max-w-40"
+                />
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Nothing is deleted automatically.
+                </p>
+              </div>
+              <label className="flex items-start gap-3 rounded-xl bg-secondary p-5 text-sm font-medium text-ink">
                 <input
                   type="checkbox"
                   name="intakeApproved"
+                  className="size-5 shrink-0 accent-primary"
                   defaultChecked={settings.intakeApproved ?? false}
                 />
-                The company has approved the notice and retention terms. Enable
-                public forms.
+                Open the online forms. The company has approved the privacy
+                notice and how long records are kept.
               </label>
             </fieldset>
           )}
@@ -150,14 +164,10 @@ function SettingsAdminPage() {
         </form>
       </Panel>
 
-      <div className="mt-8 rounded-2xl border bg-card p-7">
-        <p className="font-display text-base font-semibold text-ink">
-          Contact details to verify
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Publish only verified contact information. Leave unavailable details
-          blank.
-        </p>
+      <div className="mt-8 rounded-2xl border bg-card p-5 sm:p-7">
+        <h2 className="font-display text-base font-semibold text-ink">
+          Still to confirm with the office
+        </h2>
         <ul className="mt-4 space-y-2">
           {pendingDetails.map((item) => (
             <li

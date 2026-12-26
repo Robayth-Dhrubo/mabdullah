@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -7,6 +7,7 @@ import {
   type EditorValues,
   type FieldSpec,
 } from "@/components/admin/editor";
+import { NewButton, Row, RowActions, Tag } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Flag } from "@/components/site/flag";
@@ -110,107 +111,75 @@ function DestinationsAdminPage() {
   return (
     <AdminPage
       title="Destinations and trades"
-      intro="The countries and trade groups the job circulars and application forms choose from."
+      intro="The countries and trades that job circulars and application forms choose from."
       action={
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground"
-        >
-          <Plus className="h-4 w-4" /> New destination
-        </button>
+        <NewButton onClick={() => setEditing("new")}>New destination</NewButton>
       }
     >
       {destinations.length === 0 ? (
         <EmptyState
           title="No destinations"
-          body="Run docs/backend/seed.sql to load the countries from the company profile, or add them here one at a time."
+          body="Add the countries you recruit for, one at a time."
         />
       ) : (
         <Panel>
           <ul className="divide-y">
             {destinations.map((destination) => (
-              <li
+              <Row
                 key={destination.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
-              >
-                <div className="flex items-center gap-4">
+                lead={
                   <Flag
                     country={destination.name}
-                    size={26}
-                    className="!ring-border"
+                    size={28}
+                    className="shrink-0 !ring-border"
                   />
-                  <div>
-                    <p className="font-display text-base font-semibold text-ink">
-                      {destination.name}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {destination.region} · {destination.trades.length} trades
-                    </p>
+                }
+                title={destination.name}
+                detail={
+                  <>
+                    {destination.region} · {destination.trades.length} trades
                     {destination.active &&
                       !destination.isTarget &&
                       !countryHub(destination.name, destination.slug) && (
-                        <p className="text-sm text-amber-800">
+                        <span className="block text-amber-800">
                           No map location found. Check the country name.
-                        </p>
+                        </span>
                       )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  {destination.isTarget ? (
-                    <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-ink">
-                      Planning only
-                    </span>
+                  </>
+                }
+                tag={
+                  destination.isTarget ? (
+                    <Tag tone="warn">Planning only</Tag>
                   ) : destination.active ? (
-                    <span className="rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-ink">
-                      Active
-                    </span>
+                    <Tag tone="good">Active</Tag>
                   ) : (
-                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-muted-foreground">
-                      Paused
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setEditing(destination)}
-                    aria-label={`Edit ${destination.name}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        !confirm(
-                          `Remove ${destination.name}? Circulars already pointing at it keep working, but no new one can choose it.`,
-                        )
-                      )
-                        return;
-                      void adminDeleteDestination({
-                        data: { id: destination.id },
-                      }).then(() => router.invalidate());
-                    }}
-                    aria-label={`Delete ${destination.name}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                    <Tag tone="quiet">Paused</Tag>
+                  )
+                }
+              >
+                <RowActions
+                  name={destination.name}
+                  question={`Remove ${destination.name}? Circulars already pointing at it keep working, but no new one can choose it.`}
+                  onEdit={() => setEditing(destination)}
+                  onDelete={() =>
+                    adminDeleteDestination({ data: { id: destination.id } })
+                  }
+                  onDeleted={() => void router.invalidate()}
+                />
+              </Row>
             ))}
           </ul>
         </Panel>
       )}
 
-      <div className="mt-12 flex items-center justify-between">
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold text-ink">
           Trade groups
         </h2>
         <button
           type="button"
           onClick={() => setEditingTrade("new")}
-          className="inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-ink hover:border-primary/40"
         >
           <Plus className="h-4 w-4" /> New trade group
         </button>
@@ -227,9 +196,9 @@ function DestinationsAdminPage() {
                 type="button"
                 onClick={() => setEditingTrade(trade)}
                 aria-label={`Edit ${trade.name}`}
-                className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary"
+                className="-me-2.5 -mt-2.5 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil aria-hidden className="size-4" />
               </button>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -301,9 +270,16 @@ function DestinationsAdminPage() {
               },
             })
               .then(done)
+              .catch(() =>
+                setError("That could not be saved. Please try again."),
+              )
               .finally(() => setBusy(false));
           }}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
 
@@ -335,9 +311,16 @@ function DestinationsAdminPage() {
               },
             })
               .then(done)
+              .catch(() =>
+                setError("That could not be saved. Please try again."),
+              )
               .finally(() => setBusy(false));
           }}
-          onClose={() => setEditingTrade(null)}
+          onClose={() => {
+            setEditingTrade(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
     </AdminPage>

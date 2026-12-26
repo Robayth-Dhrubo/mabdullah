@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Check, Mail, Phone, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { Filters, Tag, When } from "@/components/admin/parts";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { dueForReview } from "@/lib/publication";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -23,12 +24,28 @@ const extraLabels: Record<string, string> = {
   terms: "Salary and terms",
 };
 
+const contact =
+  "inline-flex h-11 max-w-full items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:text-primary";
+
 function EnquiriesAdminPage() {
   const enquiries = Route.useLoaderData();
   const router = useRouter();
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const { retentionDays } = useSiteSettings();
+
+  const handled = (id: string) => {
+    setMessage(null);
+    setBusy(id);
+    void adminSetEnquiryHandled({ data: { id, handled: true } })
+      .then((result) => {
+        if (result.ok) void router.invalidate();
+        else setMessage(result.message);
+      })
+      .catch(() => setMessage("That could not be saved. Please try again."))
+      .finally(() => setBusy(null));
+  };
 
   const remove = (id: string, name: string) => {
     if (!confirm(`Delete the enquiry from ${name}? This cannot be undone.`))
@@ -51,25 +68,21 @@ function EnquiriesAdminPage() {
   return (
     <AdminPage
       title="Enquiries"
-      intro="Messages from the contact form and requirements from employers. Mark one as handled once somebody has replied."
+      intro="Contact messages and employer requirements. Mark each one as handled after you reply."
     >
-      <div className="flex gap-2">
-        {(["open", "all"] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => setFilter(option)}
-            aria-pressed={filter === option}
-            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-              filter === option
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-ink hover:border-primary/40"
-            }`}
-          >
-            {option === "open" ? "Needs a reply" : "All"}
-          </button>
-        ))}
-      </div>
+      <Filters
+        label="Show enquiries"
+        value={filter}
+        onChange={setFilter}
+        options={[
+          {
+            value: "open",
+            label: "Needs a reply",
+            count: enquiries.filter((enquiry) => !enquiry.handled).length,
+          },
+          { value: "all", label: "All", count: enquiries.length },
+        ]}
+      />
 
       {message ? (
         <p role="alert" className="mt-4 text-sm text-destructive">
@@ -81,104 +94,95 @@ function EnquiriesAdminPage() {
         {shown.length === 0 ? (
           <EmptyState
             title={filter === "open" ? "Nothing waiting" : "No enquiries yet"}
-            body="Messages sent through the contact page and employer requirement forms arrive here."
+            body="Contact messages and employer requirements arrive here."
           />
         ) : (
           <Panel>
             <ul className="divide-y">
               {shown.map((enquiry) => (
-                <li key={enquiry.id} className="px-6 py-5">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                          {enquiry.kind === "employer"
-                            ? "Employer"
-                            : "Candidate"}
-                        </span>
-                        {enquiry.handled ? (
-                          <span className="text-xs text-muted-foreground">
-                            Handled
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-2 font-display text-base font-semibold text-ink">
-                        {enquiry.name}{" "}
-                        {dueForReview(enquiry.receivedAt, retentionDays) && (
-                          <span className="text-amber-800 text-xs">
-                            {" "}
-                            · Review period passed. Keep or delete
-                          </span>
-                        )}
-                        {enquiry.company ? `, ${enquiry.company}` : ""}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                        {enquiry.phone ? (
-                          <a
-                            href={`tel:${enquiry.phone.replace(/[^+\d]/g, "")}`}
-                            className="inline-flex items-center gap-1.5 hover:text-primary"
-                          >
-                            <Phone className="h-3.5 w-3.5" /> {enquiry.phone}
-                          </a>
-                        ) : null}
-                        {enquiry.email ? (
-                          <a
-                            href={`mailto:${enquiry.email}`}
-                            className="inline-flex items-center gap-1.5 hover:text-primary"
-                          >
-                            <Mail className="h-3.5 w-3.5" /> {enquiry.email}
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      {!enquiry.handled ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void adminSetEnquiryHandled({
-                              data: { id: enquiry.id, handled: true },
-                            }).then(() => router.invalidate());
-                          }}
-                          className="inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-ink"
-                        >
-                          <Check className="h-4 w-4" /> Mark handled
-                        </button>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => remove(enquiry.id, enquiry.name)}
-                        aria-label={`Delete the enquiry from ${enquiry.name}`}
-                        className="inline-flex h-10 items-center rounded-full border border-destructive/40 px-3 text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                <li key={enquiry.id} className="px-5 py-5 sm:px-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Tag>
+                      {enquiry.kind === "employer" ? "Employer" : "Candidate"}
+                    </Tag>
+                    {enquiry.handled && <Tag tone="quiet">Handled</Tag>}
+                    {dueForReview(enquiry.receivedAt, retentionDays) && (
+                      <Tag tone="warn">
+                        Review period passed. Keep or delete
+                      </Tag>
+                    )}
+                    <span className="text-xs text-muted-foreground sm:ms-auto">
+                      <When at={enquiry.receivedAt} />
+                    </span>
                   </div>
+                  <p className="mt-3 font-display text-lg font-semibold leading-snug text-ink">
+                    {enquiry.company || enquiry.name}
+                  </p>
+                  {enquiry.company && (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {enquiry.name}
+                    </p>
+                  )}
 
                   {enquiry.message ? (
-                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-ink">
                       {enquiry.message}
                     </p>
                   ) : null}
 
                   {Object.keys(enquiry.extra).length > 0 ? (
-                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <dl className="mt-4 grid gap-x-6 gap-y-4 rounded-2xl bg-surface p-5 sm:grid-cols-2">
                       {Object.entries(enquiry.extra).map(([key, value]) => (
-                        <div
-                          key={key}
-                          className="rounded-xl bg-secondary/60 px-4 py-3"
-                        >
-                          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                        <div key={key}>
+                          <dt className="text-xs text-muted-foreground">
                             {extraLabels[key] ?? key}
                           </dt>
-                          <dd className="mt-1 whitespace-pre-line text-sm text-ink">
+                          <dd className="mt-0.5 whitespace-pre-line break-words text-sm text-ink">
                             {value}
                           </dd>
                         </div>
                       ))}
                     </dl>
                   ) : null}
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    {enquiry.phone ? (
+                      <a
+                        href={`tel:${enquiry.phone.replace(/[^+\d]/g, "")}`}
+                        className={contact}
+                      >
+                        <Phone aria-hidden className="size-4 shrink-0" />
+                        <span className="truncate">{enquiry.phone}</span>
+                      </a>
+                    ) : null}
+                    {enquiry.email ? (
+                      <a href={`mailto:${enquiry.email}`} className={contact}>
+                        <Mail aria-hidden className="size-4 shrink-0" />
+                        <span className="truncate">{enquiry.email}</span>
+                      </a>
+                    ) : null}
+                    <span className="flex items-center gap-2 sm:ms-auto">
+                      {!enquiry.handled ? (
+                        <button
+                          type="button"
+                          disabled={busy === enquiry.id}
+                          onClick={() => handled(enquiry.id)}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                        >
+                          <Check aria-hidden className="size-4" /> Mark handled
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => remove(enquiry.id, enquiry.name)}
+                        aria-label={`Delete the enquiry from ${enquiry.name}`}
+                        title="Delete"
+                        className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 aria-hidden className="size-4" />
+                      </button>
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>

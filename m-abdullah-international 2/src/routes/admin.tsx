@@ -26,7 +26,7 @@ export const Route = createFileRoute("/admin")({
   },
   head: () => ({
     meta: [
-      { title: "Staff dashboard | M Abdullah International" },
+      { title: "Staff portal | M Abdullah International" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

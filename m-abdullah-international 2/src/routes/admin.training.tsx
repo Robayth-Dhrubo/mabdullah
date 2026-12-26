@@ -1,5 +1,4 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -7,6 +6,7 @@ import {
   type EditorValues,
   type FieldSpec,
 } from "@/components/admin/editor";
+import { NewButton, Row, RowActions } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import {
   AdminPage,
@@ -15,6 +15,7 @@ import {
   StarterTag,
 } from "@/components/admin/shell";
 import type { Course } from "@/lib/domain";
+import { slugify } from "@/lib/utils";
 import {
   adminDeleteCourse,
   adminGetCourses,
@@ -28,7 +29,12 @@ export const Route = createFileRoute("/admin/training")({
 
 const fields: FieldSpec[] = [
   { kind: "text", name: "title", label: "Course title", required: true },
-  { kind: "text", name: "slug", label: "Web address", required: true },
+  {
+    kind: "text",
+    name: "slug",
+    label: "Web address",
+    hint: "Leave it empty to use the course title.",
+  },
   { kind: "textarea", name: "description", label: "Description", rows: 4 },
   {
     kind: "lines",
@@ -75,6 +81,9 @@ function TrainingAdminPage() {
         values: {
           ...toPayload(values, ["skills"]),
           published: values["published"] === true,
+          slug:
+            String(values["slug"] ?? "").trim() ||
+            slugify(String(values["title"] ?? "")),
           description: String(values["description"] ?? ""),
         },
       },
@@ -88,21 +97,16 @@ function TrainingAdminPage() {
           setFieldErrors(result.fieldErrors ?? {});
         }
       })
+      .catch(() => setError("That could not be saved. Please try again."))
       .finally(() => setBusy(false));
   };
 
   return (
     <AdminPage
       title="Training courses"
-      intro="Courses at Raabed Technical Training Center. A course stays hidden until you tick it as published, so an unconfirmed schedule never sends anyone to Dhaka for nothing."
+      intro="Courses at Raabed Technical Training Center. A course stays hidden until you tick it as published."
       action={
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground"
-        >
-          <Plus className="h-4 w-4" /> New course
-        </button>
+        <NewButton onClick={() => setEditing("new")}>New course</NewButton>
       }
     >
       {courses.length === 0 ? (
@@ -114,44 +118,29 @@ function TrainingAdminPage() {
         <Panel>
           <ul className="divide-y">
             {courses.map((course) => (
-              <li
+              <Row
                 key={course.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-5"
-              >
-                <div className="min-w-0">
-                  <p className="font-display text-base font-semibold text-ink">
+                title={
+                  <>
                     {course.title} {course.starter && <StarterTag />}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {[course.duration, course.nextIntake]
-                      .filter(Boolean)
-                      .join(" · ") || "No dates set"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(course)}
-                    aria-label={`Edit ${course.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!confirm(`Delete "${course.title}"?`)) return;
-                      void adminDeleteCourse({ data: { id: course.id } }).then(
-                        () => router.invalidate(),
-                      );
-                    }}
-                    aria-label={`Delete ${course.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                  </>
+                }
+                detail={
+                  [course.duration, course.nextIntake]
+                    .filter(Boolean)
+                    .join(" · ") || "No dates set"
+                }
+              >
+                <RowActions
+                  name={course.title}
+                  question={`Delete "${course.title}"? This cannot be undone.`}
+                  onEdit={() => setEditing(course)}
+                  onDelete={() =>
+                    adminDeleteCourse({ data: { id: course.id } })
+                  }
+                  onDeleted={() => void router.invalidate()}
+                />
+              </Row>
             ))}
           </ul>
         </Panel>
@@ -184,7 +173,11 @@ function TrainingAdminPage() {
           fieldErrors={fieldErrors}
           busy={busy}
           onSubmit={save}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
     </AdminPage>

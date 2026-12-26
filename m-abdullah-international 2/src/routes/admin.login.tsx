@@ -2,7 +2,9 @@ import { useFormReady } from "@/lib/use-form-ready";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { Logo } from "@/components/site/logo";
 import { Input } from "@/components/ui/input";
+import { ArrowLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { adminSignIn, acceptStaffInvitation } from "@/api/admin";
 
@@ -37,15 +39,9 @@ function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-surface px-6 py-16">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-5 py-12">
       <div className="w-full max-w-sm">
-        <p className="font-display text-xl font-semibold text-ink">
-          M Abdullah International
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Staff dashboard. Candidate records are restricted. Sign in with your
-          own account, not a shared one.
-        </p>
+        <Logo />
 
         {activated && (
           <p className="mt-6 rounded-xl bg-secondary p-4" role="status">
@@ -53,14 +49,14 @@ function LoginPage() {
             just created.
           </p>
         )}
-        <h1 className="mt-6 font-display text-2xl">
+        <h1 className="mt-10 font-display text-3xl font-semibold">
           {token ? "Activate your administrator account" : "Staff sign in"}
         </h1>
         <noscript>Please enable JavaScript to sign in.</noscript>
         <form
           method="post"
           key={token ? "activate" : "login"}
-          className="mt-8 space-y-5 rounded-2xl border bg-card p-8"
+          className="mt-6 space-y-5 rounded-2xl border bg-card p-6 sm:p-8"
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
@@ -167,16 +163,21 @@ function LoginPage() {
           <button
             type="submit"
             disabled={!ready || busy}
-            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
           >
             {busy ? "Please wait…" : token ? "Activate account" : "Sign in"}
           </button>
         </form>
 
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          Accounts are created by a super administrator. If you cannot get in,
-          ask the office rather than sharing someone else's login.
+          Use your own account. If you cannot get in, ask your administrator.
         </p>
+        <a
+          href="/"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> Back to the website
+        </a>
       </div>
     </div>
   );

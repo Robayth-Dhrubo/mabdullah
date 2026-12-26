@@ -7,20 +7,38 @@
 
 import { z } from "zod";
 
-const trimmed = (max: number) => z.string().trim().max(max);
+const trimmed = (max: number) =>
+  z.string().trim().max(max, `Use ${max} characters or fewer`);
 
 const requiredText = (label: string, max = 500) =>
-  trimmed(max).min(1, `${label} is required`);
+  z
+    .string({ error: `${label} is required` })
+    .trim()
+    .min(1, `${label} is required`)
+    .max(max, `Use ${max} characters or fewer`);
+
+const chooseOne = { error: "Choose one from the list" };
 
 /** Loose on purpose: candidates write numbers in several formats. */
-const phone = trimmed(32)
+const phone = z
+  .string({ error: "Enter a phone number we can call" })
+  .trim()
+  .max(32, "Enter one phone number")
   .min(6, "Enter a phone number we can call")
   .regex(/^[+\d][\d\s\-()]*$/, "Use digits, spaces, + and - only");
 
-const optionalPhone = z.union([phone, z.literal("")]).optional();
+const optionalPhone = z
+  .union([phone, z.literal("")], { error: "Enter a phone number we can call" })
+  .optional();
 
-const email = trimmed(254).email("Enter a valid email address");
-const optionalEmail = z.union([email, z.literal("")]).optional();
+const email = z
+  .string({ error: "Enter a valid email address" })
+  .trim()
+  .max(254, "Enter a valid email address")
+  .email("Enter a valid email address");
+const optionalEmail = z
+  .union([email, z.literal("")], { error: "Enter a valid email address" })
+  .optional();
 
 /** Rejects a submission whose consent box was not ticked. */
 const consent = z.literal(true, {
@@ -98,11 +116,14 @@ export const statusLookupSchema = z.object({
 
 // ------------------------------------------------------------------ admin
 
-const slug = trimmed(120)
-  .min(2, "A slug is required")
+const slug = z
+  .string({ error: "A web address is required" })
+  .trim()
+  .max(120, "Use 120 characters or fewer")
+  .min(2, "A web address is required")
   .regex(
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    "Lowercase letters, numbers and hyphens",
+    "Use lowercase English letters, numbers and hyphens",
   );
 
 const lines = z
@@ -116,37 +137,43 @@ const lines = z
   );
 
 export const approvedLink = z
-  .union([
-    z.literal(""),
-    z
-      .string()
-      .trim()
-      .max(500)
-      .url()
-      .startsWith("https://", "Use a full https:// link.")
-      .refine((url) => {
-        try {
-          const parsed = new URL(url);
-          return (
-            !parsed.username && !parsed.password && Boolean(parsed.hostname)
-          );
-        } catch {
-          return false;
-        }
-      }, "Use a public link without login details."),
-  ])
+  .union(
+    [
+      z.literal(""),
+      z
+        .string()
+        .trim()
+        .max(500)
+        .url()
+        .startsWith("https://", "Use a full https:// link.")
+        .refine((url) => {
+          try {
+            const parsed = new URL(url);
+            return (
+              !parsed.username && !parsed.password && Boolean(parsed.hostname)
+            );
+          } catch {
+            return false;
+          }
+        }, "Use a public link without login details."),
+    ],
+    { error: "Use a full link that starts with https://" },
+  )
   .optional();
 
 export const mediaInputSchema = z.object({
-  category: z.enum([
-    "office",
-    "management",
-    "recruitment",
-    "training_centre",
-    "training_session",
-    "events",
-    "success",
-  ]),
+  category: z.enum(
+    [
+      "office",
+      "management",
+      "recruitment",
+      "training_centre",
+      "training_session",
+      "events",
+      "success",
+    ],
+    chooseOne,
+  ),
   alt: requiredText("An image description", 300),
   caption: trimmed(600).optional(),
   videoUrl: approvedLink,
@@ -159,8 +186,12 @@ export const jobInputSchema = z.object({
   title: requiredText("A job title", 200),
   countrySlug: requiredText("A destination", 80),
   categorySlug: requiredText("A trade", 80),
-  status: z.enum(["draft", "open", "closing-soon", "closed"]),
-  vacancies: z.coerce.number().int().min(0).max(100000),
+  status: z.enum(["draft", "open", "closing-soon", "closed"], chooseOne),
+  vacancies: z.coerce
+    .number({ error: "Enter a number" })
+    .int("Give a whole number")
+    .min(0, "Enter 0 or more")
+    .max(100000, "That number is too large"),
   summary: requiredText("A short summary", 500),
   employer: trimmed(200).optional(),
   /** Unticked keeps the employer's name off the public circular. */
@@ -181,15 +212,18 @@ export type JobInput = z.infer<typeof jobInputSchema>;
 
 export const noticeInputSchema = z.object({
   attachmentUrl: approvedLink,
-  kind: z.enum([
-    "Interview",
-    "Recruitment update",
-    "Deadline",
-    "Training",
-    "Office",
-    "Candidate instruction",
-    "Procedure change",
-  ]),
+  kind: z.enum(
+    [
+      "Interview",
+      "Recruitment update",
+      "Deadline",
+      "Training",
+      "Office",
+      "Candidate instruction",
+      "Procedure change",
+    ],
+    chooseOne,
+  ),
   title: requiredText("A notice title", 200),
   body: requiredText("The notice text", 4000),
   countrySlug: trimmed(80).optional(),
@@ -260,27 +294,33 @@ export type TradeGroupInput = z.infer<typeof tradeGroupInputSchema>;
 export const staffInputSchema = z.object({
   email,
   fullName: requiredText("A name", 120),
-  role: z.enum([
-    "super_admin",
-    "recruitment_officer",
-    "content_editor",
-    "translation_reviewer",
-  ]),
+  role: z.enum(
+    [
+      "super_admin",
+      "recruitment_officer",
+      "content_editor",
+      "translation_reviewer",
+    ],
+    chooseOne,
+  ),
   active: z.boolean().default(true),
 });
 
 export const stageUpdateSchema = z.object({
   id: trimmed(64).min(1),
-  stage: z.enum([
-    "received",
-    "under_review",
-    "shortlisted",
-    "interview",
-    "selected",
-    "documentation",
-    "ready_to_travel",
-    "closed",
-  ]),
+  stage: z.enum(
+    [
+      "received",
+      "under_review",
+      "shortlisted",
+      "interview",
+      "selected",
+      "documentation",
+      "ready_to_travel",
+      "closed",
+    ],
+    chooseOne,
+  ),
   internalNotes: trimmed(2000).optional(),
 });
 

@@ -1,6 +1,5 @@
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -8,6 +7,7 @@ import {
   type EditorValues,
   type FieldSpec,
 } from "@/components/admin/editor";
+import { NewButton, Row, RowActions, Tag } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import {
   AdminPage,
@@ -127,21 +127,16 @@ function NoticesAdminPage() {
           setFieldErrors(result.fieldErrors ?? {});
         }
       })
+      .catch(() => setError("That could not be saved. Please try again."))
       .finally(() => setBusy(false));
   };
 
   return (
     <AdminPage
       title="Notices"
-      intro="Interview calls, closing dates, training intakes and anything candidates need to act on. Give a notice an expiry date and it removes itself."
+      intro="Interview calls, closing dates and training intakes. A notice with an expiry date removes itself."
       action={
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground"
-        >
-          <Plus className="h-4 w-4" /> New notice
-        </button>
+        <NewButton onClick={() => setEditing("new")}>New notice</NewButton>
       }
     >
       {notices.length === 0 ? (
@@ -153,47 +148,33 @@ function NoticesAdminPage() {
         <Panel>
           <ul className="divide-y">
             {notices.map((notice) => (
-              <li key={notice.id} className="flex gap-4 px-6 py-5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                      {notice.kind}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
+              <Row
+                key={notice.id}
+                title={
+                  <>
+                    {notice.title} {notice.starter && <StarterTag />}
+                  </>
+                }
+                detail={
+                  <>
+                    <span className="line-clamp-2">{notice.body}</span>
+                    <span className="mt-1 block text-xs">
                       {notice.publishedOn}
                     </span>
-                  </div>
-                  <p className="mt-2 font-display text-base font-semibold text-ink">
-                    {notice.title} {notice.starter && <StarterTag />}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                    {notice.body}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-start gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(notice)}
-                    aria-label={`Edit ${notice.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!confirm(`Delete "${notice.title}"?`)) return;
-                      void adminDeleteNotice({ data: { id: notice.id } }).then(
-                        () => router.invalidate(),
-                      );
-                    }}
-                    aria-label={`Delete ${notice.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                  </>
+                }
+                tag={<Tag>{notice.kind}</Tag>}
+              >
+                <RowActions
+                  name={notice.title}
+                  question={`Delete "${notice.title}"? This cannot be undone.`}
+                  onEdit={() => setEditing(notice)}
+                  onDelete={() =>
+                    adminDeleteNotice({ data: { id: notice.id } })
+                  }
+                  onDeleted={() => void router.invalidate()}
+                />
+              </Row>
             ))}
           </ul>
         </Panel>
@@ -222,7 +203,11 @@ function NoticesAdminPage() {
           fieldErrors={fieldErrors}
           busy={busy}
           onSubmit={save}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
     </AdminPage>

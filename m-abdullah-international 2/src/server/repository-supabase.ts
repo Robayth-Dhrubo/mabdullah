@@ -1071,12 +1071,22 @@ export class SupabaseRepository implements Repository {
       .select("id, full_name, role, active")
       .order("full_name");
     if (error) throw error;
-    return (data ?? []).map((row: Row) => ({
-      id: row.id,
-      fullName: row.full_name,
-      role: row.role as StaffRole,
-      active: Boolean(row.active),
-    }));
+    return Promise.all(
+      (data ?? []).map(async (row: Row) => {
+        // The address belongs to the sign-in account, not to the staff table.
+        const email = await this.db.auth.admin
+          .getUserById(row.id)
+          .then((found) => found.data.user?.email)
+          .catch(() => undefined);
+        return {
+          id: row.id,
+          fullName: row.full_name,
+          ...(email ? { email } : {}),
+          role: row.role as StaffRole,
+          active: Boolean(row.active),
+        };
+      }),
+    );
   }
 
   async getStaff(userId: string): Promise<StaffMember | null> {

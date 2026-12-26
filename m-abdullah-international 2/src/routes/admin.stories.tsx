@@ -1,6 +1,6 @@
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -8,6 +8,7 @@ import {
   type EditorValues,
   type FieldSpec,
 } from "@/components/admin/editor";
+import { NewButton, Row, RowActions, Tag } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { countries } from "@/lib/countries";
@@ -120,6 +121,7 @@ function StoriesAdminPage() {
           setFieldErrors(result.fieldErrors ?? {});
         }
       })
+      .catch(() => setError("That could not be saved. Please try again."))
       .finally(() => setBusy(false));
   };
 
@@ -128,25 +130,17 @@ function StoriesAdminPage() {
       title="Success stories"
       intro="Accounts from candidates who went abroad through us."
       action={
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground"
-        >
-          <Plus className="h-4 w-4" /> New story
-        </button>
+        <NewButton onClick={() => setEditing("new")}>New story</NewButton>
       }
     >
-      <div className="mb-6 flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold/10 p-6">
+      <div className="mb-6 flex items-start gap-4 rounded-2xl bg-gold/15 p-5">
         <ShieldAlert
           className="mt-0.5 h-5 w-5 shrink-0 text-gold"
           strokeWidth={1.75}
         />
         <p className="text-sm leading-relaxed text-ink">
-          Never write a story on a candidate's behalf, and never publish one
-          without their written permission. The form refuses to publish a story
-          with no consent recorded, and so does the database, but the judgment
-          is yours before either of them sees it.
+          Publish only a candidate's own words, with their written permission. A
+          story with no consent recorded cannot be published.
         </p>
       </div>
 
@@ -159,60 +153,30 @@ function StoriesAdminPage() {
         <Panel>
           <ul className="divide-y">
             {stories.map((story) => (
-              <li
+              <Row
                 key={story.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-5"
+                title={story.name}
+                detail={[story.occupation, story.country]
+                  .filter(Boolean)
+                  .join(" · ")}
+                tag={
+                  story.published ? (
+                    <Tag tone="good">Published</Tag>
+                  ) : story.consentRecorded ? (
+                    <Tag>Ready</Tag>
+                  ) : (
+                    <Tag tone="warn">No consent on file</Tag>
+                  )
+                }
               >
-                <div className="min-w-0">
-                  <p className="font-display text-base font-semibold text-ink">
-                    {story.name}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {[story.occupation, story.country]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      story.published
-                        ? "bg-brand/15 text-ink"
-                        : story.consentRecorded
-                          ? "bg-secondary text-primary"
-                          : "bg-gold/20 text-ink"
-                    }`}
-                  >
-                    {story.published
-                      ? "Published"
-                      : story.consentRecorded
-                        ? "Ready"
-                        : "No consent on file"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(story)}
-                    aria-label={`Edit ${story.name}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!confirm(`Delete the story from ${story.name}?`))
-                        return;
-                      void adminDeleteStory({ data: { id: story.id } }).then(
-                        () => router.invalidate(),
-                      );
-                    }}
-                    aria-label={`Delete ${story.name}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                <RowActions
+                  name={story.name}
+                  question={`Delete the story from ${story.name}? This cannot be undone.`}
+                  onEdit={() => setEditing(story)}
+                  onDelete={() => adminDeleteStory({ data: { id: story.id } })}
+                  onDeleted={() => void router.invalidate()}
+                />
+              </Row>
             ))}
           </ul>
         </Panel>
@@ -240,7 +204,11 @@ function StoriesAdminPage() {
           fieldErrors={fieldErrors}
           busy={busy}
           onSubmit={save}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
     </AdminPage>
