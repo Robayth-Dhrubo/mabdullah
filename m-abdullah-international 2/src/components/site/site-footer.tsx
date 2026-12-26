@@ -12,6 +12,7 @@ export function SiteFooter() {
   const settings = useSiteSettings();
   const social = [
     { label: "Facebook", href: settings.facebook },
+    { label: "Instagram", href: settings.instagram },
     { label: "LinkedIn", href: settings.linkedin },
     { label: "YouTube", href: settings.youtube },
   ].filter((a): a is { label: string; href: string } => Boolean(a.href));

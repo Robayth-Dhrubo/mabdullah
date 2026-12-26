@@ -24,6 +24,7 @@ import { PageShell } from "@/components/site/page-shell";
 import {
   departments as rawDepartments,
   leadership as rawLeadership,
+  officeTeam,
 } from "@/lib/company";
 import { useLocalized, useT } from "@/lib/i18n";
 
@@ -72,6 +73,41 @@ export function TeamPage() {
             <LeaderCard key={person.name} person={person} accent={i === 0} />
           ))}
         </div>
+
+        <div className="mt-16 sm:mt-24">
+          <Head eyebrow="Office team" title="The people you will meet." />
+        </div>
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {officeTeam.map(({ name, role, photo }) => (
+            <li
+              key={name}
+              className="overflow-hidden rounded-[1.25rem] border bg-secondary sm:rounded-[1.5rem]"
+            >
+              <img
+                src={photo}
+                alt=""
+                width={480}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full object-cover"
+              />
+              <div className="p-4 sm:p-6">
+                <h3
+                  translate="no"
+                  className="text-lg font-normal leading-tight sm:text-xl"
+                >
+                  <bdi>{name}</bdi>
+                </h3>
+                {role && (
+                  <p className="mt-1.5 text-sm font-semibold text-primary sm:text-base">
+                    {tr(role)}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </Band>
 
       <Band tone="sand">

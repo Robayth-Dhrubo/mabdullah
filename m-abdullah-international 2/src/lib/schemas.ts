@@ -340,6 +340,7 @@ export const settingsSchema = z.object({
   mapsMain: approvedLink,
   mapsSecond: approvedLink,
   facebook: approvedLink,
+  instagram: approvedLink,
   linkedin: approvedLink,
   youtube: approvedLink,
 });
