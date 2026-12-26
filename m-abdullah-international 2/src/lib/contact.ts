@@ -9,21 +9,27 @@
 export type Office = {
   label: string;
   address: string;
-  note?: string;
+  /** Which of the two map links in the settings belongs to this office. */
+  map: "mapsMain" | "mapsSecond";
 };
 
+/**
+ * Purana Paltan comes first: it is the address on the company's BAIRA record,
+ * its previous website and every recruitment post it published in 2026. The
+ * company profile lists both without saying which is the main one.
+ */
 export const offices: Office[] = [
   {
-    label: "Main office",
-    address:
-      "205/5, Al Bashir Plaza, 5th Floor, Culvert Road, Fakirapool, Motijheel, Dhaka-1000",
-    note: "Fakirapool, Motijheel",
-  },
-  {
-    label: "Additional office",
+    label: "Purana Paltan office",
     address:
       "Paramount Heights, Room No. 2B, 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
-    note: "Purana Paltan",
+    map: "mapsSecond",
+  },
+  {
+    label: "Fakirapool office",
+    address:
+      "205/5, Al Bashir Plaza, 5th Floor, Culvert Road, Fakirapool, Motijheel, Dhaka-1000",
+    map: "mapsMain",
   },
 ];
 

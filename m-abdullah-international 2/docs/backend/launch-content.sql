@@ -10,6 +10,9 @@
 -- office's own when someone saves it in the dashboard, so check every detail
 -- before pressing Save, and delete what is not used.
 --
+-- Every row carries the same fixed created_at, which is how the site tells
+-- starter rows from real ones that were added later without an author. Keep it.
+--
 -- Run after schema.sql and seed.sql. Safe to run twice: nothing that already
 -- exists is changed. Rows that were deleted would come back.
 
@@ -18,11 +21,11 @@ begin;
 -- ---------------------------------------------------------------- jobs
 insert into jobs (slug, title, country_id, category_id, status, vacancies, summary,
   benefits, qualifications, experience, age_range, hours, contract, documents,
-  interview_details, salary_text, employer_name, employer_published, deadline, published_at)
+  interview_details, salary_text, employer_name, employer_published, deadline, published_at, created_at)
 select v.slug, v.title, c.id, k.id, v.status::job_status, v.vacancies, v.summary,
   v.benefits, v.qualifications, v.experience, v.age, v.hours, v.contract, v.documents,
   v.interview, v.salary, v.employer, true, (now() at time zone 'Asia/Dhaka')::date + v.closes_in,
-  now() - make_interval(days => v.published_ago)
+  now() - make_interval(days => v.published_ago), timestamptz '2026-12-25 05:28:10+00'
 from (values
   ('masons-and-carpenters-saudi-arabia', 'Masons and carpenters for a building project', 'saudi-arabia', 'construction', 'open', 40,
    'Masonry and shuttering carpentry on a building project. Trade test before selection.',
@@ -127,8 +130,9 @@ join job_categories k on k.slug = v.category
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------- notices
-insert into notices (kind, title, body, country_id, job_id, published_at)
-select v.kind::notice_kind, v.title, v.body, c.id, j.id, now() - make_interval(days => v.published_ago)
+insert into notices (kind, title, body, country_id, job_id, published_at, created_at)
+select v.kind::notice_kind, v.title, v.body, c.id, j.id, now() - make_interval(days => v.published_ago),
+  timestamptz '2026-12-25 05:28:10+00'
 from (values
   ('interview', 'Interview and trade test schedule for construction trades',
    'Candidates shortlisted for the Saudi Arabia construction circular are called to the Dhaka office for a trade test. Bring your passport, your trade certificate if you hold one, and the reference number from your application. Arrive an hour before your slot.',
@@ -158,10 +162,10 @@ where not exists (select 1 from notices n where n.title = v.title);
 
 -- ---------------------------------------------------------------- courses
 insert into training_courses (slug, title, description, skills, eligibility, duration,
-  location, schedule, next_intake, certificate, registration, published, display_order)
+  location, schedule, next_intake, certificate, registration, published, display_order, created_at)
 select v.slug, v.title, v.description, v.skills, v.eligibility, v.duration, v.location, v.schedule,
   to_char((now() at time zone 'Asia/Dhaka')::date + v.starts_in, 'FMDD FMMonth YYYY'),
-  v.certificate, v.registration, true, v.position
+  v.certificate, v.registration, true, v.position, timestamptz '2026-12-25 05:28:10+00'
 from (values
   ('welding-and-fabrication', 'Welding and basic fabrication', 'Arc and gas welding, joint preparation and basic fabrication.',
    array['Arc welding in flat and vertical positions', 'Joint preparation and weld inspection', 'Workshop and fire safety']::text[],

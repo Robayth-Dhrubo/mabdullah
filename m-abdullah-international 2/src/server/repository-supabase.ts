@@ -104,9 +104,17 @@ function dateOnly(iso: string | null | undefined): string {
   });
 }
 
+/**
+ * The starter content was loaded once, before this moment. A row without an
+ * author that was added later is the company's own, taken from its website or
+ * its social media pages.
+ */
+const STARTER_LOADED = Date.parse("2026-12-26T00:00:00Z");
+
 /** No author means the row came from the starter content, not from staff. */
-function isStarter(row: Row): boolean {
-  return !row.created_by && !row.updated_by;
+export function isStarter(row: Row): boolean {
+  if (row.created_by || row.updated_by) return false;
+  return !(Date.parse(row.created_at) > STARTER_LOADED);
 }
 
 function toJob(row: Row): Job {

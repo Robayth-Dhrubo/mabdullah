@@ -1,11 +1,13 @@
 import { countryHub } from "@/lib/destination-map";
 import ae from "@/assets/flags/ae.png";
 import al from "@/assets/flags/al.png";
+import bd from "@/assets/flags/bd.png";
 import bh from "@/assets/flags/bh.png";
 import it from "@/assets/flags/it.png";
 import jo from "@/assets/flags/jo.png";
 import kg from "@/assets/flags/kg.png";
 import kw from "@/assets/flags/kw.png";
+import la from "@/assets/flags/la.png";
 import lt from "@/assets/flags/lt.png";
 import ly from "@/assets/flags/ly.png";
 import my from "@/assets/flags/my.png";
@@ -15,6 +17,7 @@ import ro from "@/assets/flags/ro.png";
 import rs from "@/assets/flags/rs.png";
 import sa from "@/assets/flags/sa.png";
 import sc from "@/assets/flags/sc.png";
+import vn from "@/assets/flags/vn.png";
 
 /**
  * Keep the original flag artwork and use Unicode flags for additional countries.
@@ -37,6 +40,9 @@ const flags: Record<string, string> = {
   Kyrgyzstan: kg,
   Malaysia: my,
   Seychelles: sc,
+  Bangladesh: bd,
+  Laos: la,
+  Vietnam: vn,
 };
 
 /**

@@ -15,6 +15,7 @@ import { PageShell } from "@/components/site/page-shell";
 import { Poster } from "@/components/site/poster";
 import { useLocalPath, useT } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
+import { noticeCountry } from "./notices";
 
 export async function loadNotice({ params }: { params: { slug: string } }) {
   const item = (await getNotices()).find((notice) => notice.id === params.slug);
@@ -41,6 +42,7 @@ export function NoticeDetail() {
   const localPath = useLocalPath();
   const t = useT();
   const { call, chat } = useOfficeActions();
+  const country = noticeCountry(item);
   return (
     <PageShell title={item.title} eyebrow={item.kind}>
       <Band>
@@ -48,14 +50,10 @@ export function NoticeDetail() {
           <article>
             <div className="flex items-center gap-5">
               <NoticeDate value={item.publishedOn} />
-              {item.country && (
+              {country && (
                 <p className="flex items-center gap-2.5 font-semibold text-ink">
-                  <Flag
-                    country={item.country}
-                    size={24}
-                    className="!ring-border"
-                  />
-                  {t(item.country)}
+                  <Flag country={country} size={24} className="!ring-border" />
+                  {t(country)}
                 </p>
               )}
             </div>
