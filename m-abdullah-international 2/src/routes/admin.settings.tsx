@@ -23,6 +23,7 @@ const fields = [
   { name: "mapsMain", label: "Google Maps link, Fakirapool office" },
   { name: "mapsSecond", label: "Google Maps link, Purana Paltan office" },
   { name: "facebook", label: "Facebook page" },
+  { name: "instagram", label: "Instagram page" },
   { name: "linkedin", label: "LinkedIn page" },
   { name: "youtube", label: "YouTube channel" },
 ] as const;

@@ -5,6 +5,11 @@
  * has not confirmed belongs in a page marked as sample, not in this file.
  */
 
+import rakib from "@/assets/team/rakib-hosen.jpg";
+import shakib from "@/assets/team/shakib-hasan.jpg";
+import sohrab from "@/assets/team/sohrab-uddin.jpg";
+import tuhin from "@/assets/team/tuhin-hossen.jpg";
+
 export const profile = {
   name: "M Abdullah International",
   established: 2016,
@@ -122,15 +127,31 @@ export const leadership: Leader[] = [
   },
 ];
 
+export type TeamMember = {
+  name: string;
+  /** Left out until the company tells us the position. */
+  role?: string;
+  photo: string;
+};
+
+/**
+ * The office team, with the names, positions and photographs the company
+ * published on its own website in April 2026.
+ */
+export const officeTeam: TeamMember[] = [
+  { name: "Sohrab Uddin", role: "Manager", photo: sohrab },
+  { name: "Md. Shakib Hasan", role: "Account Manager", photo: shakib },
+  { name: "Md. Tuhin Hossen", role: "Consultant", photo: tuhin },
+  { name: "Md. Rakib Hosen", photo: rakib },
+];
+
 export type Department = {
   name: string;
   roles: string[];
 };
 
 /**
- * Departments and the roles within them. Individual names and photographs are
- * supplied by the company and published only with each person's permission, so
- * the page shows roles until those arrive.
+ * Departments and the roles within them.
  */
 export const departments: Department[] = [
   {

@@ -198,6 +198,7 @@ on conflict (slug) do nothing;
 insert into site_settings (key, value) values ('contact', $json${
   "whatsapp": "+8801340004796",
   "facebook": "https://www.facebook.com/mabdullahinternationalbd",
+  "instagram": "https://www.instagram.com/mabdullahinternational2205/",
   "mapsMain": "https://www.google.com/maps/search/?api=1&query=Al%20Bashir%20Plaza%2C%20205%2F5%20Culvert%20Road%2C%20Fakirapool%2C%20Motijheel%2C%20Dhaka%201000",
   "mapsSecond": "https://www.google.com/maps/search/?api=1&query=Paramount%20Heights%2C%2065%2F2%2F1%20Box%20Culvert%20Road%2C%20Purana%20Paltan%2C%20Dhaka%201000",
   "retention": "We keep CVs and applications for 12 months after your last contact with us, and enquiries for 6 months. You can ask us to delete your details sooner by calling the office.",

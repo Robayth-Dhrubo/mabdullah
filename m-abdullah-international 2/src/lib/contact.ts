@@ -1,5 +1,6 @@
 /**
- * Contact details, from page 20 of the company profile.
+ * Contact details, from page 20 of the company profile, the company's own
+ * website and its BAIRA member record.
  *
  * `confirmed: false` marks a detail the company has flagged for confirmation
  * before launch. The pages show those with a caveat rather than hiding them.
@@ -33,7 +34,9 @@ export type Phone = {
   kind: "mobile" | "telephone";
 };
 
+/** The first one is behind every "Call" button on the site. */
 export const phones: Phone[] = [
+  { number: "+880 1319-886688", place: "Hotline", kind: "mobile" },
   { number: "+880 1840-050041", place: "Bangladesh", kind: "mobile" },
   { number: "+88 02 4712 2449", place: "Dhaka office", kind: "telephone" },
   { number: "+966 501 871 099", place: "Saudi Arabia", kind: "mobile" },
@@ -44,6 +47,10 @@ export const emails = [
   {
     address: "mabdullahrl2205@gmail.com",
     label: "Recruitment enquiries",
+  },
+  {
+    address: "mabdullah.i22222@gmail.com",
+    label: "General enquiries",
   },
   {
     address: "fastfly789@gmail.com",
