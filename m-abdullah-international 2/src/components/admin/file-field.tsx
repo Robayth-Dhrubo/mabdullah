@@ -52,7 +52,7 @@ export function FileField({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold text-primary focus-within:ring-2 focus-within:ring-ring hover:border-primary">
+        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold text-primary focus-within:ring-2 focus-within:ring-ring hover:border-primary">
           {busy ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
@@ -129,7 +129,7 @@ export function PictureWordsEditor({ url }: { url: string }) {
       <div className="mt-2 flex items-center gap-3">
         <button
           type="button"
-          className="text-sm font-semibold text-primary hover:underline"
+          className="min-h-11 text-sm font-semibold text-primary hover:underline"
           onClick={() => {
             setMessage("Saving…");
             void adminSavePictureWords({ data: { url, words } }).then(

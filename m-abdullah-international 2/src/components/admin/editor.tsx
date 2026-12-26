@@ -1,10 +1,16 @@
-import { X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FileField } from "@/components/admin/file-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 
 export type FieldSpec =
@@ -96,31 +102,36 @@ export function Editor({
     return start;
   });
 
-  const set = (name: string, value: string | number | boolean) =>
+  // Take the person straight to the first answer that needs another look.
+  useEffect(() => {
+    const first = fields.find((field) => fieldErrors?.[field.name]);
+    if (first) document.getElementById("field-" + first.name)?.focus();
+    // Only a new set of problems should move the cursor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fieldErrors]);
+
+  const [changed, setChanged] = useState(false);
+  const set = (name: string, value: string | number | boolean) => {
+    setChanged(true);
     setValues((previous) => ({ ...previous, [name]: value }));
+  };
+  const close = () => {
+    if (changed && !confirm("Close without saving your changes?")) return;
+    onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/40">
-      <div className="flex h-full w-full max-w-2xl flex-col bg-card shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b px-7 py-5">
-          <div>
-            <h2 className="font-display text-xl font-semibold text-ink">
-              {title}
-            </h2>
-            {description ? (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <Sheet open onOpenChange={(open) => !open && !busy && close()}>
+      <SheetContent
+        side="right"
+        {...(description ? {} : { "aria-describedby": undefined })}
+        className="flex w-full flex-col gap-0 bg-card p-0 sm:max-w-2xl"
+      >
+        <div className="border-b py-5 pe-16 ps-5 sm:ps-7">
+          <SheetTitle className="font-display text-xl">{title}</SheetTitle>
+          {description ? (
+            <SheetDescription className="mt-1">{description}</SheetDescription>
+          ) : null}
         </div>
 
         <form
@@ -131,7 +142,7 @@ export function Editor({
             onSubmit(values);
           }}
         >
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-7 py-6">
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-7">
             {fields.map((field) => {
               const problem = fieldErrors?.[field.name];
               const id = `field-${field.name}`;
@@ -145,7 +156,7 @@ export function Editor({
                         onCheckedChange={(next) =>
                           set(field.name, next === true)
                         }
-                        className="mt-0.5"
+                        className="size-5"
                       />
                       <div>
                         <Label htmlFor={id}>{field.label}</Label>
@@ -184,13 +195,12 @@ export function Editor({
                             onChange={(url) => set(field.name, url)}
                           />
                         ) : field.kind === "select" ? (
-                          <select
+                          <NativeSelect
                             id={id}
                             value={String(values[field.name] ?? "")}
                             onChange={(event) =>
                               set(field.name, event.target.value)
                             }
-                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
                           >
                             <option value="">Select one</option>
                             {field.options.map((option) => (
@@ -198,7 +208,7 @@ export function Editor({
                                 {option.label}
                               </option>
                             ))}
-                          </select>
+                          </NativeSelect>
                         ) : (
                           <>
                             <Input
@@ -247,9 +257,12 @@ export function Editor({
             })}
           </div>
 
-          <div className="border-t px-7 py-5">
+          <div className="border-t px-5 py-4 sm:px-7">
             {error ? (
-              <p className="mb-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p
+                role="alert"
+                className="mb-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
                 {error}
               </p>
             ) : null}
@@ -263,7 +276,7 @@ export function Editor({
               </button>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={close}
                 className="inline-flex h-11 items-center justify-center rounded-full border px-6 font-semibold text-ink"
               >
                 Cancel
@@ -271,7 +284,7 @@ export function Editor({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -19,7 +19,7 @@ function AuditPage() {
   return (
     <AdminPage
       title="Audit history"
-      intro="Recent staff changes, publication events and requests to open a CV. Times are shown in Dhaka local time."
+      intro="Who changed, published or opened what. Times are in Dhaka."
     >
       {events.length === 0 ? (
         <EmptyState
@@ -32,10 +32,10 @@ function AuditPage() {
             {events.map((event) => (
               <li
                 key={event.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4 sm:px-6"
               >
                 <div>
-                  <p className="font-semibold text-ink">
+                  <p className="font-semibold text-ink first-letter:uppercase">
                     {event.action.replaceAll(".", " · ").replaceAll("_", " ")}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -47,7 +47,7 @@ function AuditPage() {
                 </div>
                 <time
                   dateTime={event.created_at}
-                  className="text-sm tabular-nums"
+                  className="text-sm tabular-nums text-muted-foreground"
                 >
                   {new Date(event.created_at).toLocaleString("en-GB", {
                     dateStyle: "medium",

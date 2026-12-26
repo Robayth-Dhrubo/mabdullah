@@ -1,6 +1,5 @@
 import { useSiteSettings } from "@/lib/use-settings";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -8,6 +7,7 @@ import {
   type EditorValues,
   type FieldSpec,
 } from "@/components/admin/editor";
+import { NewButton, Row, RowActions } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import {
   AdminPage,
@@ -35,8 +35,7 @@ const fields: FieldSpec[] = [
     kind: "text",
     name: "slug",
     label: "Web address",
-    required: true,
-    hint: "Lowercase words joined by hyphens. Changing it breaks any link already shared.",
+    hint: "Leave it empty to use the job title. Changing it later breaks links already shared.",
   },
   {
     kind: "select",
@@ -152,6 +151,9 @@ function JobsAdminPage() {
           ...toPayload(values, [...LINE_FIELDS]),
           employerPublished: values["employerPublished"] === true,
           vacancies: Number(values["vacancies"] ?? 0),
+          slug:
+            String(values["slug"] ?? "").trim() ||
+            slugify(String(values["title"] ?? "")),
         },
       },
     })
@@ -164,28 +166,16 @@ function JobsAdminPage() {
           setFieldErrors(result.fieldErrors ?? {});
         }
       })
+      .catch(() => setError("That could not be saved. Please try again."))
       .finally(() => setBusy(false));
-  };
-
-  const remove = (job: Job) => {
-    if (!confirm(`Delete "${job.title}"? This cannot be undone.`)) return;
-    void adminDeleteJob({ data: { id: job.id } }).then(() =>
-      router.invalidate(),
-    );
   };
 
   return (
     <AdminPage
       title="Job circulars"
-      intro="Add, edit, publish and close vacancies. A draft is invisible; a closed circular moves to the public archive rather than disappearing."
+      intro="A draft stays private. A closed circular moves to the public archive."
       action={
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground"
-        >
-          <Plus className="h-4 w-4" /> New circular
-        </button>
+        <NewButton onClick={() => setEditing("new")}>New circular</NewButton>
       }
     >
       {jobs.length === 0 ? (
@@ -197,38 +187,24 @@ function JobsAdminPage() {
         <Panel>
           <ul className="divide-y">
             {jobs.map((job) => (
-              <li
+              <Row
                 key={job.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-5"
-              >
-                <div className="min-w-0">
-                  <p className="font-display text-base font-semibold text-ink">
+                title={
+                  <>
                     {job.title} {job.starter && <StarterTag />}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {job.country} · {job.category} · {job.vacancies} vacancies
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <JobStatusBadge status={job.status} />
-                  <button
-                    type="button"
-                    onClick={() => setEditing(job)}
-                    aria-label={`Edit ${job.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(job)}
-                    aria-label={`Delete ${job.title}`}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                  </>
+                }
+                detail={`${job.country} · ${job.category} · ${job.vacancies} vacancies`}
+                tag={<JobStatusBadge status={job.status} />}
+              >
+                <RowActions
+                  name={job.title}
+                  question={`Delete "${job.title}"? This cannot be undone.`}
+                  onEdit={() => setEditing(job)}
+                  onDelete={() => adminDeleteJob({ data: { id: job.id } })}
+                  onDeleted={() => void router.invalidate()}
+                />
+              </Row>
             ))}
           </ul>
         </Panel>
@@ -271,7 +247,11 @@ function JobsAdminPage() {
           fieldErrors={fieldErrors}
           busy={busy}
           onSubmit={save}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            setError(null);
+            setFieldErrors({});
+          }}
         />
       ) : null}
     </AdminPage>

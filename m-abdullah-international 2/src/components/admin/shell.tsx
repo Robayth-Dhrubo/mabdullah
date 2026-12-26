@@ -1,112 +1,153 @@
-import { useFormReady } from "@/lib/use-form-ready";
 import { Link } from "@tanstack/react-router";
 import {
   Briefcase,
-  Building2,
-  FileText,
-  Globe,
+  ExternalLink,
   GraduationCap,
+  Globe,
+  History,
   ImageIcon,
-  Languages,
   Inbox,
+  Languages,
   LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  Phone,
   Quote,
-  Settings,
+  SquarePen,
+  UserCog,
   Users,
+  type LucideIcon,
 } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+import logoUrl from "@/assets/mabdullah-logo.png";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import type { StaffMember } from "@/lib/domain";
 import { roleLabel, rolePermissions } from "@/lib/domain";
+import { useFormReady } from "@/lib/use-form-ready";
 
+type Permission = keyof (typeof rolePermissions)["super_admin"];
 type Item = {
   to: string;
   label: string;
-  icon: ComponentType<{ className?: string }>;
-  permission: keyof (typeof rolePermissions)["super_admin"] | null;
+  icon: LucideIcon;
+  permission: Permission | null;
 };
+const item = (
+  to: string,
+  label: string,
+  icon: LucideIcon,
+  permission: Permission | null,
+): Item => ({ to, label, icon, permission });
 
-export const adminItems: Item[] = [
-  { to: "/admin", label: "Overview", icon: LayoutDashboard, permission: null },
+const groups: { heading?: string; items: Item[] }[] = [
+  { items: [item("/admin", "Overview", LayoutDashboard, null)] },
   {
-    to: "/admin/applications",
-    label: "Applications",
-    icon: Users,
-    permission: "candidates",
+    heading: "Recruitment",
+    items: [
+      item("/admin/applications", "Applications", Users, "candidates"),
+      item("/admin/enquiries", "Enquiries", Inbox, "candidates"),
+      item("/admin/jobs", "Job circulars", Briefcase, "jobs"),
+      item("/admin/destinations", "Destinations", Globe, "jobs"),
+    ],
   },
   {
-    to: "/admin/enquiries",
-    label: "Enquiries",
-    icon: Inbox,
-    permission: "candidates",
+    heading: "Website",
+    items: [
+      item("/admin/notices", "Notices", Megaphone, "notices"),
+      item("/admin/training", "Training courses", GraduationCap, "content"),
+      item("/admin/stories", "Success stories", Quote, "content"),
+      item("/admin/media", "Photos and video", ImageIcon, "content"),
+      item("/admin/pages", "Page text", SquarePen, "content"),
+      item("/admin/settings", "Contact details", Phone, "content"),
+      item("/admin/translations", "Translations", Languages, "translations"),
+    ],
   },
   {
-    to: "/admin/jobs",
-    label: "Job circulars",
-    icon: Briefcase,
-    permission: "jobs",
-  },
-  {
-    to: "/admin/notices",
-    label: "Notices",
-    icon: FileText,
-    permission: "notices",
-  },
-  {
-    to: "/admin/destinations",
-    label: "Destinations",
-    icon: Globe,
-    permission: "jobs",
-  },
-  {
-    to: "/admin/training",
-    label: "Training courses",
-    icon: GraduationCap,
-    permission: "content",
-  },
-  {
-    to: "/admin/stories",
-    label: "Success stories",
-    icon: Quote,
-    permission: "content",
-  },
-  {
-    to: "/admin/media",
-    label: "Photos and video",
-    icon: ImageIcon,
-    permission: "content",
-  },
-  {
-    to: "/admin/pages",
-    label: "Page content",
-    icon: FileText,
-    permission: "content",
-  },
-  {
-    to: "/admin/settings",
-    label: "Contact details",
-    icon: Building2,
-    permission: "content",
-  },
-  {
-    to: "/admin/translations",
-    label: "Translations",
-    icon: Languages,
-    permission: "translations",
-  },
-  {
-    to: "/admin/audit",
-    label: "Audit history",
-    icon: FileText,
-    permission: "staff",
-  },
-  {
-    to: "/admin/staff",
-    label: "Staff and roles",
-    icon: Settings,
-    permission: "staff",
+    heading: "Administration",
+    items: [
+      item("/admin/staff", "Staff and roles", UserCog, "staff"),
+      item("/admin/audit", "Audit history", History, "staff"),
+    ],
   },
 ];
+
+export const adminItems: Item[] = groups.flatMap((group) => group.items);
+
+function PortalMenu({
+  staff,
+  onChoose,
+}: {
+  staff: StaffMember;
+  onChoose?: () => void;
+}) {
+  const allowed = rolePermissions[staff.role];
+  return (
+    <nav aria-label="Staff portal" className="space-y-5">
+      {groups.map(({ heading, items }) => {
+        const shown = items.filter(
+          ({ permission }) => permission === null || allowed[permission],
+        );
+        if (!shown.length) return null;
+        return (
+          <div key={heading ?? "start"}>
+            {heading && (
+              <p className="mb-1.5 px-3.5 text-xs font-semibold text-muted-foreground">
+                {heading}
+              </p>
+            )}
+            <ul className="space-y-0.5">
+              {shown.map(({ to, label, icon: Icon }) => (
+                <li key={to}>
+                  <Link
+                    to={to as "/admin"}
+                    activeOptions={{ exact: to === "/admin" }}
+                    onClick={() => onChoose?.()}
+                    className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-ink transition-colors lg:min-h-10"
+                    activeProps={{
+                      className:
+                        "bg-primary !text-primary-foreground font-semibold",
+                    }}
+                    inactiveProps={{ className: "hover:bg-card" }}
+                  >
+                    <Icon aria-hidden className="size-[1.125rem] shrink-0" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function PortalName() {
+  return (
+    <Link to="/admin" className="flex min-w-0 items-center gap-3">
+      <img
+        src={logoUrl}
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0"
+      />
+      <span className="min-w-0">
+        <span className="block font-display text-sm font-semibold leading-tight sm:text-lg">
+          M Abdullah International
+        </span>
+        <span className="block text-xs opacity-70">Staff portal</span>
+      </span>
+    </Link>
+  );
+}
 
 export function AdminShell({
   staff,
@@ -122,10 +163,7 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const ready = useFormReady();
-  const allowed = adminItems.filter(
-    (item) =>
-      item.permission === null || rolePermissions[staff.role][item.permission],
-  );
+  const [menu, setMenu] = useState(false);
 
   return (
     <div
@@ -133,39 +171,79 @@ export function AdminShell({
       inert={!ready}
       className="min-h-dvh bg-surface"
     >
-      <header className="border-b bg-ink">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div>
-            <p className="font-display text-lg font-semibold text-ink-foreground">
-              M Abdullah International
-            </p>
-            <p className="text-xs text-ink-foreground/60">
-              Staff dashboard · RL No. 2205
-            </p>
-          </div>
-          <div className="flex items-center gap-5">
-            <div className="text-right">
-              <p className="text-sm font-medium text-ink-foreground">
-                {staff.fullName}
-              </p>
-              <p className="text-xs text-ink-foreground/60">
-                {roleLabel[staff.role]}
-              </p>
+      <header className="sticky top-0 z-30 bg-ink text-white lg:static">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
+          <PortalName />
+          <div className="hidden items-center gap-2 lg:flex">
+            <a
+              href="/"
+              target="_blank"
+              className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-white/80 hover:text-white"
+            >
+              View website <ExternalLink aria-hidden className="size-4" />
+            </a>
+            <div className="border-s border-white/20 px-4 text-end">
+              <p className="text-sm font-semibold">{staff.fullName}</p>
+              <p className="text-xs text-white/70">{roleLabel[staff.role]}</p>
             </div>
             <button
               type="button"
               onClick={onSignOut}
-              className="rounded-full border border-ink-foreground/25 px-4 py-1.5 text-sm font-medium text-ink-foreground"
+              className="h-11 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/10"
             >
               Sign out
             </button>
           </div>
+
+          <Sheet open={menu} onOpenChange={setMenu}>
+            <SheetTrigger
+              aria-label="Open the staff menu"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink lg:hidden"
+            >
+              <Menu aria-hidden className="size-4" /> Menu
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              aria-describedby={undefined}
+              className="flex w-[19rem] max-w-[88vw] flex-col gap-0 bg-surface p-0"
+            >
+              <div className="border-b px-5 py-4 pe-14">
+                <SheetTitle className="font-display text-base">
+                  {staff.fullName}
+                </SheetTitle>
+                <p className="text-xs text-muted-foreground">
+                  {roleLabel[staff.role]}
+                </p>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
+                <PortalMenu staff={staff} onChoose={() => setMenu(false)} />
+              </div>
+              <div className="grid gap-1 border-t p-3">
+                <a
+                  href="/"
+                  target="_blank"
+                  className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-ink"
+                >
+                  <ExternalLink aria-hidden className="size-[1.125rem]" />
+                  View website
+                </a>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-ink"
+                >
+                  <LogOut aria-hidden className="size-[1.125rem]" />
+                  Sign out
+                </button>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </header>
 
       {!persistent ? (
         <div className="border-b border-gold/40 bg-gold/15">
-          <p className="mx-auto max-w-7xl px-6 py-3 text-sm text-ink">
+          <p className="mx-auto max-w-7xl px-5 py-3 text-sm text-ink sm:px-6">
             <strong className="font-semibold">
               Development store. Nothing here is saved.
             </strong>{" "}
@@ -174,30 +252,10 @@ export function AdminShell({
         </div>
       ) : null}
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:flex-row">
-        <nav className="lg:w-60 lg:shrink-0">
-          <ul className="flex flex-wrap gap-1 lg:flex-col">
-            {allowed.map((item) => (
-              <li key={item.to}>
-                <Link
-                  to={item.to as "/admin"}
-                  activeOptions={{ exact: item.to === "/admin" }}
-                  activeProps={{
-                    className:
-                      "flex items-center gap-3 rounded-xl bg-card px-4 py-2.5 text-sm font-semibold text-primary shadow-sm",
-                  }}
-                  inactiveProps={{
-                    className:
-                      "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-card/70",
-                  }}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="mx-auto flex max-w-7xl items-start gap-10 px-5 py-7 sm:px-6 sm:py-10">
+        <div className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] w-56 shrink-0 overflow-y-auto lg:block">
+          <PortalMenu staff={staff} />
+        </div>
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
@@ -217,20 +275,20 @@ export function AdminPage({
 }) {
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[1.75rem] font-semibold leading-tight text-ink sm:text-3xl">
             {title}
           </h1>
           {intro ? (
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
               {intro}
             </p>
           ) : null}
         </div>
         {action}
       </div>
-      <div className="mt-8">{children}</div>
+      <div className="mt-6 sm:mt-8">{children}</div>
     </div>
   );
 }
@@ -238,7 +296,7 @@ export function AdminPage({
 /** Marks an entry that came with the site and still needs the office's facts. */
 export function StarterTag() {
   return (
-    <span className="ml-1 rounded-full bg-gold/20 px-2.5 py-0.5 align-middle text-xs font-semibold text-ink">
+    <span className="inline-block rounded-full bg-gold/20 px-2.5 py-0.5 align-middle font-sans text-xs font-semibold text-ink">
       Starter
     </span>
   );
@@ -250,7 +308,7 @@ export function Panel({ children }: { children: ReactNode }) {
 
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-12 text-center">
+    <div className="rounded-2xl border bg-card px-6 py-12 text-center">
       <p className="font-display text-lg font-semibold text-ink">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
         {body}

@@ -2,6 +2,9 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   allLocales,
   direction,
@@ -37,6 +40,8 @@ function TranslationsAdminPage() {
   return <Review key={locale} status={status} locale={locale} />;
 }
 const size = 20;
+const turn =
+  "grid size-11 place-items-center rounded-full border bg-card text-ink disabled:opacity-40";
 
 const translatorNotes = {
   checking: "Checking automatic translation.",
@@ -65,7 +70,7 @@ function TranslatorNotice() {
   return (
     <p
       role="status"
-      className={`mb-6 rounded-xl p-4 text-sm ${waiting ? "bg-gold/25" : "bg-secondary"}`}
+      className={`mb-6 rounded-2xl px-5 py-4 text-sm leading-relaxed ${waiting ? "bg-gold/20" : "bg-secondary"}`}
     >
       {translatorNotes[state]}
     </p>
@@ -117,6 +122,10 @@ function Review({
       canTranslate(e.source, locale),
   );
   const from = sourceLanguage(pending[0]?.source ?? "");
+  const go = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0 });
+  };
   async function generate() {
     setBusy(true);
     setMessage(
@@ -178,100 +187,81 @@ function Review({
   return (
     <AdminPage
       title="Translations"
-      intro="Review public website text. A saved translation is available on every device and takes priority over automatic translation."
+      intro="Check the wording visitors see in each language. Your corrections always win over the automatic translation."
     >
-      <label className="mb-6 block font-semibold">
-        Translation language
-        <select
-          className="ms-3 rounded-lg border p-2"
-          value={locale}
-          disabled={busy}
-          onChange={(e) => {
-            if (
-              Object.keys(drafts).length &&
-              !window.confirm(
-                "Discard unpublished drafts and switch languages?",
-              )
-            )
-              return;
-            location.assign("/admin/translations?locale=" + e.target.value);
-          }}
-        >
-          {allLocales.map((lang) => (
-            <option key={lang} value={lang}>
-              {localeNames[lang]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="mb-5 text-sm">
-        {status.total} phrases · {status.translated} available ·{" "}
-        {status.reviewed} reviewed · {status.total - status.translated} missing
-      </p>
       <TranslatorNotice />
-      <fieldset disabled={busy} className="space-y-4">
-        <Input
-          value={filter}
-          onChange={(event) => {
-            setFilter(event.target.value);
-            setPage(0);
-          }}
-          placeholder="Search the phrases"
-          aria-label="Search translations"
-        />
-        <label className="flex gap-2">
-          <input
-            type="checkbox"
-            checked={missing}
-            onChange={(e) => {
-              setMissing(e.target.checked);
-              setPage(0);
-            }}
-          />
-          Missing translations only
-        </label>
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-y bg-background py-3 text-sm">
-          <button
-            type="button"
-            disabled={current === 0}
-            className="p-2 disabled:opacity-40"
-            onClick={() => setPage(current - 1)}
-          >
-            Previous
-          </button>
-          {current + 1} / {Math.max(1, Math.ceil(shown.length / size))}
-          <button
-            type="button"
-            disabled={(current + 1) * size >= shown.length}
-            className="p-2 disabled:opacity-40"
-            onClick={() => setPage(current + 1)}
-          >
-            Next
-          </button>
-          <button
-            type="button"
-            disabled={!pending.length}
-            className="rounded-full border p-3 font-semibold disabled:opacity-40"
-            onClick={() => void generate()}
-          >
-            Draft missing text
-          </button>
-          <button
-            type="button"
-            disabled={!valid}
-            className="rounded-full bg-primary p-3 font-semibold text-primary-foreground disabled:opacity-40"
-            onClick={() => void publish()}
-          >
-            Approve and publish ({changes.length})
-          </button>
-          <p role="status" className="w-full">
-            {message}
-          </p>
+      <Panel>
+        <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+          <div>
+            <Label htmlFor="translation-language">Language</Label>
+            <div className="mt-2">
+              <NativeSelect
+                id="translation-language"
+                value={locale}
+                disabled={busy}
+                onChange={(e) => {
+                  if (
+                    Object.keys(drafts).length &&
+                    !window.confirm(
+                      "Discard unpublished drafts and switch languages?",
+                    )
+                  )
+                    return;
+                  location.assign(
+                    "/admin/translations?locale=" + e.target.value,
+                  );
+                }}
+              >
+                {allLocales.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {localeNames[lang]}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="translation-search">Find a phrase</Label>
+            <Input
+              id="translation-search"
+              type="search"
+              className="mt-2 bg-card"
+              value={filter}
+              disabled={busy}
+              onChange={(event) => {
+                setFilter(event.target.value);
+                setPage(0);
+              }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:col-span-2">
+            <p className="text-sm text-muted-foreground">
+              {status.translated} of {status.total} phrases translated,{" "}
+              {status.reviewed} checked by staff
+            </p>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-primary"
+                checked={missing}
+                disabled={busy}
+                onChange={(e) => {
+                  setMissing(e.target.checked);
+                  setPage(0);
+                }}
+              />
+              Only show missing ({status.total - status.translated})
+            </label>
+          </div>
         </div>
+      </Panel>
+      <fieldset disabled={busy} className="mt-6 min-w-0">
         {!shown.length ? (
           <EmptyState
-            title="No matching phrases"
-            body="Change the language or filter to see other phrases."
+            title={
+              missing && !filter ? "Nothing is missing" : "No matching phrases"
+            }
+            body={message || "Change the language or the search to see more."}
           />
         ) : (
           <Panel>
@@ -285,8 +275,8 @@ function Review({
                     className="grid gap-3 p-5 lg:grid-cols-2"
                   >
                     <div>
-                      <p className="text-xs font-medium uppercase text-muted-foreground">
-                        Source · {localeNames[sourceLanguage(entry.source)]}
+                      <p className="text-xs text-muted-foreground">
+                        {localeNames[sourceLanguage(entry.source)]}
                       </p>
                       <p
                         className="mt-2 whitespace-pre-line text-sm"
@@ -296,20 +286,22 @@ function Review({
                       </p>
                     </div>
                     <label className="text-sm">
-                      {localeNames[locale]} ·{" "}
-                      {edited
-                        ? "Draft"
-                        : entry.reviewed
-                          ? "Reviewed"
-                          : entry.translated
-                            ? "Available"
-                            : "Missing"}
+                      <span className="text-xs text-muted-foreground">
+                        {localeNames[locale]} ·{" "}
+                        {edited
+                          ? "Draft"
+                          : entry.reviewed
+                            ? "Checked by staff"
+                            : entry.translated
+                              ? "Translated"
+                              : "Missing"}
+                      </span>
                       <textarea
                         dir={direction(locale)}
                         lang={locale}
                         rows={entry.source.length > 80 ? 5 : 3}
                         maxLength={12000}
-                        className="mt-2 block w-full rounded-lg border p-2"
+                        className="mt-2 block w-full rounded-md border border-input bg-card p-3 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
                         value={value}
                         onChange={(event) => {
                           const next = event.target.value;
@@ -328,7 +320,7 @@ function Review({
                         )}
                       {edited && (
                         <button
-                          className="ms-2 underline"
+                          className="me-3 mt-1 min-h-11 font-semibold text-primary underline-offset-4 hover:underline"
                           type="button"
                           onClick={() =>
                             setDrafts((prev) => {
@@ -347,6 +339,57 @@ function Review({
               })}
             </ul>
           </Panel>
+        )}
+        {shown.length > 0 && (
+          <div className="sticky bottom-0 z-10 -mx-5 mt-4 flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-5 py-3 text-sm sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={current === 0}
+                aria-label="Previous phrases"
+                className={turn}
+                onClick={() => go(current - 1)}
+              >
+                <ChevronLeft aria-hidden className="size-4" />
+              </button>
+              <span className="px-1 tabular-nums">
+                {current + 1} of {Math.ceil(shown.length / size)}
+              </span>
+              <button
+                type="button"
+                disabled={(current + 1) * size >= shown.length}
+                aria-label="Next phrases"
+                className={turn}
+                onClick={() => go(current + 1)}
+              >
+                <ChevronRight aria-hidden className="size-4" />
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {pending.length > 0 && (
+                <button
+                  type="button"
+                  className="h-11 rounded-full border bg-card px-5 font-semibold disabled:opacity-40"
+                  onClick={() => void generate()}
+                >
+                  Suggest missing text
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!valid}
+                className="h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-40"
+                onClick={() => void publish()}
+              >
+                {changes.length > 0
+                  ? `Publish ${changes.length} ${changes.length === 1 ? "change" : "changes"}`
+                  : "No changes yet"}
+              </button>
+            </div>
+            <p role="status" className="w-full empty:hidden">
+              {message}
+            </p>
+          </div>
         )}
       </fieldset>
     </AdminPage>

@@ -337,7 +337,7 @@ export function ContactPage() {
                       name="consent"
                       required
                       type="checkbox"
-                      className="mt-1"
+                      className="size-5 shrink-0 accent-primary"
                     />
                     <span>
                       {tr(

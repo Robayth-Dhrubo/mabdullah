@@ -1,11 +1,16 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowUpRight,
+  CalendarClock,
+  Inbox,
+  Languages,
+  Users,
+} from "lucide-react";
+
+import { getStats } from "@/api/admin";
+import { adminItems, AdminPage } from "@/components/admin/shell";
 import { rolePermissions } from "@/lib/domain";
 import { useSiteSettings } from "@/lib/use-settings";
-import { adminItems } from "@/components/admin/shell";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowUpRight } from "lucide-react";
-
-import { AdminPage } from "@/components/admin/shell";
-import { getStats } from "@/api/admin";
 
 export const Route = createFileRoute("/admin/")({
   loader: () => getStats(),
@@ -15,116 +20,156 @@ export const Route = createFileRoute("/admin/")({
 function OverviewPage() {
   const stats = Route.useLoaderData();
   const { session } = Route.useRouteContext();
-  const permissions = rolePermissions[session.staff!.role];
+  const staff = session.staff!;
+  const allowed = rolePermissions[staff.role];
   const { intakeEnabled } = useSiteSettings();
 
-  const tiles = [
+  const may = ({ to }: { to: string }) => {
+    const permission = adminItems.find((item) => item.to === to)?.permission;
+    return Boolean(permission && allowed[permission]);
+  };
+  const waiting = [
     {
       label: "New applications",
+      none: "No new applications",
       value: stats.newApplications,
       to: "/admin/applications",
-      urgent: stats.newApplications > 0,
+      icon: Users,
     },
     {
       label: "Enquiries to answer",
+      none: "Every enquiry is answered",
       value: stats.unhandledEnquiries,
       to: "/admin/enquiries",
-      urgent: stats.unhandledEnquiries > 0,
+      icon: Inbox,
     },
     {
-      label: "Open circulars",
-      value: stats.openJobs,
-      to: "/admin/jobs",
-      urgent: false,
-    },
-    {
-      label: "Closing soon",
+      label: "Jobs closing within three days",
+      none: "No job closes this week",
       value: stats.closingSoon,
       to: "/admin/jobs",
-      urgent: stats.closingSoon > 0,
+      icon: CalendarClock,
     },
+  ].filter(may);
+  const live = [
+    { label: "Open jobs", value: stats.openJobs, to: "/admin/jobs" },
+    { label: "Live notices", value: stats.liveNotices, to: "/admin/notices" },
     {
-      label: "Live notices",
-      value: stats.liveNotices,
-      to: "/admin/notices",
-      urgent: false,
-    },
-    {
-      label: "Stories awaiting publication",
+      label: "Stories not published",
       value: stats.unpublishedStories,
       to: "/admin/stories",
-      urgent: false,
     },
-  ].filter((tile) => {
-    const permission = adminItems.find(
-      (item) => item.to === tile.to,
-    )?.permission;
-    return permission && permissions[permission];
-  });
+  ].filter(may);
 
   return (
-    <AdminPage
-      title="Overview"
-      intro="What needs attention today. Everything here links to the page where you can act on it."
-    >
+    <AdminPage title={"Hello, " + staff.fullName.split(" ")[0]}>
       {!intakeEnabled && (
-        <p className="mb-6 rounded-xl bg-secondary p-5 text-sm" role="status">
-          <strong>Online forms are closed.</strong> Published jobs, notices and
-          pages are visible to everyone, but nobody can apply or send an enquiry
-          online. A super administrator opens the forms under Contact details.
-          Entries tagged Starter came with the site: replace the details and
-          save, or delete them. They never show on the company&apos;s own
-          address.
-        </p>
-      )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {permissions.translations && (
-          <Link
-            className="group rounded-2xl border bg-card p-6"
-            to="/admin/translations"
-          >
-            <p className="text-sm text-muted-foreground">Languages</p>
-            <p className="mt-2 text-xl font-semibold">Review translations</p>
-            <p className="mt-4 text-sm text-primary">All public languages</p>
-          </Link>
-        )}
-        {tiles.map((tile) => (
-          <Link
-            key={tile.label}
-            to={tile.to as "/admin"}
-            className="group rounded-2xl border bg-card p-6 transition-colors hover:border-primary/30"
-          >
-            <p className="text-sm text-muted-foreground">{tile.label}</p>
-            <p
-              className={`mt-2 font-display text-4xl font-semibold ${
-                tile.urgent ? "text-primary" : "text-ink"
-              }`}
-            >
-              {tile.value}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100">
-              Open <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      {permissions.jobs && (
-        <div className="mt-8 flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold/10 p-6">
-          <AlertTriangle
-            className="mt-0.5 h-5 w-5 shrink-0 text-gold"
-            strokeWidth={1.75}
-          />
-          <div className="text-sm leading-relaxed text-ink">
-            <p className="font-semibold">Before you publish anything</p>
-            <p className="mt-1">
-              A circular goes live under licence RL No. 2205. Publish only
-              salary figures, employer names and deadlines the company has
-              approved. Leave a field empty rather than guessing, and candidates
-              will be told to ask the office.
-            </p>
-          </div>
+        <div
+          role="status"
+          className="mb-6 rounded-2xl bg-ink px-6 py-5 text-sm leading-relaxed text-white"
+        >
+          <p className="font-display text-lg">Online forms are closed</p>
+          <p className="mt-1 text-white/80">
+            Visitors can read everything, but nobody can apply or write to you
+            here yet.{" "}
+            {staff.role === "super_admin" ? (
+              <Link
+                to={"/admin/settings" as "/admin"}
+                className="font-semibold text-white underline underline-offset-4"
+              >
+                Open them in Contact details
+              </Link>
+            ) : (
+              "A super administrator can open them."
+            )}
+          </p>
         </div>
+      )}
+
+      {waiting.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {waiting.map(({ label, none, value, to, icon: Icon }) => (
+            <Link
+              key={label}
+              to={to as "/admin"}
+              className="group flex items-center gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40 sm:flex-col sm:items-start sm:gap-5 sm:p-6"
+            >
+              <span className="flex w-auto items-center justify-between sm:w-full">
+                <span
+                  className={`grid size-12 place-items-center rounded-full ${value ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                >
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="hidden size-5 text-muted-foreground transition-colors group-hover:text-primary sm:block"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                {value > 0 && (
+                  <span className="block font-display text-4xl font-semibold leading-none text-ink">
+                    {value}
+                  </span>
+                )}
+                <span
+                  className={`block text-sm ${value ? "mt-2 text-ink" : "text-muted-foreground"}`}
+                >
+                  {value ? label : none}
+                </span>
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground sm:hidden"
+              />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {live.length > 0 && (
+        <section className="mt-8">
+          <h2 className="font-display text-xl font-semibold">On the website</h2>
+          <ul className="mt-3 divide-y rounded-2xl border bg-card sm:flex sm:divide-x sm:divide-y-0">
+            {live.map(({ label, value, to }) => (
+              <li key={label} className="flex-1">
+                <Link
+                  to={to as "/admin"}
+                  className="flex min-h-14 items-center justify-between gap-3 px-6 py-4 text-sm hover:text-primary"
+                >
+                  {label}
+                  <span className="font-display text-2xl font-semibold leading-none">
+                    {value}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {waiting.length + live.length === 0 && (
+        <Link
+          to={"/admin/translations" as "/admin"}
+          className="flex items-center gap-4 rounded-2xl border bg-card p-6 hover:border-primary/40"
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground">
+            <Languages aria-hidden className="size-5" />
+          </span>
+          <span className="flex-1 font-display text-lg font-semibold">
+            Review translations
+          </span>
+          <ArrowUpRight aria-hidden className="size-5 text-muted-foreground" />
+        </Link>
+      )}
+
+      {allowed.jobs && (
+        <p className="mt-8 rounded-2xl bg-gold/15 px-6 py-5 text-sm leading-relaxed text-ink">
+          <strong className="font-semibold">Before you publish a job,</strong>{" "}
+          check that the company approved the pay, the employer and the closing
+          date. Leave a field empty rather than guess, and candidates are told
+          to ask the office. Entries tagged Starter came with the website: save
+          them with real details, or delete them.
+        </p>
       )}
     </AdminPage>
   );

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 /** Label, control and optional hint, laid out the same way on every form. */
@@ -24,7 +25,7 @@ export function Field({
     <div>
       <Label htmlFor={id}>
         {tr(label)}
-        {required ? <span className="ml-1 text-primary">*</span> : null}
+        {required ? <span className="ms-1 text-primary">*</span> : null}
       </Label>
       <div className="mt-2">{children}</div>
       {hint ? (
@@ -89,12 +90,11 @@ export function SelectField({
   const tr = useTranslate();
   return (
     <Field id={id} label={label} hint={hint} required={required}>
-      <select
+      <NativeSelect
         id={id}
         name={id}
         required={required}
         defaultValue={defaultValue}
-        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <option value="" disabled={required}>
           {tr(placeholder)}
@@ -108,7 +108,7 @@ export function SelectField({
             </option>
           );
         })}
-      </select>
+      </NativeSelect>
     </Field>
   );
 }

@@ -1,11 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { ImageIcon, Trash2, Upload } from "lucide-react";
+import { ImageIcon, Upload } from "lucide-react";
 import { useState } from "react";
 
 import { PictureWordsEditor } from "@/components/admin/file-field";
+import { RowActions, Tag } from "@/components/admin/parts";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { MediaCategory } from "@/lib/domain";
 
 import { adminDeleteMedia, adminGetMedia, adminSaveMedia } from "@/api/admin";
@@ -34,15 +36,15 @@ function MediaAdminPage() {
 
   return (
     <AdminPage
-      title="Photographs and video"
-      intro="What appears in the public gallery. Nobody should appear in a photograph here without having agreed to it. That applies to staff, trainees and candidates alike."
+      title="Photos and video"
+      intro="The public gallery. Everybody in a photo must have agreed to appear."
     >
       <Panel>
         <form
           method="post"
           key={editing?.id ?? "new"}
           id="media-form"
-          className="space-y-6 p-8"
+          className="scroll-mt-24 space-y-6 p-5 sm:p-8"
           onSubmit={(event) => {
             event.preventDefault();
             const target = event.currentTarget;
@@ -94,7 +96,7 @@ function MediaAdminPage() {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 required={!editing}
-                className="mt-2 cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
+                className="mt-2 cursor-pointer py-[0.3125rem] ps-1.5 text-sm leading-8 text-muted-foreground file:me-3 file:h-8 file:cursor-pointer file:rounded file:bg-secondary file:px-3 file:font-semibold file:text-primary"
               />
               <p className="mt-1.5 text-xs text-muted-foreground">
                 Up to 4 MB. Use the original file, not a screenshot of it.
@@ -102,18 +104,19 @@ function MediaAdminPage() {
             </div>
             <div>
               <Label htmlFor="category">Category</Label>
-              <select
-                id="category"
-                name="category"
-                defaultValue={editing?.category ?? "office"}
-                className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
-              >
-                {categories.map((category) => (
-                  <option key={category.value} value={category.value}>
-                    {category.label}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-2">
+                <NativeSelect
+                  id="category"
+                  name="category"
+                  defaultValue={editing?.category ?? "office"}
+                >
+                  {categories.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
             </div>
           </div>
 
@@ -128,8 +131,8 @@ function MediaAdminPage() {
               className="mt-2"
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Read aloud to visitors who cannot see the image, so describe it
-              plainly: "Trainees welding in the centre workshop".
+              Read aloud to visitors who cannot see it. For example: Trainees
+              welding in the centre workshop.
             </p>
           </div>
 
@@ -158,23 +161,21 @@ function MediaAdminPage() {
               className="mt-2"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              This opens the video on its host. Upload only media cleared for
-              public use. Hiding an item removes it from the gallery, but its
-              image URL remains public.
+              The video opens on its own website, such as YouTube.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex min-h-11 items-center gap-3">
             <input
               id="published"
               name="published"
               type="checkbox"
               defaultChecked={editing?.published ?? true}
-              className="h-4 w-4 rounded border-input"
+              className="size-5 shrink-0 accent-primary"
             />
             <Label htmlFor="published">Show in the public gallery</Label>
           </div>
 
-          <div className="flex items-center gap-4 border-t pt-6">
+          <div className="flex flex-wrap items-center gap-4 border-t pt-6">
             <button
               type="submit"
               disabled={busy}
@@ -191,6 +192,7 @@ function MediaAdminPage() {
                   setEditing(null);
                   setMessage(null);
                 }}
+                className="h-11 rounded-full border px-5 font-semibold text-ink"
               >
                 Cancel
               </button>
@@ -234,54 +236,29 @@ function MediaAdminPage() {
                 <div className="p-5">
                   <p className="text-sm font-medium text-ink">{asset.alt}</p>
                   <div className="mt-3 flex items-center justify-between">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        asset.published
-                          ? "bg-brand/15 text-ink"
-                          : "bg-secondary text-muted-foreground"
-                      }`}
-                    >
+                    <Tag tone={asset.published ? "good" : "quiet"}>
                       {asset.published ? "Published" : "Hidden"}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="text-sm font-semibold text-primary"
-                      onClick={() => {
-                        setEditing(asset);
-                        setMessage(null);
-                        document
-                          .getElementById("media-form")
-                          ?.scrollIntoView({ block: "start" });
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (
-                          !confirm(
-                            "Remove this entry from the gallery? The image file will remain in public storage.",
-                          )
-                        )
-                          return;
-                        void adminDeleteMedia({ data: { id: asset.id } }).then(
-                          (result) => {
-                            if (!result.ok) {
-                              setMessage(result.message);
-                              return;
-                            }
-                            if (editing?.id === asset.id) setEditing(null);
-                            void router.invalidate();
-                          },
-                        );
-                      }}
-                      aria-label="Delete photograph"
-                      className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    </Tag>
+                    <div className="-me-3">
+                      <RowActions
+                        name={asset.alt}
+                        question="Remove this entry from the gallery? The image file stays in public storage."
+                        onEdit={() => {
+                          setEditing(asset);
+                          setMessage(null);
+                          document
+                            .getElementById("media-form")
+                            ?.scrollIntoView({ block: "start" });
+                        }}
+                        onDelete={() =>
+                          adminDeleteMedia({ data: { id: asset.id } })
+                        }
+                        onDeleted={() => {
+                          if (editing?.id === asset.id) setEditing(null);
+                          void router.invalidate();
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </article>

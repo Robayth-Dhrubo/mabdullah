@@ -156,7 +156,7 @@ export function RequestManpowerPage() {
                         value: country.slug,
                         label: country.name,
                       }))}
-                      hint="If your country is not listed, use the message field. We may still be able to help."
+                      hint="If your country is not listed, name it under Anything else. We may still be able to help."
                     />
                   </FormStep>
 
@@ -216,7 +216,7 @@ export function RequestManpowerPage() {
                       name="consent"
                       required
                       type="checkbox"
-                      className="mt-1"
+                      className="size-5 shrink-0 accent-primary"
                     />
                     <span>
                       {tr(
