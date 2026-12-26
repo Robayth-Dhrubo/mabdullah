@@ -13,7 +13,6 @@ import workforce from "@/assets/hero-workforce-v2.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 import uae from "@/assets/country-uae.jpg";
 import {
-  ActionLink,
   Band,
   Feature,
   Head,
@@ -142,16 +141,10 @@ export function EmployersPage() {
       </Band>
 
       <Band tone="sand">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <Head
-            eyebrow="How it works"
-            title="From your request to their arrival."
-          />
-          <ActionLink
-            action={{ label: "Start a request", href: "/request-manpower" }}
-            tone="primary"
-          />
-        </div>
+        <Head
+          eyebrow="How it works"
+          title="From your request to their arrival."
+        />
         <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title} className="border-t-2 border-primary/30 pt-5">
