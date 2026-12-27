@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import office from "@/assets/company/office-welcome.jpg";
 import {
   SelectField,
   TextAreaField,
@@ -149,21 +148,12 @@ export function ContactPage() {
             </p>
           ) : null}
         </div>
-        <ul className="mt-10 grid gap-4 lg:grid-cols-[1.7fr_1fr]">
-          {offices.map(({ label, address, map }, index) => (
+        <ul className="mt-10 grid gap-4 lg:grid-cols-2">
+          {offices.map(({ label, address, map }) => (
             <li
               key={address}
-              className={`page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white ${index ? "" : "sm:grid sm:grid-cols-2"}`}
+              className="page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white"
             >
-              {index === 0 && (
-                <img
-                  src={office}
-                  alt={tr("The reception at our Dhaka office")}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full object-cover sm:aspect-auto sm:h-full"
-                />
-              )}
               <div className="flex flex-1 flex-col justify-between gap-10 p-7 sm:p-9">
                 <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
                   <MapPin aria-hidden className="size-6" strokeWidth={1.8} />

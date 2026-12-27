@@ -1,6 +1,16 @@
 import { useLocale, localePath } from "@/lib/i18n";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+
+/** The page being read, without its language. */
+export function useCurrentPath(): string {
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  return localePath(path, "en").replace(/(?<=.)\/$/, "");
+}
+
+/** Whether a link leads to this page, or to the list this page belongs to. */
+export const leadsHere = (to: string | null, path: string) =>
+  to !== null && (path === to || path.startsWith(to + "/"));
 
 /**
  * A navigation link driven by data rather than a literal route.
@@ -20,6 +30,7 @@ export function SiteLink({
   children: ReactNode;
 }) {
   const locale = useLocale();
+  const path = useCurrentPath();
   if (!to) {
     return (
       <span
@@ -33,7 +44,12 @@ export function SiteLink({
   }
 
   return (
-    <Link to={localePath(to, locale) as "/"} className={className}>
+    <Link
+      to={localePath(to, locale) as "/"}
+      // The router compares addresses, and English pages have two of them.
+      aria-current={leadsHere(to, path) ? "page" : undefined}
+      className={className}
+    >
       {children}
     </Link>
   );
