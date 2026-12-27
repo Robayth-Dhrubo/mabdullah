@@ -10,6 +10,9 @@ import "./lib/error-capture";
 import { contentPolicy } from "./lib/content-policy";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { serveFile } from "./server/local/files";
+import { isLocal, localHost } from "./server/local/host";
+import { visitorCountry } from "./server/local/visitor";
 import { buildRobots, buildSitemap } from "./server/sitemap";
 
 type ServerEntry = {
@@ -91,8 +94,8 @@ export function withSecurityHeaders(
 ) {
   const { headers } = response;
   // Search engines should list the company's own domain, not the address
-  // Vercel hands out alongside it.
-  if (hostname.endsWith(".vercel.app"))
+  // Vercel hands out alongside it, nor the one the site is being tried out at.
+  if (hostname.endsWith(".vercel.app") || /^(new|test)\./.test(hostname))
     headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set(
@@ -105,7 +108,7 @@ export function withSecurityHeaders(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), payment=()",
   );
-  if (process.env["VERCEL"]) {
+  if (process.env["VERCEL"] || isLocal) {
     headers.set("X-Frame-Options", "DENY");
     if (!headers.has("Content-Security-Policy"))
       headers.set("Content-Security-Policy", contentPolicy());
@@ -124,6 +127,9 @@ export default {
       // Crawler files are served here rather than as static assets: the sitemap
       // has to list the live job circulars, which only the database knows.
       const url = new URL(request.url);
+      if (isLocal && url.pathname.startsWith("/files/"))
+        return await serveFile(request);
+      const address = isLocal ? localHost().address : url.origin;
       const moved = oldSiteRedirect(url.pathname);
       if (moved)
         return new Response(null, {
@@ -134,7 +140,10 @@ export default {
         isPublicEntry(url.pathname) &&
         (request.method === "GET" || request.method === "HEAD")
       ) {
-        const lang = preferredLanguage(request.headers);
+        const lang = preferredLanguage(
+          request.headers,
+          isLocal ? visitorCountry(request) : undefined,
+        );
         if (lang !== "en")
           return new Response(null, {
             status: 302,
@@ -150,7 +159,7 @@ export default {
         return runNightlyTranslation(request);
       }
       if (url.pathname === "/sitemap.xml") {
-        return new Response(await buildSitemap(url.origin), {
+        return new Response(await buildSitemap(address), {
           headers: {
             "content-type": "application/xml; charset=utf-8",
             "cache-control": "public, max-age=3600",
@@ -158,7 +167,7 @@ export default {
         });
       }
       if (url.pathname === "/robots.txt") {
-        return new Response(buildRobots(url.origin), {
+        return new Response(buildRobots(address), {
           headers: {
             "content-type": "text/plain; charset=utf-8",
             "cache-control": "public, max-age=86400",

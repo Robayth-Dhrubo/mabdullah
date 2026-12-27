@@ -357,13 +357,16 @@ function browserLanguages(header: string) {
  * Japanese in Japan. A language they pick from the list wins from then on. The
  * browser's own language is only used when the country is unknown.
  */
-export function preferredLanguage(headers: Headers): Locale {
+export function preferredLanguage(
+  headers: Headers,
+  country = headers.get("x-vercel-ip-country"),
+): Locale {
   const choice = headers
     .get("cookie")
     ?.match(/(?:^|;\s*)mai_lang=([^;]+)/)?.[1];
   if (isLocale(choice)) return choice;
   return (
-    countryLanguages(headers.get("x-vercel-ip-country") ?? "")[0] ??
+    countryLanguages(country ?? "")[0] ??
     browserLanguages(headers.get("accept-language") ?? "")[0] ??
     "en"
   );

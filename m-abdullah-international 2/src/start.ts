@@ -27,7 +27,7 @@ const scriptPolicy = createMiddleware().server(async ({ next }) => {
   const nonce = crypto.randomUUID().replaceAll("-", "");
   const result = await next({ context: { nonce } });
   // The Lovable editor adds scripts of its own to its preview.
-  if (process.env["VERCEL"])
+  if (process.env["VERCEL"] || process.env["SITE_ADDRESS"])
     result.response.headers.set(
       "Content-Security-Policy",
       contentPolicy(nonce),
@@ -40,6 +40,11 @@ const scriptPolicy = createMiddleware().server(async ({ next }) => {
 // from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
+  // For browsers too old to say where a request comes from. On the company's
+  // own hosting the web server in front speaks https and this one does not, so
+  // the address in the request is not the one in the browser.
+  origin: (origin, ctx) =>
+    origin === (process.env["SITE_ADDRESS"] || new URL(ctx.request.url).origin),
 });
 
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where

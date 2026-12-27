@@ -6,6 +6,8 @@
  *     functions write. It never leaves the server.
  *   - the anon client carries a signed-in member of staff's own token, so
  *     row-level security applies to them. Used to verify who someone is.
+ *
+ * On the company's own hosting all three are the local database instead.
  */
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -15,10 +17,13 @@ import {
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_URL,
 } from "./env";
+import { localClient } from "./local/client";
+import { isLocal } from "./local/host";
 
 let service: SupabaseClient | undefined;
 
 export function serviceClient(): SupabaseClient {
+  if (isLocal) return localClient();
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase is not configured on this deployment");
   }
@@ -30,6 +35,7 @@ export function serviceClient(): SupabaseClient {
 
 /** A client acting as the signed-in user, so their RLS policies apply. */
 export function userClient(accessToken: string): SupabaseClient {
+  if (isLocal) return localClient();
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error("Supabase auth is not configured on this deployment");
   }
@@ -40,6 +46,7 @@ export function userClient(accessToken: string): SupabaseClient {
 }
 
 export function anonClient(): SupabaseClient {
+  if (isLocal) return localClient();
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error("Supabase auth is not configured on this deployment");
   }

@@ -16,6 +16,8 @@ import type { PictureBox } from "@/lib/domain";
 
 import { ask, gatewayToken, tidy, TranslatorOff } from "./auto-translate";
 import { repository } from "./db";
+import { AI_GATEWAY_API_KEY } from "./env";
+import { isLocal } from "./local/host";
 import { listEntries, saveAutomatic } from "./translate";
 
 export const PICTURE = "picture";
@@ -114,6 +116,8 @@ export async function readPicture(
 /** After a save. Never fails it: the nightly run tries again. */
 export async function readIfNew(url: string | undefined) {
   if (!url || !isReadable(url)) return;
+  // Without a translation service there is nobody to read it.
+  if (isLocal && !AI_GATEWAY_API_KEY) return;
   try {
     if (!(await pictureWords()).has(url)) await readPicture(url);
   } catch (error) {

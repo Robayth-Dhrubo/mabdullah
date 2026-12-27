@@ -52,6 +52,7 @@ const translatorNotes = {
     "Automatic translation has used up its credit in Vercel. It starts again next month, or when credit is added under AI Gateway.",
   setup:
     "Automatic translation cannot sign in. In Vercel, open the project, then Settings, Security, and switch on OIDC tokens.",
+  off: "Automatic translation is off on this hosting. English, Bangla and Arabic are built in. For the other languages, type the words here or ask the developer to connect a translation service.",
   busy: "Automatic translation is busy. It will carry on by itself.",
 } as const;
 

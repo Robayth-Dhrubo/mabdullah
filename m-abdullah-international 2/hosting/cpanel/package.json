@@ -1,0 +1,13 @@
+{
+  "name": "mabdullah-website",
+  "private": true,
+  "description": "M Abdullah International website on cPanel",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "setup": "node setup.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
