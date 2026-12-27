@@ -113,8 +113,9 @@ all staff accounts and permissions alone.
 - Choose **Add team member** or use the person-plus button beside a manager.
   Enter a name and job title. Only enter work contacts and photos approved for
   public use. Saved photos have public links in the media bucket.
-- Choose **No manager** to keep a profile at the top level. The six existing
-  profiles start there. Edit **Reports to** at any time to move a person and
+- Md Mahbub Alam is at the top and everybody else reports to him. A new member
+  starts below him too. Choose **No manager** only for somebody who should stand
+  beside him. Edit **Reports to** at any time to move a person and
   their direct and indirect reports. The editor excludes circular assignments.
 - Turn on **Show on Our Team** to publish. Publish managers before their
   reports. Reassign direct reports before deleting a manager. Hidden profiles
