@@ -261,7 +261,16 @@ export function OrganizationTree<T extends PublicProfile>({
     const children = cardId(id) + ":children";
     return (
       <li key={id} className="org-node">
-        <div id={cardId(id)} className={node ? "org-card" : "org-company"}>
+        <div
+          id={cardId(id)}
+          className={
+            !node
+              ? "org-company"
+              : node === roots[0] && roots.length === 1
+                ? "org-card org-lead"
+                : "org-card"
+          }
+        >
           {node ? (
             renderCard(node, manager)
           ) : (

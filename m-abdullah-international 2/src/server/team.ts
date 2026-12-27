@@ -37,6 +37,7 @@ export function initialTeam(): TeamDirectory {
       ...emptyProfile,
       ...p,
       role: p.role ?? "",
+      reportsTo: p.id === original[0]!.id ? null : original[0]!.id,
       photo: p.photo ? null : "",
       published: true,
     })),

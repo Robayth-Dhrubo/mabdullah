@@ -703,6 +703,12 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
 }
 .org-person:focus { outline: none; }
 .org-card:has(.org-person:focus-visible) { outline: 2px solid var(--control); outline-offset: 2px; }
+/* One person at the top of the company, a size above everybody else. */
+.org-lead { width: calc(var(--card-width) + 3rem); height: 9rem; }
+.org-lead .org-photo { width: 4rem; height: 4rem; font-size: 1.5rem; }
+.org-lead .org-name { font-size: 1.125rem; }
+/* Nothing stands below the name on the website, so it sits in the middle. */
+.org-public .org-person { align-items: center; }
 .org-toggle {
   display: grid;
   place-items: center;
