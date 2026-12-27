@@ -94,22 +94,22 @@ export function CourseDetail() {
           <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-9">
             <dl className="space-y-6">
               {details.map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex gap-4">
-                  <Icon
-                    aria-hidden
-                    className="mt-1 size-5 shrink-0 text-cyan"
-                    strokeWidth={1.6}
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-sm text-white/60">{t(label)}</dt>
-                    <dd className="mt-0.5 text-lg leading-snug">
-                      {label === "Fees" ? (
-                        <bdi translate="no">{value}</bdi>
-                      ) : (
-                        t(value!)
-                      )}
-                    </dd>
-                  </div>
+                <div key={label} className="relative ps-9">
+                  <dt className="text-sm text-white/60">
+                    <Icon
+                      aria-hidden
+                      className="absolute start-0 top-1 size-5 text-cyan"
+                      strokeWidth={1.6}
+                    />
+                    {t(label)}
+                  </dt>
+                  <dd className="mt-0.5 text-lg leading-snug">
+                    {label === "Fees" ? (
+                      <bdi translate="no">{value}</bdi>
+                    ) : (
+                      t(value!)
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

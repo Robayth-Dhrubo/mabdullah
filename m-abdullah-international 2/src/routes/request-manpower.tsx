@@ -249,7 +249,7 @@ export function RequestManpowerPage() {
             )}
           </div>
 
-          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8 lg:sticky lg:top-6">
+          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8 lg:sticky lg:top-26">
             <h2 className="text-2xl font-normal !text-white">
               {tr("What happens next")}
             </h2>

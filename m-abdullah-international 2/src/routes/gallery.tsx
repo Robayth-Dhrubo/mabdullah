@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useState } from "react";
 
+import team from "@/assets/company/laos-team-october.jpg";
 import cover from "@/assets/company/saudi-departure.jpg";
 import { Band, Head, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
@@ -129,9 +130,9 @@ export function GalleryPage() {
           })}
         </div>
 
-        <ul className="mt-8 gap-4 sm:columns-2 lg:columns-3">
+        <ul className="mt-8 gap-6 sm:columns-2 lg:columns-3">
           {shown.map((item) => (
-            <li key={item.key} className="mb-4 break-inside-avoid">
+            <li key={item.key} className="mb-8 break-inside-avoid">
               {item.asset?.words && !item.video ? (
                 <div className="rounded-[1.5rem] bg-secondary p-4">
                   <PictureInLanguage
@@ -148,31 +149,40 @@ export function GalleryPage() {
                 <button
                   type="button"
                   onClick={() => setOpen(large.indexOf(item))}
-                  className="group relative block w-full overflow-hidden rounded-[1.5rem] text-start"
+                  className="group block w-full rounded-[1.5rem] text-start"
                 >
-                  <img
-                    src={item.src}
-                    alt=""
-                    {...item.size}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-auto min-h-56 w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-                  />
-                  <span className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/15 to-transparent" />
-                  {item.video && (
-                    <span className="absolute end-4 top-4 grid size-12 place-items-center rounded-full bg-white text-ink">
-                      <Play aria-hidden className="size-5 fill-current" />
-                    </span>
-                  )}
-                  <span className="absolute inset-x-0 bottom-0 block p-5">
-                    <span className="flex items-center gap-2.5 text-sm text-white/75">
-                      {item.country && (
-                        <Flag country={item.country} size={22} />
+                  <span className="relative block overflow-hidden rounded-[1.5rem]">
+                    <img
+                      src={item.src}
+                      alt=""
+                      {...item.size}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto min-h-56 w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+                    />
+                    {item.video && (
+                      <span className="absolute end-4 top-4 grid size-12 place-items-center rounded-full bg-white text-ink">
+                        <Play aria-hidden className="size-5 fill-current" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex items-start gap-3 px-1 pt-3.5">
+                    {item.country && (
+                      <Flag
+                        country={item.country}
+                        size={24}
+                        className="!ring-border mt-1"
+                      />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block font-display text-lg leading-snug text-ink group-hover:text-primary">
+                        {t(item.caption)}
+                      </span>
+                      {item.when && (
+                        <span className="mt-0.5 block text-sm text-muted-foreground">
+                          {t(item.when)}
+                        </span>
                       )}
-                      {item.when && t(item.when)}
-                    </span>
-                    <span className="mt-1.5 block font-display text-lg leading-snug text-white">
-                      {t(item.caption)}
                     </span>
                   </span>
                 </button>
@@ -300,6 +310,7 @@ export function GalleryPage() {
       <PageClosing
         eyebrow="Take the first step"
         title="Your photo could be next."
+        image={team}
         actions={[
           { label: "Browse job circulars", href: "/jobs" },
           { label: "Submit your CV", href: "/apply" },

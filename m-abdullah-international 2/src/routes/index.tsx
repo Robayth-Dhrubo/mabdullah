@@ -1713,7 +1713,7 @@ function Journey() {
   return (
     <section id="process" className="bg-white py-20 sm:py-24">
       <div className="container-x grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-x-16 xl:gap-x-24">
-        <div className="journey-intro lg:sticky lg:top-10 lg:row-span-2">
+        <div className="journey-intro lg:sticky lg:top-28 lg:row-span-2">
           <div>
             <p className="eyebrow text-primary">{tr("The route abroad")}</p>
             <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">

@@ -68,6 +68,7 @@ export function TeamPage() {
   const { call, chat } = useOfficeActions();
   return (
     <PageShell
+      overlap
       eyebrow="Our team"
       title="The people behind the company."
       intro="Every step has someone responsible for it."

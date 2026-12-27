@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Archive,
+  BadgeCheck,
   GraduationCap,
   Landmark,
   MapPinned,
@@ -9,8 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import workforce from "@/assets/hero-workforce-v2.jpg";
-import workshop from "@/assets/training-workshop.jpg";
+import siteTeam from "@/assets/company/laos-site-team.jpg";
+import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
 import uae from "@/assets/country-uae.jpg";
 import {
   Band,
@@ -66,8 +67,8 @@ export function EmployersPage() {
       eyebrow="For employers"
       title="Workers who can do the job on day one."
       intro="Recruited in Bangladesh under our own licence, and trade-tested at our own centre."
-      image={workforce}
-      imagePosition="30% 30%"
+      image={siteTeam}
+      imagePosition="62% 50%"
       actions={[
         { label: "Request manpower", href: "/request-manpower" },
         { label: "Contact us", href: "/contact" },
@@ -82,11 +83,11 @@ export function EmployersPage() {
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <Photo
-            src={workshop}
-            alt="Trainees at the technical training centre"
-            badge="Trade-tested before selection"
-            badgeIcon={GraduationCap}
-            className="aspect-[4/3] lg:aspect-[4/5]"
+            src={proprietor}
+            alt="Proprietor"
+            badge="Proprietor"
+            badgeIcon={BadgeCheck}
+            className="aspect-square object-top sm:aspect-[4/3] lg:aspect-[4/5]"
           />
           <div>
             <Head

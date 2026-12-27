@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import office from "@/assets/company/office-welcome.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 import {
   Band,
@@ -213,7 +214,7 @@ export function TrainingPage() {
             : "Ask us about the next intake."
         }
         body="Bring your passport or national ID."
-        image={workshop}
+        image={office}
         actions={[
           { label: "Office addresses", href: "/contact" },
           chat ?? call,

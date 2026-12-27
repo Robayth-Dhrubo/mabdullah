@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import departure from "@/assets/departure-hall.jpg";
-import wing from "@/assets/business-fastfly.jpg";
+import papers from "@/assets/company/laos-departure.jpg";
 import {
   ActionLink,
   Band,
@@ -199,7 +199,7 @@ export function ProcessPage() {
       <PageClosing
         eyebrow="Before you fly"
         title="Already selected? Check your documents."
-        image={wing}
+        image={papers}
         actions={[
           { label: "Pre-departure checklist", href: "/checklist" },
           { label: "Track your application", href: "/status" },

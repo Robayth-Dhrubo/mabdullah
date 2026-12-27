@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import consultation from "@/assets/recruitment-consultation.jpg";
-import workforce from "@/assets/hero-workforce-v2.jpg";
+import interviews from "@/assets/company/office-interviews.jpg";
 import {
   Band,
   IconBadge,
@@ -84,7 +84,7 @@ export function EthicalPage() {
         eyebrow="If we fall short"
         title="Tell us, and tell us in writing."
         body="Charged wrongly, sent on different terms, or left without an answer? The office wants to know."
-        image={workforce}
+        image={interviews}
         actions={[call, { label: "Office contacts", href: "/contact" }]}
       />
     </PageShell>

@@ -51,7 +51,8 @@ export const relatedBusinesses: RelatedBusiness[] = [
       "Plumbing",
     ],
     img: mahbubImg,
-    credentials: ["UAE business licence, subject to verification"],
-    credentialNote: "This licence does not cover recruitment.",
+    // Its UAE licence is left out until the company sends us a copy.
+    credentials: [],
+    credentialNote: "",
   },
 ];

@@ -73,7 +73,10 @@ export function ContactPage() {
     whatsapp && {
       icon: MessageCircle,
       title: "Message us on WhatsApp",
-      value: settings.whatsapp ?? "",
+      value: (settings.whatsapp ?? "").replace(
+        /^\+880(\d{4})(\d{6})$/,
+        "+880 $1-$2",
+      ),
       href: whatsapp,
     },
     email && {
