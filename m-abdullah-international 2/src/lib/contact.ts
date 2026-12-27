@@ -1,3 +1,4 @@
+import type { SettingsInput } from "./schemas";
 /**
  * Contact details, from page 20 of the company profile, the company's own
  * website and its BAIRA member record.
@@ -74,3 +75,23 @@ export const pendingDetails = [
 ];
 
 export const countryOfInterestPrompt = "Country of interest";
+
+/** Keep the published profile as the fallback until the first office edit. */
+export function officeDirectory({
+  directory,
+}: Pick<SettingsInput, "directory">) {
+  return {
+    phones: phones.map((p, i) => ({
+      ...p,
+      number: directory?.phones?.[i] || p.number,
+    })),
+    emails: emails.map((e, i) => ({
+      ...e,
+      address: directory?.emails?.[i] || e.address,
+    })),
+    offices: offices.map((o, i) => ({
+      ...o,
+      address: directory?.addresses?.[i] || o.address,
+    })),
+  };
+}

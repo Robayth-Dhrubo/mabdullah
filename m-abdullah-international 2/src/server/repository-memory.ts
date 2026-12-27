@@ -35,6 +35,7 @@ import {
 } from "@/lib/services";
 import type {
   ApplicationInput,
+  CandidateContact,
   CourseInput,
   EnquiryInput,
   JobInput,
@@ -204,6 +205,7 @@ export class MemoryRepository implements Repository {
       passportStatus: input.passportStatus,
       hasCv: cv !== null,
       stage: "received",
+      revision: nowIso(),
       submittedAt: nowIso(),
       cv,
     });
@@ -366,11 +368,25 @@ export class MemoryRepository implements Repository {
     applicationId: string,
     stage: ApplicationStage,
     notes?: string,
+    revision?: string,
+    contact?: CandidateContact,
   ): Promise<void> {
     const match = this.applications.find(
       (application) => application.id === applicationId,
     );
-    if (!match) return;
+    if (!match || (revision && match.revision !== revision))
+      throw new Error(
+        "This application changed. Reload before editing it again.",
+      );
+    match.revision = new Date().toISOString();
+    if (contact) {
+      match.phone = contact.phone;
+      match.presentAddress = contact.presentAddress;
+      if (contact.whatsapp) match.whatsapp = contact.whatsapp;
+      else delete match.whatsapp;
+      if (contact.email) match.email = contact.email;
+      else delete match.email;
+    }
     match.stage = stage;
     if (notes !== undefined) match.internalNotes = notes;
   }

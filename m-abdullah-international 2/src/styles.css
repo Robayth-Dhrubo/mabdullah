@@ -448,3 +448,29 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
     .language-list > option::checkmark { display: none; }
   }
 }
+
+/* Isolate the workspace's controls from the public marketing pages. */
+.mai-staff,
+.mai-staff :where(p, li, dt, dd, h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+.mai-staff :where(button, summary, a):focus-visible {
+  outline: 3px solid #519cba;
+  outline-offset: 2px;
+}
+.mai-staff :where(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.mai-staff :where(button:not(:disabled), summary) {
+  cursor: pointer;
+}
+.mai-staff :where(input, textarea, select, button) {
+  scroll-margin-block: 6rem;
+}
+@media (max-width: 767px) {
+  .mai-staff
+    :where(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+    font-size: 16px;
+  }
+}

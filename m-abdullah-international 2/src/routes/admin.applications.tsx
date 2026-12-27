@@ -1,367 +1,452 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import {
-  ChevronDown,
-  Download,
-  Mail,
-  MessageCircle,
-  Phone,
-  Trash2,
-} from "lucide-react";
-import { useState, type FormEvent } from "react";
-
-import {
-  adminCvLink,
-  adminDeleteApplication,
-  adminGetApplications,
-  adminSetStage,
-} from "@/api/admin";
-import { useAllowed } from "@/components/admin/access";
-import { Filters, Tag, When } from "@/components/admin/parts";
-import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
-import { Label } from "@/components/ui/label";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { CalendarClock, Columns3, Inbox, X } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { adminGetApplications, adminGetJobs } from "@/api/admin";
+import { CandidateReview, Stage } from "@/components/admin/review";
+import { SearchContext } from "@/components/admin/access";
+import { AdminPage, EmptyState } from "@/components/admin/shell";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
-import type { Application, ApplicationStage } from "@/lib/domain";
-import { stageLabel } from "@/lib/domain";
-import { dueForReview } from "@/lib/publication";
-import { useSiteSettings } from "@/lib/use-settings";
+import { allows } from "@/lib/access";
+import { stageLabel, type Application } from "@/lib/domain";
+import {
+  jobOf,
+  matchApplications,
+  officeLabel,
+  reviewNotes,
+  reviewSearch,
+  stages,
+  titleOf,
+  type ReviewSearch,
+} from "@/lib/recruitment";
 
 export const Route = createFileRoute("/admin/applications")({
-  loader: () => adminGetApplications({ data: {} }),
+  validateSearch: reviewSearch,
+  // Moving through an open queue should not reload every applicant.
+  shouldReload: ({ cause }) => cause !== "stay",
+  loader: async ({ context }) => {
+    const [applications, jobs] = await Promise.all([
+      adminGetApplications({ data: {} }),
+      context.session.staff && allows(context.session.staff, "jobs")
+        ? adminGetJobs()
+        : [],
+    ]);
+    return { applications, jobs };
+  },
   component: ApplicationsAdminPage,
 });
 
-const stages = Object.keys(stageLabel) as ApplicationStage[];
+function Candidate({
+  a,
+  selected,
+  open,
+  board = false,
+}: {
+  a: Application;
+  selected: boolean;
+  open: () => void;
+  board?: boolean;
+}) {
+  const task = reviewNotes(a.internalNotes).task;
+  const initials = a.fullName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  return (
+    <button
+      type="button"
+      aria-current={selected ? "true" : undefined}
+      onClick={open}
+      className={
+        "flex w-full min-w-0 items-start gap-3 border-s-[3px] px-3 py-4 text-start text-sm hover:bg-secondary " +
+        (selected
+          ? "border-s-primary bg-[#e2f4ed]"
+          : "border-s-transparent bg-card") +
+        (board ? " rounded-lg shadow-sm" : "")
+      }
+    >
+      <span
+        aria-hidden
+        className={
+          "mt-0.5 hidden size-9 shrink-0 place-items-center rounded-full font-bold text-ink min-[375px]:grid " +
+          (a.stage === "under_review"
+            ? "bg-[#fbefd4]"
+            : a.stage === "shortlisted"
+              ? "bg-[#e1ecfb]"
+              : "bg-[#ccece4]")
+        }
+      >
+        {initials}
+      </span>
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2">
+          <strong className="font-extrabold">{a.fullName}</strong>
+          {!board && (
+            <time
+              className="text-xs text-muted-foreground"
+              dateTime={a.submittedAt}
+            >
+              {officeLabel(a.submittedAt)}
+            </time>
+          )}
+        </span>
+        <span className="block truncate text-[13px]">
+          {[titleOf(a), a.country].filter(Boolean).join(" · ")}
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
+          {a.reference}
+          {!board && <Stage stage={a.stage} />}
+        </span>
+        {task && (
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <CalendarClock className="size-3.5 shrink-0" />
+            {task.kind} · {officeLabel(task.day)} · {task.time}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+}
 
 function ApplicationsAdminPage() {
-  const applications = Route.useLoaderData();
+  const { applications, jobs } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const router = useRouter();
-  const [chosen, setChosen] = useState<ApplicationStage | "all">("all");
-  const [open, setOpen] = useState<string | null>(null);
-
-  const inStage = (stage: ApplicationStage) =>
-    applications.filter((application) => application.stage === stage).length;
-  // Only stages with somebody in them are worth a button.
-  const used = stages.filter(inStage);
-  const filter = chosen !== "all" && !used.includes(chosen) ? "all" : chosen;
-  const shown = applications.filter(
-    (application) => filter === "all" || application.stage === filter,
+  const { query, clear } = useContext(SearchContext);
+  const [feedback, setFeedback] = useState("");
+  const board = search.view === "pipeline";
+  const reviewing = !!search.candidate;
+  const options = new Map(
+    jobs.map((j) => [j.slug, [j.title, j.country].filter(Boolean).join(" · ")]),
   );
-
-  return (
-    <AdminPage
-      title="Applications"
-      area="applications"
-      intro="Everybody who sent a CV through the website, newest first."
+  for (const a of applications)
+    if (!options.has(jobOf(a)))
+      options.set(jobOf(a), a.job?.title || "General registration");
+  const countries = Array.from(
+    new Set(applications.map((a) => a.country).filter((c): c is string => !!c)),
+  ).sort();
+  const shown = matchApplications(applications, search, query);
+  if (search.stage === "received")
+    shown.sort((a, b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt));
+  const index = search.candidate
+    ? shown.findIndex((a) => a.id === search.candidate)
+    : 0;
+  const current = shown[index];
+  const job = jobs.find((j) => j.slug === search.job);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (current && list.current) {
+      const item = list.current.querySelector<HTMLElement>(
+        '[aria-current="true"]',
+      );
+      if (item) {
+        const box = list.current.getBoundingClientRect(),
+          row = item.getBoundingClientRect();
+        if (row.bottom > box.bottom || row.top < box.top)
+          list.current.scrollTop += row.top - box.top;
+      }
+    }
+  }, [current, reviewing]);
+  const change = async (next: ReviewSearch, replace = false) => {
+    await navigate({ search: next, replace, resetScroll: false });
+  };
+  function filters(patch: Record<string, unknown>) {
+    setFeedback("");
+    void change(reviewSearch({ ...search, candidate: undefined, ...patch }));
+  }
+  async function open(id?: string, replace = false) {
+    await change(reviewSearch({ ...search, candidate: id }), replace);
+    if (id) {
+      document
+        .querySelector<HTMLElement>("[data-review-heading]")
+        ?.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  const controls = (
+    <div
+      className={
+        "grid min-w-0 gap-3 p-3 text-xs font-bold sm:p-4 " +
+        (board ? "sm:grid-cols-3" : "grid-cols-1 min-[400px]:grid-cols-2")
+      }
     >
-      {applications.length === 0 ? (
-        <EmptyState
-          title="No applications yet"
-          body="When a candidate submits a CV it appears here with a reference number."
-        />
+      <label className="min-w-0">
+        Job
+        <NativeSelect
+          className="mt-1.5 font-medium"
+          value={search.job ?? ""}
+          onChange={(e) => filters({ job: e.target.value })}
+        >
+          <option value="">All jobs</option>
+          {Array.from(options, ([slug, label]) => (
+            <option key={slug} value={slug}>
+              {label}
+            </option>
+          ))}
+          {search.job && !options.has(search.job) && (
+            <option value={search.job}>Unavailable job</option>
+          )}
+        </NativeSelect>
+      </label>
+      <label className="min-w-0">
+        Stage
+        <NativeSelect
+          className="mt-1.5 font-medium"
+          value={search.stage ?? ""}
+          onChange={(e) => filters({ stage: e.target.value })}
+        >
+          <option value="">All stages</option>
+          {stages.map((s) => (
+            <option key={s} value={s}>
+              {stageLabel[s]}
+            </option>
+          ))}
+        </NativeSelect>
+      </label>
+      {(countries.length > 1 || search.country) && (
+        <label className={"min-w-0 " + (board ? "" : "min-[400px]:col-span-2")}>
+          Destination
+          <NativeSelect
+            className="mt-1.5 font-medium"
+            value={search.country ?? ""}
+            onChange={(e) => filters({ country: e.target.value })}
+          >
+            <option value="">All destinations</option>
+            {countries.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </NativeSelect>
+        </label>
+      )}
+    </div>
+  );
+  const detail = current ? (
+    <CandidateReview
+      key={current.id}
+      row={current}
+      index={index}
+      count={shown.length}
+      board={board}
+      onGo={(i) => {
+        setFeedback("");
+        void open(shown[i]?.id, true);
+      }}
+      onBack={() => {
+        setFeedback("");
+        void open(undefined, true);
+      }}
+      onSaved={async (action, stage) => {
+        const move =
+          action !== "save" || !!(search.stage && stage !== search.stage);
+        const next = shown[index + 1] ?? shown[index - 1];
+        await router.invalidate({ sync: true });
+        if (move)
+          await open(
+            action === "remove" || (board && action === "save")
+              ? undefined
+              : next?.id,
+            true,
+          );
+        setFeedback(
+          action === "remove"
+            ? "Application deleted."
+            : "Saved " + current.reference + " · " + stageLabel[stage],
+        );
+      }}
+    />
+  ) : null;
+  return (
+    <AdminPage title="Applications" area="applications">
+      <div
+        className={
+          "mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 " +
+          (reviewing ? "max-[900px]:hidden" : "")
+        }
+      >
+        <div
+          className="inline-flex max-w-full flex-wrap rounded-lg border border-input bg-white p-0.5"
+          role="group"
+          aria-label="Application view"
+        >
+          {[
+            { label: "Inbox", value: false, Icon: Inbox },
+            { label: "Pipeline", value: true, Icon: Columns3 },
+          ].map(({ label, value, Icon }) => (
+            <button
+              type="button"
+              key={label}
+              aria-pressed={board === value}
+              onClick={() => filters({ view: value ? "pipeline" : undefined })}
+              className={
+                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-bold sm:px-6 " +
+                (board === value
+                  ? "bg-primary text-white"
+                  : "hover:bg-secondary")
+              }
+            >
+              <Icon aria-hidden className="size-4" />
+              {label}
+              {board === value && " (" + shown.length + ")"}
+            </button>
+          ))}
+        </div>
+        {(query || search.stage || search.job || search.country) && (
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary"
+            onClick={() => {
+              clear();
+              filters({ job: "", stage: "", country: "" });
+            }}
+          >
+            <X className="size-4" />
+            Clear filters{query && " · " + query}
+          </button>
+        )}
+      </div>
+      <p
+        role="status"
+        className="mb-3 text-sm font-semibold text-primary empty:hidden"
+      >
+        {feedback}
+      </p>
+      {reviewing && !current ? (
+        <div className="rounded-xl border bg-white p-6">
+          <p>This application is no longer in the current list.</p>
+          <button
+            className="min-h-11 font-bold text-primary"
+            onClick={() => void open()}
+          >
+            Back to results
+          </button>
+        </div>
+      ) : board && !reviewing ? (
+        <div className="space-y-4">
+          {job && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-semibold">
+                  {job.title}
+                </h2>
+                <p className="mt-1 text-sm">
+                  {job.country} · {job.vacancies} vacancies
+                  {job.deadlineDate
+                    ? " · Deadline " +
+                      officeLabel(job.deadlineDate, {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })
+                    : ""}
+                </p>
+              </div>
+              <Link
+                className="inline-flex min-h-11 items-center text-sm font-bold text-primary"
+                to="/admin/jobs"
+                search={{ job: job.slug }}
+              >
+                View circular
+              </Link>
+            </div>
+          )}
+          <div className="rounded-xl border bg-card">{controls}</div>
+          {!shown.length ? (
+            <NoResults empty={!applications.length} />
+          ) : (
+            <div className="grid items-start gap-4 sm:grid-cols-2 min-[1250px]:grid-cols-4">
+              {stages
+                .filter((s) => !search.stage || search.stage === s)
+                .map((s) => {
+                  const rows = shown.filter((a) => a.stage === s);
+                  return (
+                    <section
+                      key={s}
+                      className="min-w-0 rounded-xl border bg-[#edf2f2] p-2"
+                    >
+                      <h3 className="flex items-center justify-between gap-1 px-1.5 py-3">
+                        <Stage stage={s} />
+                        <span className="grid min-w-6 place-items-center rounded-md bg-white px-1 py-1 text-xs font-bold tabular-nums">
+                          {rows.length}
+                        </span>
+                      </h3>
+                      <div className="grid gap-2 sm:max-h-[55dvh] sm:overflow-y-auto">
+                        {rows.map((a) => (
+                          <Candidate
+                            key={a.id}
+                            a={a}
+                            selected={false}
+                            board
+                            open={() => void open(a.id)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+            </div>
+          )}
+        </div>
+      ) : board ? (
+        <div className="mx-auto max-w-3xl rounded-xl border bg-card">
+          {detail}
+        </div>
       ) : (
-        <>
-          <Filters
-            label="Show applications by stage"
-            value={filter}
-            onChange={setChosen}
-            options={[
-              { value: "all", label: "All", count: applications.length },
-              ...used.map((stage) => ({
-                value: stage,
-                label: stageLabel[stage],
-                count: inStage(stage),
-              })),
-            ]}
-          />
-          <div className="mt-5">
-            <Panel>
-              <ul className="divide-y">
-                {shown.map((application) => (
-                  <ApplicationRow
-                    key={application.id}
-                    application={application}
-                    expanded={open === application.id}
-                    onToggle={() =>
-                      setOpen(open === application.id ? null : application.id)
-                    }
-                    onChanged={() => router.invalidate()}
-                  />
-                ))}
-              </ul>
-            </Panel>
+        <div className="grid min-w-0 items-start rounded-xl border bg-card min-[900px]:grid-cols-[minmax(20rem,38%)_minmax(0,1fr)]">
+          <section
+            aria-label="Application inbox"
+            className={
+              "min-w-0 min-[900px]:sticky min-[900px]:top-[4.5rem] lg:top-3 min-[900px]:border-e " +
+              (reviewing ? "max-[900px]:hidden" : "")
+            }
+          >
+            {controls}
+            <div
+              ref={list}
+              className="divide-y overflow-y-auto rounded-b-xl border-t min-[900px]:max-h-[calc(100dvh-18rem)] lg:max-h-[calc(100dvh-14rem)] min-[900px]:min-h-44"
+            >
+              {shown.map((a) => (
+                <Candidate
+                  key={a.id}
+                  a={a}
+                  selected={current === a}
+                  open={() => {
+                    setFeedback("");
+                    void open(a.id);
+                  }}
+                />
+              ))}
+              {!shown.length && <NoResults empty={!applications.length} />}
+            </div>
+          </section>
+          <div
+            className={
+              "min-w-0 rounded-xl " + (reviewing ? "" : "max-[900px]:hidden")
+            }
+          >
+            {detail ?? (
+              <div className="p-8 text-sm text-muted-foreground">
+                Select an application to see its details.
+              </div>
+            )}
           </div>
-        </>
+        </div>
       )}
     </AdminPage>
   );
 }
 
-/** Candidates often leave out the country code of a Bangladeshi number. */
-const whatsappLink = (number: string) =>
-  "https://wa.me/" + number.replace(/\D/g, "").replace(/^0(?=1)/, "880");
-
-const contactButton =
-  "inline-flex h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:text-primary";
-
-function ApplicationRow({
-  application,
-  expanded,
-  onToggle,
-  onChanged,
-}: {
-  application: Application;
-  expanded: boolean;
-  onToggle: () => void;
-  onChanged: () => void;
-}) {
-  const [stage, setStage] = useState(application.stage);
-  const [notes, setNotes] = useState(application.internalNotes ?? "");
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const { retentionDays } = useSiteSettings();
-  const editable = useAllowed("applications", "edit");
-  const mayOpenCv = useAllowed("cvs", "view");
-  const changed =
-    stage !== application.stage || notes !== (application.internalNotes ?? "");
-
-  const remove = () => {
-    if (
-      !confirm(
-        `Delete the application from ${application.fullName} (${application.reference}) and its CV? This cannot be undone.`,
-      )
-    )
-      return;
-    setBusy(true);
-    void adminDeleteApplication({ data: { id: application.id } })
-      .then((result) => {
-        if (result.ok) onChanged();
-        else setMessage(result.message);
-      })
-      .catch(() =>
-        setMessage("Could not confirm the deletion. Refresh and check."),
-      )
-      .finally(() => setBusy(false));
-  };
-
-  const save = (event: FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setMessage(null);
-    void adminSetStage({
-      data: { id: application.id, stage, internalNotes: notes },
-    })
-      .then((result) => {
-        setMessage(result.ok ? "Saved." : result.message);
-        if (result.ok) onChanged();
-      })
-      .catch(() => setMessage("That could not be saved. Please try again."))
-      .finally(() => setBusy(false));
-  };
-
-  const openCv = () => {
-    setMessage(null);
-    void adminCvLink({ data: { id: application.id } })
-      .then((result) => {
-        if (result.url) {
-          const download = document.createElement("a");
-          download.href = result.url;
-          download.rel = "noreferrer";
-          download.click();
-        } else setMessage(result.message ?? null);
-      })
-      .catch(() => setMessage("Unable to open the CV. Try again."));
-  };
-
-  const stageId = "stage-" + application.id;
-  const notesId = "notes-" + application.id;
+function NoResults({ empty }: { empty: boolean }) {
   return (
-    <li>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="flex w-full items-center gap-4 px-5 py-4 text-start sm:px-6"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-base font-semibold leading-snug text-ink">
-            {application.fullName}
-          </span>
-          <span className="mt-1 block text-sm text-muted-foreground">
-            {application.job?.title ?? "General registration"}
-          </span>
-          <span className="mt-1 block text-xs text-muted-foreground">
-            <When at={application.submittedAt} /> · {application.reference}
-          </span>
-          <span className="mt-2.5 flex flex-wrap gap-2 sm:hidden">
-            <Tag>{stageLabel[application.stage]}</Tag>
-          </span>
-          {dueForReview(application.submittedAt, retentionDays) && (
-            <span className="mt-2.5 block">
-              <Tag tone="warn">Review period passed. Keep or delete</Tag>
-            </span>
-          )}
-        </span>
-        <span className="hidden shrink-0 sm:block">
-          <Tag>{stageLabel[application.stage]}</Tag>
-        </span>
-        <ChevronDown
-          aria-hidden
-          className={`size-5 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {expanded ? (
-        <div className="space-y-6 px-5 pb-6 sm:px-6">
-          <div className="flex flex-wrap gap-2">
-            {application.hasCv && mayOpenCv && (
-              <button
-                type="button"
-                onClick={openCv}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-              >
-                <Download aria-hidden className="size-4" /> Download CV
-              </button>
-            )}
-            <a
-              href={"tel:" + application.phone.replace(/[^+\d]/g, "")}
-              className={contactButton}
-            >
-              <Phone aria-hidden className="size-4" /> Call
-            </a>
-            {application.whatsapp && (
-              <a
-                href={whatsappLink(application.whatsapp)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contactButton}
-              >
-                <MessageCircle aria-hidden className="size-4" /> WhatsApp
-              </a>
-            )}
-            {application.email && (
-              <a href={"mailto:" + application.email} className={contactButton}>
-                <Mail aria-hidden className="size-4" /> Email
-              </a>
-            )}
-          </div>
-
-          <div className="grid items-start gap-6 xl:grid-cols-[1.3fr_1fr]">
-            <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-              <Detail label="Phone" value={application.phone} />
-              <Detail label="WhatsApp" value={application.whatsapp} />
-              <Detail label="Email" value={application.email} />
-              <Detail label="Address" value={application.presentAddress} />
-              <Detail label="Passport" value={application.passportStatus} />
-              <Detail label="Languages" value={application.languages} />
-              <Detail label="Education" value={application.education} wide />
-              <Detail label="Experience" value={application.experience} wide />
-              {!application.hasCv && (
-                <Detail label="CV" value="None was uploaded" />
-              )}
-            </dl>
-
-            {editable ? (
-              <form
-                onSubmit={save}
-                className="space-y-4 rounded-2xl bg-surface p-5"
-              >
-                <div>
-                  <Label htmlFor={stageId}>Stage</Label>
-                  <div className="mt-2">
-                    <NativeSelect
-                      id={stageId}
-                      value={stage}
-                      disabled={busy}
-                      onChange={(event) => {
-                        setStage(event.target.value as ApplicationStage);
-                        setMessage(null);
-                      }}
-                    >
-                      {stages.map((option) => (
-                        <option key={option} value={option}>
-                          {stageLabel[option]}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    The candidate sees this when they track their application.
-                  </p>
-                </div>
-                <div>
-                  <Label htmlFor={notesId}>Private notes</Label>
-                  <Textarea
-                    id={notesId}
-                    rows={3}
-                    value={notes}
-                    onChange={(event) => {
-                      setNotes(event.target.value);
-                      setMessage(null);
-                    }}
-                    className="mt-2 bg-card"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="submit"
-                    disabled={busy || !changed}
-                    className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-40"
-                  >
-                    {busy ? "Saving…" : "Save"}
-                  </button>
-                  <p role="status" className="text-sm text-primary">
-                    {message}
-                  </p>
-                </div>
-              </form>
-            ) : (
-              <dl className="space-y-4 rounded-2xl bg-surface p-5 text-sm">
-                <Detail label="Stage" value={stageLabel[application.stage]} />
-                <Detail
-                  label="Private notes"
-                  value={application.internalNotes || "None"}
-                />
-                <p role="status" className="text-primary empty:hidden">
-                  {message}
-                </p>
-              </dl>
-            )}
-          </div>
-
-          {editable && (
-            <button
-              type="button"
-              onClick={remove}
-              disabled={busy}
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-destructive hover:underline disabled:opacity-40"
-            >
-              <Trash2 aria-hidden className="size-4" /> Delete application and
-              CV
-            </button>
-          )}
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-function Detail({
-  label,
-  value,
-  wide,
-}: {
-  label: string;
-  value?: string | undefined;
-  wide?: boolean;
-}) {
-  if (!value) return null;
-  return (
-    <div className={wide ? "sm:col-span-2" : ""}>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 whitespace-pre-line break-words text-ink">
-        {value}
-      </dd>
-    </div>
+    <EmptyState
+      title={empty ? "No applications yet" : "No matching applications"}
+      body={
+        empty
+          ? "Submitted applications will appear here."
+          : "Try another name, reference or filter."
+      }
+    />
   );
 }

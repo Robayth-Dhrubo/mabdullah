@@ -97,7 +97,7 @@ function AccessRow({
   const noteId = "access-note-" + area;
   return (
     <fieldset
-      className="py-3"
+      className="min-w-0 py-3"
       aria-describedby={note || closed ? noteId : undefined}
     >
       <legend className="sr-only">{label}</legend>
@@ -119,7 +119,7 @@ function AccessRow({
               <label
                 key={option.value}
                 // Only access that was given is green, so it can be seen at a glance.
-                className={`relative cursor-pointer rounded-full px-4 py-2 text-sm font-semibold leading-5 text-muted-foreground transition-colors hover:text-ink ${option.value === "none" ? "has-[:checked]:bg-card has-[:checked]:text-ink" : "has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"} has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2`}
+                className={`relative inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 py-2 text-sm sm:px-4 font-semibold leading-5 text-muted-foreground transition-colors hover:text-ink ${option.value === "none" ? "has-[:checked]:bg-card has-[:checked]:text-ink" : "has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"} has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2`}
               >
                 <input
                   type="radio"

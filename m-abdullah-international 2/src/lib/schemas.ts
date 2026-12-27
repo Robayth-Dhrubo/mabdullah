@@ -6,6 +6,8 @@
  */
 
 import { z } from "zod";
+import { phones, emails, offices } from "./contact";
+import { activities, validDay } from "./recruitment";
 
 import { type Access, areas, tidyAccess } from "./access";
 
@@ -323,6 +325,11 @@ export const changePasswordSchema = z.object({
     }),
 });
 
+export type CandidateContact = Pick<
+  ApplicationInput,
+  "phone" | "whatsapp" | "email" | "presentAddress"
+>;
+
 export const stageUpdateSchema = z.object({
   id: trimmed(64).min(1),
   stage: z.enum(
@@ -339,6 +346,21 @@ export const stageUpdateSchema = z.object({
     chooseOne,
   ),
   internalNotes: trimmed(2000).optional(),
+  contact: applicationSchema
+    .pick({ phone: true, whatsapp: true, email: true, presentAddress: true })
+    .strict()
+    .optional(),
+  revision: z.string().datetime({ offset: true }).optional(),
+  followUp: z
+    .object({
+      day: z.string().refine(validDay, "Choose a valid day."),
+      time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choose a valid time."),
+      kind: z.enum(activities),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const loginSchema = z.object({
@@ -348,6 +370,22 @@ export const loginSchema = z.object({
 
 /** Office contact details, editable without a deploy. */
 export const settingsSchema = z.object({
+  directory: z
+    .object({
+      phones: z
+        .array(
+          phone.refine(
+            (n) => n.replace(/\D/g, "").length >= 6,
+            "Enter a complete phone number",
+          ),
+        )
+        .length(phones.length),
+      emails: z.array(email).length(emails.length),
+      addresses: z
+        .array(trimmed(350).min(1, "Enter the office address"))
+        .length(offices.length),
+    })
+    .optional(),
   retention: trimmed(600).optional(),
   /** Days before the dashboard flags a record for removal. */
   retentionDays: z.number().int().min(1).max(3650).optional(),

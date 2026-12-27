@@ -32,6 +32,7 @@ import {
 } from "@/lib/publication";
 import type {
   ApplicationInput,
+  CandidateContact,
   CourseInput,
   DestinationInput,
   EnquiryInput,
@@ -243,6 +244,7 @@ function toApplication(row: Row): Application {
   return {
     id: row.id,
     reference: row.reference,
+    revision: row.updated_at,
     fullName: row.full_name,
     phone: row.phone,
     ...(row.whatsapp ? { whatsapp: row.whatsapp as string } : {}),
@@ -725,15 +727,32 @@ export class SupabaseRepository implements Repository {
     id: string,
     stage: ApplicationStage,
     notes?: string,
+    revision?: string,
+    contact?: CandidateContact,
   ): Promise<void> {
     const patch: Row = { stage };
     if (notes !== undefined) patch.internal_notes = notes;
-    const { error } = await this.db
-      .from("applications")
-      .update(patch)
-      .eq("id", id);
+    if (contact) {
+      patch.phone = contact.phone;
+      patch.present_address = contact.presentAddress;
+      patch.whatsapp = contact.whatsapp || null;
+      patch.email = contact.email || null;
+    }
+    let change = this.db.from("applications").update(patch).eq("id", id);
+    if (revision) change = change.eq("updated_at", revision);
+    const { data, error } = await change.select("id").maybeSingle();
     if (error) throw error;
-    await this.audit(actor, "application.stage", "applications", id, { stage });
+    if (!data)
+      throw new Error(
+        "This application changed. Copy your notes and reload before saving again.",
+      );
+    await this.audit(
+      actor,
+      contact ? "application.contact_and_stage" : "application.stage",
+      "applications",
+      id,
+      { stage },
+    );
   }
 
   async deleteApplication(actor: Actor, id: string): Promise<void> {
@@ -793,10 +812,16 @@ export class SupabaseRepository implements Repository {
   ): Promise<void> {
     const { error } = await this.db
       .from("enquiries")
-      .update({ handled, handled_by: actor?.id ?? null })
+      .update({ handled, handled_by: handled ? (actor?.id ?? null) : null })
       .eq("id", id);
     if (error) throw error;
-    await this.audit(actor, "enquiry.handled", "enquiries", id, { handled });
+    await this.audit(
+      actor,
+      handled ? "enquiry.handled" : "enquiry.reopened",
+      "enquiries",
+      id,
+      { handled },
+    );
   }
 
   async deleteEnquiry(actor: Actor, id: string): Promise<void> {

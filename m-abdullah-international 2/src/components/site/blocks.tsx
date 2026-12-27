@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import departure from "@/assets/departure-hall.jpg";
-import { phones } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { useLocalPath, useT } from "@/lib/i18n";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
@@ -225,7 +225,9 @@ export function TextLink({ label, href }: { label: string; href: string }) {
 
 /** The way to reach the office that suits the visitor, always the same three. */
 export function useOfficeActions() {
-  const whatsapp = whatsappLink(useSiteSettings());
+  const settings = useSiteSettings();
+  const { phones } = officeDirectory(settings);
+  const whatsapp = whatsappLink(settings);
   const phone = phones[0];
   const call: Action | null = phone
     ? { label: "Call the office", href: tel(phone.number), icon: Phone }

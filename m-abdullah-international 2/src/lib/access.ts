@@ -22,7 +22,7 @@ const info = {
   applications: {
     label: "Applications",
     group: "Recruitment",
-    note: "Names, phone numbers and addresses of candidates.",
+    note: "Candidate details and private notes. Editors can correct contact details, change stages and manage follow-ups.",
   },
   cvs: {
     label: "Candidate CVs",

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
 
-import { phones } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { useLocale, useT } from "@/lib/i18n";
 import { direction } from "@/lib/language";
 import { isGroup, type MainGroup, mainMenu } from "@/lib/site-nav";
@@ -38,7 +38,9 @@ export function PhoneMenu({
   const locale = useLocale();
   const ready = useFormReady();
   const path = useCurrentPath();
-  const whatsapp = whatsappLink(useSiteSettings());
+  const settings = useSiteSettings();
+  const { phones } = officeDirectory(settings);
+  const whatsapp = whatsappLink(settings);
   const groups = mainMenu.filter(isGroup);
   const close = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useBlocker, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAllowed } from "@/components/admin/access";
 import { AdminPage, Panel } from "@/components/admin/shell";
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/admin/pages")({
 
 function Pages() {
   const fields = Route.useLoaderData();
+  const [query, setQuery] = useState("");
   const [id, setId] = useState(fields[0]!.id);
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,6 +23,24 @@ function Pages() {
   const router = useRouter();
   const editable = useAllowed("pages", "edit");
   const dirty = text.trim() !== field.value;
+  useBlocker({
+    disabled: !dirty,
+    shouldBlockFn: () =>
+      busy || !confirm("Leave without publishing your changes?"),
+  });
+  const results = fields.filter((f) =>
+    [f.label, f.value, f.source]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const pick = (next: string) => {
+    if (dirty && !confirm("Discard the unsaved text in this section?")) return;
+    setId(next);
+    setDraft(null);
+    setMessage("");
+    setQuery("");
+  };
   return (
     <AdminPage
       title="Page text"
@@ -60,22 +79,53 @@ function Pages() {
           }}
         >
           <div>
+            <Label htmlFor="find-copy">Find a section by page or wording</Label>
+            <input
+              type="search"
+              id="find-copy"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (results.length === 1) pick(results[0]!.id);
+                }
+              }}
+              disabled={busy}
+              placeholder="Search published text, steps or FAQs"
+              className="mt-2 h-11 w-full rounded-md border px-3 md:text-sm"
+            />
+            {query && (
+              <div className="mt-2 max-h-60 divide-y overflow-y-auto rounded-lg border">
+                {results.length ? (
+                  results.map((f) => (
+                    <button
+                      key={f.id}
+                      disabled={busy}
+                      type="button"
+                      onClick={() => pick(f.id)}
+                      className="block w-full px-3 py-3 text-start text-sm hover:bg-secondary"
+                    >
+                      <strong>{f.label}</strong>
+                      <span className="block truncate text-muted-foreground">
+                        {f.value}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="p-3 text-sm">No sections match this text.</p>
+                )}
+              </div>
+            )}
+          </div>
+          <div>
             <Label htmlFor="section">Page and section</Label>
             <div className="mt-2">
               <NativeSelect
                 id="section"
                 value={id}
                 disabled={busy}
-                onChange={(e) => {
-                  if (
-                    dirty &&
-                    !confirm("Discard the unsaved text in this section?")
-                  )
-                    return;
-                  setId(e.target.value);
-                  setDraft(null);
-                  setMessage("");
-                }}
+                onChange={(e) => pick(e.target.value)}
               >
                 {fields.map((f) => (
                   <option key={f.id} value={f.id}>

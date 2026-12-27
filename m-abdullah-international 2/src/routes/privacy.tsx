@@ -5,7 +5,7 @@ import { Ban, EyeOff, Lock, Trash2 } from "lucide-react";
 
 import { PageShell } from "@/components/site/page-shell";
 import { Band, IconBadge } from "@/components/site/blocks";
-import { emails } from "@/lib/contact";
+import { emails, officeDirectory } from "@/lib/contact";
 
 const enquiryEmail = emails[0]?.address ?? "the office";
 
@@ -107,7 +107,9 @@ const summary = [
 
 export function PrivacyPage() {
   const tr = useTranslate();
-  const { intakeEnabled, retention } = useSiteSettings();
+  const settings = useSiteSettings();
+  const { intakeEnabled, retention } = settings;
+  const primary = officeDirectory(settings).emails[0]!.address;
   return (
     <PageShell
       eyebrow="Privacy"
@@ -176,7 +178,7 @@ export function PrivacyPage() {
                         retention
                         ? retention
                         : paragraph,
-                    )}
+                    ).replaceAll(enquiryEmail, () => primary)}
                   </p>
                 ))}
                 {clause.list ? (

@@ -1,7 +1,7 @@
 import { LogIn, MessageCircle, Phone } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { phones } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { useT } from "@/lib/i18n";
 import { isGroup, mainMenu } from "@/lib/site-nav";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
@@ -16,7 +16,9 @@ const small =
 /** What is there on every page and every screen, above the bar itself. */
 function TopLine() {
   const t = useT();
-  const whatsapp = whatsappLink(useSiteSettings());
+  const settings = useSiteSettings();
+  const { phones } = officeDirectory(settings);
+  const whatsapp = whatsappLink(settings);
   return (
     <div className="border-b border-white/15 text-ink-foreground">
       <div className="container-x flex items-center justify-between gap-6">

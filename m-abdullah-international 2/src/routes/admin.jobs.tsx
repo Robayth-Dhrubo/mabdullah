@@ -1,5 +1,9 @@
 import { useSiteSettings } from "@/lib/use-settings";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { useAllowed } from "@/components/admin/access";
+import { NativeSelect } from "@/components/ui/native-select";
+import { closingSoon, officeLabel } from "@/lib/recruitment";
+import { Columns3 } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -23,6 +27,12 @@ import { slugify } from "@/lib/utils";
 import { adminDeleteJob, adminGetJobs, adminSaveJob } from "@/api/admin";
 
 export const Route = createFileRoute("/admin/jobs")({
+  validateSearch: (
+    input: Record<string, unknown>,
+  ): { job?: string; closing?: boolean } => ({
+    ...(typeof input["job"] === "string" ? { job: input["job"] } : {}),
+    ...(input["closing"] === true ? { closing: true } : {}),
+  }),
   loader: () => adminGetJobs(),
   component: JobsAdminPage,
 });
@@ -121,6 +131,21 @@ const fields: FieldSpec[] = [
 
 function JobsAdminPage() {
   const jobs = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [term, setTerm] = useState("");
+  const [status, setStatus] = useState("");
+  const canReview = useAllowed("applications", "view");
+  const visible = jobs.filter(
+    (j) =>
+      (!search.job || j.slug === search.job) &&
+      (!search.closing || closingSoon(j)) &&
+      (!status || j.status === status) &&
+      [j.title, j.country, j.category, j.employer]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.trim().toLowerCase()),
+  );
   const { destinations, trades } = useSiteSettings();
   const editableFields = fields.map((field) =>
     field.kind === "select" &&
@@ -179,7 +204,48 @@ function JobsAdminPage() {
         <NewButton onClick={() => setEditing("new")}>New circular</NewButton>
       }
     >
-      {jobs.length === 0 ? (
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          className="h-11 min-w-0 flex-auto rounded-lg border bg-white px-3 md:text-sm"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          placeholder="Job, country, trade or employer"
+          aria-label="Search circulars"
+        />
+        <NativeSelect
+          aria-label="Filter circulars by status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="open">Open</option>
+          <option value="closing-soon">Closing soon</option>
+          <option value="closed">Closed</option>
+        </NativeSelect>
+        {(term || status || search.job || search.closing) && (
+          <button
+            className="min-h-11 text-sm font-bold text-primary"
+            onClick={() => {
+              setTerm("");
+              setStatus("");
+              void navigate({ search: {} });
+            }}
+          >
+            Show all jobs
+          </button>
+        )}
+      </div>
+      {search.closing && (
+        <p className="mb-3 text-sm font-bold">Closing within three days</p>
+      )}
+      {jobs.length && !visible.length ? (
+        <EmptyState
+          title="No matching circulars"
+          body="Try another search or show all jobs."
+        />
+      ) : jobs.length === 0 ? (
         <EmptyState
           title="No circulars yet"
           body="Add the first vacancy and it appears on the public job circulars page as soon as you set it to open."
@@ -187,7 +253,7 @@ function JobsAdminPage() {
       ) : (
         <Panel>
           <ul className="divide-y">
-            {jobs.map((job) => (
+            {visible.map((job) => (
               <Row
                 key={job.id}
                 title={
@@ -195,7 +261,25 @@ function JobsAdminPage() {
                     {job.title} {job.starter && <StarterTag />}
                   </>
                 }
-                detail={`${job.country} · ${job.category} · ${job.vacancies} vacancies`}
+                detail={
+                  <>
+                    <span className="block">
+                      {job.country} · {job.category} · {job.vacancies} vacancies
+                      {job.deadlineDate &&
+                        " · Deadline " + officeLabel(job.deadlineDate)}
+                    </span>
+                    {canReview && (
+                      <Link
+                        to="/admin/applications"
+                        search={{ view: "pipeline", job: job.slug }}
+                        className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary"
+                      >
+                        <Columns3 className="size-4" />
+                        Pipeline
+                      </Link>
+                    )}
+                  </>
+                }
                 tag={<JobStatusBadge status={job.status} />}
               >
                 <RowActions

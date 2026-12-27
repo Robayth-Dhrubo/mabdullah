@@ -187,6 +187,8 @@ export type Application = {
   hasCv: boolean;
   stage: ApplicationStage;
   internalNotes?: string;
+  /** Optimistic concurrency token for staff reviews. */
+  revision?: string;
   submittedAt: string;
 };
 

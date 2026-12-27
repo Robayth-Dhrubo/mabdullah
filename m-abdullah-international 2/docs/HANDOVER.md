@@ -153,6 +153,32 @@ What only the account owner can switch on:
 - Two-step sign-in on the Vercel, Supabase, GitHub, domain and email accounts.
 - A private GitHub repository, and a paid Supabase plan for daily backups.
 
+## Daily staff work
+
+- **Today** links to the waiting applications, unanswered enquiries and upcoming
+  closing dates that this account can see. The agenda uses Dhaka time. Use its
+  date field to look beyond the next seven days.
+- **Applications** has Inbox and Pipeline views. Search by name or reference,
+  or filter by circular, stage and destination. A phone shows the list and the
+  selected application separately. Use Inbox or Pipeline to go back.
+- **Job circulars → Pipeline** opens that job's applicants. Open a record, choose
+  the stage, check the change and save. Applicants can see their stage on the
+  tracking page. Use **Edit contact details** for a correction confirmed by the
+  candidate. Saving also checks the record version to avoid lost updates.
+- **Schedule a follow-up** records one private staff reminder per application.
+  It appears on Today. Remove it after the task, or set the next appointment.
+  Staff contact the candidate separately. The reminder is encoded as a final
+  line in the existing private notes column by `src/lib/recruitment.ts`. Keep
+  this line intact if importing records. Public tracking excludes that column.
+- **Enquiries → All** includes handled messages. Reopen a message to return
+  it to the unanswered list.
+- **Manage website** leads to the editors available to this account. In **Page
+  text**, find a paragraph, process step or FAQ by wording. Publishing updates
+  English. Check the corresponding translation afterwards. **Contact details**
+  updates the public office lines, emails and addresses in the contact settings.
+  The first phone number is the hotline. These settings do not change the staff
+  login or the recipient of internal notification emails.
+
 ## Candidate data
 
 - Only people who were given Applications, Candidate CVs or Enquiries can open

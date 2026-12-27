@@ -32,15 +32,16 @@ function EnquiriesAdminPage() {
   const enquiries = Route.useLoaderData();
   const router = useRouter();
   const [filter, setFilter] = useState<"open" | "all">("open");
+  const [query, setQuery] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { retentionDays } = useSiteSettings();
   const editable = useAllowed("enquiries", "edit");
 
-  const handled = (id: string) => {
+  const handled = (id: string, next: boolean) => {
     setMessage(null);
     setBusy(id);
-    void adminSetEnquiryHandled({ data: { id, handled: true } })
+    void adminSetEnquiryHandled({ data: { id, handled: next } })
       .then((result) => {
         if (result.ok) void router.invalidate();
         else setMessage(result.message);
@@ -64,7 +65,20 @@ function EnquiriesAdminPage() {
   };
 
   const shown = enquiries.filter(
-    (enquiry) => filter === "all" || !enquiry.handled,
+    (enquiry) =>
+      (filter === "all" || !enquiry.handled) &&
+      [
+        enquiry.name,
+        enquiry.company,
+        enquiry.message,
+        enquiry.phone,
+        enquiry.email,
+        enquiry.country,
+        enquiry.category,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
 
   return (
@@ -73,6 +87,14 @@ function EnquiriesAdminPage() {
       area="enquiries"
       intro="Contact messages and employer requirements. Mark each one as handled after you reply."
     >
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Name, company or message"
+        aria-label="Search enquiries"
+        className="mb-4 h-11 w-full max-w-lg rounded-lg border bg-card px-3 md:text-sm"
+      />
       <Filters
         label="Show enquiries"
         value={filter}
@@ -96,7 +118,13 @@ function EnquiriesAdminPage() {
       <div className="mt-6">
         {shown.length === 0 ? (
           <EmptyState
-            title={filter === "open" ? "Nothing waiting" : "No enquiries yet"}
+            title={
+              query
+                ? "No matching enquiries"
+                : filter === "open"
+                  ? "Nothing waiting"
+                  : "No enquiries yet"
+            }
             body="Contact messages and employer requirements arrive here."
           />
         ) : (
@@ -166,17 +194,21 @@ function EnquiriesAdminPage() {
                     ) : null}
                     {editable && (
                       <span className="flex items-center gap-2 sm:ms-auto">
-                        {!enquiry.handled ? (
-                          <button
-                            type="button"
-                            disabled={busy === enquiry.id}
-                            onClick={() => handled(enquiry.id)}
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                          >
-                            <Check aria-hidden className="size-4" /> Mark
-                            handled
-                          </button>
-                        ) : null}
+                        <button
+                          type="button"
+                          disabled={busy === enquiry.id}
+                          onClick={() => handled(enquiry.id, !enquiry.handled)}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                        >
+                          {enquiry.handled ? (
+                            "Reopen"
+                          ) : (
+                            <>
+                              <Check aria-hidden className="size-4" /> Mark
+                              handled
+                            </>
+                          )}
+                        </button>
                         <button
                           type="button"
                           onClick={() => remove(enquiry.id, enquiry.name)}

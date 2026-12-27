@@ -6,6 +6,7 @@ import {
   covers,
 } from "@/lib/access";
 import { z } from "zod";
+import { agenda, closingSoon, officeDay, saveNotes } from "@/lib/recruitment";
 import { pageFields, pageChange } from "@/server/page-copy";
 import { correct, dictionaryFor } from "@/server/translate";
 import { validUpload } from "@/server/file-check";
@@ -257,6 +258,33 @@ export const adminDeleteNotice = createServerFn({ method: "POST" })
 
 // ----------------------------------------------------------- applications
 
+/** Keep private notes, contact details and CVs off the landing page. */
+export const adminGetDesk = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const staff = await guard();
+    const repo = repository();
+    const [rows, messages, jobs] = await Promise.all([
+      allows(staff, "applications") ? repo.listApplications() : [],
+      allows(staff, "enquiries") ? repo.listEnquiries(false) : [],
+      allows(staff, "jobs") ? repo.adminListJobs() : [],
+    ]);
+    const received = rows.filter((row) => row.stage === "received");
+    const closing = jobs
+      .filter((job) => closingSoon(job))
+      .sort((a, b) => a.deadlineDate!.localeCompare(b.deadlineDate!));
+    const today = officeDay();
+    return {
+      today,
+      received: received.length,
+      // Review the oldest waiting candidate first.
+      next: received.at(-1)?.id ?? null,
+      pending: messages.filter((m) => !m.handled).length,
+      closing: closing.length,
+      events: agenda(rows, jobs, today),
+    };
+  },
+);
+
 export const adminGetApplications = createServerFn({ method: "GET" })
   .validator((input: { stage?: ApplicationStage } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<Application[]> => {
@@ -280,7 +308,11 @@ export const adminSetStage = createServerFn({ method: "POST" })
         actorFor(staff),
         values.id,
         values.stage,
-        values.internalNotes,
+        values.followUp === undefined
+          ? values.internalNotes
+          : saveNotes(values.internalNotes ?? "", values.followUp),
+        values.revision,
+        values.contact,
       );
     }),
   );
