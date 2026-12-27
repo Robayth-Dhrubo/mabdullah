@@ -2,7 +2,7 @@ import { useFormReady } from "@/lib/use-form-ready";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { Logo } from "@/components/site/logo";
+import logo from "@/assets/mabdullah-logo.png";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -41,7 +41,13 @@ function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-5 py-12">
       <div className="w-full max-w-sm">
-        <Logo />
+        <img
+          src={logo}
+          alt="M Abdullah International"
+          width={88}
+          height={88}
+          className="mx-auto size-22"
+        />
 
         {activated && (
           <p className="mt-6 rounded-xl bg-secondary p-4" role="status">
@@ -49,7 +55,7 @@ function LoginPage() {
             just created.
           </p>
         )}
-        <h1 className="mt-10 font-display text-3xl font-semibold">
+        <h1 className="mt-6 text-center font-display text-3xl font-semibold">
           {token ? "Activate your administrator account" : "Staff sign in"}
         </h1>
         <noscript>Please enable JavaScript to sign in.</noscript>
@@ -169,12 +175,12 @@ function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
           Use your own account. If you cannot get in, ask your administrator.
         </p>
         <a
           href="/"
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          className="mx-auto mt-4 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft aria-hidden className="size-4" /> Back to the website
         </a>
