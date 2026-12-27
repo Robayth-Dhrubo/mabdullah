@@ -49,6 +49,7 @@ import { Route as AdminPasswordRouteImport } from './routes/admin.password'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminStoriesRouteImport } from './routes/admin.stories'
+import { Route as AdminTeamRouteImport } from './routes/admin.team'
 import { Route as AdminTrainingRouteImport } from './routes/admin.training'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as ArIndexRouteImport } from './routes/ar.index'
@@ -308,6 +309,11 @@ const AdminStaffRoute = AdminStaffRouteImport.update({
 const AdminStoriesRoute = AdminStoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTeamRoute = AdminTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTrainingRoute = AdminTrainingRouteImport.update({
@@ -650,6 +656,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
+  '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
@@ -748,6 +755,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
+  '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
@@ -851,6 +859,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
+  '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
@@ -955,6 +964,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
+    | '/admin/team'
     | '/admin/training'
     | '/admin/translations'
     | '/ar/about'
@@ -1053,6 +1063,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
+    | '/admin/team'
     | '/admin/training'
     | '/admin/translations'
     | '/ar/about'
@@ -1155,6 +1166,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
+    | '/admin/team'
     | '/admin/training'
     | '/admin/translations'
     | '/ar/about'
@@ -1532,6 +1544,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/admin/stories'
       preLoaderRoute: typeof AdminStoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/team': {
+      id: '/admin/team'
+      path: '/team'
+      fullPath: '/admin/team'
+      preLoaderRoute: typeof AdminTeamRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/training': {
@@ -1984,6 +2003,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminStoriesRoute: typeof AdminStoriesRoute
+  AdminTeamRoute: typeof AdminTeamRoute
   AdminTrainingRoute: typeof AdminTrainingRoute
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2003,6 +2023,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminStoriesRoute: AdminStoriesRoute,
+  AdminTeamRoute: AdminTeamRoute,
   AdminTrainingRoute: AdminTrainingRoute,
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminIndexRoute: AdminIndexRoute,

@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Check, Copy, Pencil } from "lucide-react";
 import { useState } from "react";
 
@@ -30,6 +30,7 @@ function StaffAdminPage() {
   const me = session.staff!;
   const router = useRouter();
   const editable = useAllowed("staff", "edit");
+  const canSeeTeam = useAllowed("pages", "view");
   const [editing, setEditing] = useState<StaffMember | "new" | null>(null);
   const [details, setDetails] = useState<SignInDetails | null>(null);
   const [message, setMessage] = useState("");
@@ -55,6 +56,24 @@ function StaffAdminPage() {
         </NewButton>
       }
     >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-3 text-sm">
+        <span>
+          Manage public profiles and reporting lines separately from sign-in
+          access.
+        </span>
+        {canSeeTeam ? (
+          <Link
+            to="/admin/team"
+            className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4"
+          >
+            Manage Our Team
+          </Link>
+        ) : (
+          <span className="text-muted-foreground">
+            Ask for Page text access to open Our Team.
+          </span>
+        )}
+      </div>
       <p role="status" className="mb-4 text-sm text-primary empty:hidden">
         {message}
       </p>

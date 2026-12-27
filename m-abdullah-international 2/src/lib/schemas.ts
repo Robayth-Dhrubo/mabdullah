@@ -401,3 +401,38 @@ export const settingsSchema = z.object({
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+// Public team profiles are independent of staff accounts and permissions.
+const teamId = z.string().regex(/^[a-z0-9-]{1,64}$/, "Choose a team member.");
+export const teamFields = z.strictObject({
+  name: requiredText("Full name", 120),
+  role: requiredText("Role", 120),
+  reportsTo: teamId.nullable(),
+  department: trimmed(120),
+  bio: trimmed(1200),
+  education: trimmed(300),
+  highlight: trimmed(300),
+  email: z.union([email, z.literal("")], {
+    error: "Enter a valid work email.",
+  }),
+  phone: z.union([phone, z.literal("")], {
+    error: "Enter a valid work number.",
+  }),
+  published: z.boolean(),
+});
+export const teamTarget = z.strictObject({
+  revision: z.uuid().nullable(),
+  id: teamId,
+});
+
+// One imported office profile has no confirmed title yet.
+export const teamRecord = teamFields.extend({
+  id: teamId,
+  role: trimmed(120),
+  // null refers to a bundled portrait, resolved afresh after each build.
+  photo: approvedLink.unwrap().nullable(),
+});
+export const teamDocument = z.strictObject({
+  revision: z.uuid(),
+  members: z.array(teamRecord),
+});

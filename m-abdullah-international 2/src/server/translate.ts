@@ -3,6 +3,7 @@ import { isPublicDestination } from "@/lib/publication";
 import { stageLabel, stageExplanation } from "@/lib/domain";
 import { readDate } from "@/lib/dates";
 import { sourceLanguage } from "@/lib/device-translation";
+import { publicTeam } from "./team";
 import { publishedCopy } from "./page-copy";
 import bn from "./bn.json";
 import ar from "./ar.json";
@@ -25,6 +26,7 @@ export async function reviewSources(locale: string) {
     countries,
     trades,
     stories,
+    team,
     settings,
     pictures,
   ] = await Promise.all([
@@ -36,6 +38,7 @@ export async function reviewSources(locale: string) {
     repository().adminListDestinations(),
     repository().adminListTradeGroups(),
     repository().listStories(),
+    repository().getTeam(),
     repository().getSettings(),
     listEntries("picture"),
   ]);
@@ -84,6 +87,13 @@ export async function reviewSources(locale: string) {
       .filter(isPublicDestination)
       .flatMap((c) => [c.name, c.region, ...c.trades]),
     ...trades.flatMap((t) => [t.name, ...t.roles]),
+    ...publicTeam(team).flatMap((p) => [
+      p.role,
+      p.department,
+      p.bio,
+      p.education,
+      p.highlight,
+    ]),
     ...stories.flatMap((s) => [s.occupation, s.country, s.story]),
     settings.openingHours,
     settings.intakeApproved ? settings.retention : undefined,

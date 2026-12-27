@@ -17,6 +17,9 @@ import {
 import { Route as admin } from "@/routes/admin";
 import { Route as applications } from "@/routes/admin.applications";
 import { Route as home } from "@/routes/admin.index";
+import { Route as team } from "@/routes/admin.team";
+import { TeamTree } from "@/components/site/team-tree";
+import { publicTeam, saveTeamMember, withPortrait } from "@/server/team";
 import { Route as pages } from "@/routes/admin.pages";
 import { Route as settings } from "@/routes/admin.settings";
 import { Route as enquiries } from "@/routes/admin.enquiries";
@@ -55,6 +58,9 @@ vi.mock("@/api/admin", () => ({
   adminDeleteApplication: vi.fn(),
   adminCvLink: vi.fn(),
   adminGetJobs: vi.fn(),
+  adminGetTeam: vi.fn(),
+  adminSaveTeamMember: vi.fn(),
+  adminDeleteTeamMember: vi.fn(),
   adminGetPages: vi.fn(),
   adminPublishPage: vi.fn(),
   adminGetSettings: vi.fn(),
@@ -174,6 +180,7 @@ function mount(path: string, access: Access) {
     ["/applications", applications],
     ["/jobs", jobs],
     ["/enquiries", enquiries],
+    ["/team", team],
     ["/pages", pages],
     ["/settings", settings],
   ] as const;
@@ -413,6 +420,112 @@ describe("Staff portal", () => {
       vi.mocked(api.adminSaveSettings).mock.calls[0]![0]!.data,
     );
     expect(officeDirectory(data).phones[0]?.number).toBe("+880 1000 000001");
+  });
+});
+
+describe("Our Team", () => {
+  let repo: MemoryRepository;
+  beforeEach(() => {
+    repo = new MemoryRepository();
+    vi.mocked(api.adminGetTeam).mockImplementation(async () => {
+      const team = await repo.getTeam();
+      return { ...team, members: team.members.map(withPortrait) };
+    });
+    vi.mocked(api.adminSaveTeamMember).mockImplementation(async (request) => {
+      await saveTeamMember(repo, null, request!.data as FormData);
+      return { ok: true };
+    });
+  });
+
+  it("saves a public direct report, displays the manager in the profile and collapses the branch", async () => {
+    mount("/admin/team", { pages: "edit" });
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Add direct report to Sohrab Uddin",
+      }),
+    );
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByLabelText("Reports to")).toHaveValue("sohrab-uddin");
+    fireEvent.change(dialog.getByLabelText(/Full name/), {
+      target: { value: "Test Employee" },
+    });
+    fireEvent.change(dialog.getByLabelText(/Role \/ job title/), {
+      target: { value: "Test Officer" },
+    });
+    fireEvent.change(dialog.getByLabelText("Public work email"), {
+      target: { value: "office@example.org" },
+    });
+    expect(dialog.getByRole("checkbox")).not.toBeChecked();
+    fireEvent.click(dialog.getByRole("checkbox"));
+    fireEvent.click(dialog.getByRole("button", { name: "Publish member" }));
+    await screen.findByRole("button", { name: "Edit Test Employee" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit Sohrab Uddin" }));
+    const managers = within(screen.getByLabelText("Reports to"));
+    expect(
+      managers.queryByRole("option", { name: /Test Employee/ }),
+    ).toBeNull();
+    expect(managers.queryByRole("option", { name: /Sohrab/ })).toBeNull();
+    cleanup();
+    render(<TeamTree people={publicTeam(await repo.getTeam())} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /View profile · Test Employee/ }),
+    );
+    const profile = within(screen.getByRole("dialog"));
+    expect(profile.getByText("Reports to")).toBeVisible();
+    expect(profile.getByText("Sohrab Uddin")).toBeVisible();
+    expect(profile.getByRole("link")).toHaveAttribute(
+      "href",
+      "mailto:office@example.org",
+    );
+    fireEvent.click(profile.getByRole("button", { name: "Close" }));
+    const branch = screen.getByRole("button", { name: /Direct reports/ });
+    fireEvent.click(branch);
+    expect(branch).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Test Employee")).not.toBeVisible();
+  });
+
+  it("lets an editor set an existing person's manager later, then return them to the top level", async () => {
+    mount("/admin/team", { pages: "edit" });
+    for (const [i, manager] of ["sohrab-uddin", ""].entries()) {
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Edit Md. Rakib Hosen" }),
+      );
+      const dialog = within(screen.getByRole("dialog"));
+      fireEvent.change(dialog.getByLabelText("Reports to"), {
+        target: { value: manager },
+      });
+      fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(api.adminSaveTeamMember).toHaveBeenCalledTimes(i + 1);
+      expect(
+        (await repo.getTeam()).members.find((p) => p.id === "rakib-hosen")
+          ?.reportsTo,
+      ).toBe(manager || null);
+    }
+  });
+  it("makes the directory read only for viewers", async () => {
+    mount("/admin/team", { pages: "view" });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "View Md Mahbub Alam" }),
+    );
+    expect(screen.getByLabelText("Reports to")).toBeDisabled();
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getAllByRole("button", {
+        name: "Close",
+      })[0]!,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Add team member" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Delete|Add direct report/ }),
+    ).toBeNull();
+  });
+  it("keeps account administration separate from permission to publish profiles", async () => {
+    const router = mount("/admin/team", { staff: "edit" });
+    await waitFor(() => expect(router.state.location.pathname).toBe("/admin"));
+    expect(api.adminGetTeam).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "Our Team" })).toBeNull();
   });
 });
 
