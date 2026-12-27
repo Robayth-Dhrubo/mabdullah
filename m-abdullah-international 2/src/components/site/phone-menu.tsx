@@ -105,11 +105,11 @@ export function PhoneMenu({
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <div className="container-x pb-8">
-              <ul className="grid grid-cols-2 border-b border-white/15 py-2.5 md:grid-cols-4 md:py-6">
+              <ul className="grid grid-cols-2 border-b border-white/15 py-2.5 md:flex md:flex-wrap md:justify-between md:gap-x-8 md:py-6">
                 {mainMenu.map(
                   (item) =>
                     !isGroup(item) && (
-                      <li key={item.label}>
+                      <li key={item.label} className="max-md:first:col-span-2">
                         <SiteLink
                           to={item.to}
                           className="flex min-h-14 items-center pe-3 font-display text-[1.375rem] leading-tight text-white hover:text-cyan aria-[current=page]:text-cyan md:text-2xl"
@@ -233,15 +233,17 @@ function Group({
             ))}
           </ol>
         )}
-        <ul className={route.length ? "ps-9" : ""}>
-          {group.links.map((link) => (
-            <li key={link.label}>
-              <SiteLink to={link.to} className={line}>
-                {t(link.label)}
-              </SiteLink>
-            </li>
-          ))}
-        </ul>
+        {group.links.length > 0 && (
+          <ul>
+            {group.links.map((link) => (
+              <li key={link.label}>
+                <SiteLink to={link.to} className={line}>
+                  {t(link.label)}
+                </SiteLink>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

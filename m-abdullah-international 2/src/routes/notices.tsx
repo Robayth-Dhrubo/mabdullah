@@ -103,7 +103,6 @@ export function NoticesPage() {
 
   return (
     <PageShell
-      eyebrow="Notices"
       title="Notice board"
       intro="Interviews, new recruitment and warnings. Check here before you travel or pay."
     >
