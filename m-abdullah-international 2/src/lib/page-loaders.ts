@@ -22,7 +22,8 @@ import {
 export const indexLoader = () => getHomeUpdates();
 
 export async function loadCountry({ params }: { params: { slug: string } }) {
-  const country = (await getDestinations()).find((c) => c.slug === params.slug);
+  const destinations = await getDestinations();
+  const country = destinations.find((c) => c.slug === params.slug);
   if (!country) throw notFound();
   const [jobs, notices] = await Promise.all([
     getJobs({ data: { includeClosed: true } }),
@@ -32,8 +33,15 @@ export async function loadCountry({ params }: { params: { slug: string } }) {
     (job) => job.countrySlug === country.slug && job.status !== "draft",
   );
   const archive = localJobs.filter((job) => job.status === "closed");
+  // The same region first, then the rest of the list.
+  const others = destinations.filter((c) => c.slug !== country.slug);
+  const nearby = [
+    ...others.filter((c) => c.region === country.region),
+    ...others.filter((c) => c.region !== country.region),
+  ].slice(0, 3);
   return {
     country,
+    nearby,
     notices: notices.filter(
       (n) => n.countrySlug === country.slug || n.country === country.name,
     ),

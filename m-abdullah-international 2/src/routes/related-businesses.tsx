@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import workshop from "@/assets/training-workshop.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import { Band, Head, IconBadge, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
@@ -46,14 +46,13 @@ const group: { icon: LucideIcon; need: string; company: string }[] = [
   { icon: GraduationCap, need: "Learning a trade", company: centre.name },
 ];
 
-const holders = [agency, travel, technical];
+const holders = [agency, travel];
 /** Which company holds what. A licence never covers a sister company. */
 const papers: { name: string; heldBy: string }[] = [
   { name: "Recruitment licence, RL No. 2205", heldBy: agency },
   { name: "BAIRA membership", heldBy: agency },
   { name: "IATA accreditation", heldBy: travel },
   { name: "ATAB membership", heldBy: travel },
-  { name: rawRelatedBusinesses[1]!.credentials[0]!, heldBy: technical },
 ];
 
 export function RelatedBusinessesPage() {
@@ -229,7 +228,7 @@ export function RelatedBusinessesPage() {
         eyebrow="Own technical training centre"
         title={centre.name}
         body="We teach and test the trades we recruit for."
-        image={workshop}
+        image={candidates}
         actions={[
           {
             label: "Explore training programmes",

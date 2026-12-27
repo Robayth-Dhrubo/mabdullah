@@ -1,5 +1,5 @@
 import { LogIn, MessageCircle, Phone } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { officeDirectory } from "@/lib/contact";
 import { useT } from "@/lib/i18n";
@@ -94,6 +94,32 @@ function useCrowded() {
   return { row, crowded };
 }
 
+/** Off the top of the page, and on the way down it. */
+function useScrolled() {
+  const [state, setState] = useState({ away: false, down: false });
+  useEffect(() => {
+    let last = window.scrollY;
+    const read = () => {
+      const y = Math.max(0, window.scrollY);
+      const moved = Math.abs(y - last) > 8;
+      const down = y > last && y > 240;
+      if (moved) last = y;
+      setState((now) => {
+        const next = { away: y > 44, down: moved ? down : now.down };
+        return next.away === now.away && next.down === now.down ? now : next;
+      });
+    };
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, []);
+  return state;
+}
+
+/**
+ * The top line scrolls away and the bar stays. On a phone the bar makes room
+ * while reading on, and comes back with the first move up.
+ */
 export function SiteHeader({
   variant = "solid",
 }: {
@@ -109,38 +135,43 @@ export function SiteHeader({
     .replace(/\p{M}/gu, "").length;
   const long = letters > 78;
   const { row, crowded } = useCrowded();
+  const { away, down } = useScrolled();
 
   return (
     <header
-      className={`inset-x-0 top-0 z-30 transition-colors duration-200 ${
-        variant === "overlay"
-          ? `absolute ${open ? "bg-ink" : "bg-linear-to-b from-ink/75 to-transparent"}`
-          : "relative bg-ink"
-      }`}
+      className={`sticky -top-[2.8125rem] z-30 ${variant === "overlay" ? "h-0" : ""}`}
     >
-      {open && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 -z-10 bg-ink/55 animate-in fade-in motion-reduce:!animate-none"
-        />
-      )}
-      <TopLine />
       <div
-        ref={row}
-        className="container-x flex min-h-20 items-center justify-between gap-6"
+        className={`relative transition-[background-color,translate,box-shadow] duration-200 motion-reduce:transition-none ${
+          variant === "overlay" && !open && !away
+            ? "bg-linear-to-b from-ink/75 to-transparent"
+            : "bg-ink"
+        } ${away ? "shadow-lift" : ""} ${down ? "max-md:not-focus-within:-translate-y-full" : ""}`}
       >
-        <div className="w-full max-w-[22rem] min-w-0 xl:shrink-0">
-          <Logo light />
+        {open && (
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-0 -z-10 bg-ink/55 animate-in fade-in motion-reduce:!animate-none"
+          />
+        )}
+        <TopLine />
+        <div
+          ref={row}
+          className="container-x flex min-h-20 items-center justify-between gap-6"
+        >
+          <div className="w-full max-w-[22rem] min-w-0 xl:shrink-0">
+            <Logo light />
+          </div>
+          <MainMenu
+            open={open}
+            onOpen={setOpen}
+            className={`hidden ${long ? "2xl:block" : "xl:block"} ${crowded ? "invisible absolute" : ""}`}
+          />
+          <PhoneMenu
+            top={<TopLine />}
+            className={crowded ? "" : long ? "2xl:hidden" : "xl:hidden"}
+          />
         </div>
-        <MainMenu
-          open={open}
-          onOpen={setOpen}
-          className={`hidden ${long ? "2xl:block" : "xl:block"} ${crowded ? "invisible absolute" : ""}`}
-        />
-        <PhoneMenu
-          top={<TopLine />}
-          className={crowded ? "" : long ? "2xl:hidden" : "xl:hidden"}
-        />
       </div>
     </header>
   );

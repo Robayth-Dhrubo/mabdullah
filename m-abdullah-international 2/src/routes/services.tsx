@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 
 import uae from "@/assets/country-uae.jpg";
-import workforce from "@/assets/hero-workforce-v2.jpg";
+import arrival from "@/assets/company/laos-arrival.jpg";
+import saudi from "@/assets/company/saudi-departure.jpg";
 import {
   Band,
   Feature,
@@ -73,12 +74,12 @@ export function ServicesPage() {
         <div className="mt-10 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
           <article className="relative isolate flex min-h-96 flex-col justify-end overflow-hidden rounded-[1.75rem] p-7 sm:p-9">
             <img
-              src={workforce}
+              src={arrival}
               alt=""
               loading="lazy"
-              className="absolute inset-0 -z-20 h-full w-full object-cover object-[32%_center]"
+              className="absolute inset-0 -z-20 h-full w-full object-cover object-[42%_center]"
             />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/50 to-ink/0" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/45 via-40% to-ink/0 to-75%" />
             <IconBadge icon={Globe2} tone="ink" large />
             <h3 className="mt-5 text-3xl font-normal !text-white">
               {main?.title}
@@ -124,6 +125,7 @@ export function ServicesPage() {
         eyebrow="Current job circulars"
         title="See what is open today."
         body="A trade listed here is not always hiring. The job circulars show every real vacancy."
+        image={saudi}
         actions={[
           { label: "Browse job circulars", href: "/jobs" },
           { label: "Submit your CV", href: "/apply" },

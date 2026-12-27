@@ -9,7 +9,7 @@ const names: Record<string, string> = {
   team: "Our team",
   achievements: "Achievements",
   services: "Recruitment services",
-  notices: "Notices",
+  notices: "Notice board",
   "success-stories": "Success stories",
   gallery: "Gallery",
   "related-businesses": "Related businesses",

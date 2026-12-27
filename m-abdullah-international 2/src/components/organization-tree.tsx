@@ -12,6 +12,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import logo from "@/assets/mabdullah-logo.png";
@@ -23,9 +24,12 @@ import { teamTree, type Branch, type PublicProfile } from "@/lib/team";
 export function MemberLabel({
   person,
   fallback = "Office team",
+  intro,
 }: {
   person: PublicProfile;
   fallback?: string;
+  /** One line about the head of the company. */
+  intro?: string;
 }) {
   const tr = useT();
   return (
@@ -43,6 +47,7 @@ export function MemberLabel({
         {person.department && (
           <span className="org-department">{tr(person.department)}</span>
         )}
+        {intro && <span className="org-intro">{tr(intro)}</span>}
       </span>
     </>
   );
@@ -178,6 +183,8 @@ function useTreeView() {
           card
             .querySelector<HTMLElement>(".org-person")
             ?.focus({ preventScroll: true });
+          // Narrow screens scroll the page itself, not the tree.
+          card.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         }
       } else {
         area.scrollLeft =
@@ -210,12 +217,15 @@ function useTreeView() {
 
 type TreeProps<T extends PublicProfile> = {
   people: T[];
+  /** Offers the view controls only once the tree outgrows its place. */
+  quiet?: boolean;
   renderCard: (node: Branch<T>, manager: T | null) => ReactNode;
 };
 
 /** A null branch represents the company when there are several independent roots. */
 export function OrganizationTree<T extends PublicProfile>({
   people,
+  quiet = false,
   renderCard,
 }: TreeProps<T>) {
   const tr = useT();
@@ -225,6 +235,8 @@ export function OrganizationTree<T extends PublicProfile>({
   const [collapsed, setCollapsed] = useState<Set<string | null>>(new Set());
   const roots = teamTree(people);
   const { viewport, stage, view, setView, zoomBy, scale, wide } = useTreeView();
+  const controls = !quiet || wide || view.zoom !== "auto";
+  const across = (roots.length === 1 ? roots[0]!.reports : roots).length;
   const drag = useRef<{
     x: number;
     y: number;
@@ -320,55 +332,69 @@ export function OrganizationTree<T extends PublicProfile>({
   }
 
   return (
-    <section className="org-chart" aria-label={tr("Organization tree")}>
+    <section
+      className="org-chart"
+      style={{ "--across": Math.max(across, 1) } as CSSProperties}
+      aria-label={tr("Organization tree")}
+    >
       <div className="org-toolbar">
         <EmployeeSearch people={people} onChoose={choose} />
-        <div className="org-nav">
-          {collapsed.size > 0 && (
+        {(controls || collapsed.size > 0) && (
+          <div className="org-nav">
+            {collapsed.size > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCollapsed(new Set());
+                  setView({ zoom: "auto" });
+                }}
+              >
+                <UnfoldVertical aria-hidden size={16} />
+                {tr("Expand all")}
+              </button>
+            )}
+            {controls && (
+              <button
+                type="button"
+                className="org-top"
+                onClick={() => setView({ zoom: "auto" })}
+              >
+                <ArrowUpToLine aria-hidden size={17} />
+                {tr("Top of tree")}
+              </button>
+            )}
+          </div>
+        )}
+        {controls && (
+          <div className="org-zoom">
             <button
               type="button"
-              onClick={() => {
-                setCollapsed(new Set());
-                setView({ zoom: "auto" });
-              }}
+              title={tr("Zoom in")}
+              aria-label={tr("Zoom in")}
+              disabled={scale >= 2}
+              onClick={() => zoomBy(0.2)}
             >
-              <UnfoldVertical aria-hidden size={16} />
-              {tr("Expand all")}
+              <Plus aria-hidden size={18} />
             </button>
-          )}
-          <button type="button" onClick={() => setView({ zoom: "auto" })}>
-            <ArrowUpToLine aria-hidden size={17} />
-            {tr("Top of tree")}
-          </button>
-        </div>
-        <div className="org-zoom">
-          <button
-            type="button"
-            title={tr("Zoom in")}
-            aria-label={tr("Zoom in")}
-            disabled={scale >= 2}
-            onClick={() => zoomBy(0.2)}
-          >
-            <Plus aria-hidden size={18} />
-          </button>
-          <button
-            type="button"
-            title={tr("Zoom out")}
-            aria-label={tr("Zoom out")}
-            disabled={scale <= 0.2}
-            onClick={() => zoomBy(-0.2)}
-          >
-            <Minus aria-hidden size={18} />
-          </button>
-          <button
-            type="button"
-            title={tr("Fit to screen")}
-            aria-label={tr("Fit to screen")}
-            onClick={() => setView({ zoom: "fit" })}
-          >
-            <Maximize aria-hidden size={17} />
-          </button>
-        </div>
+            <button
+              type="button"
+              title={tr("Zoom out")}
+              aria-label={tr("Zoom out")}
+              disabled={scale <= 0.2}
+              onClick={() => zoomBy(-0.2)}
+            >
+              <Minus aria-hidden size={18} />
+            </button>
+            <button
+              type="button"
+              title={tr("Fit to screen")}
+              aria-label={tr("Fit to screen")}
+              onClick={() => setView({ zoom: "fit" })}
+            >
+              <Maximize aria-hidden size={17} />
+            </button>
+          </div>
+        )}
       </div>
       <div
         className="org-viewport"

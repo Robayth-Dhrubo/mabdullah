@@ -11,7 +11,7 @@ import {
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import workforce from "@/assets/hero-workforce-v2.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import { PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
@@ -304,7 +304,7 @@ export function JobsPage() {
       <PageClosing
         eyebrow="Not on the list?"
         title="Register once. We call when your trade opens."
-        image={workforce}
+        image={candidates}
         actions={[
           { label: "Submit your CV", href: "/apply" },
           { label: "Interview announcements", href: "/notices" },

@@ -260,7 +260,7 @@ export function ApplyPage() {
                       id="consent"
                       checked={consented}
                       onCheckedChange={(value) => setConsented(value === true)}
-                      className="mt-0.5"
+                      className="mt-0.5 size-5 rounded-[0.3rem]"
                     />
                     <label
                       htmlFor="consent"
@@ -271,7 +271,7 @@ export function ApplyPage() {
                       )}{" "}
                       <a
                         href={localPath("/privacy")}
-                        className="text-primary hover:underline"
+                        className="text-primary underline underline-offset-2"
                       >
                         {tr("privacy policy")}
                       </a>
@@ -306,7 +306,7 @@ export function ApplyPage() {
             )}
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-6">
+          <aside className="space-y-4 lg:sticky lg:top-26">
             <div className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8">
               <h2 className="text-2xl font-normal !text-white">
                 {tr("What happens to your CV")}

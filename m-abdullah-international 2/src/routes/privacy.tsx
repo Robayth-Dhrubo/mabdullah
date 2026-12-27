@@ -141,7 +141,7 @@ export function PrivacyPage() {
         <div className="mt-16 grid items-start gap-10 lg:grid-cols-[17rem_1fr] lg:gap-20">
           <nav
             aria-label={tr("On this page")}
-            className="hidden lg:sticky lg:top-8 lg:block"
+            className="hidden lg:sticky lg:top-28 lg:block"
           >
             <p className="eyebrow text-primary">{tr("On this page")}</p>
             <ul className="mt-4 border-s">

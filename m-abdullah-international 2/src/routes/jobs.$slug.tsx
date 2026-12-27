@@ -158,7 +158,7 @@ export function JobDetailPage() {
             )}
           </div>
 
-          <aside className="space-y-5 lg:sticky lg:top-6">
+          <aside className="space-y-5 lg:sticky lg:top-26">
             <div className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8">
               <dl className="space-y-5">
                 <Fact label="Interview">{tr(job.interview)}</Fact>

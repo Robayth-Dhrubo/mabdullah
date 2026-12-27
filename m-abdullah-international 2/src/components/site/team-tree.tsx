@@ -30,7 +30,7 @@ function Profile({
         className="org-person"
         aria-label={tr("View profile") + " · " + p.name}
       >
-        <MemberLabel person={p} />
+        <MemberLabel person={p} intro={manager ? "" : p.bio} />
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-3xl bg-card p-6 [overflow-wrap:anywhere] sm:rounded-3xl sm:p-8">
         <div className="flex flex-col items-center gap-2 text-center">
@@ -135,6 +135,7 @@ export function TeamTree({ people }: { people: PublicProfile[] }) {
   return (
     <div className="org-public">
       <OrganizationTree
+        quiet
         people={people}
         renderCard={(node, manager) => (
           <Profile node={node} manager={manager} />

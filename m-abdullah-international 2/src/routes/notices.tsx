@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import interview from "@/assets/company/vietnam-online-interview.jpg";
 import {
   ActionLink,
   Band,
@@ -28,6 +27,7 @@ import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
 import { mapCountryNames } from "@/lib/destination-map";
 import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
+import { noticePicture } from "@/lib/notice-picture";
 import { usePageData } from "@/lib/page-data";
 import { noticesLoader } from "@/lib/page-loaders";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -98,6 +98,7 @@ export function NoticesPage() {
   );
   const latestCountry = latest && noticeCountry(latest);
   const LatestIcon = iconFor(latest?.kind ?? "");
+  const picture = latest && noticePicture(latest.kind, latestCountry);
   const link = (id: string) =>
     localePath("/notices/" + encodeURIComponent(id), locale);
 
@@ -176,14 +177,24 @@ export function NoticesPage() {
                   {chat && <ActionLink action={chat} tone="outline" />}
                 </div>
               </div>
-              <img
-                src={interview}
-                alt=""
-                width={646}
-                height={645}
-                decoding="async"
-                className="h-full w-full object-cover max-lg:aspect-[16/10]"
-              />
+              {picture ? (
+                <img
+                  src={picture}
+                  alt=""
+                  decoding="async"
+                  className="h-full w-full object-cover max-lg:aspect-[16/10]"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="notice-panel grid min-h-48 place-items-center"
+                >
+                  <LatestIcon
+                    strokeWidth={1}
+                    className="size-24 text-cyan lg:size-40"
+                  />
+                </span>
+              )}
             </article>
 
             {older.length > 0 && (

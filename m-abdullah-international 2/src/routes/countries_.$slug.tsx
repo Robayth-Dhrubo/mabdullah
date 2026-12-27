@@ -4,10 +4,26 @@ import {
   defaultStringifySearch,
 } from "@tanstack/react-router";
 import { LocalDate } from "@/components/site/local-date";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Archive } from "lucide-react";
+import {
+  Archive,
+  ArrowUpRight,
+  ClipboardCheck,
+  Plane,
+  Search,
+} from "lucide-react";
+import {
+  ActionLink,
+  Band,
+  Feature,
+  Head,
+  IconBadge,
+  TextLink,
+  useOfficeActions,
+} from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
+import { tradeIconFor } from "@/components/site/trade-icon-for";
 import { usePageData } from "@/lib/page-data";
 import { useLocalPath, useLocale, useT } from "@/lib/i18n";
 import { loadCountry } from "@/lib/page-loaders";
@@ -26,76 +42,89 @@ export const Route = createFileRoute("/countries_/$slug")({
   component: CountryDetail,
 });
 
+const stages = [
+  { icon: Search, title: "Find and check" },
+  { icon: ClipboardCheck, title: "Apply and assess" },
+  { icon: Plane, title: "Prepare and travel" },
+];
+
 export function CountryDetail() {
-  const { country, jobs, archiveCount, archiveCountry, notices } =
-    usePageData<Awaited<ReturnType<typeof loadCountry>>>();
+  const {
+    country,
+    jobs,
+    archiveCount,
+    archiveCountry,
+    notices,
+    nearby = [],
+  } = usePageData<Awaited<ReturnType<typeof loadCountry>>>();
   const localPath = useLocalPath();
   const number = new Intl.NumberFormat(useLocale());
   const t = useT();
+  const { chat, call } = useOfficeActions();
+  const heading =
+    "text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-[1.1] text-ink";
   return (
-    <PageShell title={country.name} eyebrow={country.region}>
-      <article className="container-x pb-14 pt-5 text-ink sm:pb-20">
-        <a
-          href={localPath("/countries")}
-          className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+    <PageShell
+      title={country.name}
+      eyebrow={country.region}
+      image={country.img}
+      imagePosition="50% 58%"
+      actions={[
+        { label: "Submit your CV", href: "/apply" },
+        { label: "All job circulars", href: "/jobs" },
+      ]}
+    >
+      <Band>
+        <div
+          className={`grid items-start gap-12 lg:gap-16 ${country.trades.length ? "lg:grid-cols-2" : ""}`}
         >
-          <ArrowLeft aria-hidden className="size-4 rtl:rotate-180" />
-          {t("Back to Countries")}
-        </a>
-        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl bg-secondary">
-              <img
-                className="aspect-[5/2] w-full object-cover lg:aspect-[5/4]"
-                src={country.img}
-                alt=""
-                width={800}
-                height={640}
-              />
-              <Flag
-                country={country.name}
-                size={42}
-                className="absolute start-5 top-5"
-              />
-            </div>
-            {country.trades.length > 0 && (
-              <div className="mt-6">
-                <h2 className="eyebrow text-primary">{t("Trades")}</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {country.trades.map((trade) => (
-                    <li
-                      key={trade}
-                      className="rounded-md bg-secondary px-3 py-1.5 text-sm font-medium"
-                    >
-                      {t(trade)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-          <div className="min-w-0 space-y-8 lg:col-span-7">
+          {country.trades.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+              <div className="flex items-center gap-4">
+                <Flag
+                  country={country.name}
+                  size={48}
+                  className="!ring-border"
+                />
+                <h2 className={heading}>{t("Trades")}</h2>
+              </div>
+              <ul className="mt-8 grid grid-cols-2 gap-4">
+                {country.trades.map((trade) => (
+                  <li
+                    key={trade}
+                    className="flex min-h-40 flex-col justify-between gap-6 rounded-[1.5rem] bg-secondary p-5 last:odd:col-span-2 sm:p-6"
+                  >
+                    <IconBadge icon={tradeIconFor(trade)} large />
+                    <span className="font-display text-xl leading-tight text-ink">
+                      {t(trade)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <div className="min-w-0 space-y-12">
+            <section>
+              <h2 className={`${heading} flex min-h-9 items-center`}>
                 {t("Open job circulars")}
               </h2>
               {jobs.length > 0 ? (
-                <ul className="mt-4 divide-y border-y">
+                <ul className="mt-8 space-y-4">
                   {jobs.map((job) => (
                     <li key={job.slug}>
                       <a
                         href={localPath(
                           "/jobs/" + encodeURIComponent(job.slug),
                         )}
-                        className="group flex items-center justify-between gap-4 py-5"
+                        className="group flex items-start justify-between gap-4 rounded-[1.5rem] border bg-white p-6 transition-shadow hover:shadow-soft"
                       >
                         <div className="min-w-0">
                           <JobStatusBadge status={job.status} />
-                          <h3 className="mt-3 text-lg font-semibold text-primary group-hover:underline">
+                          <h3 className="mt-3 text-xl font-normal leading-snug text-ink group-hover:text-primary">
                             {t(job.title)}
                           </h3>
                           {(job.salary || job.deadline) && (
-                            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
                               {job.salary && (
                                 <PublishedText value={job.salary} />
                               )}
@@ -110,16 +139,22 @@ export function CountryDetail() {
                         </div>
                         <ArrowUpRight
                           aria-hidden
-                          className="size-5 shrink-0 text-primary rtl:-scale-x-100"
+                          className="size-6 shrink-0 text-primary/50 group-hover:text-primary rtl:-scale-x-100"
                         />
                       </a>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 border-s-2 border-primary/45 bg-secondary/60 px-5 py-4 leading-relaxed">
-                  {t("No open circulars for this destination.")}
-                </p>
+                <div className="mt-8 rounded-[1.5rem] bg-ink p-7 text-white sm:p-9">
+                  <p className="max-w-sm font-display text-2xl leading-snug">
+                    {t("No open circulars for this destination.")}
+                  </p>
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    {call && <ActionLink action={call} tone="white" />}
+                    {chat && <ActionLink action={chat} tone="outline" />}
+                  </div>
+                </div>
               )}
               {archiveCount > 0 && archiveCountry && (
                 <a
@@ -128,7 +163,7 @@ export function CountryDetail() {
                     defaultStringifySearch({ country: archiveCountry }) +
                     "#archive"
                   }
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
                 >
                   <Archive aria-hidden className="size-4" />
                   {t("Archive")} · {t("Closed")} ({number.format(archiveCount)})
@@ -137,20 +172,18 @@ export function CountryDetail() {
             </section>
             {notices.length > 0 && (
               <section>
-                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                  {t("Notices")}
-                </h2>
-                <ul className="mt-3 divide-y border-t">
+                <h2 className={heading}>{t("Notices")}</h2>
+                <ul className="mt-5 divide-y border-y">
                   {notices.map((n) => (
                     <li key={n.id}>
                       <a
                         href={localPath("/notices/" + encodeURIComponent(n.id))}
-                        className="flex items-center justify-between gap-3 py-4 font-semibold text-primary hover:underline"
+                        className="group flex items-center justify-between gap-4 py-5 text-lg font-semibold text-ink hover:text-primary"
                       >
                         {t(n.title)}
                         <ArrowUpRight
                           aria-hidden
-                          className="size-4 shrink-0 rtl:-scale-x-100"
+                          className="size-5 shrink-0 text-primary/50 group-hover:text-primary rtl:-scale-x-100"
                         />
                       </a>
                     </li>
@@ -158,31 +191,67 @@ export function CountryDetail() {
                 </ul>
               </section>
             )}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a
-                href={localPath("/jobs")}
-                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-              >
-                {t("All job circulars")}{" "}
-                <ArrowRight
-                  aria-hidden
-                  className="size-4 shrink-0 rtl:rotate-180"
-                />
-              </a>
-              <a
-                href={localPath("/process")}
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
-              >
-                {t("Process and FAQs")}{" "}
-                <ArrowUpRight
-                  aria-hidden
-                  className="size-4 shrink-0 rtl:-scale-x-100"
-                />
-              </a>
-            </div>
           </div>
         </div>
-      </article>
+      </Band>
+
+      <Band tone="ink">
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <div>
+            <Head light eyebrow="How it works" title="Seven clear steps." />
+            <div className="mt-8">
+              <ActionLink
+                action={{ label: "Process and FAQs", href: "/process" }}
+                tone="outline"
+              />
+            </div>
+          </div>
+          <ul className="grid gap-8 sm:grid-cols-3 lg:pt-10">
+            {stages.map((stage) => (
+              <li key={stage.title}>
+                <Feature light {...stage} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Band>
+
+      <Band tone="sand">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+          <Head eyebrow="Destinations" title="Countries we work in" />
+          <TextLink label="All destinations" href="/countries" />
+        </div>
+        {nearby.length > 0 && (
+          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+            {nearby.map((other) => (
+              <li
+                key={other.slug}
+                className="group relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-72"
+              >
+                <img
+                  src={other.img}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                />
+                <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/20 to-transparent" />
+                <Flag country={other.name} size={36} />
+                <h3 className="text-2xl font-normal !text-white">
+                  <a
+                    className="outline-none after:absolute after:inset-0"
+                    href={localPath(
+                      "/countries/" + encodeURIComponent(other.slug),
+                    )}
+                  >
+                    {t(other.name)}
+                  </a>
+                </h3>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Band>
     </PageShell>
   );
 }
