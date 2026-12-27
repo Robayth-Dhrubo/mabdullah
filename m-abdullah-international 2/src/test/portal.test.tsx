@@ -478,7 +478,9 @@ describe("Our Team", () => {
       "mailto:office@example.org",
     );
     fireEvent.click(profile.getByRole("button", { name: "Close" }));
-    const branch = screen.getByRole("button", { name: /Direct reports/ });
+    const branch = screen.getByRole("button", {
+      name: /Direct reports · Sohrab/,
+    });
     fireEvent.click(branch);
     expect(branch).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("Test Employee")).not.toBeVisible();
@@ -503,7 +505,40 @@ describe("Our Team", () => {
       ).toBe(manager || null);
     }
   });
+  it("keeps the proprietor on top, and starts a new member below him", async () => {
+    mount("/admin/team", { pages: "edit" });
+    const chart = await screen.findByRole("region", {
+      name: "Organization tree",
+    });
+    expect(within(chart).queryByText("M Abdullah International")).toBeNull();
+    expect(chart.querySelector(".org-lead")).toHaveTextContent(
+      "Md Mahbub Alam",
+    );
+    expect(
+      within(chart).getByRole("button", {
+        name: "Direct reports · Md Mahbub Alam · 5",
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Add team member" }));
+    expect(
+      within(screen.getByRole("dialog")).getByLabelText("Reports to"),
+    ).toHaveValue("mahbub-alam");
+  });
   it("keeps unassigned profiles side by side, with access to staff directory actions", async () => {
+    const { members, revision } = await repo.getTeam();
+    await repo.writeTeam(
+      null,
+      {
+        revision,
+        members: members.map((p) => ({ ...p, reportsTo: null })),
+      },
+      {
+        action: "team.update",
+        id: "mahbub-alam",
+        upload: null,
+        retiredPhoto: null,
+      },
+    );
     mount("/admin/team", { pages: "edit" });
     const chart = await screen.findByRole("region", {
       name: "Organization tree",

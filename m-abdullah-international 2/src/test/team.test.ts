@@ -37,10 +37,12 @@ function profile(
 }
 
 describe("Team directory", () => {
-  it("keeps the original six as peers, including the unconfirmed role and bundled portraits", async () => {
+  it("puts the proprietor above the original team, with the unconfirmed role and bundled portraits", async () => {
     const team = initialTeam();
-    expect(teamTree(team.members)).toHaveLength(6);
-    expect(team.members.every((p) => p.reportsTo === null)).toBe(true);
+    const [top, ...others] = teamTree(team.members);
+    expect(others).toHaveLength(0);
+    expect(top?.person.name).toBe("Md Mahbub Alam");
+    expect(top?.reports).toHaveLength(5);
     const [lead] = publicTeam(team);
     expect(lead?.photo).toBeTruthy();
     expect(lead?.education).toContain("Jagannath");
@@ -139,7 +141,8 @@ describe("Team directory", () => {
       ),
     );
     const roots = teamTree(publicTeam(await repo.getTeam()));
-    const moved = roots.find((row) => row.person.id === other.id)!.reports[0]!;
+    const moved = roots[0]!.reports.find((row) => row.person.id === other.id)!
+      .reports[0]!;
     expect(moved.person.name).toBe("New display name");
     expect(moved.reports[0]?.person.id).toBe(employee.id);
   });

@@ -37,6 +37,9 @@ function TeamAdminPage() {
   );
   const published = members.filter((p) => p.published).length;
   const byId = new Map(members.map((p) => [p.id, p]));
+  // Somebody new starts below the head of the company, never beside them.
+  const top = teamTree(members);
+  const head = top.length === 1 ? top[0]!.person.id : null;
   const done = (text: string) => {
     setEditing(null);
     setQuery("");
@@ -144,7 +147,7 @@ function TeamAdminPage() {
       }
       action={
         <NewButton
-          onClick={() => setEditing({ member: null, reportsTo: null })}
+          onClick={() => setEditing({ member: null, reportsTo: head })}
         >
           Add team member
         </NewButton>

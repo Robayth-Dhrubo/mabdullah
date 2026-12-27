@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import logo from "@/assets/mabdullah-logo.png";
+import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 import consultation from "@/assets/recruitment-consultation.jpg";
 import {
@@ -143,10 +144,10 @@ export function AchievementsPage() {
         <div className="grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
           <figure className="flex items-center gap-5 lg:block">
             <img
-              src={leadership[0]!.photo}
+              src={proprietor}
               alt=""
-              width={432}
-              height={474}
+              width={640}
+              height={800}
               loading="lazy"
               decoding="async"
               className="aspect-[4/5] w-32 shrink-0 rounded-[1.5rem] object-cover sm:w-44 lg:w-full"
