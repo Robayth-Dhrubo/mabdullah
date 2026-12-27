@@ -106,6 +106,10 @@ publish, hide and remove them. Staff and access also links to the directory.
 A profile has no sign-in rights. Changing a profile, job title or manager leaves
 all staff accounts and permissions alone.
 
+- The **Organization tree** opens first. Select a card to see or edit the
+  profile. Search by name, role or department to open the path to a member.
+  The circle under a manager folds or opens that branch. Use **Directory**
+  to see publication status, check assignments in a list or remove a profile.
 - Choose **Add team member** or use the person-plus button beside a manager.
   Enter a name and job title. Only enter work contacts and photos approved for
   public use. Saved photos have public links in the media bucket.
