@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { rolePermissions } from "@/lib/domain";
 import {
   applicationSchema,
   jobInputSchema,
@@ -83,25 +82,6 @@ describe("consent gate on success stories", () => {
       published: true,
     });
     expect(result.success).toBe(true);
-  });
-});
-
-describe("role permissions", () => {
-  it("keeps candidate records away from content editors", () => {
-    expect(rolePermissions.content_editor.candidates).toBe(false);
-    expect(rolePermissions.translation_reviewer.candidates).toBe(false);
-  });
-
-  it("gives recruitment officers candidates and circulars, not staff accounts", () => {
-    expect(rolePermissions.recruitment_officer.candidates).toBe(true);
-    expect(rolePermissions.recruitment_officer.jobs).toBe(true);
-    expect(rolePermissions.recruitment_officer.staff).toBe(false);
-  });
-
-  it("gives super administrators everything", () => {
-    expect(Object.values(rolePermissions.super_admin).every(Boolean)).toBe(
-      true,
-    );
   });
 });
 

@@ -19,7 +19,6 @@ import type {
   MediaAsset,
   Notice,
   StaffMember,
-  StaffRole,
   Story,
   TradeGroup,
 } from "@/lib/domain";
@@ -42,6 +41,7 @@ import type {
   ManpowerRequestInput,
   NoticeInput,
   SettingsInput,
+  StaffInput,
   StoryInput,
 } from "@/lib/schemas";
 
@@ -122,7 +122,9 @@ export class MemoryRepository implements Repository {
       id: "dev-super-admin",
       fullName: "Development administrator",
       email: "dev@example.invalid",
-      role: "super_admin",
+      jobTitle: "",
+      administrator: true,
+      access: {},
       active: true,
     },
   ];
@@ -550,17 +552,35 @@ export class MemoryRepository implements Repository {
     return this.staff.find((member) => member.id === userId) ?? null;
   }
 
-  async setStaffRole(
+  async addStaff(
     _actor: Actor,
-    staffId: string,
-    role: StaffRole,
+    input: StaffInput & { email: string },
+  ): Promise<void> {
+    if (this.staff.some((member) => member.email === input.email))
+      throw new Error("Somebody with that email is already on the list.");
+    this.staff.push({ id: crypto.randomUUID(), ...input, active: true });
+  }
+
+  async updateStaff(
+    _actor: Actor,
+    id: string,
+    input: StaffInput,
+  ): Promise<void> {
+    const match = this.staff.find((member) => member.id === id);
+    if (match) Object.assign(match, input);
+  }
+
+  async setStaffActive(
+    _actor: Actor,
+    id: string,
     active: boolean,
   ): Promise<void> {
-    const match = this.staff.find((member) => member.id === staffId);
-    if (match) {
-      match.role = role;
-      match.active = active;
-    }
+    const match = this.staff.find((member) => member.id === id);
+    if (match) match.active = active;
+  }
+
+  async setStaffPassword(): Promise<void> {
+    throw new Error("Passwords need the real database.");
   }
 
   async stats(): Promise<DashboardStats> {

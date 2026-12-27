@@ -15,6 +15,7 @@ import {
   adminGetApplications,
   adminSetStage,
 } from "@/api/admin";
+import { useAllowed } from "@/components/admin/access";
 import { Filters, Tag, When } from "@/components/admin/parts";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Label } from "@/components/ui/label";
@@ -50,6 +51,7 @@ function ApplicationsAdminPage() {
   return (
     <AdminPage
       title="Applications"
+      area="applications"
       intro="Everybody who sent a CV through the website, newest first."
     >
       {applications.length === 0 ? (
@@ -118,6 +120,8 @@ function ApplicationRow({
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { retentionDays } = useSiteSettings();
+  const editable = useAllowed("applications", "edit");
+  const mayOpenCv = useAllowed("cvs", "view");
   const changed =
     stage !== application.stage || notes !== (application.internalNotes ?? "");
 
@@ -210,7 +214,7 @@ function ApplicationRow({
       {expanded ? (
         <div className="space-y-6 px-5 pb-6 sm:px-6">
           <div className="flex flex-wrap gap-2">
-            {application.hasCv && (
+            {application.hasCv && mayOpenCv && (
               <button
                 type="button"
                 onClick={openCv}
@@ -257,69 +261,85 @@ function ApplicationRow({
               )}
             </dl>
 
-            <form
-              onSubmit={save}
-              className="space-y-4 rounded-2xl bg-surface p-5"
-            >
-              <div>
-                <Label htmlFor={stageId}>Stage</Label>
-                <div className="mt-2">
-                  <NativeSelect
-                    id={stageId}
-                    value={stage}
-                    disabled={busy}
+            {editable ? (
+              <form
+                onSubmit={save}
+                className="space-y-4 rounded-2xl bg-surface p-5"
+              >
+                <div>
+                  <Label htmlFor={stageId}>Stage</Label>
+                  <div className="mt-2">
+                    <NativeSelect
+                      id={stageId}
+                      value={stage}
+                      disabled={busy}
+                      onChange={(event) => {
+                        setStage(event.target.value as ApplicationStage);
+                        setMessage(null);
+                      }}
+                    >
+                      {stages.map((option) => (
+                        <option key={option} value={option}>
+                          {stageLabel[option]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    The candidate sees this when they track their application.
+                  </p>
+                </div>
+                <div>
+                  <Label htmlFor={notesId}>Private notes</Label>
+                  <Textarea
+                    id={notesId}
+                    rows={3}
+                    value={notes}
                     onChange={(event) => {
-                      setStage(event.target.value as ApplicationStage);
+                      setNotes(event.target.value);
                       setMessage(null);
                     }}
-                  >
-                    {stages.map((option) => (
-                      <option key={option} value={option}>
-                        {stageLabel[option]}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    className="mt-2 bg-card"
+                  />
                 </div>
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  The candidate sees this when they track their application.
-                </p>
-              </div>
-              <div>
-                <Label htmlFor={notesId}>Private notes</Label>
-                <Textarea
-                  id={notesId}
-                  rows={3}
-                  value={notes}
-                  onChange={(event) => {
-                    setNotes(event.target.value);
-                    setMessage(null);
-                  }}
-                  className="mt-2 bg-card"
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="submit"
+                    disabled={busy || !changed}
+                    className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+                  >
+                    {busy ? "Saving…" : "Save"}
+                  </button>
+                  <p role="status" className="text-sm text-primary">
+                    {message}
+                  </p>
+                </div>
+              </form>
+            ) : (
+              <dl className="space-y-4 rounded-2xl bg-surface p-5 text-sm">
+                <Detail label="Stage" value={stageLabel[application.stage]} />
+                <Detail
+                  label="Private notes"
+                  value={application.internalNotes || "None"}
                 />
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="submit"
-                  disabled={busy || !changed}
-                  className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-40"
-                >
-                  {busy ? "Saving…" : "Save"}
-                </button>
-                <p role="status" className="text-sm text-primary">
+                <p role="status" className="text-primary empty:hidden">
                   {message}
                 </p>
-              </div>
-            </form>
+              </dl>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-destructive hover:underline disabled:opacity-40"
-          >
-            <Trash2 aria-hidden className="size-4" /> Delete application and CV
-          </button>
+          {editable && (
+            <button
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-destructive hover:underline disabled:opacity-40"
+            >
+              <Trash2 aria-hidden className="size-4" /> Delete application and
+              CV
+            </button>
+          )}
         </div>
       ) : null}
     </li>

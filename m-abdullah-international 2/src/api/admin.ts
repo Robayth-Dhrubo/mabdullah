@@ -1,4 +1,10 @@
-import { rolePermissions } from "@/lib/domain";
+import {
+  type Access,
+  type AccessHolder,
+  allows,
+  type Area,
+  covers,
+} from "@/lib/access";
 import { z } from "zod";
 import { pageFields, pageChange } from "@/server/page-copy";
 import { correct, dictionaryFor } from "@/server/translate";
@@ -14,8 +20,8 @@ import { serviceClient } from "@/server/supabase";
 /**
  * Server functions behind the dashboard.
  *
- * Every one of them calls requireStaff first. The dashboard hides links a role
- * may not use, but that is cosmetic — this file is where access is decided,
+ * Every one of them calls requireStaff first. The dashboard hides what somebody
+ * may not use, but that is cosmetic. This file is where access is decided,
  * because a hidden link is still a reachable endpoint.
  */
 
@@ -32,12 +38,13 @@ import type {
   MediaAsset,
   Notice,
   StaffMember,
-  StaffRole,
   Story,
   TradeGroup,
 } from "@/lib/domain";
 import {
+  changePasswordSchema,
   mediaInputSchema,
+  newStaffSchema,
   courseInputSchema,
   destinationInputSchema,
   jobInputSchema,
@@ -45,6 +52,7 @@ import {
   noticeInputSchema,
   type SettingsInput,
   settingsSchema,
+  staffInputSchema,
   stageUpdateSchema,
   storyInputSchema,
   tradeGroupInputSchema,
@@ -54,8 +62,8 @@ import {
   actorFor,
   currentStaff,
   devLoginAvailable,
+  isPassword,
   NotAuthorised,
-  type Permission,
   requireStaff,
   signIn,
   signOut,
@@ -63,6 +71,7 @@ import {
 import { repository } from "@/server/db";
 import { forget } from "@/server/fresh";
 import { databaseStatus } from "@/server/env";
+import { temporaryPassword } from "@/server/temporary-password";
 import type { DashboardStats, UploadedFile } from "@/server/repository";
 
 export type WriteResult =
@@ -70,9 +79,9 @@ export type WriteResult =
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
 /** For a page load: an unauthenticated visitor is sent to the sign-in page. */
-async function guard(permission?: Permission): Promise<StaffMember> {
+async function guard(area?: Area | Area[]): Promise<StaffMember> {
   try {
-    return await requireStaff(permission);
+    return await requireStaff(area);
   } catch (error) {
     if (error instanceof NotAuthorised) {
       throw redirect({ to: "/admin/login" });
@@ -83,11 +92,11 @@ async function guard(permission?: Permission): Promise<StaffMember> {
 
 /** For a button press: a refusal is a message, not a redirect mid-edit. */
 async function attempt(
-  permission: Permission,
+  area: Area | Area[],
   run: (staff: StaffMember) => Promise<void>,
 ): Promise<WriteResult> {
   try {
-    const staff = await requireStaff(permission);
+    const staff = await requireStaff(area, "edit");
     await run(staff);
     forget();
     return { ok: true };
@@ -178,15 +187,16 @@ export const adminSignOut = createServerFn({ method: "POST" }).handler(
 export const getStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<DashboardStats> => {
     const staff = await guard();
-    const allowed = rolePermissions[staff.role];
     const stats = await repository().stats();
+    const seen = (area: Area, value: number) =>
+      allows(staff, area) ? value : 0;
     return {
-      newApplications: allowed.candidates ? stats.newApplications : 0,
-      unhandledEnquiries: allowed.candidates ? stats.unhandledEnquiries : 0,
-      openJobs: allowed.jobs ? stats.openJobs : 0,
-      closingSoon: allowed.jobs ? stats.closingSoon : 0,
-      liveNotices: allowed.notices ? stats.liveNotices : 0,
-      unpublishedStories: allowed.content ? stats.unpublishedStories : 0,
+      newApplications: seen("applications", stats.newApplications),
+      unhandledEnquiries: seen("enquiries", stats.unhandledEnquiries),
+      openJobs: seen("jobs", stats.openJobs),
+      closingSoon: seen("jobs", stats.closingSoon),
+      liveNotices: seen("notices", stats.liveNotices),
+      unpublishedStories: seen("stories", stats.unpublishedStories),
     };
   },
 );
@@ -250,21 +260,21 @@ export const adminDeleteNotice = createServerFn({ method: "POST" })
 export const adminGetApplications = createServerFn({ method: "GET" })
   .validator((input: { stage?: ApplicationStage } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<Application[]> => {
-    await guard("candidates");
+    await guard("applications");
     return repository().listApplications(data.stage);
   });
 
 export const adminGetApplication = createServerFn({ method: "GET" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<Application | null> => {
-    await guard("candidates");
+    await guard("applications");
     return repository().getApplication(data.id);
   });
 
 export const adminSetStage = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("candidates", async (staff) => {
+    attempt("applications", async (staff) => {
       const values = stageUpdateSchema.parse(data);
       await repository().setApplicationStage(
         actorFor(staff),
@@ -278,14 +288,14 @@ export const adminSetStage = createServerFn({ method: "POST" })
 export const adminDeleteApplication = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("candidates", async (staff) => {
+    attempt("applications", async (staff) => {
       await repository().deleteApplication(actorFor(staff), data.id);
     }),
   );
 
 /**
- * A signed, short-lived link to one CV. Restricted to the two roles that may
- * see candidate documents at all, and never a public URL.
+ * A signed, short-lived link to one CV, for people let into candidate CVs, and
+ * never a public URL.
  */
 export const adminCvLink = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
@@ -293,9 +303,9 @@ export const adminCvLink = createServerFn({ method: "POST" })
     async ({ data }): Promise<{ url: string | null; message?: string }> => {
       let actor;
       try {
-        actor = await requireStaff("candidates");
+        actor = await requireStaff("cvs");
       } catch {
-        // Recorded for staff who lack the role. A stranger could otherwise
+        // Recorded for staff without this access. A stranger could otherwise
         // fill the history with thousands of refusals.
         if (repository().persistent && (await currentStaff()))
           await serviceClient()
@@ -307,7 +317,7 @@ export const adminCvLink = createServerFn({ method: "POST" })
             });
         return {
           url: null,
-          message: "Your role cannot open candidate documents.",
+          message: "You do not have access to candidate CVs.",
         };
       }
       if (repository().persistent) {
@@ -338,7 +348,7 @@ export const adminCvLink = createServerFn({ method: "POST" })
 export const adminGetEnquiries = createServerFn({ method: "GET" })
   .validator((input: { handled?: boolean } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<Enquiry[]> => {
-    await guard("candidates");
+    await guard("enquiries");
     return repository().listEnquiries(data.handled);
   });
 
@@ -346,7 +356,7 @@ export const adminSetEnquiryHandled = createServerFn({ method: "POST" })
   .validator((input: { id: string; handled: boolean }) => input)
   .handler(async ({ data }): Promise<WriteResult> => {
     try {
-      const staff = await requireStaff("candidates");
+      const staff = await requireStaff("enquiries", "edit");
       await repository().setEnquiryHandled(
         actorFor(staff),
         data.id,
@@ -365,7 +375,7 @@ export const adminSetEnquiryHandled = createServerFn({ method: "POST" })
 export const adminDeleteEnquiry = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("candidates", async (staff) => {
+    attempt("enquiries", async (staff) => {
       await repository().deleteEnquiry(actorFor(staff), data.id);
     }),
   );
@@ -374,7 +384,7 @@ export const adminDeleteEnquiry = createServerFn({ method: "POST" })
 
 export const adminGetCourses = createServerFn({ method: "GET" }).handler(
   async (): Promise<Course[]> => {
-    await guard("content");
+    await guard("training");
     return repository().adminListCourses();
   },
 );
@@ -382,7 +392,7 @@ export const adminGetCourses = createServerFn({ method: "GET" }).handler(
 export const adminSaveCourse = createServerFn({ method: "POST" })
   .validator((input: { id?: string; values: unknown }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("training", async (staff) => {
       const values = courseInputSchema.parse(data.values);
       await repository().saveCourse(actorFor(staff), values, data.id);
     }),
@@ -391,7 +401,7 @@ export const adminSaveCourse = createServerFn({ method: "POST" })
 export const adminDeleteCourse = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("training", async (staff) => {
       await repository().deleteCourse(actorFor(staff), data.id);
     }),
   );
@@ -405,7 +415,7 @@ export type AdminStory = Story & {
 
 export const adminGetStories = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminStory[]> => {
-    await guard("content");
+    await guard("stories");
     return repository().adminListStories();
   },
 );
@@ -413,7 +423,7 @@ export const adminGetStories = createServerFn({ method: "GET" }).handler(
 export const adminSaveStory = createServerFn({ method: "POST" })
   .validator((input: { id?: string; values: unknown }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("stories", async (staff) => {
       // The schema refuses to publish a story with no consent recorded, and
       // the database has the same rule as a check constraint.
       const values = storyInputSchema.parse(data.values);
@@ -424,14 +434,14 @@ export const adminSaveStory = createServerFn({ method: "POST" })
 export const adminDeleteStory = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("stories", async (staff) => {
       await repository().deleteStory(actorFor(staff), data.id);
     }),
   );
 
 export const adminGetPages = createServerFn({ method: "GET" }).handler(
   async () => {
-    await guard("content");
+    await guard("pages");
     const current = await dictionaryFor("en");
     return pageFields.map((field) => ({
       ...field,
@@ -442,7 +452,7 @@ export const adminGetPages = createServerFn({ method: "GET" }).handler(
 export const adminPublishPage = createServerFn({ method: "POST" })
   .validator((input: { id: string; value: string }) => input)
   .handler(async ({ data }) =>
-    attempt("content", async (staff) => {
+    attempt("pages", async (staff) => {
       const { id, value } = pageChange.parse(data);
       await correct("en", id, value);
       if (repository().persistent)
@@ -457,10 +467,10 @@ export const adminPublishPage = createServerFn({ method: "POST" })
 
 export const adminGetSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<SettingsInput & { canApprove: boolean }> => {
-    const staff = await guard("content");
+    const staff = await guard("settings");
     return {
       ...(await repository().getSettings()),
-      canApprove: staff.role === "super_admin",
+      canApprove: staff.administrator,
     };
   },
 );
@@ -468,9 +478,9 @@ export const adminGetSettings = createServerFn({ method: "GET" }).handler(
 export const adminSaveSettings = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("settings", async (staff) => {
       const values = settingsSchema.parse(data);
-      if (staff.role !== "super_admin") {
+      if (!staff.administrator) {
         const prior = await repository().getSettings();
         values.retention = prior.retention;
         values.retentionDays = prior.retentionDays;
@@ -488,7 +498,7 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
 
 export const adminGetDestinations = createServerFn({ method: "GET" }).handler(
   async (): Promise<Destination[]> => {
-    await guard("jobs");
+    await guard("destinations");
     return repository().adminListDestinations();
   },
 );
@@ -496,7 +506,7 @@ export const adminGetDestinations = createServerFn({ method: "GET" }).handler(
 export const adminSaveDestination = createServerFn({ method: "POST" })
   .validator((input: { id?: string; values: unknown }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("jobs", async (staff) => {
+    attempt("destinations", async (staff) => {
       const values = destinationInputSchema.parse(data.values);
       await repository().saveDestination(actorFor(staff), values, data.id);
     }),
@@ -505,14 +515,14 @@ export const adminSaveDestination = createServerFn({ method: "POST" })
 export const adminDeleteDestination = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("jobs", async (staff) => {
+    attempt("destinations", async (staff) => {
       await repository().deleteDestination(actorFor(staff), data.id);
     }),
   );
 
 export const adminGetTradeGroups = createServerFn({ method: "GET" }).handler(
   async (): Promise<TradeGroup[]> => {
-    await guard("jobs");
+    await guard("destinations");
     return repository().adminListTradeGroups();
   },
 );
@@ -520,7 +530,7 @@ export const adminGetTradeGroups = createServerFn({ method: "GET" }).handler(
 export const adminSaveTradeGroup = createServerFn({ method: "POST" })
   .validator((input: { id?: string; values: unknown }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("jobs", async (staff) => {
+    attempt("destinations", async (staff) => {
       const values = tradeGroupInputSchema.parse(data.values);
       await repository().saveTradeGroup(actorFor(staff), values, data.id);
     }),
@@ -530,7 +540,7 @@ export const adminSaveTradeGroup = createServerFn({ method: "POST" })
 
 export const adminGetMedia = createServerFn({ method: "GET" }).handler(
   async (): Promise<(MediaAsset & { published: boolean })[]> => {
-    await guard("content");
+    await guard("media");
     return repository().adminListMedia();
   },
 );
@@ -538,7 +548,7 @@ export const adminGetMedia = createServerFn({ method: "GET" }).handler(
 export const adminSaveMedia = createServerFn({ method: "POST" })
   .validator((form: FormData) => form)
   .handler(async ({ data: form }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("media", async (staff) => {
       const file = form.get("file");
       let upload: UploadedFile | null = null;
       if (file instanceof File && file.size > 0) {
@@ -580,7 +590,7 @@ export const adminSaveMedia = createServerFn({ method: "POST" })
 export const adminDeleteMedia = createServerFn({ method: "POST" })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("content", async (staff) => {
+    attempt("media", async (staff) => {
       await repository().deleteMedia(actorFor(staff), data.id);
     }),
   );
@@ -618,6 +628,8 @@ export const adminUploadFile = createServerFn({ method: "POST" })
     return result.ok ? { ok: true, url } : result;
   });
 
+/** Every part of the portal where a picture with words can be put. */
+const pictureAreas: Area[] = ["jobs", "notices", "media"];
 const pictureAddress = z.string().url().startsWith("https://").max(500);
 
 /** Null while a picture has not been read, or when it cannot be. */
@@ -626,7 +638,7 @@ export const adminPictureWords = createServerFn({ method: "GET" })
     z.object({ url: pictureAddress }).parse(input),
   )
   .handler(async ({ data }): Promise<string | null> => {
-    await guard("notices");
+    await guard(pictureAreas);
     return isReadable(data.url)
       ? ((await pictureWords()).get(data.url) ?? null)
       : null;
@@ -639,7 +651,7 @@ export const adminSavePictureWords = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }): Promise<WriteResult> =>
-    attempt("notices", async () => {
+    attempt(pictureAreas, async () => {
       await correct(PICTURE, data.url, data.words);
     }),
   );
@@ -650,20 +662,30 @@ type LogEntry = {
   id: number;
   action: string;
   entity: string;
+  /** The name of whoever did it. Null when nobody was signed in. */
   actor: string | null;
   created_at: string;
 };
 export const adminAuditLog = createServerFn({ method: "GET" }).handler(
   async (): Promise<LogEntry[]> => {
-    await guard("staff");
+    await guard("audit");
     if (!repository().persistent) return [];
-    const { data, error } = await serviceClient()
-      .from("audit_log")
-      .select("id,action,entity,actor,created_at")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (error) throw new Error("Could not load the audit history.");
-    return data ?? [];
+    const db = serviceClient();
+    const [log, staff] = await Promise.all([
+      db
+        .from("audit_log")
+        .select("id,action,entity,actor,created_at")
+        .order("created_at", { ascending: false })
+        .limit(100),
+      db.from("staff").select("id,full_name"),
+    ]);
+    if (log.error || staff.error)
+      throw new Error("Could not load the audit history.");
+    const names = new Map(staff.data.map((row) => [row.id, row.full_name]));
+    return log.data.map((row) => ({
+      ...row,
+      actor: row.actor && (names.get(row.actor) ?? "Former staff member"),
+    }));
   },
 );
 
@@ -674,38 +696,119 @@ export const adminGetStaff = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const adminSetStaffRole = createServerFn({ method: "POST" })
-  .validator((input: { id: string; role: StaffRole; active: boolean }) =>
-    z
-      .object({
-        id: z.string().min(1).max(64),
-        role: z.enum([
-          "super_admin",
-          "recruitment_officer",
-          "content_editor",
-          "translation_reviewer",
-        ]),
-        active: z.boolean(),
-      })
-      .parse(input),
+const BEYOND = "You can only give access that you have yourself.";
+
+/** Refuses to touch oneself, or anybody who can open more than oneself. */
+async function reachable(staff: StaffMember, id: string): Promise<StaffMember> {
+  if (staff.id === id)
+    throw new Error("Ask another administrator to change your own access.");
+  const member = await repository().getStaff(id);
+  if (!member) throw new Error("That person is no longer on the list.");
+  if (!covers(staff, member))
+    throw new Error("This person has more access than you.");
+  return member;
+}
+
+const staffId = z.string().min(1).max(64);
+
+type StaffFields = {
+  fullName: string;
+  jobTitle: string;
+  administrator: boolean;
+  access: Access;
+};
+export type PasswordResult =
+  { ok: true; password: string } | Extract<WriteResult, { ok: false }>;
+
+export const adminAddStaff = createServerFn({ method: "POST" })
+  .validator((input: StaffFields & { email: string }) => input)
+  .handler(async ({ data }): Promise<PasswordResult> => {
+    const password = temporaryPassword();
+    const result = await attempt("staff", async (staff) => {
+      const values = newStaffSchema.parse(data);
+      if (!covers(staff, values as AccessHolder)) throw new Error(BEYOND);
+      await repository().addStaff(actorFor(staff), values, password);
+    });
+    return result.ok ? { ok: true, password } : result;
+  });
+
+export const adminUpdateStaff = createServerFn({ method: "POST" })
+  .validator((input: StaffFields & { id: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> =>
+    attempt("staff", async (staff) => {
+      const id = staffId.parse(data.id);
+      const values = staffInputSchema.parse(data);
+      await reachable(staff, id);
+      if (!covers(staff, values as AccessHolder)) throw new Error(BEYOND);
+      await repository().updateStaff(actorFor(staff), id, values);
+    }),
+  );
+
+export const adminSetStaffActive = createServerFn({ method: "POST" })
+  .validator((input: { id: string; active: boolean }) =>
+    z.object({ id: staffId, active: z.boolean() }).parse(input),
   )
   .handler(async ({ data }): Promise<WriteResult> =>
     attempt("staff", async (staff) => {
-      if (
-        staff.id === data.id &&
-        (data.role !== "super_admin" || !data.active)
-      ) {
-        // Otherwise the last administrator can lock everyone out of the staff page.
-        throw new Error("You cannot remove your own administrator role.");
-      }
-      await repository().setStaffRole(
-        actorFor(staff),
-        data.id,
-        data.role,
-        data.active,
-      );
+      await reachable(staff, data.id);
+      await repository().setStaffActive(actorFor(staff), data.id, data.active);
     }),
   );
+
+/** For somebody who forgot theirs. */
+export const adminResetStaffPassword = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => z.object({ id: staffId }).parse(input))
+  .handler(async ({ data }): Promise<PasswordResult> => {
+    const password = temporaryPassword();
+    const result = await attempt("staff", async (staff) => {
+      await reachable(staff, data.id);
+      await repository().setStaffPassword(
+        actorFor(staff),
+        data.id,
+        password,
+        true,
+      );
+    });
+    return result.ok ? { ok: true, password } : result;
+  });
+
+/** Somebody's own password, and the only thing a temporary one can do. */
+export const adminChangePassword = createServerFn({ method: "POST" })
+  .validator((input: { current?: string; password: string }) => input)
+  .handler(async ({ data }): Promise<WriteResult> => {
+    try {
+      const staff = await currentStaff();
+      if (!staff?.email) return { ok: false, message: "Please sign in." };
+      const parsed = changePasswordSchema.safeParse(data);
+      if (!parsed.success)
+        return { ok: false, message: parsed.error.issues[0]!.message };
+      const { current, password } = parsed.data;
+      await rateLimit("staff-password", 10, 15, staff.id);
+      if (
+        !staff.mustChangePassword &&
+        !(await isPassword(staff.email, current))
+      )
+        return { ok: false, message: "Your current password is not correct." };
+      if (await isPassword(staff.email, password))
+        return { ok: false, message: "Choose a password you have not used." };
+      await repository().setStaffPassword(
+        actorFor(staff),
+        staff.id,
+        password,
+        false,
+      );
+      // Changing it ended every session, this one included.
+      return await signIn(staff.email, password);
+    } catch (error) {
+      return {
+        ok: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "That could not be saved. Please try again.",
+      };
+    }
+  });
 
 export const acceptStaffInvitation = createServerFn({ method: "POST" })
   .validator((value: unknown) => value)

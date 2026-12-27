@@ -128,6 +128,7 @@ function StoriesAdminPage() {
   return (
     <AdminPage
       title="Success stories"
+      area="stories"
       intro="Accounts from candidates who went abroad through us."
       action={
         <NewButton onClick={() => setEditing("new")}>New story</NewButton>

@@ -2,8 +2,8 @@
  * Who is asking, and what they are allowed to do.
  *
  * Staff sign in with Supabase Auth. The tokens live in httpOnly cookies, so a
- * script on the page cannot read them, and the role comes from the `staff`
- * table rather than from anything the browser sent.
+ * script on the page cannot read them, and what somebody may open comes from the
+ * `staff` table rather than from anything the browser sent.
  */
 
 import {
@@ -12,8 +12,8 @@ import {
   setCookie,
 } from "@tanstack/react-start/server";
 
+import { allows, type Area, type Level } from "@/lib/access";
 import type { StaffMember } from "@/lib/domain";
-import { rolePermissions } from "@/lib/domain";
 
 import { repository } from "./db";
 import { hasAuth, hasDatabase } from "./env";
@@ -24,9 +24,6 @@ const ACCESS_COOKIE = "mai_at";
 const REFRESH_COOKIE = "mai_rt";
 const DEV_COOKIE = "mai_dev";
 const devSessionToken = crypto.randomUUID();
-
-/** Permission keys, mirroring `rolePermissions` in the domain module. */
-export type Permission = keyof (typeof rolePermissions)["super_admin"];
 
 function cookieOptions(maxAge: number) {
   return {
@@ -159,7 +156,12 @@ async function staffForToken(token: string): Promise<StaffMember | null> {
     if (error || !data.user) return null;
     const staff = await repository().getStaff(data.user.id);
     if (!staff || !staff.active) return null;
-    return { ...staff, email: data.user.email ?? undefined } as StaffMember;
+    return {
+      ...staff,
+      ...(data.user.email ? { email: data.user.email } : {}),
+      mustChangePassword:
+        data.user.app_metadata?.["must_change_password"] === true,
+    };
   } catch {
     return null;
   }
@@ -173,30 +175,41 @@ export class NotAuthorised extends Error {
 }
 
 /**
- * Every admin server function starts here. `permission` names the area being
- * touched, so a content editor cannot reach a candidate's CV by calling the
- * function directly — the dashboard hiding the link is not the control.
+ * Every admin server function starts here. `area` names the part of the portal
+ * being touched, or several when any one of them will do, so nobody reaches a
+ * candidate's CV by calling the function directly. The menu hiding a link is
+ * not the control.
  */
 export async function requireStaff(
-  permission?: Permission,
+  area?: Area | Area[],
+  level: Level = "view",
 ): Promise<StaffMember> {
   const staff = await currentStaff();
   if (!staff) throw new NotAuthorised("Please sign in.");
-  if (permission && !rolePermissions[staff.role][permission]) {
+  if (staff.mustChangePassword)
+    throw new NotAuthorised("Choose your own password first.");
+  if (area && ![area].flat().some((one) => allows(staff, one, level)))
     throw new NotAuthorised(
-      "Your role does not have access to this part of the dashboard.",
+      level === "edit"
+        ? "You can look at this, but not change it."
+        : "You do not have access to this part of the portal.",
     );
-  }
   return staff;
 }
 
 export function actorFor(staff: StaffMember): Actor {
-  return { id: staff.id, role: staff.role };
+  return { id: staff.id };
 }
 
-export function can(
-  staff: StaffMember | null,
-  permission: Permission,
-): boolean {
-  return staff ? rolePermissions[staff.role][permission] : false;
+/** Whether these are the details somebody signs in with. */
+export async function isPassword(
+  email: string,
+  password: string,
+): Promise<boolean> {
+  if (!hasAuth) return false;
+  const { data } = await anonClient().auth.signInWithPassword({
+    email,
+    password,
+  });
+  return Boolean(data.session);
 }

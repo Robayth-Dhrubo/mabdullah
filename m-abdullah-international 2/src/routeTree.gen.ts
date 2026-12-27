@@ -45,6 +45,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminNoticesRouteImport } from './routes/admin.notices'
 import { Route as AdminPagesRouteImport } from './routes/admin.pages'
+import { Route as AdminPasswordRouteImport } from './routes/admin.password'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminStoriesRouteImport } from './routes/admin.stories'
@@ -287,6 +288,11 @@ const AdminNoticesRoute = AdminNoticesRouteImport.update({
 const AdminPagesRoute = AdminPagesRouteImport.update({
   id: '/pages',
   path: '/pages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPasswordRoute = AdminPasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -640,6 +646,7 @@ export interface FileRoutesByFullPath {
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
@@ -737,6 +744,7 @@ export interface FileRoutesByTo {
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
@@ -839,6 +847,7 @@ export interface FileRoutesById {
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
   '/admin/pages': typeof AdminPagesRoute
+  '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
@@ -942,6 +951,7 @@ export interface FileRouteTypes {
     | '/admin/media'
     | '/admin/notices'
     | '/admin/pages'
+    | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
@@ -1039,6 +1049,7 @@ export interface FileRouteTypes {
     | '/admin/media'
     | '/admin/notices'
     | '/admin/pages'
+    | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
@@ -1140,6 +1151,7 @@ export interface FileRouteTypes {
     | '/admin/media'
     | '/admin/notices'
     | '/admin/pages'
+    | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
@@ -1492,6 +1504,13 @@ declare module '@tanstack/react-router' {
       path: '/pages'
       fullPath: '/admin/pages'
       preLoaderRoute: typeof AdminPagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/password': {
+      id: '/admin/password'
+      path: '/password'
+      fullPath: '/admin/password'
+      preLoaderRoute: typeof AdminPasswordRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/settings': {
@@ -1961,6 +1980,7 @@ interface AdminRouteChildren {
   AdminMediaRoute: typeof AdminMediaRoute
   AdminNoticesRoute: typeof AdminNoticesRoute
   AdminPagesRoute: typeof AdminPagesRoute
+  AdminPasswordRoute: typeof AdminPasswordRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminStoriesRoute: typeof AdminStoriesRoute
@@ -1979,6 +1999,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMediaRoute: AdminMediaRoute,
   AdminNoticesRoute: AdminNoticesRoute,
   AdminPagesRoute: AdminPagesRoute,
+  AdminPasswordRoute: AdminPasswordRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminStoriesRoute: AdminStoriesRoute,

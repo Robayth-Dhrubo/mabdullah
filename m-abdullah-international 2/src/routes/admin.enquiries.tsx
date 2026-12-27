@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Check, Mail, Phone, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { useAllowed } from "@/components/admin/access";
 import { Filters, Tag, When } from "@/components/admin/parts";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { dueForReview } from "@/lib/publication";
@@ -34,6 +35,7 @@ function EnquiriesAdminPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { retentionDays } = useSiteSettings();
+  const editable = useAllowed("enquiries", "edit");
 
   const handled = (id: string) => {
     setMessage(null);
@@ -68,6 +70,7 @@ function EnquiriesAdminPage() {
   return (
     <AdminPage
       title="Enquiries"
+      area="enquiries"
       intro="Contact messages and employer requirements. Mark each one as handled after you reply."
     >
       <Filters
@@ -161,27 +164,30 @@ function EnquiriesAdminPage() {
                         <span className="truncate">{enquiry.email}</span>
                       </a>
                     ) : null}
-                    <span className="flex items-center gap-2 sm:ms-auto">
-                      {!enquiry.handled ? (
+                    {editable && (
+                      <span className="flex items-center gap-2 sm:ms-auto">
+                        {!enquiry.handled ? (
+                          <button
+                            type="button"
+                            disabled={busy === enquiry.id}
+                            onClick={() => handled(enquiry.id)}
+                            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                          >
+                            <Check aria-hidden className="size-4" /> Mark
+                            handled
+                          </button>
+                        ) : null}
                         <button
                           type="button"
-                          disabled={busy === enquiry.id}
-                          onClick={() => handled(enquiry.id)}
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                          onClick={() => remove(enquiry.id, enquiry.name)}
+                          aria-label={`Delete the enquiry from ${enquiry.name}`}
+                          title="Delete"
+                          className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
-                          <Check aria-hidden className="size-4" /> Mark handled
+                          <Trash2 aria-hidden className="size-4" />
                         </button>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => remove(enquiry.id, enquiry.name)}
-                        aria-label={`Delete the enquiry from ${enquiry.name}`}
-                        title="Delete"
-                        className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      >
-                        <Trash2 aria-hidden className="size-4" />
-                      </button>
-                    </span>
+                      </span>
+                    )}
                   </div>
                 </li>
               ))}

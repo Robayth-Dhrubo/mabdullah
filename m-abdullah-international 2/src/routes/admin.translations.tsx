@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useAllowed } from "@/components/admin/access";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,6 +86,7 @@ function Review({
   locale: Locale;
 }) {
   const router = useRouter();
+  const editable = useAllowed("translations", "edit");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("");
@@ -187,6 +189,7 @@ function Review({
   return (
     <AdminPage
       title="Translations"
+      area="translations"
       intro="Check the wording visitors see in each language. Your corrections always win over the automatic translation."
     >
       <TranslatorNotice />
@@ -301,6 +304,7 @@ function Review({
                         lang={locale}
                         rows={entry.source.length > 80 ? 5 : 3}
                         maxLength={12000}
+                        readOnly={!editable}
                         className="mt-2 block w-full rounded-md border border-input bg-card p-3 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
                         value={value}
                         onChange={(event) => {
@@ -365,27 +369,29 @@ function Review({
                 <ChevronRight aria-hidden className="size-4" />
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {pending.length > 0 && (
+            {editable && (
+              <div className="flex flex-wrap items-center gap-2">
+                {pending.length > 0 && (
+                  <button
+                    type="button"
+                    className="h-11 rounded-full border bg-card px-5 font-semibold disabled:opacity-40"
+                    onClick={() => void generate()}
+                  >
+                    Suggest missing text
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="h-11 rounded-full border bg-card px-5 font-semibold disabled:opacity-40"
-                  onClick={() => void generate()}
+                  disabled={!valid}
+                  className="h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-40"
+                  onClick={() => void publish()}
                 >
-                  Suggest missing text
+                  {changes.length > 0
+                    ? `Publish ${changes.length} ${changes.length === 1 ? "change" : "changes"}`
+                    : "No changes yet"}
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={!valid}
-                className="h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-40"
-                onClick={() => void publish()}
-              >
-                {changes.length > 0
-                  ? `Publish ${changes.length} ${changes.length === 1 ? "change" : "changes"}`
-                  : "No changes yet"}
-              </button>
-            </div>
+              </div>
+            )}
             <p role="status" className="w-full empty:hidden">
               {message}
             </p>
