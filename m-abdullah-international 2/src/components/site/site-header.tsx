@@ -104,7 +104,9 @@ export function SiteHeader({
   // A first guess, so that most long languages arrive with the Menu button.
   const letters = mainMenu
     .map((item) => t(isGroup(item) ? item.heading : item.label))
-    .join("").length;
+    .join("")
+    // Vowel signs and accents sit on a letter and take no room of their own.
+    .replace(/\p{M}/gu, "").length;
   const long = letters > 78;
   const { row, crowded } = useCrowded();
 
