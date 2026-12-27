@@ -41,7 +41,11 @@ const info = {
   training: { label: "Training courses", group: "Website" },
   stories: { label: "Success stories", group: "Website" },
   media: { label: "Photos and video", group: "Website" },
-  pages: { label: "Page text", group: "Website" },
+  pages: {
+    label: "Page text",
+    group: "Website",
+    note: "Includes Our Team profiles, photos and reporting lines.",
+  },
   settings: { label: "Contact details", group: "Website" },
   translations: { label: "Translations", group: "Website" },
   staff: {

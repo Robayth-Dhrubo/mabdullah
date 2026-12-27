@@ -73,7 +73,7 @@ const pages: Record<Path, Page> = {
     load: loaders.success_storiesLoader,
     detail: { view: StoryDetail, load: loadStory },
   },
-  "/team": { view: TeamPage },
+  "/team": { view: TeamPage, load: loaders.teamLoader },
   "/training": {
     view: TrainingPage,
     load: loaders.trainingLoader,

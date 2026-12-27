@@ -1,3 +1,4 @@
+import { publicTeam } from "@/server/team";
 import { dictionaryFor } from "@/server/translate";
 import { isPublicDestination, intakeApproved } from "@/lib/publication";
 import { validUpload } from "@/server/file-check";
@@ -170,6 +171,9 @@ export const getNotices = createServerFn({ method: "GET" }).handler(
       await withoutStarter(await listNotices()),
       (row) => row.attachmentUrl,
     ),
+);
+export const getTeam = createServerFn({ method: "GET" }).handler(async () =>
+  publicTeam(await repository().getTeam()),
 );
 export const getCourses = createServerFn({ method: "GET" }).handler(
   async (): Promise<Course[]> =>

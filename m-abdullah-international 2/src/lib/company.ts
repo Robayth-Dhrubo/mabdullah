@@ -131,6 +131,7 @@ export const leadership: Leader[] = [
 ];
 
 export type TeamMember = {
+  id: string;
   name: string;
   /** Left out until the company tells us the position. */
   role?: string;
@@ -142,10 +143,20 @@ export type TeamMember = {
  * published on its own website in April 2026.
  */
 export const officeTeam: TeamMember[] = [
-  { name: "Sohrab Uddin", role: "Manager", photo: sohrab },
-  { name: "Md. Shakib Hasan", role: "Account Manager", photo: shakib },
-  { name: "Md. Tuhin Hossen", role: "Consultant", photo: tuhin },
-  { name: "Md. Rakib Hosen", photo: rakib },
+  { id: "sohrab-uddin", name: "Sohrab Uddin", role: "Manager", photo: sohrab },
+  {
+    id: "shakib-hasan",
+    name: "Md. Shakib Hasan",
+    role: "Account Manager",
+    photo: shakib,
+  },
+  {
+    id: "tuhin-hossen",
+    name: "Md. Tuhin Hossen",
+    role: "Consultant",
+    photo: tuhin,
+  },
+  { id: "rakib-hosen", name: "Md. Rakib Hosen", photo: rakib },
 ];
 
 export type Department = {
