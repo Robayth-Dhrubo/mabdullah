@@ -27,25 +27,24 @@ export type MainGroup = MenuGroup & {
 /** The header, in order. */
 export const mainMenu: (NavLink | MainGroup)[] = [
   { label: "Job Circulars", to: "/jobs" },
+  { label: "Notice board", to: "/notices" },
   {
     id: "candidates",
-    heading: "For candidates",
+    heading: "Candidates",
     route: [
+      { label: "Recruitment Process & FAQs", to: "/process" },
       { label: "Submit your CV", to: "/apply" },
       { label: "Track your application", to: "/status" },
       { label: "Pre-departure Checklist", to: "/checklist" },
       { label: "Success Stories", to: "/success-stories" },
     ],
-    links: [
-      { label: "Recruitment Process & FAQs", to: "/process" },
-      { label: "Important Notices", to: "/notices" },
-    ],
+    links: [],
   },
   { label: "Countries", to: "/countries" },
   { label: "Training", to: "/training" },
   {
     id: "employers",
-    heading: "For employers",
+    heading: "Employers",
     links: [
       { label: "Why work with us", to: "/for-employers" },
       { label: "Request Manpower", to: "/request-manpower" },
@@ -55,7 +54,7 @@ export const mainMenu: (NavLink | MainGroup)[] = [
   },
   {
     id: "company",
-    heading: "The company",
+    heading: "Company",
     links: [
       { label: "About Us", to: "/about" },
       { label: "Our Team", to: "/team" },
@@ -98,7 +97,7 @@ export const footerColumns: MenuGroup[] = [
     heading: "Resources",
     links: [
       { label: "Training center", to: "/training" },
-      { label: "Notices", to: "/notices" },
+      { label: "Notice board", to: "/notices" },
       { label: "Gallery", to: "/gallery" },
       { label: "For employers", to: "/for-employers" },
       { label: "Ethical recruitment", to: "/ethical-recruitment" },

@@ -48,7 +48,7 @@ export function MainMenu({
       aria-label={t("Menu")}
       className={className}
     >
-      <Menu.List className="flex flex-wrap items-center justify-end gap-x-5 2xl:gap-x-8">
+      <Menu.List className="flex flex-wrap items-center justify-end gap-x-4 min-[90rem]:gap-x-6 2xl:gap-x-7">
         {mainMenu.map((item, index) =>
           isGroup(item) ? (
             <Menu.Item key={item.id} value={item.id}>
@@ -108,19 +108,8 @@ function Panel({ group, path }: { group: MainGroup; path: string }) {
   const t = useT();
   if (group.route)
     return (
-      <div className="container-x pb-6 pt-9">
+      <div className="container-x pb-10 pt-9">
         <Route stops={group.route} path={path} />
-        <div className="mt-7 flex flex-wrap gap-x-10">
-          {group.links.map((link) => (
-            <SiteLink
-              key={link.label}
-              to={link.to}
-              className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-white/80 underline-offset-[6px] hover:text-cyan hover:underline aria-[current=page]:text-cyan"
-            >
-              {t(link.label)}
-            </SiteLink>
-          ))}
-        </div>
       </div>
     );
   return (
@@ -148,7 +137,7 @@ function Route({ stops, path }: { stops: NavLink[]; path: string }) {
   const current = stops.findIndex(({ to }) => leadsHere(to, path));
   return (
     <ol
-      className="menu-route relative grid grid-cols-4"
+      className="menu-route relative grid grid-cols-5"
       style={{ "--here": Math.max(0, current) } as CSSProperties}
     >
       {stops.map((stop) => (
