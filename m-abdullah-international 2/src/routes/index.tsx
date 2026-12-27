@@ -40,7 +40,7 @@ import mapLand from "@/assets/route-map-land.svg";
 import worldLand from "@/assets/route-map-world.svg";
 import { routeLayout, routeTo, type Point } from "@/lib/destination-map";
 import training from "@/assets/training-workshop.jpg";
-import { emails, phones } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import type { JobStatus } from "@/lib/domain";
 import { useT as useTranslate, useLocale, localePath } from "@/lib/i18n";
 import { indexLoader } from "@/lib/page-loaders";
@@ -1545,7 +1545,7 @@ function VerifyFirst() {
   const number = useNumber();
   const tr = useTranslate();
   const locale = useLocale();
-  const phone = phones[0];
+  const phone = officeDirectory(useSiteSettings()).phones[0];
   const checks = [
     {
       icon: FileSearch,

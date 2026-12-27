@@ -27,11 +27,7 @@ import { useLocalized } from "@/lib/i18n";
 import { PageShell } from "@/components/site/page-shell";
 import { Band, Head, IconBadge, tel } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
-import {
-  emails as rawEmails,
-  offices as rawOffices,
-  phones as rawPhones,
-} from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { bring } from "@/lib/company-life";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 
@@ -54,11 +50,9 @@ const bringIcons: LucideIcon[] = [IdCard, FileText, Image, Stethoscope];
 export function ContactPage() {
   const localPath = useLocalPath();
   const tr = useTranslate();
-  const emails = useLocalized(rawEmails);
-  const offices = useLocalized(rawOffices);
-  const phones = useLocalized(rawPhones);
-
   const settings = useSiteSettings();
+  const directory = officeDirectory(settings);
+  const { emails, offices, phones } = useLocalized(directory);
   const whatsapp = whatsappLink(settings);
 
   const [sent, setSent] = useState(false);
@@ -214,7 +208,7 @@ export function ContactPage() {
                 ...otherPhones.map(({ number, place }, i) => ({
                   icon: Phone,
                   flag:
-                    rawPhones[i + 1]!.place === "Saudi Arabia"
+                    directory.phones[i + 1]!.place === "Saudi Arabia"
                       ? "Saudi Arabia"
                       : "Bangladesh",
                   value: number,

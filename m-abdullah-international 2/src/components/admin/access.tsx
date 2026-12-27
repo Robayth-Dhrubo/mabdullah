@@ -16,3 +16,6 @@ export function useAllowed(area: Area | undefined, level: Level): boolean {
 }
 
 export const useEditable = () => useContext(EditableContext);
+
+/** In-memory search keeps applicant names out of URLs. */
+export const SearchContext = createContext({ query: "", clear: () => {} });

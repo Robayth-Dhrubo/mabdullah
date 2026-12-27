@@ -3,6 +3,7 @@ import { z } from "zod";
 import { profile, mission, vision } from "@/lib/company";
 import { services } from "@/lib/services";
 import { centre } from "@/lib/training";
+import { faqs, steps } from "@/lib/process";
 import { reasons } from "@/lib/employers";
 
 // Only these public marketing paragraphs are editable. Links, privacy notices,
@@ -53,6 +54,36 @@ export const pageFields = [
     label: "Employers · " + item.title,
     source: item.body,
   })),
+  {
+    id: "home.route",
+    label: "Home · The route abroad",
+    source:
+      "You travel only once every document is in order. This is exactly what happens in between.",
+  },
+  ...steps.flatMap((step, i) => [
+    {
+      id: "process.step." + i + ".title",
+      label: "Recruitment · Step " + (i + 1) + " heading",
+      source: step.title,
+    },
+    {
+      id: "process.step." + i + ".body",
+      label: "Recruitment · Step " + (i + 1) + " description",
+      source: step.body,
+    },
+  ]),
+  ...faqs.flatMap((faq, i) => [
+    {
+      id: "process.faq." + i + ".q",
+      label: "FAQs · Question " + (i + 1),
+      source: faq.q,
+    },
+    {
+      id: "process.faq." + i + ".a",
+      label: "FAQs · Answer " + (i + 1),
+      source: faq.a,
+    },
+  ]),
   { id: "training.intro", label: "Training · Overview", source: centre.intro },
 ];
 export const pageChange = z

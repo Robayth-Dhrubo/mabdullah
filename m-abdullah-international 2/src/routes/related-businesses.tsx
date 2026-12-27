@@ -15,7 +15,8 @@ import { Band, Head, IconBadge, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
 import { relatedBusinesses as rawRelatedBusinesses } from "@/lib/businesses";
-import { emails } from "@/lib/contact";
+import { useSiteSettings } from "@/lib/use-settings";
+import { officeDirectory } from "@/lib/contact";
 import { useLocalized, useT } from "@/lib/i18n";
 import { centre } from "@/lib/training";
 
@@ -56,6 +57,7 @@ const papers: { name: string; heldBy: string }[] = [
 ];
 
 export function RelatedBusinessesPage() {
+  const { emails } = officeDirectory(useSiteSettings());
   const tr = useT();
   const businesses = useLocalized(rawRelatedBusinesses);
   const travelEmail = emails.find((email) => email.label.startsWith(travel));

@@ -6,7 +6,7 @@ import { AdminPage, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { pendingDetails } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { adminGetSettings, adminSaveSettings } from "@/api/admin";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -32,6 +32,33 @@ const fields = [
 function SettingsAdminPage() {
   const settings = Route.useLoaderData();
   const router = useRouter();
+  const directory = officeDirectory(settings);
+  const contacts = [
+    {
+      key: "phones",
+      title: "Public phone numbers",
+      type: "tel",
+      lines: directory.phones.map((p) => ({ label: p.place, value: p.number })),
+    },
+    {
+      key: "emails",
+      title: "Public email addresses",
+      type: "email",
+      lines: directory.emails.map((e) => ({
+        label: e.label,
+        value: e.address,
+      })),
+    },
+    {
+      key: "addresses",
+      title: "Office addresses",
+      type: "text",
+      lines: directory.offices.map((o) => ({
+        label: o.label,
+        value: o.address,
+      })),
+    },
+  ];
   const editable = useAllowed("settings", "edit");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +67,7 @@ function SettingsAdminPage() {
     <AdminPage
       title="Contact details"
       area="settings"
-      intro="Shown on the public contact page and in the footer."
+      intro="Update the website’s public contact details. The first phone number and email also appear in the footer."
     >
       <Panel>
         <form
@@ -60,6 +87,14 @@ function SettingsAdminPage() {
             void adminSaveSettings({
               data: {
                 ...values,
+                directory: Object.fromEntries(
+                  contacts.map((group) => [
+                    group.key,
+                    group.lines.map((_, i) =>
+                      String(form.get(group.key + i) ?? ""),
+                    ),
+                  ]),
+                ),
                 retention: String(form.get("retention") ?? ""),
                 retentionDays: Number(form.get("retentionDays")) || undefined,
                 intakeApproved: form.has("intakeApproved"),
@@ -81,6 +116,47 @@ function SettingsAdminPage() {
               .finally(() => setBusy(false));
           }}
         >
+          {contacts.map(({ key, title, lines, type }) => (
+            <fieldset key={key} className="min-w-0 space-y-4">
+              <legend className="font-display text-xl font-semibold">
+                {title}
+              </legend>
+              <div
+                className={
+                  "grid gap-4 " + (key === "addresses" ? "" : "sm:grid-cols-2")
+                }
+              >
+                {lines.map(({ label, value }, i) => (
+                  <div key={key + i} className="min-w-0">
+                    <Label htmlFor={key + i}>
+                      {label}
+                      {lines.filter((l) => l.label === label).length > 1
+                        ? " " +
+                          (1 +
+                            lines.slice(0, i).filter((l) => l.label === label)
+                              .length)
+                        : ""}
+                    </Label>
+                    <Input
+                      className="mt-2"
+                      id={key + i}
+                      name={key + i}
+                      type={type}
+                      readOnly={!editable}
+                      defaultValue={value}
+                      required
+                      maxLength={
+                        type === "tel" ? 32 : type === "email" ? 254 : 350
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <h2 className="border-t pt-5 font-display text-xl font-semibold">
+            Hours, maps and social links
+          </h2>
           <div className="grid gap-6 sm:grid-cols-2">
             {fields.map((field) => (
               <div key={field.name}>
@@ -157,7 +233,7 @@ function SettingsAdminPage() {
             </fieldset>
           )}
           {editable && (
-            <div className="flex items-center gap-4 border-t pt-6">
+            <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t bg-card py-3">
               <button
                 type="submit"
                 disabled={busy}
@@ -166,29 +242,17 @@ function SettingsAdminPage() {
                 {busy ? "Saving…" : "Save"}
               </button>
               {message ? (
-                <p className="text-sm text-primary">{message}</p>
+                <p
+                  role="status"
+                  className="min-w-0 flex-1 text-sm text-primary"
+                >
+                  {message}
+                </p>
               ) : null}
             </div>
           )}
         </form>
       </Panel>
-
-      <div className="mt-8 rounded-2xl border bg-card p-5 sm:p-7">
-        <h2 className="font-display text-base font-semibold text-ink">
-          Still to confirm with the office
-        </h2>
-        <ul className="mt-4 space-y-2">
-          {pendingDetails.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2.5 text-sm text-muted-foreground"
-            >
-              <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
     </AdminPage>
   );
 }

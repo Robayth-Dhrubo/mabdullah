@@ -1,5 +1,5 @@
 import { LanguagePicker } from "./language-picker";
-import { phones, emails } from "@/lib/contact";
+import { officeDirectory } from "@/lib/contact";
 import { useT as useTranslate } from "@/lib/i18n";
 import { Logo } from "@/components/site/logo";
 import { NavGroup } from "./nav-group";
@@ -10,6 +10,7 @@ import { useSiteSettings } from "@/lib/use-settings";
 export function SiteFooter() {
   const tr = useTranslate();
   const settings = useSiteSettings();
+  const { phones, emails } = officeDirectory(settings);
   const social = [
     { label: "Facebook", href: settings.facebook },
     { label: "Instagram", href: settings.instagram },

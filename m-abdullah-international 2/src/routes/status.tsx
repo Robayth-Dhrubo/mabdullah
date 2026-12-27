@@ -19,7 +19,8 @@ import { PageShell } from "@/components/site/page-shell";
 import { Band, Head } from "@/components/site/blocks";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { phones } from "@/lib/contact";
+import { useSiteSettings } from "@/lib/use-settings";
+import { officeDirectory } from "@/lib/contact";
 import { stageExplanation, stageLabel } from "@/lib/domain";
 import { lookupStatus, type StatusAnswer } from "@/api/public";
 
@@ -50,6 +51,7 @@ const stageIcons: LucideIcon[] = [
 ];
 
 export function StatusPage() {
+  const { phones } = officeDirectory(useSiteSettings());
   const tr = useTranslate();
   const number = new Intl.NumberFormat(useLocale());
   const [reference, setReference] = useState("");

@@ -36,7 +36,7 @@ export function Tag({
 }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${tones[tone]}`}
+      className={`inline-block max-w-full rounded-full px-3 py-1 text-xs font-semibold ${tones[tone]}`}
     >
       {children}
     </span>
@@ -77,7 +77,7 @@ export function Filters<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
     >
       {options.map((option) => {
         const on = option.value === value;

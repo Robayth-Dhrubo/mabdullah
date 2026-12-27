@@ -28,7 +28,8 @@ import {
   leadership as rawLeadership,
   officeTeam,
 } from "@/lib/company";
-import { phones } from "@/lib/contact";
+import { useSiteSettings } from "@/lib/use-settings";
+import { officeDirectory } from "@/lib/contact";
 import { useLocale, useLocalized, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/team")({
@@ -60,6 +61,7 @@ const representatives = [
 ];
 
 export function TeamPage() {
+  const { phones } = officeDirectory(useSiteSettings());
   const tr = useT();
   const number = new Intl.NumberFormat(useLocale());
   const [proprietor, gulf] = useLocalized(rawLeadership);

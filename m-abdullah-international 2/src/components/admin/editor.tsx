@@ -127,7 +127,7 @@ export function Editor({
       <SheetContent
         side="right"
         {...(description ? {} : { "aria-describedby": undefined })}
-        className="flex w-full flex-col gap-0 bg-card p-0 sm:max-w-2xl"
+        className="flex h-dvh w-full flex-col gap-0 bg-card p-0 sm:max-w-2xl"
       >
         <div className="border-b py-5 pe-16 ps-5 sm:ps-7">
           <SheetTitle className="font-display text-xl">
@@ -268,7 +268,7 @@ export function Editor({
             </fieldset>
           </div>
 
-          <div className="border-t px-5 py-4 sm:px-7">
+          <div className="border-t px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7">
             {error ? (
               <p
                 role="alert"

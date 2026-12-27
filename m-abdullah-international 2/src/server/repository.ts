@@ -23,6 +23,7 @@ import type {
 } from "@/lib/domain";
 import type {
   ApplicationInput,
+  CandidateContact,
   CourseInput,
   DestinationInput,
   EnquiryInput,
@@ -118,6 +119,8 @@ export interface Repository {
     id: string,
     stage: ApplicationStage,
     notes?: string,
+    revision?: string,
+    contact?: CandidateContact,
   ): Promise<void>;
   /** Removes the record and its CV for good, for a privacy request or expiry. */
   deleteApplication(actor: Actor, id: string): Promise<void>;
