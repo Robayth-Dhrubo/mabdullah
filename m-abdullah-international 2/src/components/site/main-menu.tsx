@@ -1,33 +1,28 @@
 import * as Menu from "@radix-ui/react-navigation-menu";
-import { useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Plane } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import companyPhoto from "@/assets/company/office-welcome.jpg";
 import employersPhoto from "@/assets/recruitment-consultation.jpg";
 import { useLocale, useT } from "@/lib/i18n";
-import { direction, localePath } from "@/lib/language";
+import { direction } from "@/lib/language";
 import {
   isGroup,
   type MainGroup,
   mainMenu,
   type NavLink,
 } from "@/lib/site-nav";
-import { SiteLink } from "./site-link";
+import { leadsHere, SiteLink, useCurrentPath } from "./site-link";
 
 const photos: Partial<Record<MainGroup["id"], string>> = {
   employers: employersPhoto,
   company: companyPhoto,
 };
 
-/** The page being read, without its language. */
-export function useCurrentPath(): string {
-  const path = useRouterState({ select: (state) => state.location.pathname });
-  return localePath(path, "en").replace(/(?<=.)\/$/, "");
-}
-
 export const holds = (group: MainGroup, path: string) =>
-  [...(group.route ?? []), ...group.links].some(({ to }) => to === path);
+  [...(group.route ?? []), ...group.links].some(({ to }) =>
+    leadsHere(to, path),
+  );
 
 // A line under the word, on the lower edge of the bar, where its panel opens.
 const entry =
@@ -98,7 +93,7 @@ export function MainMenu({
                 to={item.to}
                 className={
                   index === last
-                    ? "ms-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-white px-5 text-sm 2xl:px-6 font-semibold text-ink transition-colors hover:bg-cyan"
+                    ? "ms-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-white px-5 text-sm 2xl:px-6 font-semibold text-ink transition-colors hover:bg-cyan aria-[current=page]:bg-cyan"
                     : `${entry} aria-[current=page]:text-cyan aria-[current=page]:after:scale-x-100`
                 }
               >
@@ -166,7 +161,7 @@ function Panel({ group, path }: { group: MainGroup; path: string }) {
  */
 function Route({ stops, path }: { stops: NavLink[]; path: string }) {
   const t = useT();
-  const current = stops.findIndex(({ to }) => to === path);
+  const current = stops.findIndex(({ to }) => leadsHere(to, path));
   return (
     <ol
       className="menu-route relative grid grid-cols-4"

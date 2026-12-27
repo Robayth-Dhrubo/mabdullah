@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { leadership } from "@/lib/company";
+import { offices } from "@/lib/contact";
 import { localePath, translateDeep } from "@/lib/i18n";
 import { translatableStrings, uiStrings } from "@/lib/strings";
 import { isProtected } from "@/server/translate";
@@ -78,6 +80,30 @@ describe("deep translation of content", () => {
 
   it("falls back to English for anything missing", () => {
     expect(translateDeep("Drivers", dictionary)).toBe("Drivers");
+  });
+
+  it("keeps the map links and photographs of the company in every language", () => {
+    const loud = new Proxy(
+      {},
+      {
+        has: () => true,
+        getOwnPropertyDescriptor: (_, key) => ({
+          value: "translated " + String(key),
+          configurable: true,
+          enumerable: true,
+        }),
+        get: (_, key) => "translated " + String(key),
+      },
+    ) as Record<string, string>;
+    expect(translateDeep(offices, loud).map(({ map }) => map)).toEqual(
+      offices.map(({ map }) => map),
+    );
+    expect(translateDeep(leadership, loud).map(({ photo }) => photo)).toEqual(
+      leadership.map(({ photo }) => photo),
+    );
+    const strings = translatableStrings();
+    for (const value of ["mapsMain", "mapsSecond", leadership[0]!.photo!])
+      expect(strings).not.toContain(value);
   });
 
   it("never touches identifiers, links or images", () => {

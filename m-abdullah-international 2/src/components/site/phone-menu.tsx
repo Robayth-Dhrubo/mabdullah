@@ -16,8 +16,8 @@ import { isGroup, type MainGroup, mainMenu } from "@/lib/site-nav";
 import { useFormReady } from "@/lib/use-form-ready";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 import { Logo } from "./logo";
-import { holds, useCurrentPath } from "./main-menu";
-import { SiteLink } from "./site-link";
+import { holds } from "./main-menu";
+import { leadsHere, SiteLink, useCurrentPath } from "./site-link";
 
 const round =
   "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-full bg-white text-sm font-semibold text-ink transition-colors hover:bg-cyan min-[420px]:px-5";
@@ -181,7 +181,7 @@ function Group({
   const route = group.route ?? [];
   const at = Math.max(
     0,
-    route.findIndex(({ to }) => to === path),
+    route.findIndex(({ to }) => leadsHere(to, path)),
   );
   const line =
     "flex min-h-11 items-center py-1.5 text-base font-medium leading-snug text-white/85 hover:text-cyan aria-[current=page]:text-cyan";
