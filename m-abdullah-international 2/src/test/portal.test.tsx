@@ -503,6 +503,94 @@ describe("Our Team", () => {
       ).toBe(manager || null);
     }
   });
+  it("keeps unassigned profiles side by side, with access to staff directory actions", async () => {
+    mount("/admin/team", { pages: "edit" });
+    const chart = await screen.findByRole("region", {
+      name: "Organization tree",
+    });
+    const company = within(chart).getByRole("button", {
+      name: "Team members · 6",
+    });
+    expect(
+      within(chart).queryByRole("button", { name: /Direct reports/ }),
+    ).toBeNull();
+    expect(
+      within(chart).getAllByRole("button", { name: /^Edit / }),
+    ).toHaveLength(6);
+    fireEvent.click(company);
+    expect(company).toHaveTextContent("6");
+    expect(within(chart).queryByRole("button", { name: /^Edit / })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+    expect(company).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Directory" }));
+    expect(
+      screen.queryByRole("region", { name: "Organization tree" }),
+    ).toBeNull();
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search team members" }),
+      { target: { value: "Md. Rakib" } },
+    );
+    expect(
+      screen.getByRole("button", { name: "Delete Md. Rakib Hosen" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Edit Sohrab Uddin" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Organization tree" }));
+    expect(
+      screen.getByRole("button", { name: "Edit Sohrab Uddin" }),
+    ).toBeVisible();
+    expect(api.adminSaveTeamMember).not.toHaveBeenCalled();
+  });
+
+  it("opens the selected employee's branch through four levels and leaves other branches closed", async () => {
+    const people = publicTeam(await repo.getTeam());
+    const managers = [null, 0, 1, 2, 0, 4];
+    render(
+      <TeamTree
+        people={people.map((p, i) => {
+          const manager = managers[i];
+          return {
+            ...p,
+            reportsTo: manager == null ? null : people[manager]!.id,
+            department: i === 3 ? "Documentation" : "",
+          };
+        })}
+      />,
+    );
+    expect(screen.queryByText("M Abdullah International")).toBeNull();
+    const branch = (i: number) =>
+      screen.getByRole("button", {
+        name: new RegExp("Direct reports · " + people[i]!.name),
+      });
+    const sibling = branch(4);
+    const child = branch(1);
+    const root = branch(0);
+    fireEvent.click(sibling);
+    fireEvent.click(child);
+    fireEvent.click(root);
+    expect(root).toHaveTextContent("2");
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "No match" } });
+    expect(screen.getByText("No matching profiles")).toBeVisible();
+    fireEvent.change(search, { target: { value: "documentation" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(search).toHaveValue("");
+    expect(root).toHaveAttribute("aria-expanded", "true");
+    expect(child).toHaveAttribute("aria-expanded", "true");
+    expect(sibling).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByRole("button", { name: "View profile · " + people[3]!.name }),
+    ).toHaveFocus();
+    expect(screen.getByText(people[5]!.name)).not.toBeVisible();
+    fireEvent.change(search, { target: { value: people[5]!.role } });
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(people[5]!.name + " ") }),
+    );
+    expect(sibling).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(people[5]!.name)).toBeVisible();
+  });
+
   it("makes the directory read only for viewers", async () => {
     mount("/admin/team", { pages: "view" });
     fireEvent.click(
