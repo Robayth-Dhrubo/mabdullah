@@ -42,7 +42,7 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
         translate="no"
         aria-label={label}
         title={label}
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-white [&>option]:text-ink"
+        className="language-list absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-white [&>option]:text-ink"
         value={locale}
         onChange={(event) => {
           const code = event.currentTarget.value;

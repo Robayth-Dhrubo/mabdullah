@@ -4,15 +4,8 @@ import { useT } from "@/lib/i18n";
 import type { MenuGroup } from "@/lib/site-nav";
 import { SiteLink } from "./site-link";
 
-// On phones the most-used menu links are above the groups. Keep a single
-// keyboard-accessible list per group across mobile and desktop layouts.
-export function NavGroup({
-  group,
-  shortcuts = [],
-}: {
-  group: MenuGroup;
-  shortcuts?: string[];
-}) {
+/** A footer column. On phones it folds, with one list for every layout. */
+export function NavGroup({ group }: { group: MenuGroup }) {
   const t = useT();
   const id = useId();
   const [expanded, setExpanded] = useState(false);
@@ -33,14 +26,7 @@ export function NavGroup({
       </p>
       <ul id={id} className={expanded ? "pb-3 sm:pb-0" : "hidden sm:block"}>
         {group.links.map((link) => (
-          <li
-            key={link.label}
-            className={
-              link.to && shortcuts.includes(link.to)
-                ? "hidden sm:block"
-                : undefined
-            }
-          >
+          <li key={link.label}>
             <SiteLink
               to={link.to}
               className="flex min-h-11 items-center text-[0.95rem] font-medium leading-snug text-ink hover:text-primary hover:underline sm:min-h-8 sm:py-1"

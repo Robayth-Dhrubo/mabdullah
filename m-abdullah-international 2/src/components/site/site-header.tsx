@@ -1,52 +1,95 @@
-import { direction, locales } from "@/lib/language";
-import { LanguagePicker } from "./language-picker";
-import { useFormReady } from "@/lib/use-form-ready";
-import { useState } from "react";
-import {
-  ArrowUpRight,
-  LogIn,
-  Menu as MenuIcon,
-  MessageCircle,
-  X,
-} from "lucide-react";
+import { LogIn, MessageCircle, Phone } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { NavGroup } from "./nav-group";
-import { Logo } from "@/components/site/logo";
-import { SiteLink } from "@/components/site/site-link";
-import { mainLinks, menuColumns } from "@/lib/site-nav";
-import { useLocale, useT } from "@/lib/i18n";
+import { phones } from "@/lib/contact";
+import { useT } from "@/lib/i18n";
+import { isGroup, mainMenu } from "@/lib/site-nav";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
+import { LanguagePicker } from "./language-picker";
+import { Logo } from "./logo";
+import { MainMenu } from "./main-menu";
+import { PhoneMenu } from "./phone-menu";
 
-const shortcuts = [
-  { to: "/jobs", label: "Job circulars" },
-  { to: "/status", label: "Track your application" },
-  { to: "/apply", label: "Submit your CV" },
-  { to: "/request-manpower", label: "Hire workers" },
-  { to: "/contact", label: "Contact us" },
-];
-const shortcutPaths = shortcuts.map(({ to }) => to);
+const small =
+  "inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-ink-foreground underline-offset-4 hover:text-cyan hover:underline";
 
-/** The way in for the office. Not a localised page, so a plain link. */
-function StaffSignIn({ className }: { className: string }) {
+/** What is there on every page and every screen, above the bar itself. */
+function TopLine() {
   const t = useT();
+  const whatsapp = whatsappLink(useSiteSettings());
   return (
-    <a
-      href="/admin/login"
-      rel="nofollow"
-      className={
-        "min-h-11 items-center gap-2 whitespace-nowrap text-sm font-semibold text-ink-foreground " +
-        className
-      }
-    >
-      <LogIn aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
-      {t("Staff sign in")}
-    </a>
+    <div className="border-b border-white/15 text-ink-foreground">
+      <div className="container-x flex items-center justify-between gap-6">
+        <div className="hidden items-center gap-7 sm:flex">
+          <a
+            href={"tel:" + phones[0]!.number.replace(/[^+\d]/g, "")}
+            className={small}
+          >
+            <Phone aria-hidden className="size-4 shrink-0" />
+            <bdi dir="ltr" translate="no" className="whitespace-nowrap">
+              {phones[0]!.number}
+            </bdi>
+          </a>
+          {whatsapp && (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={small + " hidden md:inline-flex"}
+            >
+              <MessageCircle aria-hidden className="size-4 shrink-0" />
+              {t("WhatsApp us")}
+            </a>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-5 sm:flex-none sm:gap-7">
+          <span className="-ms-3 sm:ms-0">
+            <LanguagePicker compact />
+          </span>
+          {/* The way in for the office. Not a localised page, so a plain link. */}
+          <a href="/admin/login" rel="nofollow" className={small}>
+            <LogIn aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+            {t("Staff sign in")}
+          </a>
+        </div>
+      </div>
+    </div>
   );
+}
+
+/**
+ * Whether the words of the bar need a second line. No count of letters settles
+ * that for 110 languages and their fonts, so the bar is measured where it is.
+ */
+function useCrowded() {
+  const row = useRef<HTMLDivElement>(null);
+  const [crowded, setCrowded] = useState(false);
+  useLayoutEffect(() => {
+    const list = row.current?.querySelector("nav ul");
+    if (!row.current || !list || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const [logo, nav] = row.current!.children as unknown as HTMLElement[];
+      const style = getComputedStyle(row.current!);
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      const words = [...list.children].reduce(
+        (sum, item) => sum + (item as HTMLElement).offsetWidth + gap,
+        -gap,
+      );
+      const room =
+        row.current!.clientWidth -
+        parseFloat(style.paddingInlineStart) -
+        parseFloat(style.paddingInlineEnd) -
+        parseFloat(style.columnGap) -
+        parseFloat(getComputedStyle(logo!).maxInlineSize);
+      setCrowded(nav!.offsetWidth > 0 && words + 8 > room);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(row.current);
+    for (const item of list.children) observer.observe(item);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  return { row, crowded };
 }
 
 export function SiteHeader({
@@ -54,127 +97,46 @@ export function SiteHeader({
 }: {
   variant?: "overlay" | "solid";
 }) {
-  const settings = useSiteSettings();
-  const whatsapp = whatsappLink(settings);
-  const locale = useLocale();
   const t = useT();
-  const ready = useFormReady();
-  const [open, setOpen] = useState(false);
-  const overlay = variant === "overlay";
-  // Wordings we wrote ourselves are known to fit beside the links on a wide
-  // screen. Every other language keeps the line above the bar.
-  const fits = (locales as readonly string[]).includes(locale);
+  const [open, setOpen] = useState("");
+  // A first guess, so that most long languages arrive with the Menu button.
+  const letters = mainMenu
+    .map((item) => t(isGroup(item) ? item.heading : item.label))
+    .join("").length;
+  const long = letters > 78;
+  const { row, crowded } = useCrowded();
 
   return (
     <header
-      className={
-        overlay
-          ? "absolute inset-x-0 top-0 z-30 bg-linear-to-b from-ink/75 to-transparent"
-          : "relative z-30 bg-ink"
-      }
+      className={`inset-x-0 top-0 z-30 transition-colors duration-200 ${
+        variant === "overlay"
+          ? `absolute ${open ? "bg-ink" : "bg-linear-to-b from-ink/75 to-transparent"}`
+          : "relative bg-ink"
+      }`}
     >
+      {open && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10 bg-ink/55 animate-in fade-in motion-reduce:!animate-none"
+        />
+      )}
+      <TopLine />
       <div
-        className={`border-b border-white/15 ${fits ? "min-[1460px]:hidden" : ""}`}
+        ref={row}
+        className="container-x flex min-h-20 items-center justify-between gap-6"
       >
-        <div className="container-x flex justify-end">
-          <StaffSignIn className="inline-flex hover:underline" />
+        <div className="w-full max-w-[22rem] min-w-0 xl:shrink-0">
+          <Logo light />
         </div>
-      </div>
-      <div className="container-x flex min-h-20 items-center justify-between gap-2 py-3 sm:gap-4">
-        <Logo light />
-
-        <nav className="hidden min-w-0 flex-wrap items-center justify-end gap-x-6 gap-y-1 lg:flex">
-          {mainLinks.map((link) => (
-            <SiteLink
-              key={link.to}
-              to={link.to}
-              className={`${link.wide ? "hidden xl:inline-flex" : "inline-flex"} min-h-11 items-center text-sm font-semibold text-ink-foreground decoration-2 underline-offset-[7px] hover:underline hover:decoration-cyan/75 aria-[current=page]:text-cyan aria-[current=page]:underline`}
-            >
-              {t(link.label)}
-            </SiteLink>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-0.5 text-ink-foreground sm:gap-3">
-          <LanguagePicker compact />
-          {fits && (
-            <StaffSignIn className="hidden rounded-full border border-white/35 px-4 transition-colors hover:bg-white/10 min-[1460px]:inline-flex" />
-          )}
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                disabled={!ready}
-                aria-label={t(open ? "Close menu" : "Open menu")}
-                aria-expanded={open}
-                className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-full bg-card min-[420px]:px-5 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5"
-              >
-                {open ? (
-                  <X className="size-5" />
-                ) : (
-                  <MenuIcon className="size-5" />
-                )}
-                <span className="hidden min-[420px]:inline">{t("Menu")}</span>
-              </button>
-            </PopoverTrigger>
-
-            <PopoverContent
-              align={direction(locale) === "rtl" ? "start" : "end"}
-              dir={direction(locale)}
-              aria-label={t("Menu")}
-              collisionPadding={12}
-              sideOffset={26}
-              className="w-[min(42rem,calc(100vw-2rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain rounded-2xl p-0"
-            >
-              <div
-                onClick={(event) => {
-                  if (
-                    event.target instanceof Element &&
-                    event.target.closest("a")
-                  )
-                    setOpen(false);
-                }}
-                className="px-5 py-2 sm:p-6"
-              >
-                <div className="pb-2 sm:hidden">
-                  {shortcuts.map(({ to, label }) => (
-                    <SiteLink
-                      key={to}
-                      to={to}
-                      className="flex min-h-11 items-center justify-between gap-2 font-semibold text-primary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
-                    >
-                      {t(label)}
-                      <ArrowUpRight className="size-4" />
-                    </SiteLink>
-                  ))}
-                </div>
-                <div className="sm:grid sm:grid-cols-2 sm:gap-x-6">
-                  {menuColumns.map((column) => (
-                    <div key={column[0]?.heading} className="sm:space-y-5">
-                      {column.map((group) => (
-                        <NavGroup
-                          key={group.heading}
-                          group={group}
-                          shortcuts={shortcutPaths}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                {whatsapp && (
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-5 font-semibold text-primary"
-                  >
-                    <MessageCircle className="size-4" /> {t("WhatsApp us")}
-                  </a>
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
+        <MainMenu
+          open={open}
+          onOpen={setOpen}
+          className={`hidden ${long ? "2xl:block" : "xl:block"} ${crowded ? "invisible absolute" : ""}`}
+        />
+        <PhoneMenu
+          top={<TopLine />}
+          className={crowded ? "" : long ? "2xl:hidden" : "xl:hidden"}
+        />
       </div>
     </header>
   );

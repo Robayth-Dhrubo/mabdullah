@@ -77,6 +77,16 @@ const phrases: [
     "آجروں کے لیے",
   ],
   [
+    "The company",
+    "L’entreprise",
+    "会社案内",
+    "A empresa",
+    "Kuhusu sisi",
+    "La empresa",
+    "हमारे बारे में",
+    "ہمارے بارے میں",
+  ],
+  [
     "Job Circulars",
     "Offres d’emploi",
     "求人情報",
