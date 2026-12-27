@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAllowed } from "@/components/admin/access";
 import { AdminPage, Panel } from "@/components/admin/shell";
 import { adminGetPages, adminPublishPage } from "@/api/admin";
 import { Label } from "@/components/ui/label";
@@ -19,10 +20,12 @@ function Pages() {
   const field = fields.find((f) => f.id === id)!;
   const text = draft ?? field.value;
   const router = useRouter();
+  const editable = useAllowed("pages", "edit");
   const dirty = text.trim() !== field.value;
   return (
     <AdminPage
       title="Page text"
+      area="pages"
       intro="Change the English wording of the website, then check the other languages under Translations."
     >
       <Panel>
@@ -90,47 +93,51 @@ function Pages() {
               {field.value}
             </p>
           </div>
-          <div>
-            <Label htmlFor="copy">English text</Label>
-            <textarea
-              id="copy"
-              required
-              maxLength={600}
-              rows={6}
-              className="mt-2 block w-full rounded-md border border-input bg-card p-4 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              value={text}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setMessage("");
-              }}
-              disabled={busy}
-            />
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              {text.length} / 600 characters
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              disabled={busy || !dirty || !text.trim()}
-              className="h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground disabled:opacity-50"
-            >
-              {busy ? "Publishing…" : "Publish text"}
-            </button>
-            <button
-              type="button"
-              disabled={busy || field.source === text}
-              className="h-11 rounded-full border px-5 text-sm font-semibold text-ink disabled:opacity-50"
-              onClick={() => {
-                setDraft(field.source);
-                setMessage("Original text loaded. Publish to restore it.");
-              }}
-            >
-              Use the original text
-            </button>
-          </div>
-          <p role="status" className="text-sm">
-            {message}
-          </p>
+          {editable && (
+            <>
+              <div>
+                <Label htmlFor="copy">English text</Label>
+                <textarea
+                  id="copy"
+                  required
+                  maxLength={600}
+                  rows={6}
+                  className="mt-2 block w-full rounded-md border border-input bg-card p-4 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  value={text}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setMessage("");
+                  }}
+                  disabled={busy}
+                />
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {text.length} / 600 characters
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  disabled={busy || !dirty || !text.trim()}
+                  className="h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  {busy ? "Publishing…" : "Publish text"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || field.source === text}
+                  className="h-11 rounded-full border px-5 text-sm font-semibold text-ink disabled:opacity-50"
+                  onClick={() => {
+                    setDraft(field.source);
+                    setMessage("Original text loaded. Publish to restore it.");
+                  }}
+                >
+                  Use the original text
+                </button>
+              </div>
+              <p role="status" className="text-sm">
+                {message}
+              </p>
+            </>
+          )}
         </form>
       </Panel>
     </AdminPage>

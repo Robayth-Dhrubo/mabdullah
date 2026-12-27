@@ -7,6 +7,7 @@ import {
   History,
   ImageIcon,
   Inbox,
+  KeyRound,
   Languages,
   LayoutDashboard,
   LogOut,
@@ -21,6 +22,8 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { EditableContext, StaffContext, useAllowed } from "./access";
+import { Tag } from "./parts";
 import logoUrl from "@/assets/mabdullah-logo.png";
 import {
   Sheet,
@@ -28,53 +31,57 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import type { StaffMember } from "@/lib/domain";
-import { roleLabel, rolePermissions } from "@/lib/domain";
+import { allows, type Area } from "@/lib/access";
+import { type StaffMember, staffTitle } from "@/lib/domain";
 import { useFormReady } from "@/lib/use-form-ready";
 
-type Permission = keyof (typeof rolePermissions)["super_admin"];
 type Item = {
   to: string;
   label: string;
   icon: LucideIcon;
-  permission: Permission | null;
+  /** Null for what everybody signed in may open. */
+  area: Area | null;
 };
 const item = (
   to: string,
   label: string,
   icon: LucideIcon,
-  permission: Permission | null,
-): Item => ({ to, label, icon, permission });
+  area: Area | null,
+): Item => ({ to, label, icon, area });
 
 const groups: { heading?: string; items: Item[] }[] = [
   { items: [item("/admin", "Overview", LayoutDashboard, null)] },
   {
     heading: "Recruitment",
     items: [
-      item("/admin/applications", "Applications", Users, "candidates"),
-      item("/admin/enquiries", "Enquiries", Inbox, "candidates"),
+      item("/admin/applications", "Applications", Users, "applications"),
+      item("/admin/enquiries", "Enquiries", Inbox, "enquiries"),
       item("/admin/jobs", "Job circulars", Briefcase, "jobs"),
-      item("/admin/destinations", "Destinations", Globe, "jobs"),
+      item("/admin/destinations", "Destinations", Globe, "destinations"),
     ],
   },
   {
     heading: "Website",
     items: [
       item("/admin/notices", "Notices", Megaphone, "notices"),
-      item("/admin/training", "Training courses", GraduationCap, "content"),
-      item("/admin/stories", "Success stories", Quote, "content"),
-      item("/admin/media", "Photos and video", ImageIcon, "content"),
-      item("/admin/pages", "Page text", SquarePen, "content"),
-      item("/admin/settings", "Contact details", Phone, "content"),
+      item("/admin/training", "Training courses", GraduationCap, "training"),
+      item("/admin/stories", "Success stories", Quote, "stories"),
+      item("/admin/media", "Photos and video", ImageIcon, "media"),
+      item("/admin/pages", "Page text", SquarePen, "pages"),
+      item("/admin/settings", "Contact details", Phone, "settings"),
       item("/admin/translations", "Translations", Languages, "translations"),
     ],
   },
   {
     heading: "Administration",
     items: [
-      item("/admin/staff", "Staff and roles", UserCog, "staff"),
-      item("/admin/audit", "Audit history", History, "staff"),
+      item("/admin/staff", "Staff and access", UserCog, "staff"),
+      item("/admin/audit", "Audit history", History, "audit"),
     ],
+  },
+  {
+    heading: "Your account",
+    items: [item("/admin/password", "Change password", KeyRound, null)],
   },
 ];
 
@@ -87,12 +94,11 @@ function PortalMenu({
   staff: StaffMember;
   onChoose?: () => void;
 }) {
-  const allowed = rolePermissions[staff.role];
   return (
     <nav aria-label="Staff portal" className="space-y-5">
       {groups.map(({ heading, items }) => {
         const shown = items.filter(
-          ({ permission }) => permission === null || allowed[permission],
+          ({ area }) => area === null || allows(staff, area),
         );
         if (!shown.length) return null;
         return (
@@ -184,7 +190,7 @@ export function AdminShell({
             </a>
             <div className="border-s border-white/20 px-4 text-end">
               <p className="text-sm font-semibold">{staff.fullName}</p>
-              <p className="text-xs text-white/70">{roleLabel[staff.role]}</p>
+              <p className="text-xs text-white/70">{staffTitle(staff)}</p>
             </div>
             <button
               type="button"
@@ -212,7 +218,7 @@ export function AdminShell({
                   {staff.fullName}
                 </SheetTitle>
                 <p className="text-xs text-muted-foreground">
-                  {roleLabel[staff.role]}
+                  {staffTitle(staff)}
                 </p>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
@@ -256,7 +262,9 @@ export function AdminShell({
         <div className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] w-56 shrink-0 overflow-y-auto lg:block">
           <PortalMenu staff={staff} />
         </div>
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1">
+          <StaffContext value={staff}>{children}</StaffContext>
+        </main>
       </div>
     </div>
   );
@@ -266,15 +274,19 @@ export function AdminPage({
   title,
   intro,
   action,
+  area,
   children,
 }: {
   title: string;
   intro?: string;
   action?: ReactNode;
+  /** The part of the portal this is, so it can close what may not be changed. */
+  area?: Area;
   children: ReactNode;
 }) {
+  const editable = useAllowed(area, "edit");
   return (
-    <div>
+    <EditableContext value={editable}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <h1 className="font-display text-[1.75rem] font-semibold leading-tight text-ink sm:text-3xl">
@@ -286,10 +298,10 @@ export function AdminPage({
             </p>
           ) : null}
         </div>
-        {action}
+        {editable ? action : <Tag tone="quiet">View only</Tag>}
       </div>
       <div className="mt-6 sm:mt-8">{children}</div>
-    </div>
+    </EditableContext>
   );
 }
 

@@ -24,6 +24,7 @@ import { baseCopy } from "@/server/translate";
 import { CountriesPage } from "@/routes/countries";
 import { CountryDetail } from "@/routes/countries_.$slug";
 import { Route as DestinationsAdmin } from "@/routes/admin.destinations";
+import { StaffContext } from "@/components/admin/access";
 import { adminSaveDestination } from "@/api/admin";
 import { destinationInputSchema } from "@/lib/schemas";
 import { Index } from "@/routes/index";
@@ -314,7 +315,22 @@ it("can add a suggested country through the dashboard without typing a key or co
   });
   const save = vi.mocked(adminSaveDestination).mockResolvedValue({ ok: true });
   const Admin = DestinationsAdmin.options.component as ComponentType;
-  render(<Admin />);
+  const member = {
+    id: "1",
+    fullName: "Somebody",
+    jobTitle: "",
+    administrator: false,
+    active: true,
+  };
+  const as = (level: "view" | "edit") => (
+    <StaffContext value={{ ...member, access: { destinations: level } }}>
+      <Admin />
+    </StaffContext>
+  );
+  const { rerender } = render(as("view"));
+  expect(screen.getByText("View only")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^New/ })).toBeNull();
+  rerender(as("edit"));
   fireEvent.click(screen.getByRole("button", { name: "New destination" }));
   const country = screen.getByLabelText(/Country name/);
   expect(country).toHaveAttribute("list", "field-name-suggestions");

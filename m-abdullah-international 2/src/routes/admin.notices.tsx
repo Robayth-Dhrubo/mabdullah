@@ -134,6 +134,7 @@ function NoticesAdminPage() {
   return (
     <AdminPage
       title="Notices"
+      area="notices"
       intro="Interview calls, closing dates and training intakes. A notice with an expiry date removes itself."
       action={
         <NewButton onClick={() => setEditing("new")}>New notice</NewButton>

@@ -5,6 +5,8 @@
  * A repository turns rows into these; the pages never see a row.
  */
 
+import type { Access } from "./access";
+
 /** Top, left, bottom and right of a line, in thousandths of the picture. */
 export type PictureBox = [number, number, number, number];
 
@@ -225,72 +227,24 @@ export type TradeGroup = {
   roles: string[];
 };
 
-export type StaffRole =
-  | "super_admin"
-  | "recruitment_officer"
-  | "content_editor"
-  | "translation_reviewer";
-
-export const roleLabel: Record<StaffRole, string> = {
-  super_admin: "Super administrator",
-  recruitment_officer: "Recruitment officer",
-  content_editor: "Content editor",
-  translation_reviewer: "Translation reviewer",
-};
-
-/** What each role is allowed to do, in one place so the UI and the server agree. */
-export const rolePermissions: Record<
-  StaffRole,
-  {
-    candidates: boolean;
-    jobs: boolean;
-    notices: boolean;
-    content: boolean;
-    staff: boolean;
-    translations: boolean;
-  }
-> = {
-  super_admin: {
-    notices: true,
-    candidates: true,
-    jobs: true,
-    content: true,
-    staff: true,
-    translations: true,
-  },
-  recruitment_officer: {
-    notices: true,
-    candidates: true,
-    jobs: true,
-    content: false,
-    staff: false,
-    translations: false,
-  },
-  content_editor: {
-    notices: true,
-    candidates: false,
-    jobs: false,
-    content: true,
-    staff: false,
-    translations: false,
-  },
-  translation_reviewer: {
-    notices: false,
-    candidates: false,
-    jobs: false,
-    content: false,
-    staff: false,
-    translations: true,
-  },
-};
-
 export type StaffMember = {
   id: string;
   fullName: string;
+  /** Whatever the company calls the job. It opens nothing by itself. */
+  jobTitle: string;
   email?: string;
-  role: StaffRole;
+  /** Full access, including to parts of the portal added later. */
+  administrator: boolean;
+  access: Access;
   active: boolean;
+  /** Still on the temporary password somebody handed them. */
+  mustChangePassword?: boolean;
 };
+
+/** What to call somebody next to their name. */
+export function staffTitle(staff: StaffMember): string {
+  return staff.jobTitle || (staff.administrator ? "Administrator" : "Staff");
+}
 
 /** Bumped whenever the wording of the privacy notice changes. */
 export const NOTICE_VERSION = "2026-12-25";

@@ -7,7 +7,7 @@ const language = z.custom<Locale>(isLocale);
  * Translation server functions.
  *
  * The dictionary is public (it is the words on the page). Filling it and
- * correcting it belong to the translation reviewer.
+ * correcting it need access to Translations.
  */
 
 import { createServerFn } from "@tanstack/react-start";
@@ -129,7 +129,7 @@ export const publishTranslations = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ ok: boolean; message: string }> => {
     try {
-      await requireStaff("translations");
+      await requireStaff("translations", "edit");
       const published = new Set(await reviewSources(data.locale));
       for (const entry of data.entries) {
         if (!published.has(entry.source))

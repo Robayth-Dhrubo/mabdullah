@@ -31,7 +31,7 @@ every form closed.
 ## Opening online applications
 
 One switch decides it: **Contact details → Applications and enquiries** in the
-dashboard, available to a super administrator. It needs written retention terms.
+dashboard, available to somebody with full access. It needs written retention terms.
 While it is off, published jobs and notices are visible, but the forms are
 closed and ask people to phone. Turning it off again pauses intake and keeps
 every record.
@@ -100,26 +100,32 @@ Old WordPress addresses are redirected in `src/lib/old-site.ts`.
 
 ## Staff accounts
 
-The dashboard changes roles and suspends people. Creating an account or
-resetting a password is done in Supabase:
+Everything is done in the dashboard under Staff and access:
 
-1. Authentication → Users → Add user, with a strong temporary password.
-2. In the SQL editor:
+- **Add staff** creates the sign-in and shows a temporary password once. Nothing
+  is emailed. The person has to choose their own password before anything opens.
+- Access belongs to the person, not to a job title. Every section is None, View
+  or Change, and candidate CVs have their own switch. The sections are listed in
+  `src/lib/access.ts`.
+- **Full access** opens everything, including sections added later. Only this
+  opens or closes the online forms and sets how long records are kept.
+- Somebody without full access who may change staff can only give access they
+  have themselves, and cannot touch people who have more.
+- **New temporary password** is for somebody who forgot theirs. **Suspend** works
+  at once.
 
-```sql
-insert into staff (id, full_name, role)
-values ('<the auth user id>', 'Full Name', 'recruitment_officer');
-```
+Keep two people on full access, so one lost password cannot lock the company
+out. If that happens anyway, set a password in Supabase under Authentication,
+Users.
 
-Roles are `super_admin`, `recruitment_officer`, `content_editor` and
-`translation_reviewer`. Keep two super administrators, so one lost password
-cannot lock the company out.
+A database made before 27 December 2026 needs `docs/backend/staff-access.sql`
+once, before this version of the website is published.
 
 ## Security
 
 What the site does by itself:
 
-- Every dashboard action checks the person's role on the server. Sign-in allows
+- Every dashboard action checks the person's access on the server. Sign-in allows
   10 tries in 15 minutes from one address and 30 for one account. Signing out
   ends the session on the server too.
 - The public forms, status lookup and translation have limits per visitor that
@@ -149,8 +155,8 @@ What only the account owner can switch on:
 
 ## Candidate data
 
-- Only super administrators and recruitment officers can open applications,
-  CVs and enquiries. Opening a CV is recorded, and its link lasts five minutes.
+- Only people who were given Applications, Candidate CVs or Enquiries can open
+  them. Opening a CV is recorded, and its link lasts five minutes.
 - Deleting an application removes the CV first and then the record. If the file
   cannot be removed the record stays, so the deletion can be retried.
 - Nothing is deleted on a schedule. Records older than the review period are
@@ -211,7 +217,6 @@ search engines. Have a fluent person read a language before recruiting in it.
 
 ## Known limits
 
-- Creating staff and resetting passwords needs Supabase access.
 - Posters and attachments can be up to 4 MB. Resize larger photos first.
 - Uploaded files are checked for type and structure, not scanned for viruses.
 - One package warning remains in what the site uses: Zod 3 can use too much memory on very large

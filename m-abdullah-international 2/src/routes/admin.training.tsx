@@ -104,6 +104,7 @@ function TrainingAdminPage() {
   return (
     <AdminPage
       title="Training courses"
+      area="training"
       intro="Courses at Raabed Technical Training Center. A course stays hidden until you tick it as published."
       action={
         <NewButton onClick={() => setEditing("new")}>New course</NewButton>

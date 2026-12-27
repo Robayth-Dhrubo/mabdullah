@@ -1,6 +1,7 @@
 import { Loader2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useEditable } from "@/components/admin/access";
 import {
   adminPictureWords,
   adminSavePictureWords,
@@ -22,6 +23,7 @@ export function FileField({
   value: string;
   onChange: (url: string) => void;
 }) {
+  const editable = useEditable();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -48,6 +50,20 @@ export function FileField({
       setBusy(false);
     }
   }
+
+  if (!editable)
+    return value ? (
+      <a
+        href={value}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+      >
+        Open the file
+      </a>
+    ) : (
+      <p className="text-sm text-muted-foreground">None</p>
+    );
 
   return (
     <div className="space-y-3">
@@ -91,6 +107,7 @@ export function FileField({
 
 /** Shows staff what was read from a picture, so a wrong figure can be fixed. */
 export function PictureWordsEditor({ url }: { url: string }) {
+  const editable = useEditable();
   const [words, setWords] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const id = "words-" + url.slice(-24).replace(/\W/g, "");
@@ -126,24 +143,26 @@ export function PictureWordsEditor({ url }: { url: string }) {
           setMessage("");
         }}
       />
-      <div className="mt-2 flex items-center gap-3">
-        <button
-          type="button"
-          className="min-h-11 text-sm font-semibold text-primary hover:underline"
-          onClick={() => {
-            setMessage("Saving…");
-            void adminSavePictureWords({ data: { url, words } }).then(
-              (result) => setMessage(result.ok ? "Saved." : result.message),
-              () => setMessage("That could not be saved. Please try again."),
-            );
-          }}
-        >
-          Save these words
-        </button>
-        <span role="status" className="text-xs text-muted-foreground">
-          {message}
-        </span>
-      </div>
+      {editable && (
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="button"
+            className="min-h-11 text-sm font-semibold text-primary hover:underline"
+            onClick={() => {
+              setMessage("Saving…");
+              void adminSavePictureWords({ data: { url, words } }).then(
+                (result) => setMessage(result.ok ? "Saved." : result.message),
+                () => setMessage("That could not be saved. Please try again."),
+              );
+            }}
+          >
+            Save these words
+          </button>
+          <span role="status" className="text-xs text-muted-foreground">
+            {message}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

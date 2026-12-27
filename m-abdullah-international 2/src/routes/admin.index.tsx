@@ -1,15 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  CalendarClock,
-  Inbox,
-  Languages,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight, CalendarClock, Inbox, Users } from "lucide-react";
 
 import { getStats } from "@/api/admin";
-import { adminItems, AdminPage } from "@/components/admin/shell";
-import { rolePermissions } from "@/lib/domain";
+import { adminItems, AdminPage, EmptyState } from "@/components/admin/shell";
+import { allows } from "@/lib/access";
 import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/admin/")({
@@ -21,12 +15,11 @@ function OverviewPage() {
   const stats = Route.useLoaderData();
   const { session } = Route.useRouteContext();
   const staff = session.staff!;
-  const allowed = rolePermissions[staff.role];
   const { intakeEnabled } = useSiteSettings();
 
   const may = ({ to }: { to: string }) => {
-    const permission = adminItems.find((item) => item.to === to)?.permission;
-    return Boolean(permission && allowed[permission]);
+    const area = adminItems.find((item) => item.to === to)?.area;
+    return Boolean(area && allows(staff, area));
   };
   const waiting = [
     {
@@ -60,6 +53,8 @@ function OverviewPage() {
       to: "/admin/stories",
     },
   ].filter(may);
+  // Somebody without any of those still gets a way in to what they do have.
+  const rest = adminItems.filter(may);
 
   return (
     <AdminPage title={"Hello, " + staff.fullName.split(" ")[0]}>
@@ -72,7 +67,7 @@ function OverviewPage() {
           <p className="mt-1 text-white/80">
             Visitors can read everything, but nobody can apply or write to you
             here yet.{" "}
-            {staff.role === "super_admin" ? (
+            {staff.administrator ? (
               <Link
                 to={"/admin/settings" as "/admin"}
                 className="font-semibold text-white underline underline-offset-4"
@@ -80,7 +75,7 @@ function OverviewPage() {
                 Open them in Contact details
               </Link>
             ) : (
-              "A super administrator can open them."
+              "An administrator can open them."
             )}
           </p>
         </div>
@@ -147,22 +142,37 @@ function OverviewPage() {
         </section>
       )}
 
-      {waiting.length + live.length === 0 && (
-        <Link
-          to={"/admin/translations" as "/admin"}
-          className="flex items-center gap-4 rounded-2xl border bg-card p-6 hover:border-primary/40"
-        >
-          <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground">
-            <Languages aria-hidden className="size-5" />
-          </span>
-          <span className="flex-1 font-display text-lg font-semibold">
-            Review translations
-          </span>
-          <ArrowUpRight aria-hidden className="size-5 text-muted-foreground" />
-        </Link>
-      )}
+      {waiting.length + live.length === 0 &&
+        (rest.length > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {rest.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to as "/admin"}
+                  className="flex items-center gap-4 rounded-2xl border bg-card p-5 hover:border-primary/40"
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1 font-display text-lg font-semibold">
+                    {label}
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-5 shrink-0 text-muted-foreground"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="Nothing is open to you yet"
+            body="Your account works. Ask your administrator which parts of the portal you need."
+          />
+        ))}
 
-      {allowed.jobs && (
+      {allows(staff, "jobs", "edit") && (
         <p className="mt-8 rounded-2xl bg-gold/15 px-6 py-5 text-sm leading-relaxed text-ink">
           <strong className="font-semibold">Before you publish a job,</strong>{" "}
           check that the company approved the pay, the employer and the closing

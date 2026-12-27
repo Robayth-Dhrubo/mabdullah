@@ -24,9 +24,8 @@ create type application_stage as enum (
   'selected', 'documentation', 'ready_to_travel', 'closed'
 );
 
-create type staff_role as enum (
-  'super_admin', 'recruitment_officer', 'content_editor', 'translation_reviewer'
-);
+-- An administrator has everything. Everybody else has what `permissions` lists.
+create type staff_role as enum ('super_admin', 'staff');
 
 create type enquiry_kind as enum ('candidate', 'employer');
 
@@ -38,13 +37,28 @@ create type media_category as enum (
 -- ---------------------------------------------------------------- staff
 
 -- One row per authorised member of staff, keyed to a Supabase auth user.
--- Role decides what the admin dashboard shows and what the server functions allow.
+-- `permissions` holds entries such as 'jobs:edit' or 'enquiries:view', matching
+-- src/lib/access.ts. They decide what the portal shows, what the server functions
+-- allow and what every policy below lets through.
 create table staff (
   id          uuid primary key references auth.users (id) on delete cascade,
   full_name   text        not null,
-  role        staff_role  not null default 'content_editor',
+  job_title   text        not null default '',
+  role        staff_role  not null default 'staff',
+  permissions text[]      not null default '{}',
   active      boolean     not null default true,
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  constraint staff_permissions_known check (
+    permissions <@ array[
+      'applications:view', 'applications:edit', 'cvs:view',
+      'enquiries:view', 'enquiries:edit', 'jobs:view', 'jobs:edit',
+      'destinations:view', 'destinations:edit', 'notices:view', 'notices:edit',
+      'training:view', 'training:edit', 'stories:view', 'stories:edit',
+      'media:view', 'media:edit', 'pages:view', 'pages:edit',
+      'settings:view', 'settings:edit', 'translations:view', 'translations:edit',
+      'staff:view', 'staff:edit', 'audit:view'
+    ]
+  )
 );
 
 -- Helper used by every policy below. security definer so a policy can read the
@@ -59,25 +73,25 @@ as $$
   select role from staff where id = auth.uid() and active
 $$;
 
-create or replace function is_staff()
+-- Everybody else is asked this: may the person signed in open this area, or
+-- change it when `change` is true.
+create or replace function staff_can(area text, change boolean default false)
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
-  select exists (select 1 from staff where id = auth.uid() and active)
-$$;
-
--- Only these two roles may ever see a candidate's CV or contact details.
-create or replace function can_read_candidates()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select current_staff_role() in ('super_admin', 'recruitment_officer')
+  select exists (
+    select 1 from public.staff s
+    where s.id = auth.uid()
+      and s.active
+      and (
+        s.role::text = 'super_admin'
+        or area || ':edit' = any (s.permissions)
+        or (not change and area || ':view' = any (s.permissions))
+      )
+  )
 $$;
 
 -- ---------------------------------------------------------------- reference data
@@ -402,10 +416,12 @@ create policy translations_public_read on translations
   for select using (true);
 
 create policy translations_reviewer_write on translations
-  for all using (current_staff_role() in ('super_admin', 'translation_reviewer'))
-  with check (current_staff_role() in ('super_admin', 'translation_reviewer'));
+  for all using (staff_can('translations', true))
+  with check (staff_can('translations', true));
 
--- Staff reads. Candidate data is the exception: two roles only.
+-- Staff reads. Only an administrator changes the staff table directly. Somebody
+-- else who looks after staff goes through the website, which checks that nobody
+-- hands out more than they have.
 
 create policy staff_read_self on staff
   for select using (id = auth.uid() or current_staff_role() = 'super_admin');
@@ -415,55 +431,55 @@ create policy staff_manage on staff
   with check (current_staff_role() = 'super_admin');
 
 create policy applications_restricted_read on applications
-  for select using (can_read_candidates());
+  for select using (staff_can('applications'));
 
 create policy applications_restricted_write on applications
-  for update using (can_read_candidates())
-  with check (can_read_candidates());
+  for update using (staff_can('applications', true))
+  with check (staff_can('applications', true));
 
 create policy enquiries_staff_read on enquiries
-  for select using (is_staff());
+  for select using (staff_can('enquiries'));
 
 create policy enquiries_staff_write on enquiries
-  for update using (is_staff()) with check (is_staff());
+  for update using (staff_can('enquiries', true))
+  with check (staff_can('enquiries', true));
 
-create policy audit_super_admin_read on audit_log
-  for select using (current_staff_role() = 'super_admin');
+create policy audit_staff_read on audit_log
+  for select using (staff_can('audit'));
 
--- Content editing. Recruitment officers own jobs and notices; content editors
--- own the rest. Super admins own everything.
+-- Content editing.
 
 create policy jobs_staff_write on jobs
-  for all using (current_staff_role() in ('super_admin', 'recruitment_officer'))
-  with check (current_staff_role() in ('super_admin', 'recruitment_officer'));
+  for all using (staff_can('jobs', true))
+  with check (staff_can('jobs', true));
 
 create policy notices_staff_write on notices
-  for all using (current_staff_role() in ('super_admin', 'recruitment_officer'))
-  with check (current_staff_role() in ('super_admin', 'recruitment_officer'));
+  for all using (staff_can('notices', true))
+  with check (staff_can('notices', true));
 
 create policy countries_staff_write on countries
-  for all using (current_staff_role() in ('super_admin', 'recruitment_officer'))
-  with check (current_staff_role() in ('super_admin', 'recruitment_officer'));
+  for all using (staff_can('destinations', true))
+  with check (staff_can('destinations', true));
 
 create policy categories_staff_write on job_categories
-  for all using (current_staff_role() in ('super_admin', 'recruitment_officer'))
-  with check (current_staff_role() in ('super_admin', 'recruitment_officer'));
+  for all using (staff_can('destinations', true))
+  with check (staff_can('destinations', true));
 
 create policy courses_staff_write on training_courses
-  for all using (current_staff_role() in ('super_admin', 'content_editor'))
-  with check (current_staff_role() in ('super_admin', 'content_editor'));
+  for all using (staff_can('training', true))
+  with check (staff_can('training', true));
 
 create policy stories_staff_write on success_stories
-  for all using (current_staff_role() in ('super_admin', 'content_editor'))
-  with check (current_staff_role() in ('super_admin', 'content_editor'));
+  for all using (staff_can('stories', true))
+  with check (staff_can('stories', true));
 
 create policy media_staff_write on media_assets
-  for all using (current_staff_role() in ('super_admin', 'content_editor'))
-  with check (current_staff_role() in ('super_admin', 'content_editor'));
+  for all using (staff_can('media', true))
+  with check (staff_can('media', true));
 
 create policy settings_staff_write on site_settings
-  for all using (current_staff_role() in ('super_admin', 'content_editor'))
-  with check (current_staff_role() in ('super_admin', 'content_editor'));
+  for all using (staff_can('settings', true))
+  with check (staff_can('settings', true));
 
 -- Note on inserts: the public forms do not insert directly. They call a server
 -- function that uses the service role key, which bypasses RLS. That is why there
@@ -473,7 +489,7 @@ create policy settings_staff_write on site_settings
 -- ---------------------------------------------------------------- storage
 
 -- Run these after creating the buckets in the Supabase dashboard.
---   cvs         private  — candidate CVs, downloadable only by the two roles above
+--   cvs         private  — candidate CVs, for people let into candidate CVs
 --   posters     public   — approved job posters
 --   media       public   — gallery photographs and video posters
 --   attachments public   — notice attachments
@@ -487,10 +503,14 @@ values
 on conflict (id) do nothing;
 
 create policy cvs_no_public_read on storage.objects
-  for select using (bucket_id = 'cvs' and can_read_candidates());
+  for select using (bucket_id = 'cvs' and staff_can('cvs'));
 
 create policy public_buckets_read on storage.objects
   for select using (bucket_id in ('posters', 'media', 'attachments'));
 
 create policy staff_upload on storage.objects
-  for insert with check (bucket_id in ('posters', 'media', 'attachments') and is_staff());
+  for insert with check (
+    (bucket_id = 'posters' and staff_can('jobs', true))
+    or (bucket_id = 'attachments' and staff_can('notices', true))
+    or (bucket_id = 'media' and staff_can('media', true))
+  );

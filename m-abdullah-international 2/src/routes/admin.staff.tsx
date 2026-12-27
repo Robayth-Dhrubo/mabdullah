@@ -1,190 +1,219 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Check, Minus } from "lucide-react";
+import { Check, Copy, Pencil } from "lucide-react";
 import { useState } from "react";
 
-import { adminGetStaff, adminSetStaffRole } from "@/api/admin";
-import { Row, Tag } from "@/components/admin/parts";
-import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
-import { NativeSelect } from "@/components/ui/native-select";
-import type { StaffMember, StaffRole } from "@/lib/domain";
-import { roleLabel, rolePermissions } from "@/lib/domain";
+import { adminGetStaff } from "@/api/admin";
+import { useAllowed } from "@/components/admin/access";
+import { NewButton, Row, Tag } from "@/components/admin/parts";
+import { AdminPage, Panel } from "@/components/admin/shell";
+import {
+  type SignInDetails,
+  StaffEditor,
+} from "@/components/admin/staff-editor";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { covers, describeAccess } from "@/lib/access";
+import type { StaffMember } from "@/lib/domain";
 
 export const Route = createFileRoute("/admin/staff")({
   loader: () => adminGetStaff(),
   component: StaffAdminPage,
 });
 
-const roles = Object.keys(roleLabel) as StaffRole[];
-
-const access: {
-  label: string;
-  permission: keyof (typeof rolePermissions)["super_admin"];
-}[] = [
-  { label: "Applications, CVs and enquiries", permission: "candidates" },
-  { label: "Job circulars and destinations", permission: "jobs" },
-  { label: "Notices", permission: "notices" },
-  { label: "Page text, photos and contact details", permission: "content" },
-  { label: "Translations", permission: "translations" },
-  { label: "Staff accounts and audit history", permission: "staff" },
-];
-
 function StaffAdminPage() {
   const staff = Route.useLoaderData();
   const { session } = Route.useRouteContext();
+  const me = session.staff!;
   const router = useRouter();
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const editable = useAllowed("staff", "edit");
+  const [editing, setEditing] = useState<StaffMember | "new" | null>(null);
+  const [details, setDetails] = useState<SignInDetails | null>(null);
+  const [message, setMessage] = useState("");
 
-  const change = (
-    member: StaffMember,
-    next: { role?: StaffRole; active?: boolean },
-  ) => {
-    const role = next.role ?? member.role;
-    const active = next.active ?? member.active;
-    const question =
-      next.role !== undefined
-        ? `Make ${member.fullName} a ${roleLabel[role].toLowerCase()}?${rolePermissions[role].candidates && !rolePermissions[member.role].candidates ? " They will be able to open candidate CVs." : ""}`
-        : active
-          ? `Let ${member.fullName} sign in again?`
-          : `Suspend ${member.fullName}? They lose access straight away. You can undo this later.`;
-    if (!confirm(question)) return;
-    setMessage(null);
-    setBusy(true);
-    void adminSetStaffRole({ data: { id: member.id, role, active } })
-      .then((result) => {
-        setMessage(result.ok ? "Saved." : result.message);
-        if (result.ok) void router.invalidate();
-      })
-      .catch(() => setMessage("That could not be saved. Please try again."))
-      .finally(() => setBusy(false));
+  const done = () => {
+    setEditing(null);
+    void router.invalidate();
   };
 
   return (
     <AdminPage
-      title="Staff and roles"
-      intro="Who can sign in here, and what each person can open."
+      title="Staff and access"
+      area="staff"
+      intro="Choose what each person can open, whatever their job is."
+      action={
+        <NewButton
+          onClick={() => {
+            setMessage("");
+            setEditing("new");
+          }}
+        >
+          Add staff
+        </NewButton>
+      }
     >
-      {staff.length === 0 ? (
-        <EmptyState
-          title="No staff accounts"
-          body="Your website administrator creates the first account."
-        />
-      ) : (
-        <Panel>
-          <ul className="divide-y">
-            {staff.map((member) => {
-              const self = member.id === session.staff?.id;
-              return (
-                <Row
-                  key={member.id}
-                  title={
-                    <>
-                      {member.fullName}{" "}
-                      {self && (
-                        <span className="align-middle font-sans">
-                          <Tag>You</Tag>
-                        </span>
-                      )}
-                      {!member.active && (
-                        <span className="align-middle font-sans">
-                          <Tag tone="warn">Suspended</Tag>
-                        </span>
-                      )}
-                    </>
-                  }
-                  detail={
-                    <>
-                      {member.email && (
-                        <span className="block break-words">
-                          {member.email}
-                        </span>
-                      )}
-                      {self ? (
-                        <span className="block">{roleLabel[member.role]}</span>
-                      ) : (
-                        <span className="mt-3 flex max-w-md flex-wrap gap-2">
-                          <span className="min-w-52 flex-1">
-                            <NativeSelect
-                              value={member.role}
-                              disabled={busy}
-                              onChange={(event) =>
-                                change(member, {
-                                  role: event.target.value as StaffRole,
-                                })
-                              }
-                              aria-label={`Role for ${member.fullName}`}
-                            >
-                              {roles.map((role) => (
-                                <option key={role} value={role}>
-                                  {roleLabel[role]}
-                                </option>
-                              ))}
-                            </NativeSelect>
-                          </span>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              change(member, { active: !member.active })
-                            }
-                            className="h-11 rounded-full border bg-card px-5 text-sm font-semibold text-ink hover:border-primary/40 disabled:opacity-50"
-                          >
-                            {member.active ? "Suspend" : "Let back in"}
-                          </button>
-                        </span>
-                      )}
-                    </>
-                  }
-                />
-              );
-            })}
-          </ul>
-        </Panel>
-      )}
-
-      <p role="status" className="mt-4 text-sm text-primary">
+      <p role="status" className="mb-4 text-sm text-primary empty:hidden">
         {message}
       </p>
-
-      <h2 className="mt-8 font-display text-xl font-semibold">
-        What each role can open
-      </h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {roles.map((role) => (
-          <section key={role} className="rounded-2xl border bg-card p-6">
-            <h3 className="font-display text-base font-semibold text-ink">
-              {roleLabel[role]}
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm">
-              {access.map(({ label, permission }) => {
-                const yes = rolePermissions[role][permission];
-                return (
-                  <li
-                    key={permission}
-                    className={`flex items-start gap-2.5 ${yes ? "text-ink" : "text-muted-foreground"}`}
-                  >
-                    {yes ? (
-                      <Check
-                        aria-hidden
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                      />
-                    ) : (
-                      <Minus
-                        aria-hidden
-                        className="mt-0.5 size-4 shrink-0 opacity-50"
-                      />
-                    )}
-                    <span>
-                      {!yes && <span className="sr-only">Cannot open: </span>}
-                      {label}
+      <Panel>
+        <ul className="divide-y">
+          {staff.map((member) => {
+            const self = member.id === me.id;
+            return (
+              <Row
+                key={member.id}
+                title={
+                  <span className="flex flex-wrap items-center gap-2">
+                    {member.fullName}
+                    <span className="flex flex-wrap gap-2 font-sans">
+                      {self && <Tag>You</Tag>}
+                      {!member.active ? (
+                        <Tag tone="warn">Suspended</Tag>
+                      ) : (
+                        member.mustChangePassword && (
+                          <Tag tone="quiet">Temporary password</Tag>
+                        )
+                      )}
                     </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+                  </span>
+                }
+                detail={
+                  <>
+                    <span className="block break-words">
+                      {[member.jobTitle, member.email]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                    <span className="mt-1.5 block text-ink">
+                      {describeAccess(member)}
+                    </span>
+                  </>
+                }
+              >
+                {editable && !self && covers(me, member) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMessage("");
+                      setEditing(member);
+                    }}
+                    aria-label={`Edit ${member.fullName}`}
+                    title="Edit"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+                  >
+                    <Pencil aria-hidden className="size-4" />
+                  </button>
+                )}
+              </Row>
+            );
+          })}
+        </ul>
+      </Panel>
+
+      {editing && (
+        <StaffEditor
+          member={editing}
+          giver={me}
+          onSaved={(text) => {
+            setMessage(text);
+            done();
+          }}
+          onPassword={(created) => {
+            setDetails(created);
+            done();
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {details && (
+        <SignInCard details={details} onClose={() => setDetails(null)} />
+      )}
     </AdminPage>
+  );
+}
+
+function SignInCard({
+  details,
+  onClose,
+}: {
+  details: SignInDetails;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const address = window.location.origin + "/admin/login";
+  const lines = [
+    ["Sign in at", address],
+    ["Email", details.email],
+    ["Temporary password", details.password],
+  ] as const;
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        // The password is shown once, so a stray tap must not lose it.
+        onInteractOutside={(event) => event.preventDefault()}
+        className="w-[calc(100vw-2rem)] max-w-md rounded-2xl bg-card p-6 sm:p-8"
+      >
+        <DialogTitle className="pe-8 font-display text-xl">
+          Give this to {details.fullName}
+        </DialogTitle>
+        <DialogDescription className="leading-relaxed">
+          The password is shown only now. They choose their own when they first
+          sign in.
+        </DialogDescription>
+        <dl className="space-y-4 rounded-2xl bg-surface p-5">
+          {lines.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 break-words font-semibold text-ink">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(
+                  "M Abdullah International staff portal\n" +
+                    lines
+                      .map(([label, value]) => label + ": " + value)
+                      .join("\n"),
+                )
+                .then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                )
+            }
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            {copied ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Copy aria-hidden className="size-4" />
+            )}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-11 rounded-full border px-6 font-semibold text-ink"
+          >
+            Done
+          </button>
+          <p
+            role="status"
+            className="text-sm text-muted-foreground empty:hidden"
+          >
+            {copied === false && "Copying did not work. Write it down instead."}
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

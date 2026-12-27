@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useEditable } from "@/components/admin/access";
 import { FileField } from "@/components/admin/file-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -110,6 +111,7 @@ export function Editor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fieldErrors]);
 
+  const editable = useEditable();
   const [changed, setChanged] = useState(false);
   const set = (name: string, value: string | number | boolean) => {
     setChanged(true);
@@ -128,7 +130,9 @@ export function Editor({
         className="flex w-full flex-col gap-0 bg-card p-0 sm:max-w-2xl"
       >
         <div className="border-b py-5 pe-16 ps-5 sm:ps-7">
-          <SheetTitle className="font-display text-xl">{title}</SheetTitle>
+          <SheetTitle className="font-display text-xl">
+            {editable ? title : title.replace(/^Edit/, "View")}
+          </SheetTitle>
           {description ? (
             <SheetDescription className="mt-1">{description}</SheetDescription>
           ) : null}
@@ -142,119 +146,126 @@ export function Editor({
             onSubmit(values);
           }}
         >
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-7">
-            {fields.map((field) => {
-              const problem = fieldErrors?.[field.name];
-              const id = `field-${field.name}`;
-              return (
-                <div key={field.name}>
-                  {field.kind === "checkbox" ? (
-                    <div className="flex items-start gap-3">
-                      <Checkbox
-                        id={id}
-                        checked={values[field.name] === true}
-                        onCheckedChange={(next) =>
-                          set(field.name, next === true)
-                        }
-                        className="size-5"
-                      />
-                      <div>
-                        <Label htmlFor={id}>{field.label}</Label>
-                        {field.hint ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {field.hint}
-                          </p>
-                        ) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+            <fieldset
+              disabled={!editable}
+              // Somebody who may only look still has to be able to read it.
+              className="min-w-0 space-y-6 [&_:disabled]:cursor-default [&_:disabled]:opacity-100"
+            >
+              {fields.map((field) => {
+                const problem = fieldErrors?.[field.name];
+                const id = `field-${field.name}`;
+                return (
+                  <div key={field.name}>
+                    {field.kind === "checkbox" ? (
+                      <div className="flex items-start gap-3">
+                        <Checkbox
+                          id={id}
+                          checked={values[field.name] === true}
+                          onCheckedChange={(next) =>
+                            set(field.name, next === true)
+                          }
+                          className="size-5"
+                        />
+                        <div>
+                          <Label htmlFor={id}>{field.label}</Label>
+                          {field.hint ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {field.hint}
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <>
-                      <Label htmlFor={id}>
-                        {field.label}
-                        {"required" in field && field.required ? (
-                          <span className="ml-1 text-primary">*</span>
-                        ) : null}
-                      </Label>
-                      <div className="mt-2">
-                        {field.kind === "textarea" || field.kind === "lines" ? (
-                          <Textarea
-                            id={id}
-                            rows={
-                              field.kind === "lines" ? 5 : (field.rows ?? 4)
-                            }
-                            value={String(values[field.name] ?? "")}
-                            onChange={(event) =>
-                              set(field.name, event.target.value)
-                            }
-                          />
-                        ) : field.kind === "file" ? (
-                          <FileField
-                            id={id}
-                            folder={field.folder}
-                            value={String(values[field.name] ?? "")}
-                            onChange={(url) => set(field.name, url)}
-                          />
-                        ) : field.kind === "select" ? (
-                          <NativeSelect
-                            id={id}
-                            value={String(values[field.name] ?? "")}
-                            onChange={(event) =>
-                              set(field.name, event.target.value)
-                            }
-                          >
-                            <option value="">Select one</option>
-                            {field.options.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </NativeSelect>
-                        ) : (
-                          <>
-                            <Input
+                    ) : (
+                      <>
+                        <Label htmlFor={id}>
+                          {field.label}
+                          {"required" in field && field.required ? (
+                            <span className="ml-1 text-primary">*</span>
+                          ) : null}
+                        </Label>
+                        <div className="mt-2">
+                          {field.kind === "textarea" ||
+                          field.kind === "lines" ? (
+                            <Textarea
                               id={id}
-                              list={
-                                field.kind === "text" && field.suggestions
-                                  ? id + "-suggestions"
-                                  : undefined
-                              }
-                              type={
-                                field.kind === "number"
-                                  ? "number"
-                                  : field.kind === "date"
-                                    ? "date"
-                                    : "text"
+                              rows={
+                                field.kind === "lines" ? 5 : (field.rows ?? 4)
                               }
                               value={String(values[field.name] ?? "")}
                               onChange={(event) =>
                                 set(field.name, event.target.value)
                               }
                             />
-                            {field.kind === "text" && field.suggestions && (
-                              <datalist id={id + "-suggestions"}>
-                                {field.suggestions.map((label) => (
-                                  <option key={label} value={label} />
-                                ))}
-                              </datalist>
-                            )}
-                          </>
-                        )}
-                      </div>
-                      {field.hint ? (
-                        <p className="mt-1.5 text-xs text-muted-foreground">
-                          {field.hint}
-                        </p>
-                      ) : null}
-                    </>
-                  )}
-                  {problem ? (
-                    <p className="mt-1.5 text-xs font-medium text-destructive">
-                      {problem}
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })}
+                          ) : field.kind === "file" ? (
+                            <FileField
+                              id={id}
+                              folder={field.folder}
+                              value={String(values[field.name] ?? "")}
+                              onChange={(url) => set(field.name, url)}
+                            />
+                          ) : field.kind === "select" ? (
+                            <NativeSelect
+                              id={id}
+                              value={String(values[field.name] ?? "")}
+                              onChange={(event) =>
+                                set(field.name, event.target.value)
+                              }
+                            >
+                              <option value="">Select one</option>
+                              {field.options.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </NativeSelect>
+                          ) : (
+                            <>
+                              <Input
+                                id={id}
+                                list={
+                                  field.kind === "text" && field.suggestions
+                                    ? id + "-suggestions"
+                                    : undefined
+                                }
+                                type={
+                                  field.kind === "number"
+                                    ? "number"
+                                    : field.kind === "date"
+                                      ? "date"
+                                      : "text"
+                                }
+                                value={String(values[field.name] ?? "")}
+                                onChange={(event) =>
+                                  set(field.name, event.target.value)
+                                }
+                              />
+                              {field.kind === "text" && field.suggestions && (
+                                <datalist id={id + "-suggestions"}>
+                                  {field.suggestions.map((label) => (
+                                    <option key={label} value={label} />
+                                  ))}
+                                </datalist>
+                              )}
+                            </>
+                          )}
+                        </div>
+                        {field.hint ? (
+                          <p className="mt-1.5 text-xs text-muted-foreground">
+                            {field.hint}
+                          </p>
+                        ) : null}
+                      </>
+                    )}
+                    {problem ? (
+                      <p className="mt-1.5 text-xs font-medium text-destructive">
+                        {problem}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </fieldset>
           </div>
 
           <div className="border-t px-5 py-4 sm:px-7">
@@ -267,19 +278,21 @@ export function Editor({
               </p>
             ) : null}
             <div className="flex gap-3">
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
-              >
-                {busy ? "Saving…" : submitLabel}
-              </button>
+              {editable && (
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                >
+                  {busy ? "Saving…" : submitLabel}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={close}
                 className="inline-flex h-11 items-center justify-center rounded-full border px-6 font-semibold text-ink"
               >
-                Cancel
+                {editable ? "Cancel" : "Close"}
               </button>
             </div>
           </div>

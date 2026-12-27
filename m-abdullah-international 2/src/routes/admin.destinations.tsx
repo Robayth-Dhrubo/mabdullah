@@ -1,7 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus } from "lucide-react";
+import { Eye, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { useAllowed } from "@/components/admin/access";
 import {
   Editor,
   type EditorValues,
@@ -85,6 +86,7 @@ const tradeFields: FieldSpec[] = [
 function DestinationsAdminPage() {
   const { destinations, trades } = Route.useLoaderData();
   const router = useRouter();
+  const editable = useAllowed("destinations", "edit");
   const [editing, setEditing] = useState<Destination | "new" | null>(null);
   const [editingTrade, setEditingTrade] = useState<TradeGroup | "new" | null>(
     null,
@@ -111,6 +113,7 @@ function DestinationsAdminPage() {
   return (
     <AdminPage
       title="Destinations and trades"
+      area="destinations"
       intro="The countries and trades that job circulars and application forms choose from."
       action={
         <NewButton onClick={() => setEditing("new")}>New destination</NewButton>
@@ -176,13 +179,15 @@ function DestinationsAdminPage() {
         <h2 className="font-display text-xl font-semibold text-ink">
           Trade groups
         </h2>
-        <button
-          type="button"
-          onClick={() => setEditingTrade("new")}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-ink hover:border-primary/40"
-        >
-          <Plus className="h-4 w-4" /> New trade group
-        </button>
+        {editable && (
+          <button
+            type="button"
+            onClick={() => setEditingTrade("new")}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-ink hover:border-primary/40"
+          >
+            <Plus className="h-4 w-4" /> New trade group
+          </button>
+        )}
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -195,10 +200,14 @@ function DestinationsAdminPage() {
               <button
                 type="button"
                 onClick={() => setEditingTrade(trade)}
-                aria-label={`Edit ${trade.name}`}
+                aria-label={`${editable ? "Edit" : "View"} ${trade.name}`}
                 className="-me-2.5 -mt-2.5 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"
               >
-                <Pencil aria-hidden className="size-4" />
+                {editable ? (
+                  <Pencil aria-hidden className="size-4" />
+                ) : (
+                  <Eye aria-hidden className="size-4" />
+                )}
               </button>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">

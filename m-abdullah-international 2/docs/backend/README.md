@@ -20,8 +20,8 @@ table access for the publishable key. To see a new site with content in it, run
 
 Three rules are enforced in the database itself, not only in the app:
 
-- Candidate records and CVs are readable by two roles only. There is no anon
-  read policy on `applications` at all.
+- Candidate records and CVs are readable only by people who were given them.
+  There is no anon read policy on `applications` at all.
 - A success story cannot be published unless a consent record exists. It is a
   check constraint, so a mis-click in the dashboard cannot put someone's face
   online.
@@ -66,22 +66,21 @@ insert into staff (id, full_name, role)
 values ('<the auth user id>', 'Full Name', 'super_admin');
 ```
 
-Add other staff the same way with their own role. Staff and roles in the
-dashboard then changes a role or suspends someone; it does not create accounts.
+Everybody else is added in the dashboard, under Staff and access.
 
-## Roles
+## Access
 
-| Role                 | Can reach                                                                          |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| Super administrator  | Everything, including staff accounts and the audit log                             |
-| Recruitment officer  | Applications and CVs, job circulars, notices                                       |
-| Content editor       | Pages, notices, training, stories, gallery, contact details. **No candidate data** |
-| Translation reviewer | Translations only                                                                  |
+There are no fixed roles. `role` is `super_admin` for somebody with full access
+and `staff` for everybody else, and `permissions` lists what they may open, such
+as `jobs:edit` or `enquiries:view`.
 
-Permissions live in one place — `rolePermissions` in `src/lib/domain.ts` — and
-both the dashboard navigation and every server function read from it. Hiding a
-link is not the control; `requireStaff(permission)` at the top of each server
-function is.
+The sections live in one place, `src/lib/access.ts`. The dashboard menu, the
+pages and every server function read from it, and the database repeats the rule
+in `staff_can`. Hiding a link is not the control. `requireStaff(area, level)` at
+the top of each server function is.
+
+To add a section: add it to `access.ts`, to the `staff_permissions_known` check
+in `schema.sql`, and to any policy that needs it. A test compares the lists.
 
 ## How the code is arranged
 

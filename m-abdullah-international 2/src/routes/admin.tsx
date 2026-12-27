@@ -1,4 +1,4 @@
-import { rolePermissions } from "@/lib/domain";
+import { allows } from "@/lib/access";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { AdminShell, adminItems } from "@/components/admin/shell";
@@ -13,13 +13,14 @@ export const Route = createFileRoute("/admin")({
     if (!session.staff && path !== "/admin/login")
       throw redirect({ to: "/admin/login" });
     if (session.staff) {
-      const permission = adminItems.find(
-        (item) => item.to === path,
-      )?.permission;
-      if (
-        path === "/admin/login" ||
-        (permission && !rolePermissions[session.staff.role][permission])
-      )
+      // A temporary password opens nothing but the page that replaces it.
+      if (session.staff.mustChangePassword) {
+        if (path !== "/admin/password")
+          throw redirect({ to: "/admin/password" });
+        return { session };
+      }
+      const area = adminItems.find((item) => item.to === path)?.area;
+      if (path === "/admin/login" || (area && !allows(session.staff, area)))
         throw redirect({ to: "/admin" });
     }
     return { session };
@@ -37,7 +38,7 @@ function AdminLayout() {
   const { session } = Route.useRouteContext();
 
   // The sign-in page renders without the shell: there is nobody to show it to.
-  if (!session.staff) return <Outlet />;
+  if (!session.staff || session.staff.mustChangePassword) return <Outlet />;
 
   return (
     <AdminShell

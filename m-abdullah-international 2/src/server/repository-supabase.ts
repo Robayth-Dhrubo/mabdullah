@@ -6,6 +6,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { fromPermissions, toPermissions } from "@/lib/access";
 import { countryImage } from "@/lib/countries";
 import type {
   Application,
@@ -20,7 +21,6 @@ import type {
   Notice,
   NoticeKind,
   StaffMember,
-  StaffRole,
   Story,
   TradeGroup,
 } from "@/lib/domain";
@@ -39,6 +39,7 @@ import type {
   ManpowerRequestInput,
   NoticeInput,
   SettingsInput,
+  StaffInput,
   StoryInput,
   TradeGroupInput,
 } from "@/lib/schemas";
@@ -110,6 +111,28 @@ function dateOnly(iso: string | null | undefined): string {
  * its social media pages.
  */
 const STARTER_LOADED = Date.parse("2026-12-26T00:00:00Z");
+
+const STAFF_COLUMNS = "id, full_name, job_title, role, permissions, active";
+
+function toStaff(row: Row): StaffMember {
+  return {
+    id: row.id,
+    fullName: row.full_name,
+    jobTitle: row.job_title ?? "",
+    administrator: row.role === "super_admin",
+    access: fromPermissions(row.permissions),
+    active: Boolean(row.active),
+  };
+}
+
+function staffRow(input: StaffInput) {
+  return {
+    full_name: input.fullName,
+    job_title: input.jobTitle,
+    role: input.administrator ? "super_admin" : "staff",
+    permissions: input.administrator ? [] : toPermissions(input.access),
+  };
+}
 
 /** No author means the row came from the starter content, not from staff. */
 export function isStarter(row: Row): boolean {
@@ -1076,22 +1099,21 @@ export class SupabaseRepository implements Repository {
   async listStaff(): Promise<StaffMember[]> {
     const { data, error } = await this.db
       .from("staff")
-      .select("id, full_name, role, active")
+      .select(STAFF_COLUMNS)
       .order("full_name");
     if (error) throw error;
     return Promise.all(
       (data ?? []).map(async (row: Row) => {
         // The address belongs to the sign-in account, not to the staff table.
-        const email = await this.db.auth.admin
+        const account = await this.db.auth.admin
           .getUserById(row.id)
-          .then((found) => found.data.user?.email)
-          .catch(() => undefined);
+          .then((found) => found.data.user)
+          .catch(() => null);
         return {
-          id: row.id,
-          fullName: row.full_name,
-          ...(email ? { email } : {}),
-          role: row.role as StaffRole,
-          active: Boolean(row.active),
+          ...toStaff(row),
+          ...(account?.email ? { email: account.email } : {}),
+          mustChangePassword:
+            account?.app_metadata?.["must_change_password"] === true,
         };
       }),
     );
@@ -1100,31 +1122,120 @@ export class SupabaseRepository implements Repository {
   async getStaff(userId: string): Promise<StaffMember | null> {
     const { data, error } = await this.db
       .from("staff")
-      .select("id, full_name, role, active")
+      .select(STAFF_COLUMNS)
       .eq("id", userId)
       .maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-    return {
-      id: data.id,
-      fullName: data.full_name,
-      role: data.role as StaffRole,
-      active: Boolean(data.active),
-    };
+    return data ? toStaff(data) : null;
   }
 
-  async setStaffRole(
+  async addStaff(
+    actor: Actor,
+    { email, ...input }: StaffInput & { email: string },
+    password: string,
+  ): Promise<void> {
+    const sentence = "That could not be saved. Please try again.";
+    const account = {
+      password,
+      email_confirm: true,
+      app_metadata: { must_change_password: true },
+    };
+    const created = await this.db.auth.admin.createUser({ email, ...account });
+    let id = created.data.user?.id;
+    if (!id) {
+      if (!/already|exists/i.test(created.error?.message ?? ""))
+        throw new Error(sentence);
+      // Somebody made the sign-in in Supabase first. Take it over with the new
+      // password, unless it already belongs to a member of staff.
+      id = await this.accountId(email);
+      if (!id) throw new Error(sentence);
+      if (await this.getStaff(id))
+        throw new Error("Somebody with that email is already on the list.");
+      const { error } = await this.db.auth.admin.updateUserById(id, account);
+      if (error) throw new Error(sentence);
+    }
+    const { error } = await this.db
+      .from("staff")
+      .insert({ id, ...staffRow(input), active: true });
+    if (error) {
+      // A sign-in that belongs to nobody would block the next attempt.
+      if (created.data.user) await this.db.auth.admin.deleteUser(id);
+      throw new Error(sentence);
+    }
+    await this.audit(actor, "staff.add", "staff", id, staffRow(input));
+  }
+
+  private async accountId(email: string): Promise<string | undefined> {
+    const perPage = 200;
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await this.db.auth.admin.listUsers({
+        page,
+        perPage,
+      });
+      if (error) return undefined;
+      const found = data.users.find(
+        (user) => user.email?.toLowerCase() === email,
+      );
+      if (found) return found.id;
+      if (data.users.length < perPage) return undefined;
+    }
+    return undefined;
+  }
+
+  async updateStaff(
     actor: Actor,
     id: string,
-    role: StaffRole,
+    input: StaffInput,
+  ): Promise<void> {
+    const { error } = await this.db
+      .from("staff")
+      .update(staffRow(input))
+      .eq("id", id);
+    if (error) throw error;
+    await this.audit(actor, "staff.update", "staff", id, staffRow(input));
+  }
+
+  async setStaffActive(
+    actor: Actor,
+    id: string,
     active: boolean,
   ): Promise<void> {
     const { error } = await this.db
       .from("staff")
-      .update({ role, active })
+      .update({ active })
       .eq("id", id);
     if (error) throw error;
-    await this.audit(actor, "staff.role", "staff", id, { role, active });
+    await this.audit(
+      actor,
+      active ? "staff.restore" : "staff.suspend",
+      "staff",
+      id,
+    );
+  }
+
+  async setStaffPassword(
+    actor: Actor,
+    id: string,
+    password: string,
+    temporary: boolean,
+  ): Promise<void> {
+    // This also signs the person out everywhere.
+    const { error } = await this.db.auth.admin.updateUserById(id, {
+      password,
+      app_metadata: { must_change_password: temporary },
+    });
+    if (error)
+      throw new Error(
+        /weak|password/i.test(error.message)
+          ? "Choose a password that is harder to guess."
+          : "That could not be saved. Please try again.",
+      );
+    await this.audit(
+      actor,
+      temporary ? "staff.password_reset" : "staff.password_change",
+      "staff",
+      id,
+    );
   }
 
   async stats(): Promise<DashboardStats> {

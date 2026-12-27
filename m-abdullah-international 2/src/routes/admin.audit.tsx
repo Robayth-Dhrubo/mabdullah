@@ -1,21 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminPage, Panel, EmptyState } from "@/components/admin/shell";
-import { adminAuditLog, adminGetStaff } from "@/api/admin";
+import { adminAuditLog } from "@/api/admin";
 
 export const Route = createFileRoute("/admin/audit")({
-  loader: async () => {
-    const [events, staff] = await Promise.all([
-      adminAuditLog(),
-      adminGetStaff(),
-    ]);
-    return { events, staff };
-  },
+  loader: () => adminAuditLog(),
   component: AuditPage,
 });
 
 function AuditPage() {
-  const { events, staff } = Route.useLoaderData();
-  const names = new Map(staff.map((person) => [person.id, person.fullName]));
+  const events = Route.useLoaderData();
   return (
     <AdminPage
       title="Audit history"
@@ -39,10 +32,8 @@ function AuditPage() {
                     {event.action.replaceAll(".", " · ").replaceAll("_", " ")}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {event.actor
-                      ? (names.get(event.actor) ?? "Former staff member")
-                      : "No staff account"}{" "}
-                    · {event.entity.replaceAll("_", " ")}
+                    {event.actor ?? "No staff account"}·{" "}
+                    {event.entity.replaceAll("_", " ")}
                   </p>
                 </div>
                 <time

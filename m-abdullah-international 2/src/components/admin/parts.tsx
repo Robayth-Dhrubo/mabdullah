@@ -1,5 +1,7 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+
+import { useEditable } from "./access";
 
 /** The moment something arrived, in the office's own time. */
 export function When({ at }: { at: string }) {
@@ -139,7 +141,10 @@ export function Row({
 const iconButton =
   "grid size-11 place-items-center rounded-full text-muted-foreground transition-colors disabled:opacity-40";
 
-/** Edit and delete, asked about first and never failing silently. */
+/**
+ * Edit and delete, asked about first and never failing silently. Somebody who
+ * may only view gets one button that opens the entry.
+ */
 export function RowActions({
   name,
   question,
@@ -154,6 +159,7 @@ export function RowActions({
   onDelete: () => Promise<{ ok: boolean; message?: string }>;
   onDeleted: () => void;
 }) {
+  const editable = useEditable();
   const [busy, setBusy] = useState(false);
   const remove = async () => {
     if (!confirm(question)) return;
@@ -168,6 +174,20 @@ export function RowActions({
       setBusy(false);
     }
   };
+  if (!editable)
+    return (
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`View ${name}`}
+        title="View"
+        className={
+          iconButton + " shrink-0 hover:bg-secondary hover:text-primary"
+        }
+      >
+        <Eye aria-hidden className="size-4" />
+      </button>
+    );
   return (
     <div className="flex shrink-0 items-center">
       <button

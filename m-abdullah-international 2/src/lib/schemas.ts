@@ -7,6 +7,8 @@
 
 import { z } from "zod";
 
+import { type Access, areas, tidyAccess } from "./access";
+
 const trimmed = (max: number) =>
   z.string().trim().max(max, `Use ${max} characters or fewer`);
 
@@ -291,19 +293,34 @@ export const tradeGroupInputSchema = z.object({
 
 export type TradeGroupInput = z.infer<typeof tradeGroupInputSchema>;
 
+const accessSchema = z
+  .partialRecord(z.enum(areas), z.enum(["view", "edit"]))
+  .transform((access) => tidyAccess(access as Access));
+
 export const staffInputSchema = z.object({
-  email,
   fullName: requiredText("A name", 120),
-  role: z.enum(
-    [
-      "super_admin",
-      "recruitment_officer",
-      "content_editor",
-      "translation_reviewer",
-    ],
-    chooseOne,
-  ),
-  active: z.boolean().default(true),
+  jobTitle: trimmed(80),
+  administrator: z.boolean(),
+  access: accessSchema,
+});
+
+export type StaffInput = z.infer<typeof staffInputSchema>;
+
+export const newStaffSchema = staffInputSchema.extend({
+  email: email.toLowerCase(),
+});
+
+export const NEW_PASSWORD_MIN = 12;
+
+export const changePasswordSchema = z.object({
+  current: z.string().max(200).default(""),
+  password: z
+    .string()
+    .min(NEW_PASSWORD_MIN, `Use at least ${NEW_PASSWORD_MIN} characters`)
+    // The sign-in service reads no further than this.
+    .refine((value) => new TextEncoder().encode(value).length <= 72, {
+      error: "Use a shorter password",
+    }),
 });
 
 export const stageUpdateSchema = z.object({

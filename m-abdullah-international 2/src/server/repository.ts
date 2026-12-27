@@ -18,7 +18,6 @@ import type {
   MediaCategory,
   Notice,
   StaffMember,
-  StaffRole,
   Story,
   TradeGroup,
 } from "@/lib/domain";
@@ -31,6 +30,7 @@ import type {
   ManpowerRequestInput,
   NoticeInput,
   SettingsInput,
+  StaffInput,
   StoryInput,
   TradeGroupInput,
 } from "@/lib/schemas";
@@ -74,7 +74,7 @@ export type DashboardStats = {
   unpublishedStories: number;
 };
 
-export type Actor = { id: string; role: StaffRole } | null;
+export type Actor = { id: string } | null;
 
 export interface Repository {
   /** True when this is the real database rather than the development store. */
@@ -175,11 +175,20 @@ export interface Repository {
   // ---------------------------------------------------------- admin: staff
   listStaff(): Promise<StaffMember[]>;
   getStaff(userId: string): Promise<StaffMember | null>;
-  setStaffRole(
+  /** Creates the sign-in as well. Throws when the address is taken. */
+  addStaff(
+    actor: Actor,
+    input: StaffInput & { email: string },
+    password: string,
+  ): Promise<void>;
+  updateStaff(actor: Actor, id: string, input: StaffInput): Promise<void>;
+  setStaffActive(actor: Actor, id: string, active: boolean): Promise<void>;
+  /** `temporary` makes them choose their own the next time they sign in. */
+  setStaffPassword(
     actor: Actor,
     id: string,
-    role: StaffRole,
-    active: boolean,
+    password: string,
+    temporary: boolean,
   ): Promise<void>;
 
   stats(): Promise<DashboardStats>;

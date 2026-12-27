@@ -8,8 +8,9 @@
 -- service role key. Nothing needs direct table access with the publishable key,
 -- yet that key is public by design. Left open, it can read columns the site
 -- deliberately withholds, such as an employer's name that was not approved for
--- publication or the note behind a story's consent. A signed-in content editor
--- could also read enquiries, which the dashboard does not allow them to see.
+-- publication or the note behind a story's consent.
+--
+-- A database made before 27 December 2026 needs staff-access.sql first.
 
 begin;
 
@@ -21,15 +22,6 @@ alter default privileges in schema public
   revoke all on tables from anon, authenticated;
 alter default privileges in schema public
   revoke all on sequences from anon, authenticated;
-
--- Second layer, matching the dashboard: enquiries hold names and phone numbers.
-drop policy if exists enquiries_staff_read on enquiries;
-drop policy if exists enquiries_staff_write on enquiries;
-create policy enquiries_staff_read on enquiries
-  for select using (can_read_candidates());
-create policy enquiries_staff_write on enquiries
-  for update using (can_read_candidates())
-  with check (can_read_candidates());
 
 -- The CV bucket must never be public.
 update storage.buckets set public = false where id = 'cvs';

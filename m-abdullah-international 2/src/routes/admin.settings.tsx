@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { useAllowed } from "@/components/admin/access";
 import { AdminPage, Panel } from "@/components/admin/shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,12 +32,14 @@ const fields = [
 function SettingsAdminPage() {
   const settings = Route.useLoaderData();
   const router = useRouter();
+  const editable = useAllowed("settings", "edit");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   return (
     <AdminPage
       title="Contact details"
+      area="settings"
       intro="Shown on the public contact page and in the footer."
     >
       <Panel>
@@ -85,6 +88,7 @@ function SettingsAdminPage() {
                 <Input
                   id={field.name}
                   name={field.name}
+                  readOnly={!editable}
                   defaultValue={settings[field.name] ?? ""}
                   className="mt-2"
                 />
@@ -152,16 +156,20 @@ function SettingsAdminPage() {
               </label>
             </fieldset>
           )}
-          <div className="flex items-center gap-4 border-t pt-6">
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground disabled:opacity-60"
-            >
-              {busy ? "Saving…" : "Save"}
-            </button>
-            {message ? <p className="text-sm text-primary">{message}</p> : null}
-          </div>
+          {editable && (
+            <div className="flex items-center gap-4 border-t pt-6">
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground disabled:opacity-60"
+              >
+                {busy ? "Saving…" : "Save"}
+              </button>
+              {message ? (
+                <p className="text-sm text-primary">{message}</p>
+              ) : null}
+            </div>
+          )}
         </form>
       </Panel>
 

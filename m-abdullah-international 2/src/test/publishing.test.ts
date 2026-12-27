@@ -13,7 +13,7 @@ import {
   noticeInputSchema,
   storyInputSchema,
 } from "@/lib/schemas";
-import { stageLabel, stageExplanation, rolePermissions } from "@/lib/domain";
+import { stageLabel, stageExplanation } from "@/lib/domain";
 import { MemoryRepository } from "@/server/repository-memory";
 
 describe("Publishing and permissions", () => {
@@ -124,13 +124,6 @@ describe("Publishing and permissions", () => {
         consentRecorded: false,
       }).success,
     ).toBe(false);
-  });
-  it("allows editors to publish notices while restricting accounts and CV access", () => {
-    expect(rolePermissions.content_editor.notices).toBe(true);
-    expect(rolePermissions.content_editor.staff).toBe(false);
-    expect(rolePermissions.content_editor.candidates).toBe(false);
-    expect(rolePermissions.translation_reviewer.notices).toBe(false);
-    expect(rolePermissions.recruitment_officer.staff).toBe(false);
   });
 });
 

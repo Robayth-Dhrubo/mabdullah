@@ -173,6 +173,7 @@ function JobsAdminPage() {
   return (
     <AdminPage
       title="Job circulars"
+      area="jobs"
       intro="A draft stays private. A closed circular moves to the public archive."
       action={
         <NewButton onClick={() => setEditing("new")}>New circular</NewButton>
