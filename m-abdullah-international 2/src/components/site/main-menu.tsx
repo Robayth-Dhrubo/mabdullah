@@ -2,8 +2,6 @@ import * as Menu from "@radix-ui/react-navigation-menu";
 import { ChevronDown, Plane } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import companyPhoto from "@/assets/company/office-welcome.jpg";
-import employersPhoto from "@/assets/recruitment-consultation.jpg";
 import { useLocale, useT } from "@/lib/i18n";
 import { direction } from "@/lib/language";
 import {
@@ -14,11 +12,6 @@ import {
 } from "@/lib/site-nav";
 import { leadsHere, SiteLink, useCurrentPath } from "./site-link";
 
-const photos: Partial<Record<MainGroup["id"], string>> = {
-  employers: employersPhoto,
-  company: companyPhoto,
-};
-
 export const holds = (group: MainGroup, path: string) =>
   [...(group.route ?? []), ...group.links].some(({ to }) =>
     leadsHere(to, path),
@@ -26,11 +19,11 @@ export const holds = (group: MainGroup, path: string) =>
 
 // A line under the word, on the lower edge of the bar, where its panel opens.
 const entry =
-  "relative flex min-h-20 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-ink-foreground transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-cyan after:transition-transform after:duration-200 hover:text-cyan 2xl:text-[0.9375rem]";
+  "relative flex min-h-20 items-center gap-1.5 whitespace-nowrap text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-cyan after:transition-transform after:duration-200 hover:text-cyan 2xl:text-[0.9375rem]";
 const here = "text-cyan after:scale-x-100";
 
 const panelLink =
-  "font-display text-[1.375rem] leading-snug text-white decoration-cyan decoration-1 underline-offset-[7px] transition-colors hover:text-cyan hover:underline focus-visible:text-cyan aria-[current=page]:text-cyan";
+  "font-display text-xl leading-snug text-white transition-colors hover:text-cyan focus-visible:text-cyan aria-[current=page]:text-cyan 2xl:text-[1.375rem]";
 
 /** The header on a wide screen: links, and groups that open below the bar. */
 export function MainMenu({
@@ -66,7 +59,7 @@ export function MainMenu({
                   if (open === item.id && pointerType === "mouse")
                     event.preventDefault();
                 }}
-                className={`group ${entry} ${(open ? open === item.id : holds(item, path)) ? here : ""} `}
+                className={`group ${entry} ${(open ? open === item.id : holds(item, path)) ? here : "text-ink-foreground"} `}
               >
                 {t(item.heading)}
                 <ChevronDown
@@ -94,7 +87,7 @@ export function MainMenu({
                 className={
                   index === last
                     ? "ms-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-white px-5 text-sm 2xl:px-6 font-semibold text-ink transition-colors hover:bg-cyan aria-[current=page]:bg-cyan"
-                    : `${entry} aria-[current=page]:text-cyan aria-[current=page]:after:scale-x-100`
+                    : `${entry} text-ink-foreground ${open ? "" : "aria-[current=page]:text-cyan aria-[current=page]:after:scale-x-100"}`
                 }
               >
                 {t(item.label)}
@@ -115,9 +108,9 @@ function Panel({ group, path }: { group: MainGroup; path: string }) {
   const t = useT();
   if (group.route)
     return (
-      <div className="container-x pb-7 pt-10">
+      <div className="container-x pb-6 pt-9">
         <Route stops={group.route} path={path} />
-        <div className="mt-9 flex flex-wrap gap-x-10 border-t border-white/15 pt-4">
+        <div className="mt-7 flex flex-wrap gap-x-10">
           {group.links.map((link) => (
             <SiteLink
               key={link.label}
@@ -131,27 +124,18 @@ function Panel({ group, path }: { group: MainGroup; path: string }) {
       </div>
     );
   return (
-    <div className="container-x grid grid-cols-12 items-center gap-10 py-9">
-      <ul className="col-span-7 grid grid-cols-2 gap-x-10 gap-y-1">
-        {group.links.map((link) => (
-          <li key={link.label}>
-            <SiteLink
-              to={link.to}
-              className={`flex min-h-12 items-center ${panelLink}`}
-            >
-              {t(link.label)}
-            </SiteLink>
-          </li>
-        ))}
-      </ul>
-      {photos[group.id] && (
-        <img
-          src={photos[group.id]}
-          alt=""
-          className="col-span-5 h-48 w-full rounded-2xl object-cover object-[50%_22%]"
-        />
-      )}
-    </div>
+    <ul className="container-x flex gap-x-8 pb-10 pt-9">
+      {group.links.map((link) => (
+        <li key={link.label} className="min-w-0 flex-1">
+          <SiteLink
+            to={link.to}
+            className={`block h-full border-t-2 border-white/25 pb-1 pt-5 hover:border-cyan focus-visible:border-cyan aria-[current=page]:border-cyan ${panelLink}`}
+          >
+            {t(link.label)}
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
   );
 }
 
