@@ -77,7 +77,7 @@ const phrases: [
     "آجروں کے لیے",
   ],
   [
-    "The company",
+    "Company",
     "L’entreprise",
     "会社案内",
     "A empresa",
@@ -95,6 +95,16 @@ const phrases: [
     "Ofertas de empleo",
     "नौकरियाँ",
     "ملازمتیں",
+  ],
+  [
+    "Notice board",
+    "Avis",
+    "お知らせ",
+    "Avisos",
+    "Matangazo",
+    "Avisos",
+    "नोटिस बोर्ड",
+    "نوٹس بورڈ",
   ],
   ["Countries", "Pays", "対象国", "Países", "Nchi", "Países", "देश", "ممالک"],
   [
@@ -477,7 +487,6 @@ function navigationCopy(language: Locale) {
     "Track your application": nav["Application status"],
     "Countries We Work In": nav.Countries,
     "Contact Us": nav.Contact,
-    Candidates: nav["For candidates"],
   };
 }
 export const countryNames = new Set(hubs.map(([, , name]) => name));
@@ -490,6 +499,15 @@ export function initialCopy(language: string): Record<string, string> {
         values[language === "bn" ? 0 : 1],
       ]),
     );
+  const copy = marketCopy(language);
+  return {
+    ...copy,
+    // The bar says the same with one word less.
+    Candidates: copy["For candidates"]!,
+    Employers: copy["For employers"]!,
+  };
+}
+function marketCopy(language: Locale): Record<string, string> {
   const index = markets.findIndex((tag) => tag === language);
   // Intl can silently fall back to English for a locale absent from ICU.
   // In that case leave names available to the on-device translator.

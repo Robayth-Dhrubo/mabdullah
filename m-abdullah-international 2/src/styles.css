@@ -378,12 +378,13 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
    the stop being pointed at, and rest at the page being read. */
 .menu-route {
   --stop: var(--here, 0);
-  --reach: calc(var(--stop) * 25%);
+  --reach: calc(var(--stop) * 20%);
 }
 .menu-route:has(li:nth-child(1) a:is(:hover, :focus-visible)) { --stop: 0; }
 .menu-route:has(li:nth-child(2) a:is(:hover, :focus-visible)) { --stop: 1; }
 .menu-route:has(li:nth-child(3) a:is(:hover, :focus-visible)) { --stop: 2; }
 .menu-route:has(li:nth-child(4) a:is(:hover, :focus-visible)) { --stop: 3; }
+.menu-route:has(li:nth-child(5) a:is(:hover, :focus-visible)) { --stop: 4; }
 .menu-route::before,
 .menu-route::after {
   content: "";
@@ -392,7 +393,7 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
   inset-inline-start: 0.375rem;
   height: 2px;
 }
-.menu-route::before { width: 75%; background: rgb(255 255 255 / 0.25); }
+.menu-route::before { width: 80%; background: rgb(255 255 255 / 0.25); }
 .menu-route::after {
   width: var(--reach);
   background: var(--color-cyan);
@@ -757,4 +758,17 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
   .org-nav button { padding-inline: .625rem; }
   .org-viewport { min-height: 19rem; }
   .org-stage { padding-block: 2rem 2.75rem; --arm: 1.875rem; }
+}
+/* At the default zoom, keep the two centre cards fully visible on phones. */
+@container chart (width < 26rem) {
+  .org-stage {
+    --card-width: clamp(10.25rem, 60cqi - .875rem, 14rem);
+    --gap: .375rem;
+  }
+  .org-person { padding-inline: .5rem; gap: .5rem; }
+  .org-photo { width: 2.375rem; height: 2.375rem; }
+  .org-card .org-add { inset-inline-start: .3125rem; }
+  .org-card .org-name { font-size: .9375rem; }
+  .org-nav button { padding-inline: .5rem; }
+  .org-toolbar { padding-inline: .625rem; }
 }
