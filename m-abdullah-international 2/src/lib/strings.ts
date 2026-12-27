@@ -24,7 +24,7 @@ import { commitments, demandSteps, reasons } from "@/lib/employers";
 import { awaitedMedia, galleryCategories, storyFields } from "@/lib/media";
 import { checklist, faqs, steps } from "@/lib/process";
 import { services, workerCategories } from "@/lib/services";
-import { footerColumns, mainLinks, menuColumns } from "@/lib/site-nav";
+import { footerColumns, mainMenu } from "@/lib/site-nav";
 import { centre, coursePromise, tradeAreas } from "@/lib/training";
 
 /** Keys whose values are identifiers or addresses, never prose. */
@@ -165,8 +165,7 @@ export function translatableStrings(): string[] {
       phones,
       emails,
       pendingDetails,
-      mainLinks,
-      menuColumns,
+      mainMenu,
       footerColumns,
     ],
     found,

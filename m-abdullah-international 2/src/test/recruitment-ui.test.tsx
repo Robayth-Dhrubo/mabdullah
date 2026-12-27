@@ -167,7 +167,7 @@ it.each(locales)(
       t("Submit your CV"),
     );
     expect(screen.getAllByText(/RL No-2205/)).toHaveLength(2);
-    const toggle = screen.getByRole("button", {
+    const toggle = within(screen.getByRole("contentinfo")).getByRole("button", {
       name: dictionary["Company"] || "Company",
     });
     fireEvent.click(toggle);
