@@ -46,6 +46,8 @@ import type {
   StoryInput,
 } from "@/lib/schemas";
 
+import type { TeamDirectory } from "@/lib/team";
+import { initialTeam, teamConflict } from "./team";
 import type {
   Actor,
   DashboardStats,
@@ -53,6 +55,7 @@ import type {
   MediaMeta,
   Repository,
   StatusResult,
+  TeamChange,
   UploadedFile,
 } from "./repository";
 import { isManpower, manpowerExtra, newReference } from "./repository";
@@ -118,6 +121,23 @@ export class MemoryRepository implements Repository {
   private applications: (Application & { cv: UploadedFile | null })[] = [];
   private enquiries: Enquiry[] = [];
   private settings: SettingsInput = {};
+  private team = initialTeam();
+
+  async getTeam() {
+    return structuredClone(this.team);
+  }
+
+  async writeTeam(_actor: Actor, team: TeamDirectory, change: TeamChange) {
+    if (team.revision !== this.team.revision) throw new Error(teamConflict);
+    const next = structuredClone(team);
+    const person = next.members.find((p) => p.id === change.id);
+    if (person && change.upload) {
+      const { type, bytes } = change.upload;
+      person.photo = `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
+    }
+    this.team = { ...next, revision: crypto.randomUUID() };
+  }
+
   private staff: StaffMember[] = [
     {
       id: "dev-super-admin",

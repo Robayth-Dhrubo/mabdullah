@@ -475,3 +475,204 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
     font-size: 16px;
   }
 }
+
+/* The first level fans out when each branch has enough room. Narrow branches
+   use a vertical rail, including on a phone and in right-to-left languages. */
+.org-chart {
+  --line: #79ada7;
+  --inset: 1.125rem;
+  padding-block: 2.75rem 4rem;
+  background-color: #f2f7f5;
+  background-image: radial-gradient(#d9e7e4 1px, transparent 1px);
+  background-size: 1.125rem 1.125rem;
+}
+.org-chart .container-x, .org-node {
+  container: branch / inline-size;
+}
+.org-company {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: .75rem 1.5rem .75rem 1rem;
+  border-radius: 1.25rem;
+  background-color: var(--ink);
+  color: white;
+  box-shadow: var(--shadow-soft);
+  font: 600 1.25rem/1.2 var(--font-display);
+}
+.org-company img { flex-shrink: 0; }
+.org-level, .org-node, .org-card { position: relative; }
+.org-level {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-inline-start: var(--inset);
+}
+.org-node {
+  --arm: 1.125rem;
+  padding-block-start: 1rem;
+  padding-inline-start: var(--arm);
+}
+.org-node::before, .org-node::after, .org-company::after,
+.org-level::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+.org-node::before {
+  inset-inline-start: 0;
+  top: 0;
+  height: 100%;
+  border-inline-start: 2px solid var(--line);
+}
+.org-node:last-child::before { height: 4rem; }
+.org-node::after {
+  inset-inline-start: 0;
+  top: 4rem;
+  width: var(--arm);
+  border-block-start: 2px solid var(--line);
+}
+.org-card {
+  border: 1px solid #d4e3e1;
+  border-radius: 1.25rem;
+  background: white;
+  box-shadow: var(--shadow-soft);
+  overflow: clip;
+}
+.org-card:focus-within { outline: 3px solid var(--primary); outline-offset: 3px; }
+.org-card:has(.org-person:hover) { border-color: var(--primary); }
+.org-person {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 6rem;
+  padding: 1rem;
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.org-photo { width: 3.75rem; height: 3.75rem; font-size: 1.25rem; }
+.org-name { font-size: 1.125rem; }
+.org-action { display: flex; align-items: center; gap: .25rem; }
+.org-person:hover .org-action { text-decoration: underline; }
+.org-action span { display: none; }
+.org-deep { --inset: .375rem; }
+.org-deep > .org-node { --arm: .375rem; }
+@container branch (width < 16rem) {
+  .org-person { padding: .75rem; gap: .625rem; }
+  .org-photo { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+  .org-name { font-size: 1rem; }
+  .org-action { display: none; }
+  .org-level { --inset: .5rem; }
+  .org-level > .org-node { --arm: .5rem; }
+}
+@container branch (width < 11rem) {
+  .org-person { flex-direction: column; text-align: center; }
+  .org-level { --inset: 0; }
+  .org-level > .org-node { --arm: 0; }
+}
+@container branch (min-width: 30rem) {
+  .org-action span { display: inline; }
+  .org-name { font-size: 1.35rem; }
+}
+
+/* Join the company and the first vertical branch at their actual centres. */
+.org-company + .org-family > .org-level { padding-block-start: 1.5rem; }
+.org-company + .org-family > .org-level::before {
+  top: .75rem;
+  inset-inline: var(--inset) 50%;
+  height: .75rem;
+  border-block-start: 2px solid var(--line);
+  border-inline-start: 2px solid var(--line);
+  border-start-start-radius: .625rem;
+}
+.org-company::after {
+  top: 100%;
+  inset-inline-start: 50%;
+  height: .875rem;
+  border-inline-start: 2px solid var(--line);
+}
+.org-chart .container-x > .org-family:only-child > .org-level { max-width: none; padding: 0; }
+.org-chart .container-x > .org-family:only-child > .org-level > .org-node { padding: 0; }
+.org-chart .container-x > .org-family:only-child > .org-level > .org-node::before,
+.org-chart .container-x > .org-family:only-child > .org-level > .org-node::after { display: none; }
+.org-chart .container-x > .org-family:only-child > .org-level > .org-node > .org-card {
+  max-width: 40rem;
+  margin-inline: auto;
+  border-top: 4px solid var(--primary);
+}
+
+.org-family { container-name: family; --spread: 0; }
+
+/* Count siblings so lines never run across a wrapped row. */
+@container branch (min-width: 24rem) {
+  .org-family[data-count="2"] { --spread: 1; }
+}
+@container branch (min-width: 36rem) {
+  .org-family[data-count="3"] { --spread: 1; }
+}
+@container branch (min-width: 46rem) {
+  .org-family[data-count="4"] { --spread: 1; }
+}
+@container branch (min-width: 56rem) {
+  .org-family[data-count="5"] { --spread: 1; }
+}
+@container branch (min-width: 66rem) {
+  .org-family[data-count="6"] { --spread: 1; }
+}
+
+@container family style(--spread: 1) {
+  .org-chart .org-family > .org-level {
+    display: flex;
+    justify-content: center;
+    max-width: none;
+    padding: 1.5rem 0 0;
+  }
+  .org-chart .org-family > .org-level::before {
+    inset: 0 auto auto 50%;
+    width: 2px;
+    height: calc(1.5rem + 2px);
+    border: 0;
+    background-color: var(--line);
+  }
+  .org-level > .org-node {
+    flex: 1;
+    min-width: 0;
+    max-width: 20rem;
+    padding: 1.5rem .5rem 0;
+  }
+  .org-level > .org-node::before {
+    inset: 0 0 auto;
+    height: 2px;
+    background-color: var(--line);
+    border: none;
+  }
+  .org-level > .org-node:first-child::before { inset-inline-start: 50%; }
+  .org-level > .org-node:last-child::before { inset-inline-end: 50%; }
+  .org-level > .org-node::after {
+    inset: 0 auto auto 50%;
+    width: 2px;
+    height: 1.5rem;
+    border: none;
+    background-color: var(--line);
+  }
+  .org-node > .org-card > .org-person {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+    min-height: 17rem;
+    padding: 1.5rem .75rem 1rem;
+  }
+  .org-node > .org-card > .org-person > .org-photo {
+    width: 6.75rem;
+    height: 6.75rem;
+    font-size: 2.125rem;
+  }
+  .org-node > .org-card .org-name { font-size: 1.1875rem; }
+  .org-node > .org-card .org-action { display: flex; }
+  .org-node > .org-card .org-action span { display: inline; }
+}

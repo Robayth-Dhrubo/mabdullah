@@ -98,6 +98,31 @@ Leave `MX` and `TXT` records alone or company email may stop. Set the
 `vercel.app` address to redirect to `mabdint.com` so search engines see one site.
 Old WordPress addresses are redirected in `src/lib/old-site.ts`.
 
+## Our Team
+
+Open **Website → Our Team** in the staff portal. The **Page text** permission
+covers both editors. View lets you inspect profiles. Change lets you add, edit,
+publish, hide and remove them. Staff and access also links to the directory.
+A profile has no sign-in rights. Changing a profile, job title or manager leaves
+all staff accounts and permissions alone.
+
+- Choose **Add team member** or use the person-plus button beside a manager.
+  Enter a name and job title. Only enter work contacts and photos approved for
+  public use. Saved photos have public links in the media bucket.
+- Choose **No manager** to keep a profile at the top level. The six existing
+  profiles start there. Edit **Reports to** at any time to move a person and
+  their direct and indirect reports. The editor excludes circular assignments.
+- Turn on **Show on Our Team** to publish. Publish managers before their
+  reports. Reassign direct reports before deleting a manager. Hidden profiles
+  stay off the public page. Check **View Our Team** after saving.
+
+One JSON document in the existing `site_settings` table, keyed by `team`,
+stores the directory separately from contact settings. On first edit, the
+server copies the existing website profiles into that document. Each save
+checks the previous revision and logs the affected profile ID. An empty saved
+directory stays empty. Keep the production hardening described above in place
+so the publishable key cannot read site settings directly.
+
 ## Staff accounts
 
 Everything is done in the dashboard under Staff and access:

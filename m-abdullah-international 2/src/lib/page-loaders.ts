@@ -16,6 +16,7 @@ import {
   getJobs,
   getNotices,
   getStories,
+  getTeam,
 } from "@/api/public";
 
 export const indexLoader = () => getHomeUpdates();
@@ -63,6 +64,8 @@ export const noticesLoader = () => getNotices();
 export const trainingLoader = () => getCourses();
 
 export const success_storiesLoader = () => getStories();
+
+export const teamLoader = () => getTeam();
 
 export const galleryLoader = () => getGallery();
 

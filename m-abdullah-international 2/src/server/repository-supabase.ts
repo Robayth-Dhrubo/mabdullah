@@ -45,6 +45,8 @@ import type {
   TradeGroupInput,
 } from "@/lib/schemas";
 
+import type { TeamDirectory } from "@/lib/team";
+import { initialTeam, teamConflict, readTeam } from "./team";
 import type {
   Actor,
   DashboardStats,
@@ -52,6 +54,7 @@ import type {
   MediaMeta,
   Repository,
   StatusResult,
+  TeamChange,
   UploadedFile,
 } from "./repository";
 import { isManpower, manpowerExtra, newReference } from "./repository";
@@ -933,6 +936,71 @@ export class SupabaseRepository implements Repository {
       .eq("id", id);
     if (error) throw error;
     await this.audit(actor, "story.delete", "success_stories", id);
+  }
+
+  async getTeam() {
+    const { data, error } = await this.db
+      .from("site_settings")
+      .select("value")
+      .eq("key", "team")
+      .maybeSingle();
+    if (error) throw error;
+    return data ? readTeam(data.value) : initialTeam();
+  }
+
+  // The entire hierarchy changes atomically. Simultaneous edits cannot silently
+  // overwrite each other or put two managers under each other.
+  async writeTeam(actor: Actor, team: TeamDirectory, change: TeamChange) {
+    const { action, id, upload, retiredPhoto } = change;
+    const person = team.members.find((p) => p.id === id);
+    const media = this.db.storage.from("media");
+    let key: string | null = null;
+    if (upload && person) {
+      key = "team/" + crypto.randomUUID() + "." + upload.type.split("/")[1];
+      const { error } = await media.upload(key, upload.bytes, {
+        contentType: upload.type,
+        upsert: false,
+      });
+      if (error)
+        throw new Error("The photo could not be uploaded. Please try again.");
+      person.photo = media.getPublicUrl(key).data.publicUrl;
+    }
+
+    const row = {
+      key: "team",
+      value: { members: team.members, revision: crypto.randomUUID() },
+      updated_at: new Date().toISOString(),
+      updated_by: actor?.id ?? null,
+    };
+    const table = this.db.from("site_settings");
+    const query =
+      team.revision === null
+        ? table.insert(row)
+        : table
+            .update(row)
+            .eq("key", "team")
+            .eq("value->>revision", team.revision);
+    const { data, error } = await query.select("key").maybeSingle();
+    if (error?.code === "23505" || (!error && !data)) {
+      if (key) await media.remove([key]);
+      throw new Error(teamConflict);
+    }
+    if (error) throw error;
+    await this.audit(actor, action, "team", id, {
+      published: person?.published ?? false,
+    });
+    // Never delete a shared asset or a bundled photograph.
+    if (retiredPhoto && !team.members.some((p) => p.photo === retiredPhoto)) {
+      const oldKey = retiredPhoto.match(
+        /team\/[0-9a-f-]{36}\.(?:jpeg|png|webp)$/,
+      )?.[0];
+      if (
+        oldKey &&
+        media.getPublicUrl(oldKey).data.publicUrl === retiredPhoto
+      ) {
+        await media.remove([oldKey]);
+      }
+    }
   }
 
   async saveSettings(actor: Actor, input: SettingsInput): Promise<void> {

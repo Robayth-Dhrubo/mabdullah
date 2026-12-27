@@ -6,6 +6,7 @@
  * Swapping one for the other must change nothing else.
  */
 
+import type { TeamDirectory } from "@/lib/team";
 import type {
   Application,
   ApplicationStage,
@@ -75,6 +76,13 @@ export type DashboardStats = {
   unpublishedStories: number;
 };
 
+export type TeamChange = {
+  action: "team.create" | "team.update" | "team.delete";
+  id: string;
+  upload: UploadedFile | null;
+  retiredPhoto: string | null;
+};
+
 export type Actor = { id: string } | null;
 
 export interface Repository {
@@ -132,6 +140,14 @@ export interface Repository {
   deleteEnquiry(actor: Actor, id: string): Promise<void>;
 
   // ---------------------------------------------------------- admin: content
+  getTeam(): Promise<TeamDirectory>;
+  /** Write only if the prior revision still matches. */
+  writeTeam(
+    actor: Actor,
+    team: TeamDirectory,
+    change: TeamChange,
+  ): Promise<void>;
+
   adminListCourses(): Promise<Course[]>;
   saveCourse(actor: Actor, input: CourseInput, id?: string): Promise<Course>;
   deleteCourse(actor: Actor, id: string): Promise<void>;

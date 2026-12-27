@@ -7,6 +7,7 @@ import {
 } from "@/lib/access";
 import { z } from "zod";
 import { agenda, closingSoon, officeDay, saveNotes } from "@/lib/recruitment";
+import { saveTeamMember, deleteTeamMember, withPortrait } from "@/server/team";
 import { pageFields, pageChange } from "@/server/page-copy";
 import { correct, dictionaryFor } from "@/server/translate";
 import { validUpload } from "@/server/file-check";
@@ -469,6 +470,30 @@ export const adminDeleteStory = createServerFn({ method: "POST" })
     attempt("stories", async (staff) => {
       await repository().deleteStory(actorFor(staff), data.id);
     }),
+  );
+
+export const adminGetTeam = createServerFn({ method: "GET" }).handler(
+  async () => {
+    await guard("pages");
+    const { revision, members } = await repository().getTeam();
+    return { revision, members: members.map(withPortrait) };
+  },
+);
+
+export const adminSaveTeamMember = createServerFn({ method: "POST" })
+  .validator((form: FormData) => form)
+  .handler(async ({ data }) =>
+    attempt("pages", (staff) =>
+      saveTeamMember(repository(), actorFor(staff), data),
+    ),
+  );
+
+export const adminDeleteTeamMember = createServerFn({ method: "POST" })
+  .validator((input: { id: string; revision: string | null }) => input)
+  .handler(async ({ data }) =>
+    attempt("pages", (staff) =>
+      deleteTeamMember(repository(), actorFor(staff), data),
+    ),
   );
 
 export const adminGetPages = createServerFn({ method: "GET" }).handler(
