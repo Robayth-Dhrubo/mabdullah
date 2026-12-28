@@ -239,7 +239,7 @@ describe("First visit and explicit language choice", () => {
     expect(xml).toContain("https://site.example/bn/jobs");
     expect(xml).toContain('hreflang="ar"');
     expect(xml).toContain('hreflang="x-default"');
-    expect(xml).not.toMatch(/seychelles|\/fr\/jobs|\/admin/);
+    expect(xml).not.toMatch(/\/fr\/jobs|\/admin/);
   });
 });
 function PublicText({ title = "Fresh vacancy" }: { title?: string }) {

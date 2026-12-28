@@ -1,22 +1,45 @@
 import { countryHub } from "@/lib/destination-map";
 import ae from "@/assets/flags/ae.png";
 import al from "@/assets/flags/al.png";
+import am from "@/assets/flags/am.png";
 import bd from "@/assets/flags/bd.png";
 import bh from "@/assets/flags/bh.png";
+import br from "@/assets/flags/br.png";
+import by from "@/assets/flags/by.png";
+import ca from "@/assets/flags/ca.png";
+import de from "@/assets/flags/de.png";
+import dz from "@/assets/flags/dz.png";
+import es from "@/assets/flags/es.png";
+import fi from "@/assets/flags/fi.png";
+import ge from "@/assets/flags/ge.png";
+import gy from "@/assets/flags/gy.png";
+import id from "@/assets/flags/id.png";
+import ie from "@/assets/flags/ie.png";
 import it from "@/assets/flags/it.png";
 import jo from "@/assets/flags/jo.png";
+import jp from "@/assets/flags/jp.png";
 import kg from "@/assets/flags/kg.png";
+import kr from "@/assets/flags/kr.png";
 import kw from "@/assets/flags/kw.png";
 import la from "@/assets/flags/la.png";
 import lt from "@/assets/flags/lt.png";
 import ly from "@/assets/flags/ly.png";
+import ma from "@/assets/flags/ma.png";
+import md from "@/assets/flags/md.png";
+import mk from "@/assets/flags/mk.png";
+import mu from "@/assets/flags/mu.png";
+import mv from "@/assets/flags/mv.png";
 import my from "@/assets/flags/my.png";
 import om from "@/assets/flags/om.png";
+import pt from "@/assets/flags/pt.png";
 import qa from "@/assets/flags/qa.png";
 import ro from "@/assets/flags/ro.png";
 import rs from "@/assets/flags/rs.png";
 import sa from "@/assets/flags/sa.png";
 import sc from "@/assets/flags/sc.png";
+import si from "@/assets/flags/si.png";
+import sk from "@/assets/flags/sk.png";
+import us from "@/assets/flags/us.png";
 import vn from "@/assets/flags/vn.png";
 
 /**
@@ -43,6 +66,29 @@ const flags: Record<string, string> = {
   Bangladesh: bd,
   Laos: la,
   Vietnam: vn,
+  Portugal: pt,
+  Spain: es,
+  Germany: de,
+  Finland: fi,
+  Slovenia: si,
+  Slovakia: sk,
+  Ireland: ie,
+  Moldova: md,
+  Belarus: by,
+  "North Macedonia": mk,
+  Armenia: am,
+  Georgia: ge,
+  Japan: jp,
+  "South Korea": kr,
+  Indonesia: id,
+  Maldives: mv,
+  Algeria: dz,
+  Morocco: ma,
+  Mauritius: mu,
+  Canada: ca,
+  "United States": us,
+  Brazil: br,
+  Guyana: gy,
 };
 
 /**

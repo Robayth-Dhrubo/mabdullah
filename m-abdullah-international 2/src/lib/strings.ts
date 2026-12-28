@@ -19,7 +19,7 @@ import {
   vision,
 } from "@/lib/company";
 import { emails, offices, pendingDetails, phones } from "@/lib/contact";
-import { countries, regionOrder } from "@/lib/countries";
+import { continents, countries } from "@/lib/countries";
 import { commitments, demandSteps, reasons } from "@/lib/employers";
 import { awaitedMedia, galleryCategories, storyFields } from "@/lib/media";
 import { checklist, faqs, steps } from "@/lib/process";
@@ -141,7 +141,7 @@ export function translatableStrings(): string[] {
       services,
       workerCategories,
       countries,
-      regionOrder,
+      continents,
       profile,
       vision,
       mission,

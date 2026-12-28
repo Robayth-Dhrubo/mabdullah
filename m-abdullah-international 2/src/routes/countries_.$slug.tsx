@@ -24,6 +24,7 @@ import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { PageShell } from "@/components/site/page-shell";
 import { tradeIconFor } from "@/components/site/trade-icon-for";
+import { byContinent } from "@/lib/countries";
 import { usePageData } from "@/lib/page-data";
 import { useLocalPath, useLocale, useT } from "@/lib/i18n";
 import { loadCountry } from "@/lib/page-loaders";
@@ -61,12 +62,14 @@ export function CountryDetail() {
   const number = new Intl.NumberFormat(useLocale());
   const t = useT();
   const { chat, call } = useOfficeActions();
+  const note = byContinent([country])[0]?.note;
   const heading =
     "text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-[1.1] text-ink";
   return (
     <PageShell
       title={country.name}
       eyebrow={country.region}
+      {...(note ? { intro: note } : {})}
       image={country.img}
       imagePosition="50% 58%"
       actions={[
@@ -218,7 +221,7 @@ export function CountryDetail() {
 
       <Band tone="sand">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <Head eyebrow="Destinations" title="Countries we work in" />
+          <Head eyebrow="Destinations" title="Target countries" />
           <TextLink label="All destinations" href="/countries" />
         </div>
         {nearby.length > 0 && (

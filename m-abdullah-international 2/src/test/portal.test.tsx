@@ -411,7 +411,7 @@ describe("Staff portal", () => {
       "Browse current job circulars",
     );
     fireEvent.click(screen.getByRole("link", { name: "Contact details" }));
-    const line = await screen.findByLabelText("Hotline");
+    const line = await screen.findByLabelText("Dhaka office");
     expect(screen.queryByLabelText(/How long CVs/)).toBeNull();
     fireEvent.change(line, { target: { value: "+880 1000 000001" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

@@ -67,7 +67,7 @@ function SettingsAdminPage() {
     <AdminPage
       title="Contact details"
       area="settings"
-      intro="Update the website’s public contact details. The first phone number and email also appear in the footer."
+      intro="Update the website’s public contact details. The first phone number is at the top of every page and behind every call button."
     >
       <Panel>
         <form

@@ -3,7 +3,6 @@
   "Trade": "Métier",
   "All": "Tous",
   "Gulf": "Golfe",
-  "The Gulf": "Le Golfe",
   "Construction": "Bâtiment",
   "Transport and cleaning": "Transport et nettoyage",
   "Hospitality": "Hôtellerie",
@@ -56,7 +55,6 @@
   "Contact the recruitment office": "Contacter l’agence de recrutement",
   "The route abroad": "Les démarches pour partir à l’étranger",
   "Seven clear steps, from circular to departure.": "Les sept étapes de l’offre d’emploi au départ",
-  "From Dhaka to {count} countries across three continents.": "De Dacca à {count} pays sur trois continents.",
   "Before you pay anyone, check three things.": "Trois vérifications avant tout paiement",
   "Skilled before they fly.": "Une formation pratique avant le départ",
   "Your next chapter starts with a verified first step.": "Vérifiez l’offre avant de vous lancer.",
@@ -64,7 +62,6 @@
   "M Abdullah International, Your Trusted Partner for Overseas Employment": "M Abdullah International, votre partenaire de confiance pour travailler à l’étranger",
   "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.": "Depuis le Bangladesh, nous mettons en relation des employeurs étrangers avec des travailleurs qualifiés, semi-qualifiés et non qualifiés. Nous recherchons et évaluons les candidats, organisons les entretiens et les accompagnons à chaque étape du recrutement.",
   "WhatsApp us": "Nous écrire sur WhatsApp",
-  "Countries we work in": "Nos pays de destination",
   "Back to Countries": "Retour à la liste des pays",
   "Opportunities vary by destination. Always check the specific job circular for terms, eligibility and deadlines.": "Les possibilités d’emploi varient selon le pays. Consultez chaque offre pour connaître les conditions de travail, les critères d’admissibilité et la date limite.",
   "Destination lists change with demand and with government approvals. A country shown here does not mean vacancies are open today. The job circulars page is the only place a live vacancy appears.": "Les destinations varient selon la demande et les autorisations gouvernementales. Les pays présentés ici n’ont pas forcément de postes à pourvoir. Consultez les offres d’emploi pour connaître les postes disponibles.",
@@ -72,7 +69,6 @@
   "North Africa": "Afrique du Nord",
   "Central Asia": "Asie centrale",
   "Southeast Asia": "Asie du Sud-Est",
-  "Middle East & Africa": "Moyen-Orient et Afrique",
   "Asia": "Asie",
   "Trades": "Métiers",
   "Drivers": "Conduite de véhicules",
@@ -117,7 +113,6 @@
   "Follow the authorised visa and travel procedure": "Suivre la procédure officielle de visa et de départ",
   "Hiring workers?": "Vous recrutez ?",
   "Request manpower": "Demander du personnel",
-  "International network": "Réseau international",
   "{count} destinations": "{count} destinations",
   "1 position": "1 poste",
   "{count} positions": "{count} postes",
@@ -140,5 +135,6 @@
   "Room attendants and laundry staff for a hotel group.": "Employés d’étage et de blanchisserie pour un groupe hôtelier.",
   "The countries we work in. Select a photo to explore the country.": "Les pays où nous travaillons. Sélectionnez une photo pour découvrir le pays.",
   "We keep CVs and enquiries only for as long as recruitment needs them. The exact period is shown here before online applications open.": "Nous conservons les CV et les demandes uniquement le temps nécessaire au recrutement. La durée exacte est indiquée ici avant l’ouverture des candidatures en ligne.",
-  "Online applications are not open yet. Please contact the office before sending documents.": "Les candidatures en ligne ne sont pas encore ouvertes. Contactez le bureau avant d’envoyer des documents."
+  "Online applications are not open yet. Please contact the office before sending documents.": "Les candidatures en ligne ne sont pas encore ouvertes. Contactez le bureau avant d’envoyer des documents.",
+  "From Dhaka to {count} target countries.": "De Dacca à {count} pays cibles."
 }

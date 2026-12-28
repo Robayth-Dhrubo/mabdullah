@@ -12,11 +12,8 @@ import { NewButton, Row, RowActions, Tag } from "@/components/admin/parts";
 import { toPayload } from "@/components/admin/to-payload";
 import { AdminPage, EmptyState, Panel } from "@/components/admin/shell";
 import { Flag } from "@/components/site/flag";
-import {
-  countryHub,
-  destinationRegions,
-  mapCountryNames,
-} from "@/lib/destination-map";
+import { regionOrder } from "@/lib/countries";
+import { countryHub, mapCountryNames } from "@/lib/destination-map";
 import { slugify } from "@/lib/utils";
 import type { Destination, TradeGroup } from "@/lib/domain";
 import {
@@ -56,7 +53,7 @@ const destinationFields: FieldSpec[] = [
     name: "region",
     label: "Region",
     required: true,
-    options: destinationRegions.map((label) => ({ value: label, label })),
+    options: regionOrder.map((label) => ({ value: label, label })),
   },
   {
     kind: "lines",
@@ -236,7 +233,7 @@ function DestinationsAdminPage() {
           }
           initial={
             editing === "new"
-              ? { region: "Gulf", active: true, isTarget: false }
+              ? { region: "Middle East", active: true, isTarget: false }
               : {
                   name: editing.name,
                   slug: editing.slug,

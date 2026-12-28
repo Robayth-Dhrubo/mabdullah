@@ -52,7 +52,7 @@ export const strengths = [
   },
   {
     title: "Global reach",
-    body: "Destinations across the Gulf, Europe and Asia.",
+    body: "Target countries in Europe, Asia, the Middle East, Africa and the Americas.",
   },
   {
     title: "Diverse workforce",

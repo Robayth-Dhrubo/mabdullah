@@ -1,27 +1,48 @@
 -- M Abdullah International: the content a new database starts with.
 --
--- The company's own countries, trades, notices, team, contact details and
--- Bangla and Arabic words. No invented jobs, courses or opening hours,
+-- The company's own countries, in the order it gave them, and its trades,
+-- notices, team, contact details and Bangla and Arabic words. No invented jobs,
+-- courses or opening hours,
 -- and nobody's personal details. `setup.js` loads it into an empty database only.
 -- Applications start closed: open them in the staff portal under Settings.
 
 insert into countries (id, name, slug, region, is_target, active, trades, image_path, display_order) values
-  ('0d1fe763-a03f-47c7-ac5a-b23bd6e3d974', 'Saudi Arabia', 'saudi-arabia', 'Gulf', 0, 1, '["Construction", "Drivers", "Cleaning", "Hospitality"]', null, 0),
-  ('6351b3d8-0a58-4ef4-870c-432e7b52aaad', 'United Arab Emirates', 'united-arab-emirates', 'Gulf', 0, 1, '["Construction", "Drivers", "Maintenance", "Hospitality"]', null, 1),
-  ('32e3a58c-89b1-4a43-94f0-52b28c86bab6', 'Qatar', 'qatar', 'Gulf', 0, 1, '["Hospitality", "Construction", "Facility services"]', null, 2),
-  ('380d02f1-c3ab-4391-a708-2f198e578605', 'Kuwait', 'kuwait', 'Gulf', 0, 1, '["Machinery operators", "Construction", "Cleaning"]', null, 3),
-  ('86cb5eb0-1236-44bd-9883-fc69d9a9b422', 'Oman', 'oman', 'Gulf', 0, 1, '["Healthcare support", "Construction", "Agriculture"]', null, 4),
-  ('b7bd9243-2d3d-4b05-a5c8-7a95328a5706', 'Bahrain', 'bahrain', 'Gulf', 0, 1, '["Construction", "Electricians", "Plumbers"]', null, 5),
-  ('41ebd524-9896-43b8-8977-a54280966e66', 'Jordan', 'jordan', 'Middle East', 0, 1, '["Manufacturing", "Garments", "Agriculture"]', null, 6),
-  ('9f60a74a-bfa6-4844-b4b8-c1884969a894', 'Libya', 'libya', 'North Africa', 0, 1, '["Construction", "Welding", "Masonry"]', null, 7),
-  ('0e82b4ea-bf8c-43b9-8813-584557d7150c', 'Italy', 'italy', 'Europe', 0, 1, '["Agriculture", "Hospitality", "Logistics"]', null, 8),
-  ('aebae02a-94f1-41fe-b41e-8d5a293094c7', 'Romania', 'romania', 'Europe', 0, 1, '["Construction", "Manufacturing", "Welding"]', null, 9),
-  ('1a0b70e7-67eb-40e4-9bca-c3a5305c3d2d', 'Serbia', 'serbia', 'Europe', 0, 1, '["Construction", "Manufacturing"]', null, 10),
-  ('8a618e22-b9ed-4c71-b811-209784a1576a', 'Lithuania', 'lithuania', 'Europe', 0, 1, '["Logistics", "Manufacturing", "Drivers"]', null, 11),
-  ('23e51f31-a8d2-49a3-99d3-9bbbc548c654', 'Albania', 'albania', 'Europe', 0, 1, '["Construction", "Hospitality"]', null, 12),
-  ('b17a6150-a6f3-4d55-a7c7-0aa788b28738', 'Kyrgyzstan', 'kyrgyzstan', 'Central Asia', 0, 1, '["Construction", "Garments"]', null, 13),
-  ('92ab5894-989e-460a-8a73-beaf4f009ab6', 'Malaysia', 'malaysia', 'Southeast Asia', 0, 1, '["Manufacturing", "Plantation", "Construction"]', null, 14),
-  ('7a6558d5-f51c-435c-a99a-1d0bdf6769d5', 'Seychelles', 'seychelles', 'Target market', 1, 1, '[]', null, 15);
+  ('0e82b4ea-bf8c-43b9-8813-584557d7150c', 'Italy', 'italy', 'Schengen countries', 0, 1, '["Agriculture", "Hospitality", "Logistics"]', null, 0),
+  ('c74f9e6f-6f34-5b73-acf6-f2cef6a7606a', 'Portugal', 'portugal', 'Schengen countries', 0, 1, '[]', null, 1),
+  ('4770c848-f952-5bd1-b5fd-4fca060bb338', 'Spain', 'spain', 'Schengen countries', 0, 1, '[]', null, 2),
+  ('f8d2d7e3-0260-5549-8b12-7493f6e4d0db', 'Germany', 'germany', 'Schengen countries', 0, 1, '[]', null, 3),
+  ('6e6521ad-b492-55d5-ae46-b4e91f7ce6fa', 'Finland', 'finland', 'Schengen countries', 0, 1, '[]', null, 4),
+  ('a4ad260e-1e08-53e5-9954-b06f09af4378', 'Slovenia', 'slovenia', 'Schengen countries', 0, 1, '[]', null, 5),
+  ('e31204f5-4fef-5a32-8d65-40aef74e6109', 'Slovakia', 'slovakia', 'Schengen countries', 0, 1, '[]', null, 6),
+  ('8a618e22-b9ed-4c71-b811-209784a1576a', 'Lithuania', 'lithuania', 'Schengen countries', 0, 1, '["Logistics", "Manufacturing", "Drivers"]', null, 7),
+  ('25af4c44-845e-560f-b344-f77a94457f24', 'Ireland', 'ireland', 'Non-Schengen European countries', 0, 1, '[]', null, 8),
+  ('e06afe4f-550f-5b29-84ed-f2e80ca16e2c', 'Moldova', 'moldova', 'Non-Schengen European countries', 0, 1, '[]', null, 9),
+  ('1a0b70e7-67eb-40e4-9bca-c3a5305c3d2d', 'Serbia', 'serbia', 'Non-Schengen European countries', 0, 1, '["Construction", "Manufacturing"]', null, 10),
+  ('9d2551bd-f2be-582c-8663-f16dee99ef0e', 'Belarus', 'belarus', 'Non-Schengen European countries', 0, 1, '[]', null, 11),
+  ('f6d09f3b-7c6b-55f2-b53f-3d9648bec4d6', 'North Macedonia', 'north-macedonia', 'Non-Schengen European countries', 0, 1, '[]', null, 12),
+  ('0ad28d0e-64f6-5c1a-9173-84a3a60be1fc', 'Armenia', 'armenia', 'Caucasus region', 0, 1, '[]', null, 13),
+  ('c3047e82-ff16-5835-8675-74027d1e8797', 'Georgia', 'georgia', 'Caucasus region', 0, 1, '[]', null, 14),
+  ('7b0c40e2-8da8-53a2-8763-635a7d02ebf9', 'Japan', 'japan', 'East Asia', 0, 1, '[]', null, 15),
+  ('b9bef35e-005d-542a-88d6-51d1c6b4df67', 'South Korea', 'south-korea', 'East Asia', 0, 1, '[]', null, 16),
+  ('0a84fdd8-3028-5d19-9bc6-11517bd153f3', 'Vietnam', 'vietnam', 'Southeast Asia', 0, 1, '[]', null, 17),
+  ('0ee42fa6-e59f-53de-a92f-ed4a11c95aa2', 'Laos', 'laos', 'Southeast Asia', 0, 1, '[]', null, 18),
+  ('92ab5894-989e-460a-8a73-beaf4f009ab6', 'Malaysia', 'malaysia', 'Southeast Asia', 0, 1, '["Manufacturing", "Plantation", "Construction"]', null, 19),
+  ('1cd0ef4a-eda2-5215-b788-46f86fced3c8', 'Indonesia', 'indonesia', 'Southeast Asia', 0, 1, '[]', null, 20),
+  ('67a05e64-f37f-55e6-9093-3dbdd49481eb', 'Maldives', 'maldives', 'South Asia', 0, 1, '[]', null, 21),
+  ('0d1fe763-a03f-47c7-ac5a-b23bd6e3d974', 'Saudi Arabia', 'saudi-arabia', 'Middle East', 0, 1, '["Construction", "Drivers", "Cleaning", "Hospitality"]', null, 22),
+  ('6351b3d8-0a58-4ef4-870c-432e7b52aaad', 'United Arab Emirates', 'united-arab-emirates', 'Middle East', 0, 1, '["Construction", "Drivers", "Maintenance", "Hospitality"]', null, 23),
+  ('32e3a58c-89b1-4a43-94f0-52b28c86bab6', 'Qatar', 'qatar', 'Middle East', 0, 1, '["Hospitality", "Construction", "Facility services"]', null, 24),
+  ('380d02f1-c3ab-4391-a708-2f198e578605', 'Kuwait', 'kuwait', 'Middle East', 0, 1, '["Machinery operators", "Construction", "Cleaning"]', null, 25),
+  ('b7bd9243-2d3d-4b05-a5c8-7a95328a5706', 'Bahrain', 'bahrain', 'Middle East', 0, 1, '["Construction", "Electricians", "Plumbers"]', null, 26),
+  ('86cb5eb0-1236-44bd-9883-fc69d9a9b422', 'Oman', 'oman', 'Middle East', 0, 1, '["Healthcare support", "Construction", "Agriculture"]', null, 27),
+  ('572fdc1b-ff88-5bed-8b5b-61311dd11e64', 'Algeria', 'algeria', 'Africa', 0, 1, '[]', null, 28),
+  ('c0747220-eaf0-5187-82f8-e8d5a83e5052', 'Morocco', 'morocco', 'Africa', 0, 1, '[]', null, 29),
+  ('7a6558d5-f51c-435c-a99a-1d0bdf6769d5', 'Seychelles', 'seychelles', 'Africa', 0, 1, '[]', null, 30),
+  ('71ee5c49-aa09-55b6-921f-558f30eb31b2', 'Mauritius', 'mauritius', 'Africa', 0, 1, '[]', null, 31),
+  ('bf060c37-4d5f-5cd3-a621-7f7e2af54a4e', 'Canada', 'canada', 'North America', 0, 1, '[]', null, 32),
+  ('fcf63464-0733-5cfa-8eca-7176f9f50c26', 'United States of America', 'united-states-of-america', 'North America', 0, 1, '[]', null, 33),
+  ('2e9d1aba-f7e4-54ea-a427-8d6c21f7596c', 'Brazil', 'brazil', 'South America', 0, 1, '[]', null, 34),
+  ('b457696d-4f4d-58f4-b6d7-b43aaaf8263b', 'Guyana', 'guyana', 'South America', 0, 1, '[]', null, 35);
 
 insert into job_categories (id, name, slug, roles, display_order) values
   ('f35a451e-85b0-4a92-b8c0-8d0f58a50b89', 'Construction', 'construction', '["Masons", "Carpenters", "Electricians", "Painters", "Welders", "Plumbers"]', 0),
@@ -40,7 +61,7 @@ insert into notices (id, kind, title, body, country_id, published_at, expires_at
   ('a69a7a5f-dfec-42af-ab2a-1c6e51d1e378', 'candidate_instruction', 'Papers to bring when you apply', 'Bring your passport, your CV, recent photographs and your medical report if you have one. We tell you at the office if the job needs anything else.', null, '2026-04-15 11:00:00', null, '2026-12-26 23:46:59.296621', '2026-12-26 23:46:59.296621');
 
 insert into site_settings (`key`, value) values
-  ('contact', '{"youtube": "", "facebook": "https://www.facebook.com/mabdullahinternationalbd", "linkedin": "", "mapsMain": "https://www.google.com/maps/search/?api=1&query=Al%20Bashir%20Plaza%2C%20205%2F5%20Culvert%20Road%2C%20Fakirapool%2C%20Motijheel%2C%20Dhaka%201000", "whatsapp": "+8801340004796", "directory": {"emails": ["mabdullahrl2205@gmail.com", "mabdullah.i22222@gmail.com", "fastfly789@gmail.com"], "phones": ["+880 1319-886688", "+880 1840-050041", "+88 02 4712 2449", "+966 501 871 099", "+966 558 703 427"], "addresses": ["Paramount Heights, Room No. 2B, 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000", "205/5, Al Bashir Plaza, 5th Floor, Culvert Road, Fakirapool, Motijheel, Dhaka-1000"]}, "instagram": "https://www.instagram.com/mabdullahinternational2205/", "retention": "We keep CVs and applications for 12 months after your last contact with us, and enquiries for 6 months. You can ask us to delete your details sooner by calling the office.", "mapsSecond": "https://www.google.com/maps/search/?api=1&query=Paramount%20Heights%2C%2065%2F2%2F1%20Box%20Culvert%20Road%2C%20Purana%20Paltan%2C%20Dhaka%201000", "retentionDays": 365, "intakeApproved": false}'),
+  ('contact', '{"youtube": "", "facebook": "https://www.facebook.com/mabdullahinternationalbd", "linkedin": "", "mapsMain": "https://www.google.com/maps/search/?api=1&query=Al%20Bashir%20Plaza%2C%20205%2F5%20Culvert%20Road%2C%20Fakirapool%2C%20Motijheel%2C%20Dhaka%201000", "whatsapp": "+8801340004796", "directory": {"emails": ["mabdullahrl2205@gmail.com", "mabdullah.i22222@gmail.com", "fastfly789@gmail.com"], "phones": ["+880 1735-631000", "+880 1319-886688", "+880 1340-004796", "+88 02 4712 2449", "+880 1840-050041", "+966 501 871 099", "+966 558 703 427"], "addresses": ["Paramount Heights, Room No. 2B, 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000", "205/5, Al Bashir Plaza, 5th Floor, Culvert Road, Fakirapool, Motijheel, Dhaka-1000"]}, "instagram": "https://www.instagram.com/mabdullahinternational2205/", "retention": "We keep CVs and applications for 12 months after your last contact with us, and enquiries for 6 months. You can ask us to delete your details sooner by calling the office.", "mapsSecond": "https://www.google.com/maps/search/?api=1&query=Paramount%20Heights%2C%2065%2F2%2F1%20Box%20Culvert%20Road%2C%20Purana%20Paltan%2C%20Dhaka%201000", "retentionDays": 365, "intakeApproved": false}'),
   ('team', '{"members": [{"id": "mahbub-alam", "bio": "Leads the company, its recruitment licence and its employer relationships.", "name": "Md Mahbub Alam", "role": "Proprietor", "email": "", "phone": "", "photo": null, "education": "Bachelor and Master of Social Sciences, Jagannath University", "highlight": "Guest on Channel One and Desh TV in 2026, on jobs abroad", "published": true, "reportsTo": null, "department": ""}, {"id": "sohrab-uddin", "bio": "", "name": "Sohrab Uddin", "role": "Manager", "email": "", "phone": "", "photo": null, "education": "", "highlight": "", "published": true, "reportsTo": "mahbub-alam", "department": ""}, {"id": "shakib-hasan", "bio": "", "name": "Md. Shakib Hasan", "role": "Account Manager", "email": "", "phone": "", "photo": null, "education": "", "highlight": "", "published": true, "reportsTo": "mahbub-alam", "department": ""}, {"id": "tuhin-hossen", "bio": "", "name": "Md. Tuhin Hossen", "role": "Consultant", "email": "", "phone": "", "photo": null, "education": "", "highlight": "", "published": true, "reportsTo": "mahbub-alam", "department": ""}, {"id": "rakib-hosen", "bio": "", "name": "Md. Rakib Hosen", "role": "", "email": "", "phone": "", "photo": null, "education": "", "highlight": "", "published": true, "reportsTo": "mahbub-alam", "department": ""}, {"id": "mehedi-hasan-shayem", "bio": "Works directly with employers and their site teams across the GCC.", "name": "Mehedi Hasan Shayem", "role": "Representative, GCC", "email": "", "phone": "", "photo": "", "education": "", "highlight": "", "published": true, "reportsTo": "mahbub-alam", "department": "Overseas representatives"}], "revision": "c1dc3fd9-5a0d-4fc7-be1b-b9284804d9c2"}');
 
 insert into translations (locale, source, source_hash, translated, corrected) values

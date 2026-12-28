@@ -37,6 +37,25 @@ export function SiteFooter() {
             >
               {phones[0]!.number}
             </a>
+            <div className="flex gap-3">
+              <span translate="yes" className="text-muted-foreground">
+                {tr("Hotline")}
+              </span>
+              <span className="flex flex-col items-start gap-1">
+                {phones
+                  .filter((phone) => phone.place === "Hotline")
+                  .map(({ number }) => (
+                    <a
+                      key={number}
+                      dir="ltr"
+                      className="whitespace-nowrap hover:underline"
+                      href={"tel:" + number.replace(/[^+\d]/g, "")}
+                    >
+                      {number}
+                    </a>
+                  ))}
+              </span>
+            </div>
             <a
               dir="ltr"
               className="hover:underline"

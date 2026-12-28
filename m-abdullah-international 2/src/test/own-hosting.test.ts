@@ -83,7 +83,7 @@ describe.skipIf(!socket)("on the company's own hosting", () => {
   const job = {
     slug: "welders",
     title: "Welders",
-    countrySlug: "romania",
+    countrySlug: "italy",
     categorySlug: "",
     status: "open" as const,
     vacancies: 4,
@@ -105,7 +105,7 @@ describe.skipIf(!socket)("on the company's own hosting", () => {
 
   it("starts with the company's content and none of it invented", async () => {
     const { repository } = site;
-    expect((await repository.adminListDestinations()).length).toBe(16);
+    expect((await repository.adminListDestinations()).length).toBe(36);
     const notices = await repository.listNotices();
     expect(notices.length).toBe(6);
     expect(notices.some((notice) => notice.starter)).toBe(false);
@@ -124,7 +124,7 @@ describe.skipIf(!socket)("on the company's own hosting", () => {
     const made = await repository.saveJob(actor, input);
     expect(made).toMatchObject({
       title: "Welders",
-      country: "Romania",
+      country: "Italy",
       summary: job.summary,
       benefits: job.benefits,
       deadlineDate: "2030-05-01",
@@ -156,11 +156,11 @@ describe.skipIf(!socket)("on the company's own hosting", () => {
       ...job,
       categorySlug: group!.slug,
     });
-    const romania = (await repository.adminListDestinations()).find(
-      (one) => one.slug === "romania",
+    const italy = (await repository.adminListDestinations()).find(
+      (one) => one.slug === "italy",
     )!;
     await expect(
-      repository.deleteDestination(actor, romania.id!),
+      repository.deleteDestination(actor, italy.id!),
     ).rejects.toThrow(/still used/);
     await repository.deleteJob(actor, made.id!);
   });

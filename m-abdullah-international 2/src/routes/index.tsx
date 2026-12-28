@@ -38,6 +38,7 @@ import logo from "@/assets/mabdullah-logo.png";
 import consultation from "@/assets/recruitment-consultation.jpg";
 import mapLand from "@/assets/route-map-land.svg";
 import worldLand from "@/assets/route-map-world.svg";
+import { byContinent } from "@/lib/countries";
 import { routeLayout, routeTo, type Point } from "@/lib/destination-map";
 import training from "@/assets/training-workshop.jpg";
 import { officeDirectory } from "@/lib/contact";
@@ -46,7 +47,7 @@ import { useT as useTranslate, useLocale, localePath } from "@/lib/i18n";
 import { indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { steps } from "@/lib/process";
-import { MAP_VIEW, countryDots } from "@/lib/route-map";
+import { DOTS, MAP_VIEW, countryDots } from "@/lib/route-map";
 import { workerCategories } from "@/lib/services";
 import { centre, tradeAreas } from "@/lib/training";
 import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
@@ -61,7 +62,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Established in 2016, M Abdullah International (RL No. 2205) connects Bangladeshi workers with verified overseas jobs across the Gulf, Europe and Asia.",
+          "Established in 2016, M Abdullah International (RL No. 2205) is a licensed agency in Dhaka recruiting Bangladeshi workers for verified jobs in Europe, Asia, the Middle East, Africa and the Americas.",
       },
       {
         property: "og:title",
@@ -227,11 +228,7 @@ function Hero() {
                     number(live.length),
                   )}
                 </span>
-                {live.some(
-                  (d) => d.region.includes("America") || d.region === "Oceania",
-                )
-                  ? tr("International network")
-                  : tr("Gulf, Europe and Asia")}
+                {tr("Target countries")}
               </p>
             </a>
             <p className="text-sm leading-snug text-white/80">
@@ -502,12 +499,20 @@ function Introduction() {
 
 type Placement = "left" | "right" | "top" | "bottom";
 
-/** Permanent map labels; Gulf and European states share a callout instead. */
+/** Permanent map labels. Gulf and European states share a callout instead. */
 const placements: Record<string, Placement> = {
-  Libya: "bottom",
-  Jordan: "top",
-  Kyrgyzstan: "top",
-  Malaysia: "right",
+  Indonesia: "bottom",
+  Japan: "bottom",
+  "South Korea": "top",
+  Algeria: "bottom",
+  Morocco: "left",
+  Seychelles: "left",
+  Mauritius: "bottom",
+  Maldives: "left",
+  Canada: "top",
+  "United States": "right",
+  Brazil: "bottom",
+  Guyana: "top",
 };
 
 const placementClass: Record<Placement, string> = {
@@ -518,7 +523,8 @@ const placementClass: Record<Placement, string> = {
 };
 
 type Posting = {
-  title: string;
+  /** Left out when the picture already says all there is: the country. */
+  title?: string;
   trade: string;
   contract?: string;
   positions?: number;
@@ -530,35 +536,8 @@ type Posting = {
   status?: JobStatus;
 };
 
-const regionFilters = [
-  { id: "all", label: "All destinations", regions: [] as string[] },
-  { id: "gulf", label: "The Gulf", regions: ["Gulf"] },
-  { id: "europe", label: "Europe", regions: ["Europe"] },
-  {
-    id: "mena",
-    label: "Middle East & Africa",
-    regions: ["Middle East", "North Africa", "Africa"],
-  },
-  {
-    id: "asia",
-    label: "Asia",
-    regions: [
-      "Central Asia",
-      "Southeast Asia",
-      "South Asia",
-      "East Asia",
-      "Asia",
-    ],
-  },
-  {
-    id: "americas",
-    label: "Americas",
-    regions: ["North America", "South America", "Americas"],
-  },
-  { id: "oceania", label: "Oceania", regions: ["Oceania"] },
-] as const;
-
-type FilterId = (typeof regionFilters)[number]["id"];
+/** "all", or one of the company's headings such as "Middle East". */
+type FilterId = string;
 
 function at([x, y]: [number, number]) {
   return {
@@ -617,7 +596,7 @@ function RouteArc({
         strokeLinecap="round"
         className="route-track"
         strokeWidth={highlighted ? 2 : 1.25}
-        opacity={highlighted || dimmed ? 0.8 : 0.45}
+        strokeOpacity={highlighted || dimmed ? 0.8 : 0.45}
       />
       {running && (
         <g
@@ -648,30 +627,32 @@ function RouteArc({
               />
             </linearGradient>
           </defs>
-          {/* The halo follows the same curve as the core, without a point or flash. */}
+          {/* Fading the stroke itself, not the element, keeps 36 routes from
+              each adding a see-through box that darkens the map.
+              The halo follows the same curve as the core, without a point or flash. */}
           <use
             href={"#" + id}
             className="fiber-halo"
             strokeWidth="13"
-            opacity=".08"
+            strokeOpacity=".08"
           />
           <use
             href={"#" + id}
             className="fiber-glow"
             strokeWidth="7"
-            opacity=".16"
+            strokeOpacity=".16"
           />
           <use
             href={"#" + id}
             className="fiber-edge"
             strokeWidth="4"
-            opacity=".26"
+            strokeOpacity=".26"
           />
           <use
             href={"#" + id}
             className="fiber-core"
             strokeWidth="2.25"
-            opacity=".94"
+            strokeOpacity=".94"
           />
         </g>
       )}
@@ -705,9 +686,9 @@ function GlobalReach() {
   // Regional membership comes from the same records as the posting filters.
   const callouts = [
     {
-      id: "gulf",
-      region: "Gulf",
-      label: "The Gulf",
+      id: "Middle East",
+      regions: ["Middle East"],
+      label: "Middle East",
       center: project([51.5, 25.8]),
       radius: 92 * scale,
       card: project([57, 13]),
@@ -715,11 +696,11 @@ function GlobalReach() {
       from: [0, 1],
     },
     {
-      id: "europe",
-      region: "Europe",
+      id: "Europe",
+      regions: ["Schengen countries", "Non-Schengen European countries"],
       label: "Europe",
-      center: project([19.5, 47]),
-      radius: 118 * scale,
+      center: project([11, 50]),
+      radius: 215 * scale,
       card: project([-17.5, 66.5]),
       cardClass: "",
       from: [-0.71, -0.71],
@@ -728,15 +709,17 @@ function GlobalReach() {
   // Reserve the card footprint at the narrowest desktop breakpoint. A new
   // destination always takes priority over a regional label.
   const groups = callouts.flatMap((c) => {
-    const places = plotted.filter((d) => d.region === c.region);
+    const places = plotted.filter((d) =>
+      (c.regions as readonly string[]).includes(d.region),
+    );
     if (!places.length) return [];
     const cardPositions: Point[] =
-      c.id === "europe"
+      c.id === "Europe"
         ? [c.card, [25, 15], [25, 560]]
         : [c.card, [770, 560], [1280, 560]];
     const cardHeight = places.length > 6 ? 245 : 210;
     const card = cardPositions.find(([left, top]) => {
-      const x = c.id === "gulf" ? left - 185 : left;
+      const x = c.id === "Middle East" ? left - 185 : left;
       return (
         x >= 0 &&
         x + 370 <= 1500 &&
@@ -752,7 +735,7 @@ function GlobalReach() {
     });
     if (!card) return [];
     const lineTo: Point =
-      c.id === "europe" ? [card[0] + 175, card[1] + 80] : card;
+      c.id === "Europe" ? [card[0] + 175, card[1] + 80] : card;
     return [{ ...c, card, lineTo, places }];
   });
   const isOn = (name: string) =>
@@ -760,28 +743,10 @@ function GlobalReach() {
     groups.some(
       (c) => c.id === active && c.places.some((d) => d.name === name),
     );
-  const continents = new Set(
-    live.map((d) => {
-      if (d.region.includes("Africa")) return "Africa";
-      if (
-        d.region.includes("Asia") ||
-        d.region === "Gulf" ||
-        d.region === "Middle East"
-      )
-        return "Asia";
-      return d.region;
-    }),
-  );
   const reachTitle =
     live.length === 1
       ? "From Dhaka to one country."
-      : continents.size === 3
-        ? "From Dhaka to {count} countries across three continents."
-        : "From Dhaka to {count} countries.";
-  const hasWorldwideRoutes = Array.from(continents).some(
-    (c) => !["Africa", "Asia", "Europe"].includes(c),
-  );
-
+      : "From Dhaka to {count} target countries.";
   const postings: Posting[] = live.map((d) => {
     const job = jobs.find(
       (j) =>
@@ -807,27 +772,22 @@ function GlobalReach() {
     return {
       ...base,
       trade: "Destination guide",
-      title: d.trades[0] || d.name,
+      ...(d.trades[0] ? { title: d.trades[0] } : {}),
     };
   });
   if (!live.length) return null;
-  const filters = regionFilters
-    .map(({ id, label, regions }) => ({
-      id,
-      label,
-      items: regions.length
-        ? postings.filter((p) =>
-            (regions as readonly string[]).includes(p.region),
-          )
-        : postings,
-    }))
-    .filter((f) => f.items.length);
+  const filters = [
+    { id: "all", label: "All destinations", items: postings },
+    ...byContinent(postings).map(({ name, countries }) => ({
+      id: name,
+      label: name,
+      items: countries,
+    })),
+  ];
   // A dashboard edit may remove the last country in the selected region.
   const chosen = filters.find((f) => f.id === filter) ?? filters[0]!;
-  // Put destinations with circulars first even when the client adds new countries.
-  const visible = [...chosen.items].sort(
-    (a, b) => Number(Boolean(b.jobSlug)) - Number(Boolean(a.jobSlug)),
-  );
+  // The company's own order, whether or not a country has a circular today.
+  const visible = chosen.items;
   const hasPostings = visible.some((item) => item.jobSlug);
   function toggleDirectory() {
     setExpanded(!expanded);
@@ -852,9 +812,7 @@ function GlobalReach() {
           </div>
           <p className="text-lg leading-relaxed text-white/80 md:col-span-5">
             {tr(
-              hasWorldwideRoutes
-                ? "Our Dhaka offices connect candidates in Bangladesh with overseas employers. Select a destination to see its recruitment details."
-                : "Our network runs from two offices in Dhaka to employers across the Gulf, Europe and Asia, with a representative on the ground in the GCC.",
+              "Our Dhaka offices connect candidates in Bangladesh with overseas employers. Select a destination to see its recruitment details.",
             )}
           </p>
         </div>
@@ -1016,6 +974,7 @@ function GlobalReach() {
                     fill="none"
                     strokeWidth="5.6"
                     strokeLinecap="round"
+                    strokeDasharray={DOTS}
                     style={{
                       stroke:
                         name === "Bangladesh" ? "var(--brand)" : "var(--cyan)",
@@ -1139,7 +1098,7 @@ function GlobalReach() {
                   active === name ||
                   (!nearby && !Object.hasOwn(countryDots, canonical));
                 const placement =
-                  (nearby && preferred === "right" ? undefined : preferred) ??
+                  preferred ??
                   (reveal
                     ? x < 180
                       ? "right"
@@ -1272,7 +1231,7 @@ function GlobalReach() {
               {tr(
                 hasPostings
                   ? "Explore jobs by destination."
-                  : "Countries we work in",
+                  : "Target countries",
               )}
             </h3>
           </div>
@@ -1439,9 +1398,11 @@ function PostingCard({
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan">
           {tr(posting.trade)}
         </p>
-        <h4 className="mt-2 font-display text-xl leading-snug text-white">
-          {tr(posting.title)}
-        </h4>
+        {posting.title && (
+          <h4 className="mt-2 font-display text-xl leading-snug text-white">
+            {tr(posting.title)}
+          </h4>
+        )}
         {posting.positions !== undefined && (
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-white/60">
             <span className="inline-flex items-center gap-1.5">
