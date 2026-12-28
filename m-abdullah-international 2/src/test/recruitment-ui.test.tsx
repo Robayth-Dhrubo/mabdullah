@@ -632,16 +632,19 @@ it("links every listed destination to its detail page, including those outside t
   settings.destinations = destinations;
   render(<CountriesPage />);
   const directory = screen.getByRole("main");
-  expect(directory.querySelectorAll("article")).toHaveLength(36);
-  for (const country of destinations) {
-    if (!country.active || country.isTarget) {
-      expect(directory).not.toHaveTextContent(country.name);
-      continue;
-    }
-    expect(
-      within(directory).getByRole("link", { name: country.name }),
-    ).toHaveAttribute("href", "/countries/" + country.slug);
-  }
+  const cards = Array.from(directory.querySelectorAll("article"));
+  expect(cards).toHaveLength(36);
+  // One look at the page: asking for each link by name takes seconds here.
+  expect(
+    cards.map((card) => {
+      const link = card.querySelector("a")!;
+      return [link.textContent, link.getAttribute("href")];
+    }),
+  ).toEqual(
+    destinations
+      .filter((country) => country.active && !country.isTarget)
+      .map((country) => [country.name, "/countries/" + country.slug]),
+  );
 });
 
 it("links each region to its localised directory and keeps the original country slugs", async () => {
