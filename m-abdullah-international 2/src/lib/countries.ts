@@ -53,7 +53,8 @@ export type Country = {
  * it. One list, so the homepage, the Countries page and the forms agree.
  *
  * The company named no trades for the countries that were new in that list, so
- * none are shown for them. Their pictures are maps, not photographs.
+ * none are shown for them. Every picture is a real photograph of the country;
+ * `photo-credits.ts` names the photographer and the licence of each.
  */
 export const countries: Country[] = [
   {

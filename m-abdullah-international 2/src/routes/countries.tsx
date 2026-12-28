@@ -1,4 +1,5 @@
 import { byContinent } from "@/lib/countries";
+import { photoCredits } from "@/lib/photo-credits";
 import { isPublicDestination } from "@/lib/publication";
 import { useT as useTranslate, useLocalPath, useLocale } from "@/lib/i18n";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -6,7 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
 
 import { Flag } from "@/components/site/flag";
-import { PageShell } from "@/components/site/page-shell";
+import { PageShell, PhotoCreditLine } from "@/components/site/page-shell";
 import { NoteBand, Section } from "@/components/site/section";
 export const Route = createFileRoute("/countries")({
   head: () => ({
@@ -99,6 +100,18 @@ export function CountriesPage() {
           {tr("Browse job circulars")}{" "}
           <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
         </a>
+        <details className="mt-10 border-t pt-5 text-sm text-muted-foreground">
+          <summary className="w-fit cursor-pointer font-semibold hover:text-primary">
+            {tr("Photo credits")}
+          </summary>
+          <ul className="mt-4 gap-x-10 leading-relaxed sm:columns-2 lg:columns-3">
+            {photoCredits.map((credit) => (
+              <li key={credit.country} className="break-inside-avoid py-1">
+                {tr(credit.country)}: <PhotoCreditLine credit={credit} />
+              </li>
+            ))}
+          </ul>
+        </details>
       </Section>
     </PageShell>
   );
@@ -118,19 +131,22 @@ function Cards({
       {countries.map((country) => (
         <article
           key={country.slug}
-          className="group relative isolate min-h-44 min-w-0 grow basis-full overflow-hidden sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.75rem)] rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60"
+          className={
+            "group relative isolate min-h-44 min-w-0 grow basis-full overflow-hidden sm:basis-[calc(50%-0.5rem)] rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60" +
+            // Four stand two by two, so none is left alone across the page.
+            (countries.length === 4 ? "" : " lg:basis-[calc(33.333%-0.75rem)]")
+          }
         >
           <img
             src={country.img}
             alt=""
             loading="lazy"
             decoding="async"
-            width={800}
-            height={1000}
-            className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+            width={1200}
+            height={800}
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
-          <div className="absolute inset-0 -z-10 bg-card-overlay" />
-          <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-ink/95 via-ink/45 to-ink/5 p-5">
+          <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-ink from-5% via-ink/45 via-45% to-transparent p-5">
             <div className="flex items-center justify-between">
               <Flag country={country.name} size={36} />
               <ArrowUpRight
@@ -139,7 +155,7 @@ function Cards({
               />
             </div>
             <div>
-              <Heading className="font-display text-2xl font-semibold !text-ink-foreground">
+              <Heading className="font-display text-2xl font-semibold !text-ink-foreground [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">
                 <a
                   className="after:absolute after:inset-0 hover:underline focus-visible:underline"
                   href={localPath(

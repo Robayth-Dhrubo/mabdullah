@@ -71,7 +71,7 @@ export function CountryDetail() {
       eyebrow={country.region}
       {...(note ? { intro: note } : {})}
       image={country.img}
-      imagePosition="50% 58%"
+      imagePosition="50% 28%"
       actions={[
         { label: "Submit your CV", href: "/apply" },
         { label: "All job circulars", href: "/jobs" },

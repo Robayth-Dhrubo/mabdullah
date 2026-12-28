@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { officeDirectory } from "@/lib/contact";
 import { byContinent, countries, countrySlug } from "@/lib/countries";
+import { photoCredits } from "@/lib/photo-credits";
 import { countryHub } from "@/lib/destination-map";
 import { baseCopy } from "@/server/translate";
 import { MemoryRepository } from "@/server/repository-memory";
@@ -120,6 +121,15 @@ describe("the company's target countries", () => {
     const stored = await new MemoryRepository().adminListDestinations();
     expect(stored.map((c) => c.name)).toEqual(names);
     expect(stored.every((c) => c.active && !c.isTarget)).toBe(true);
+  });
+
+  it("shows a real photograph of each one, with its photographer and licence", () => {
+    expect(new Set(countries.map((c) => c.img)).size).toBe(names.length);
+    expect(photoCredits.map((credit) => credit.country)).toEqual(names);
+    for (const { by, licenceUrl } of photoCredits) {
+      expect(by).toBeTruthy();
+      expect(licenceUrl).toMatch(/\/licenses\/by(-sa)?\/\d\.\d(\/de)?\/$/);
+    }
   });
 
   it("loads the same list on the company's hosting and in the reference data", () => {

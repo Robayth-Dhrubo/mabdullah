@@ -1,21 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Calculator,
-  FileCheck2,
-  GraduationCap,
-  Phone,
-  UsersRound,
-  type LucideIcon,
-} from "lucide-react";
 
-import qatar from "@/assets/country-qatar.jpg";
 import saudi from "@/assets/country-saudi.jpg";
-import uae from "@/assets/country-uae.jpg";
 import office from "@/assets/company/office-interviews.jpg";
 import {
   Band,
   Head,
-  IconBadge,
   PageClosing,
   tel,
   useOfficeActions,
@@ -46,18 +35,14 @@ export const Route = createFileRoute("/team")({
 });
 
 /** The order a candidate meets each group in, and what it does for them. */
-const stages: { department: number; icon: LucideIcon; line: string }[] = [
-  { department: 0, icon: UsersRound, line: "Matches you to a job" },
-  { department: 3, icon: GraduationCap, line: "Trains and tests your trade" },
-  { department: 1, icon: FileCheck2, line: "Prepares your papers and visa" },
-  { department: 2, icon: Calculator, line: "Takes payment, gives the receipt" },
+const stages: { department: number; line: string }[] = [
+  { department: 0, line: "Matches you to a job" },
+  { department: 3, line: "Trains and tests your trade" },
+  { department: 1, line: "Prepares your papers and visa" },
+  { department: 2, line: "Takes payment, gives the receipt" },
 ];
 
-const representatives = [
-  { country: "Saudi Arabia", img: saudi },
-  { country: "United Arab Emirates", img: uae },
-  { country: "Qatar", img: qatar },
-];
+const representatives = ["Saudi Arabia", "United Arab Emirates", "Qatar"];
 
 export function TeamPage() {
   const { phones } = officeDirectory(useSiteSettings());
@@ -76,78 +61,81 @@ export function TeamPage() {
       <TeamTree people={people} />
 
       <Band tone="white">
-        <Head eyebrow="Departments" title="Who helps you, step by step." />
-        <ol className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {stages.map(({ department, icon, line }, i) => (
-            <li
-              key={line}
-              className="flex flex-col rounded-[1.5rem] bg-secondary p-6 sm:p-7"
-            >
-              <div className="flex items-start justify-between">
-                <IconBadge icon={icon} large />
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.9fr]">
+          <Head eyebrow="Departments" title="Who helps you, step by step." />
+          <ol className="border-t">
+            {stages.map(({ department, line }, i) => (
+              <li
+                key={line}
+                className="grid grid-cols-[2.75rem_1fr] items-baseline gap-x-4 gap-y-2 border-b py-6 sm:grid-cols-[4rem_1.1fr_1fr] sm:gap-x-6 sm:py-7"
+              >
                 <span
                   aria-hidden
-                  className="font-display text-4xl leading-none text-primary/25"
+                  className="font-display text-3xl leading-none text-primary sm:text-4xl"
                 >
                   {number.format(i + 1)}
                 </span>
-              </div>
-              <h3 className="mt-6 text-2xl font-normal leading-tight">
-                {tr(line)}
-              </h3>
-              <p className="mt-2 font-semibold text-primary">
-                {tr(departments[department]!.name)}
-              </p>
-              <p className="mt-4 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
-                {departments[department]!.roles.join(" · ")}
-              </p>
-            </li>
-          ))}
-        </ol>
+                <h3 className="text-2xl font-normal leading-tight">
+                  {tr(line)}
+                </h3>
+                <div className="col-start-2 sm:col-start-3">
+                  <p className="font-semibold text-ink">
+                    {tr(departments[department]!.name)}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {departments[department]!.roles.join(" · ")}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </Band>
 
       <Band tone="ink">
-        <Head
-          light
-          eyebrow="Overseas representatives"
-          title="Someone near you in the Gulf."
-        />
-        <ul className="mt-10 grid gap-4 sm:grid-cols-3">
-          {representatives.map(({ country, img }) => (
-            <li
-              key={country}
-              className="relative isolate flex min-h-64 flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:min-h-80"
-            >
-              <img
-                src={img}
-                alt=""
-                loading="lazy"
-                className="absolute inset-0 -z-20 h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/20 to-transparent" />
-              <Flag country={country} size={36} />
-              <h3 className="text-2xl font-normal !text-white">
-                {tr(country)}
-              </h3>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[1.5rem] border border-white/15 p-5 sm:p-6">
-          <p className="flex items-center gap-3 text-white/70">
-            <Phone aria-hidden className="size-5 text-cyan" />
-            {tr("Call us in Saudi Arabia")}
-          </p>
-          {phones
-            .filter((phone) => phone.place === "Saudi Arabia")
-            .map(({ number: line }) => (
-              <a
-                key={line}
-                href={tel(line)}
-                className="font-display text-xl text-white hover:text-cyan"
-              >
-                {line}
-              </a>
-            ))}
+        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2">
+          <div>
+            <Head
+              light
+              eyebrow="Overseas representatives"
+              title="Someone near you in the Gulf."
+            />
+            <ul className="mt-8 border-t border-white/15">
+              {representatives.map((country) => (
+                <li
+                  key={country}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/15 py-5"
+                >
+                  <Flag country={country} size={32} />
+                  <h3 className="me-auto text-xl font-normal !text-white">
+                    {tr(country)}
+                  </h3>
+                  <span className="flex flex-wrap gap-x-5 gap-y-1 max-sm:w-full max-sm:ps-12">
+                    {phones
+                      .filter((phone) => phone.place === country)
+                      .map(({ number: line }) => (
+                        <a
+                          key={line}
+                          href={tel(line)}
+                          className="text-white/80 hover:text-cyan hover:underline"
+                        >
+                          {line}
+                        </a>
+                      ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <img
+            src={saudi}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={1200}
+            height={800}
+            className="aspect-[3/2] w-full rounded-[1.75rem] object-cover"
+          />
         </div>
       </Band>
 

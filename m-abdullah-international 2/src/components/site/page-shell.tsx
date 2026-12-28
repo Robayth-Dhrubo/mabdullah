@@ -2,8 +2,34 @@ import { useLocalPath, useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 import { ActionLink, type Action } from "@/components/site/blocks";
+import { photoCredit, type PhotoCredit } from "@/lib/photo-credits";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+
+/** Photographer and licence, linked to the original and to the terms. */
+export function PhotoCreditLine({ credit }: { credit: PhotoCredit }) {
+  return (
+    <bdi dir="ltr" translate="no">
+      <a
+        className="hover:underline"
+        href={credit.source}
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        © {credit.by}
+      </a>
+      ,{" "}
+      <a
+        className="hover:underline"
+        href={credit.licenceUrl}
+        target="_blank"
+        rel="license noreferrer noopener"
+      >
+        {credit.licence}
+      </a>
+    </bdi>
+  );
+}
 
 /** Shared public page introduction and content. */
 export function PageShell({
@@ -36,6 +62,7 @@ export function PageShell({
 }) {
   const t = useT();
   const localPath = useLocalPath();
+  const credit = photoCredit(image);
   const crumbs = breadcrumb?.split(" / ").slice(1) ?? [];
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -93,6 +120,11 @@ export function PageShell({
               <div className="pb-4 lg:pb-10" />
             )}
           </div>
+          {credit && (
+            <p className="absolute bottom-3 end-3 rounded-full bg-ink/60 px-3 py-1 text-xs text-white/85">
+              <PhotoCreditLine credit={credit} />
+            </p>
+          )}
         </section>
       ) : (
         <section className="page-intro relative isolate overflow-hidden bg-ink pb-7 pt-4 sm:pb-10 sm:pt-7 lg:pb-12">
