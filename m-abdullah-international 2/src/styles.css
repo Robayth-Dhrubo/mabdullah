@@ -33,6 +33,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-deep: #04121a;
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-brand: var(--brand);
@@ -66,6 +67,7 @@
   --ring: oklch(0.47 0.08 185);
 
   --ink: oklch(0.22 0.035 235);
+  --panel: var(--ink);
   --ink-foreground: oklch(0.97 0.006 180);
   --brand: oklch(0.67 0.17 145);
   --cyan: oklch(0.74 0.11 205);
@@ -143,35 +145,36 @@
 
 /* The same colour connects each shortcut, timeline marker and practical tip. */
 #process [data-phase="ocean"] {
-  --phase-ink: #08638a;
-  --phase-wash: #e5f5fc;
+  --phase-ink: #8ad3f5;
+  --phase-pin: #0b4a68;
   --phase-line: #3a9ecc;
 }
 #process [data-phase="amber"] {
-  --phase-ink: #0a6a62;
-  --phase-wash: #dcf5f0;
+  --phase-ink: #72e2cf;
+  --phase-pin: #0b5750;
   --phase-line: #2db3a2;
 }
 #process [data-phase="jade"] {
-  --phase-ink: #086743;
-  --phase-wash: #e2f6eb;
+  --phase-ink: #7be3ad;
+  --phase-pin: #0b5a3c;
   --phase-line: #25ab76;
 }
 #process .phase-link, .journey-track article {
   color: var(--phase-ink);
-  border-color: color-mix(in srgb, var(--phase-line) 30%, white);
+  border-color: color-mix(in srgb, var(--phase-line) 38%, transparent);
+  background: var(--card);
   transition: border-color .2s, box-shadow .2s;
 }
 #process .phase-link, .journey-track details[open] {
-  background: linear-gradient(110deg, var(--phase-wash), white 115%);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--phase-line) 24%, var(--card)), var(--card) 115%);
 }
 .journey-track details { border-radius: inherit; }
 .journey-track summary::-webkit-details-marker { display: none; }
 #process .phase-link:hover, .journey-track article:hover, .journey-track article:has(details[open]) {
   border-color: var(--phase-line);
-  box-shadow: 0 12px 36px -24px color-mix(in srgb, var(--phase-ink) 36%, transparent);
+  box-shadow: 0 12px 36px -24px color-mix(in srgb, var(--phase-line) 60%, transparent);
 }
-.phase-pin { background: var(--phase-ink); box-shadow: 0 0 0 4px var(--phase-wash); }
+.phase-pin { background: var(--phase-pin); box-shadow: 0 0 0 1.5px var(--phase-line), 0 0 0 6px var(--background); }
 .phase-tip { border-color: color-mix(in srgb, var(--phase-line) 25%, transparent); }
 .journey-track li:not(:last-child)::before {
   content: "";
@@ -231,7 +234,7 @@
 
 /* Keep the reading side of the hero dark in both writing directions. */
 [dir=rtl] .bg-hero-overlay { transform: scaleX(-1) }
-.bg-ink .text-brand-gradient {
+.bg-panel .text-brand-gradient {
   background-image: linear-gradient(120deg, #68ee98, #6ce5f1);
   padding-inline: 0 0.06em;
 }
@@ -253,7 +256,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
-.bg-deep :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
+.bg-deep :focus-visible, .bg-panel :focus-visible { outline-color: var(--cyan); }
 
 /* Keep the map in geographic order, with independent text direction for labels. */
 .recruitment-home .route-map svg text { text-transform: uppercase; }
@@ -264,7 +267,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 .font-arabic .recruitment-home .route-map :is(button,span,a) { direction: rtl; }
 .recruitment-home .route-map a:focus-visible circle { stroke:white; stroke-width:3px; }
 .recruitment-home button:enabled { cursor:pointer; }
-.recruitment-home :is(.bg-ink,#destinations) :focus-visible { outline-color:var(--cyan); }
+.recruitment-home :is(.bg-panel,#destinations) :focus-visible { outline-color:var(--cyan); }
 .recruitment-home main :is(button,a):focus-visible { outline-offset:3px; }
 @media(max-width:39.99rem){
   .compact-postings > :nth-child(n+4) { display:none; }
@@ -298,7 +301,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   inset-inline-start: 0.375rem;
   height: 2px;
 }
-.menu-route::before { width: 80%; background: rgb(8 29 40 / 0.16); }
+.menu-route::before { width: 80%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .menu-route::after {
   width: var(--reach);
   background: linear-gradient(90deg, var(--color-brand), var(--color-cyan));
@@ -309,7 +312,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   top: 0.25rem;
   inset-inline-start: calc(var(--reach) - 0.375rem);
   z-index: 1;
-  background: white;
+  background: var(--card);
   transition: inset-inline-start 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -329,11 +332,11 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
       max-height: 26rem;
       overflow-y: auto;
       padding: 1rem;
-      border: 1px solid rgb(8 29 40 / 0.1);
+      border: 1px solid var(--border);
       border-radius: var(--radius-2xl);
-      background: white;
+      background: var(--card);
       box-shadow: var(--shadow-lift);
-      scrollbar-color: rgb(8 29 40 / 0.3) transparent;
+      scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
     }
     .language-list:open::picker(select) {
       display: grid;
@@ -346,7 +349,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
       background: none;
       /* Arabic and Hebrew names line up with the others. */
       direction: inherit;
-      color: rgb(8 29 40 / 0.85);
+      color: var(--foreground);
       font: 500 0.9375rem/1.3 var(--font-sans);
     }
     .language-list > option:is(:hover, :focus-visible) { background: var(--secondary); outline: none; }
@@ -673,7 +676,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 .team-row {
   --gap: 1rem;
   --drop: 2.25rem;
-  --wire: #9cc7c0;
+  --wire: #2f7f7a;
   position: relative;
   display: grid;
   gap: 2.25rem var(--gap);
@@ -733,7 +736,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   height: 0.75rem;
   border: 2px solid var(--primary);
   border-radius: 50%;
-  background: white;
+  background: var(--background);
   content: "";
 }
 @media (max-width: 39.99rem) {
@@ -795,7 +798,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   aspect-ratio: 4 / 5;
   border-radius: 1.25rem;
   color: var(--cyan);
-  background: linear-gradient(160deg, #17404b, var(--ink));
+  background: linear-gradient(160deg, var(--panel), var(--card));
   font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 400;
 }
@@ -887,14 +890,35 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 }
 
 /* ==========================================================================
-   The look of the website: thin modern headings, soft colours in the green,
-   teal and cyan of the logo, and photographs cut into its diamond. The staff
+   The look of the website: thin modern headings on a deep blue black, lit from
+   behind in the green, teal and cyan of the logo, with photographs cut into
+   its diamond. The staff
    portal is not touched, because only public pages carry `site` on <html>.
    ========================================================================== */
 .site {
+  color-scheme: dark;
   --display: "Manrope", "Noto Sans", system-ui, sans-serif;
-  --background: #fff;
-  --word: linear-gradient(90deg, #1f8a3a, #0b7f74 50%, #0f7f9b);
+  /* From the page, to a card on it, to a part that should stand out. */
+  --background: #04121a;
+  --card: #0b2530;
+  --panel: #0c3a42;
+  --popover: #0b2530;
+  --secondary: #0d2a36;
+  --muted: #12313e;
+  --ink: #f3faf8;
+  --foreground: #cfdee0;
+  --card-foreground: #cfdee0;
+  --popover-foreground: #cfdee0;
+  --secondary-foreground: #f3faf8;
+  --muted-foreground: #a3b9be;
+  --primary: #55d6b6;
+  --primary-foreground: #04222a;
+  --destructive: #ff9d97;
+  --destructive-foreground: #2b0705;
+  --border: rgb(255 255 255 / .13);
+  --input: rgb(255 255 255 / .4);
+  --ring: #55d6b6;
+  --word: linear-gradient(90deg, #4cc65a, #35c3a5 48%, #3fc6de);
 }
 .site :is(h1, h2):not(.font-sans) { font-weight: 300; letter-spacing: -.045em; }
 .site h3 { font-weight: 500; letter-spacing: -.025em; }
@@ -906,7 +930,6 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 }
 .site :is(.font-bangla, .font-arabic) :is(h1, h2, h3, .font-display) { letter-spacing: normal; }
 .site :is(.font-bangla, .font-arabic) :is(h1, h2) { font-weight: 400; line-height: 1.28; }
-/* The black of the darkest sections, one shade below the ink of the text. */
 
 /* The second half of a headline, in the colours of the logo. */
 .accent {
@@ -918,9 +941,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   background-clip: text;
   color: transparent;
 }
-.accent:dir(rtl) { --word: linear-gradient(270deg, #1f8a3a, #0b7f74 50%, #0f7f9b); }
-.bg-deep .accent, .bg-ink .accent { background-image: linear-gradient(90deg, #4cc65a, #35c3a5 48%, #3fc6de); }
-:is(.bg-deep, .bg-ink) .accent:dir(rtl) { background-image: linear-gradient(270deg, #4cc65a, #35c3a5 48%, #3fc6de); }
+.accent:dir(rtl) { --word: linear-gradient(270deg, #4cc65a, #35c3a5 48%, #3fc6de); }
 @media (forced-colors: active) { .accent { background: none; color: CanvasText; } }
 
 .bg-pill {
@@ -931,9 +952,9 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 .bg-pill:hover { filter: saturate(1.15) brightness(1.04); }
 .wash {
   background:
-    radial-gradient(ellipse 48% 70% at 4% 0%, #d5f5df, transparent 72%),
-    radial-gradient(ellipse 52% 76% at 96% 100%, #cfeff6, transparent 72%),
-    #f6fbf9;
+    radial-gradient(ellipse 46% 44% at 0% 36%, rgb(30 140 96 / .34), transparent 100%),
+    radial-gradient(ellipse 50% 46% at 100% 62%, rgb(22 122 146 / .38), transparent 100%),
+    linear-gradient(transparent, #061d28 22%, #061d28 78%, transparent);
 }
 
 /* Four soft lights per section. Each is placed by its centre and its size. */
@@ -958,26 +979,21 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 .glow-below i:nth-child(2) { --x: 34%; --y: 107%; --w: max(92%, 30rem); --h: 88%; }
 .glow-below i:nth-child(3) { --x: 67%; --y: 107%; --w: max(94%, 28rem); --h: 84%; }
 .glow-below i:nth-child(4) { --x: 103%; --y: 96%; --w: max(66%, 20rem); --h: 128%; }
+/* Between other parts of the page the light fades before their edges. */
+.glow-corners { mask-image: linear-gradient(#000 62%, transparent); }
+main .glow-corners { mask-image: linear-gradient(transparent, #000 24%, #000 72%, transparent); }
 .glow-corners i:nth-child(1) { --x: 2%; --y: 8%; --w: max(64%, 24rem); --h: 120%; }
 .glow-corners i:nth-child(2) { --x: 34%; --y: 108%; --w: 70%; --h: 90%; }
 .glow-corners i:nth-child(3) { --x: 98%; --y: 96%; --w: max(66%, 24rem); --h: 130%; }
 .glow-corners i:nth-child(4) { --x: 78%; --y: -6%; --w: 56%; --h: 80%; }
-.glow-light i:nth-child(1) { --c: rgb(140 226 140 / .85); }
-.glow-light i:nth-child(2) { --c: rgb(112 229 196 / .78); }
-.glow-light i:nth-child(3) { --c: rgb(116 220 234 / .78); }
-.glow-light i:nth-child(4) { --c: rgb(130 230 211 / .74); }
-.glow-corners.glow-light i:nth-child(1) { --c: rgb(150 230 160 / .62); }
-.glow-corners.glow-light i:nth-child(2) { --c: rgb(140 236 210 / .3); }
-.glow-corners.glow-light i:nth-child(3) { --c: rgb(122 222 236 / .66); }
-.glow-corners.glow-light i:nth-child(4) { --c: rgb(150 236 220 / .34); }
-.glow-dark i:nth-child(1) { --c: rgb(66 190 80 / .85); }
-.glow-dark i:nth-child(2) { --c: rgb(42 190 150 / .78); }
-.glow-dark i:nth-child(3) { --c: rgb(55 190 206 / .76); }
-.glow-dark i:nth-child(4) { --c: rgb(11 125 120 / .85); }
-.glow-corners.glow-dark i:nth-child(1) { --c: rgb(11 105 97 / .55); }
-.glow-corners.glow-dark i:nth-child(2) { --c: rgb(42 150 130 / .16); }
-.glow-corners.glow-dark i:nth-child(3) { --c: rgb(24 120 140 / .5); }
-.glow-corners.glow-dark i:nth-child(4) { --c: rgb(66 175 77 / .12); }
+.glow i:nth-child(1) { --c: rgb(66 190 80 / .85); }
+.glow i:nth-child(2) { --c: rgb(42 190 150 / .78); }
+.glow i:nth-child(3) { --c: rgb(55 190 206 / .76); }
+.glow i:nth-child(4) { --c: rgb(11 125 120 / .85); }
+.glow-corners i:nth-child(1) { --c: rgb(11 105 97 / .55); }
+.glow-corners i:nth-child(2) { --c: rgb(42 150 130 / .16); }
+.glow-corners i:nth-child(3) { --c: rgb(24 120 140 / .5); }
+.glow-corners i:nth-child(4) { --c: rgb(66 175 77 / .12); }
 
 /* One photograph in the diamond of the logo, with two small ones beside it. */
 .diamond { position: relative; aspect-ratio: 4 / 5; }
@@ -1068,7 +1084,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   top: 5rem;
   z-index: 20;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-  background: rgb(255 255 255 / .95);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
   backdrop-filter: blur(14px);
 }
 .page-tabs ul { display: flex; flex: 1; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding-block: .5rem; }

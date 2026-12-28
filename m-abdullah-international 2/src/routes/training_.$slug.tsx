@@ -91,7 +91,7 @@ export function CourseDetail() {
               <TextLink label="Back to Training" href="/training" />
             </div>
           </div>
-          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-9">
+          <aside className="rounded-[1.75rem] bg-panel p-7 text-white sm:p-9">
             <dl className="space-y-6">
               {details.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="relative ps-9">

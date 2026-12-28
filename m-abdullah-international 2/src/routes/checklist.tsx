@@ -70,7 +70,7 @@ export function ChecklistPage() {
       image={wing}
     >
       <Band tone="sand">
-        <div className="rounded-[1.5rem] bg-ink p-6 text-white sm:p-8">
+        <div className="rounded-[1.5rem] bg-panel p-6 text-white sm:p-8">
           <div className="flex items-baseline justify-between gap-4">
             <p className="font-display text-2xl sm:text-3xl">
               {tr(done.length === total ? "Ready to fly." : "Your progress")}
@@ -95,7 +95,7 @@ export function ChecklistPage() {
             return (
               <section
                 key={group.name}
-                className="rounded-[1.5rem] bg-white p-6 sm:p-7"
+                className="rounded-[1.5rem] bg-card p-6 sm:p-7"
               >
                 <Icon
                   aria-hidden
@@ -118,7 +118,7 @@ export function ChecklistPage() {
                           />
                           <span
                             aria-hidden
-                            className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-primary/40 text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-primary"
+                            className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-primary/40 text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-primary"
                           >
                             <Check className="size-4" strokeWidth={3} />
                           </span>

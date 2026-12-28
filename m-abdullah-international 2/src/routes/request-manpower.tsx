@@ -65,7 +65,7 @@ export function RequestManpowerPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
           <div className="min-w-0">
             {sent ? (
-              <div className="rounded-[1.75rem] bg-white p-8 sm:p-10">
+              <div className="rounded-[1.75rem] bg-card p-8 sm:p-10">
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Your requirement is with us")}
                 </p>
@@ -213,7 +213,7 @@ export function RequestManpowerPage() {
                       {error}
                     </p>
                   ) : null}
-                  <label className="flex items-start gap-3 rounded-[1.5rem] bg-white p-6 text-sm">
+                  <label className="flex items-start gap-3 rounded-[1.5rem] bg-card p-6 text-sm">
                     <input
                       name="consent"
                       required
@@ -237,7 +237,7 @@ export function RequestManpowerPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-60"
+                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-pill text-lg font-semibold disabled:opacity-60"
                   >
                     {tr(busy ? "Sending…" : "Send requirement")}
                   </button>
@@ -251,7 +251,7 @@ export function RequestManpowerPage() {
             )}
           </div>
 
-          <aside className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8 lg:sticky lg:top-26">
+          <aside className="rounded-[1.75rem] bg-panel p-7 text-white sm:p-8 lg:sticky lg:top-26">
             <h2 className="text-2xl font-normal !text-white">
               {tr("What happens next")}
             </h2>
@@ -259,7 +259,7 @@ export function RequestManpowerPage() {
               {demandSteps.map((step, index) => (
                 <li
                   key={step.title}
-                  className="relative flex gap-4 pb-6 last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:start-[1.06rem] [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-white/20"
+                  className="relative flex gap-4 pb-6 last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:start-[1.06rem] [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-background/20"
                 >
                   <span className="grid size-9 shrink-0 place-items-center rounded-full border border-cyan/60 text-sm font-semibold text-cyan">
                     {number.format(index + 1)}

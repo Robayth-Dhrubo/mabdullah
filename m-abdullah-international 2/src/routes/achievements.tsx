@@ -80,7 +80,7 @@ export function AchievementsPage() {
     >
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div className="rounded-[2rem] bg-ink p-3 text-white shadow-lift sm:p-4">
+          <div className="rounded-[2rem] bg-panel p-3 text-white shadow-lift sm:p-4">
             <div className="relative overflow-hidden rounded-[1.4rem] border border-white/25 px-6 py-10 text-center sm:px-10 sm:py-14">
               <img
                 src={logo}
@@ -103,7 +103,7 @@ export function AchievementsPage() {
                 href={baira.record}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-ink transition-colors hover:bg-white/90"
+                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-deep transition-colors hover:bg-white/90"
               >
                 <BadgeCheck className="size-4 text-primary" />
                 {tr("Check it on the BAIRA website")}
@@ -204,7 +204,7 @@ export function AchievementsPage() {
       </Band>
 
       <Band tone="sand">
-        <article className="relative isolate overflow-hidden rounded-[2rem] bg-ink">
+        <article className="relative isolate overflow-hidden rounded-[2rem] bg-panel">
           <div className="relative">
             <img
               src={siteTeam.photo}
@@ -213,7 +213,7 @@ export function AchievementsPage() {
               decoding="async"
               className="aspect-[4/3] w-full object-cover object-[45%_50%] sm:aspect-[5/2]"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/35 via-45% to-transparent max-sm:via-transparent max-sm:via-30%" />
+            <div className="absolute inset-0 bg-linear-to-t from-deep via-deep/35 via-45% to-transparent max-sm:via-transparent max-sm:via-30%" />
           </div>
           <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
             <p className="flex items-center gap-2.5 font-semibold text-cyan">

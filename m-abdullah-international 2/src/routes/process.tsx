@@ -137,7 +137,7 @@ export function ProcessPage() {
           <Accordion
             type="single"
             collapsible
-            className="rounded-[1.5rem] bg-white px-6 sm:px-8"
+            className="rounded-[1.5rem] bg-card px-6 sm:px-8"
           >
             {faqs.map((faq) => (
               <AccordionItem key={faq.q} value={faq.q}>

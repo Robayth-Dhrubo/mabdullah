@@ -56,7 +56,7 @@ function Details({ person: p }: { person: PublicProfile }) {
 function Lead({ person: p }: { person: PublicProfile }) {
   const tr = useT();
   return (
-    <article className="relative z-1 grid overflow-hidden rounded-[1.75rem] bg-white shadow-lift md:grid-cols-[1.1fr_1fr]">
+    <article className="relative z-1 grid overflow-hidden rounded-[1.75rem] bg-card shadow-lift md:grid-cols-[1.1fr_1fr]">
       <TeamPortrait
         name={p.name}
         photo={p.photo === proprietor ? atHisDesk : p.photo}

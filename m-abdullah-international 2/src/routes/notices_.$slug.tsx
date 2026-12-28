@@ -78,7 +78,7 @@ export function NoticeDetail() {
             {item.relatedJob && (
               <a
                 href={localPath("/jobs/" + item.relatedJob.slug)}
-                className="group block rounded-[1.5rem] bg-ink p-7 text-white"
+                className="group block rounded-[1.5rem] bg-panel p-7 text-white"
               >
                 <span className="flex items-start justify-between">
                   <IconBadge icon={BriefcaseBusiness} tone="light" />

@@ -16,8 +16,8 @@ import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
 export const tel = (number: string) => `tel:${number.replace(/[^\d+]/g, "")}`;
 
 const tones = {
-  plain: "bg-white",
-  white: "bg-white",
+  plain: "bg-background",
+  white: "bg-background",
   sand: "wash",
   ink: "relative isolate overflow-hidden bg-deep text-ink-foreground",
 } as const;
@@ -40,7 +40,7 @@ export function Band({
       id={id}
       className={`scroll-mt-6 py-20 sm:py-24 lg:py-32 ${tones[tone]}`}
     >
-      {tone === "ink" && <Glow dark from={glow} />}
+      {tone === "ink" && <Glow from={glow} />}
       <div className="container-x" data-reveal-children>
         {children}
       </div>
@@ -94,9 +94,9 @@ export function Head({
 
 const iconTones = {
   soft: "bg-primary/10 text-primary",
-  ink: "bg-ink text-cyan",
+  ink: "bg-panel text-cyan",
   light: "bg-white/10 text-cyan",
-  gold: "bg-gold/25 text-[#7a4a08]",
+  gold: "bg-gold/25 text-gold",
 } as const;
 
 export function IconBadge({
@@ -166,7 +166,7 @@ export function Timeline({
           key={title}
           className="relative grid grid-cols-[3.5rem_1fr] gap-x-6 pb-11 last:pb-0 sm:gap-x-9 sm:pb-14"
         >
-          <span className="grid size-14 place-items-center rounded-full border-[3px] border-primary bg-white font-display text-xl font-semibold text-primary">
+          <span className="grid size-14 place-items-center rounded-full border-[3px] border-primary bg-card font-display text-xl font-semibold text-primary">
             {number.format(i + 1)}
           </span>
           <div className="min-w-0 pt-1.5">
@@ -213,9 +213,9 @@ export function Photo({
         className={`w-full rounded-[2rem] object-cover ${className}`}
       />
       {badge && (
-        <figcaption className="absolute bottom-5 start-5 flex max-w-[calc(100%-2.5rem)] items-center gap-3 rounded-full bg-white py-2 pe-5 ps-2 text-sm font-semibold text-ink shadow-soft">
+        <figcaption className="absolute bottom-5 start-5 flex max-w-[calc(100%-2.5rem)] items-center gap-3 rounded-full bg-card py-2 pe-5 ps-2 text-sm font-semibold text-ink shadow-soft">
           {Icon && (
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-cyan">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-panel text-cyan">
               <Icon className="size-4" />
             </span>
           )}
@@ -235,12 +235,12 @@ export type Action = {
 
 const buttonTones = {
   pill: "bg-pill",
-  line: "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white",
-  white: "bg-white text-ink hover:bg-white/90",
+  line: "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-background",
+  white: "bg-white text-deep hover:bg-white/90",
   outline:
     "border-[1.5px] border-white/60 text-white hover:border-white hover:bg-white/10",
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  quiet: "border border-ink/15 bg-white text-ink hover:border-primary",
+  primary: "bg-pill",
+  quiet: "border border-ink/15 bg-card text-ink hover:border-primary",
 } as const;
 
 export function ActionLink({
@@ -315,7 +315,7 @@ export function PageClosing({
   actions: (Action | null)[];
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[#fbfefd] py-28 sm:py-36 lg:py-44">
+    <section className="relative isolate overflow-hidden bg-background py-28 sm:py-36 lg:py-44">
       <Glow />
       <div className="container-x" data-reveal-children>
         <Head
@@ -348,7 +348,7 @@ export function FormsClosed({ text }: { text: string }) {
   return (
     <div
       role="status"
-      className="mb-6 flex flex-col gap-5 rounded-[1.5rem] bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"
+      className="mb-6 flex flex-col gap-5 rounded-[1.5rem] bg-panel p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"
     >
       <p className="max-w-md text-lg leading-snug">{tr(text)}</p>
       <div className="flex flex-wrap gap-3">

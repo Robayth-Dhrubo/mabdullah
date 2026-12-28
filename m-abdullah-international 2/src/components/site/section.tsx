@@ -58,7 +58,7 @@ export function Section({
   id?: string;
 }) {
   const background =
-    tone === "ink" ? "bg-deep" : tone === "surface" ? "wash" : "bg-white";
+    tone === "ink" ? "bg-deep" : tone === "surface" ? "wash" : "bg-background";
   return (
     <section id={id} className={`py-14 sm:py-20 lg:py-24 ${background}`}>
       <div className="container-x" data-reveal-children>

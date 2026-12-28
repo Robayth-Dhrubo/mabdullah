@@ -113,14 +113,16 @@ export function GalleryPage() {
                 aria-pressed={group === option}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
                   group === option
-                    ? "border-ink bg-ink text-white"
-                    : "bg-white text-ink hover:border-primary/40"
+                    ? "border-ink bg-ink text-background"
+                    : "bg-card text-ink hover:border-primary/40"
                 }`}
               >
                 {t(option)}
                 <span
                   className={
-                    group === option ? "text-white/60" : "text-muted-foreground"
+                    group === option
+                      ? "text-background/70"
+                      : "text-muted-foreground"
                   }
                 >
                   {number.format(count)}
@@ -161,7 +163,7 @@ export function GalleryPage() {
                       className="h-auto min-h-56 w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
                     />
                     {item.video && (
-                      <span className="absolute end-4 top-4 grid size-12 place-items-center rounded-full bg-white text-ink">
+                      <span className="absolute end-4 top-4 grid size-12 place-items-center rounded-full bg-white text-deep">
                         <Play aria-hidden className="size-5 fill-current" />
                       </span>
                     )}
@@ -197,7 +199,7 @@ export function GalleryPage() {
         onOpenChange={(isOpen) => !isOpen && setOpen(null)}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/95" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-deep/95" />
           <Dialog.Content
             aria-describedby={undefined}
             onKeyDown={(event) => {
@@ -236,7 +238,7 @@ export function GalleryPage() {
                       href={current.video}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-deep"
                     >
                       <Play aria-hidden className="size-4 fill-current" />
                       {t("Watch video")}
@@ -297,7 +299,7 @@ export function GalleryPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       translate="no"
-                      className={`inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 font-semibold ${i ? "border border-white/30 hover:border-white" : "bg-white text-ink hover:bg-white/90"}`}
+                      className={`inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 font-semibold ${i ? "border border-white/30 hover:border-white" : "bg-white text-deep hover:bg-white/90"}`}
                     >
                       {name} <ArrowUpRight aria-hidden className="size-4" />
                     </a>

@@ -105,10 +105,10 @@ export function ContactPage() {
                 {...(href.startsWith("https:")
                   ? { target: "_blank", rel: "noreferrer noopener" }
                   : {})}
-                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-7"
+                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-card p-6 shadow-lift sm:p-7"
               >
                 <span className="flex items-start justify-between">
-                  <span className="grid size-14 place-items-center rounded-full bg-primary text-white">
+                  <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Icon aria-hidden className="size-6" strokeWidth={1.6} />
                   </span>
                   <ArrowUpRight className="size-6 text-primary/50 group-hover:text-primary" />
@@ -150,7 +150,7 @@ export function ContactPage() {
           {offices.map(({ label, address, map }) => (
             <li
               key={address}
-              className="page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white"
+              className="page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-panel text-white"
             >
               <div className="flex flex-1 flex-col justify-between gap-10 p-7 sm:p-9">
                 <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
@@ -267,12 +267,12 @@ export function ContactPage() {
             />
             <a
               href={localPath("/apply")}
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-pill px-6 font-semibold"
             >
               {tr("Submit your CV")} <ArrowUpRight className="size-4" />
             </a>
           </div>
-          <div className="min-w-0 rounded-[1.75rem] bg-white p-6 sm:p-9">
+          <div className="min-w-0 rounded-[1.75rem] bg-card p-6 sm:p-9">
             {sent ? (
               <div>
                 <p className="font-display text-lg font-semibold text-ink">
@@ -289,7 +289,7 @@ export function ContactPage() {
                 {!intakeEnabled && (
                   <p
                     role="status"
-                    className="mb-7 rounded-[1.25rem] bg-ink px-5 py-4 text-white"
+                    className="mb-7 rounded-[1.25rem] bg-panel px-5 py-4 text-white"
                   >
                     {tr(
                       "This form is not open yet. Please call, message or write to us.",
@@ -408,7 +408,7 @@ export function ContactPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-pill font-semibold disabled:opacity-60"
                   >
                     {tr(busy ? "Sending…" : "Send enquiry")}
                   </button>

@@ -42,7 +42,7 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
         translate="no"
         aria-label={label}
         title={label}
-        className="language-list absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-white [&>option]:text-ink"
+        className="language-list absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-card [&>option]:text-ink"
         value={locale}
         onChange={(event) => {
           const code = event.currentTarget.value;
@@ -126,7 +126,7 @@ export function TranslationNotice() {
   const language = message === notices.en![index] ? "en" : locale;
   return (
     <div
-      className="bg-ink px-4 py-2 text-center text-xs leading-relaxed text-white"
+      className="bg-panel px-4 py-2 text-center text-xs leading-relaxed text-white"
       lang={language}
       dir={direction(language)}
       role="status"

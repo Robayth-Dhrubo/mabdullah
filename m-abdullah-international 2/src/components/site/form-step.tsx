@@ -15,10 +15,10 @@ export function FormStep({
   const tr = useT();
   const number = new Intl.NumberFormat(useLocale()).format(step);
   return (
-    <fieldset className="min-w-0 rounded-[1.75rem] bg-white p-6 sm:p-9">
+    <fieldset className="min-w-0 rounded-[1.75rem] bg-card p-6 sm:p-9">
       <legend className="sr-only">{tr(title)}</legend>
       <p aria-hidden className="mb-7 flex items-center gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-display text-lg text-cyan">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-panel font-display text-lg text-cyan">
           {number}
         </span>
         <span className="font-display text-2xl text-ink">{tr(title)}</span>

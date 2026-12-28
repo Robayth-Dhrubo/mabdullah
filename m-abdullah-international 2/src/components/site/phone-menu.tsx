@@ -81,7 +81,7 @@ export function PhoneMenu({
               setOpen(false);
           }}
           // Outside the page's own wrapper, so it names its lettering itself.
-          className={`${locale === "bn" ? "font-bangla" : locale === "ar" ? "font-arabic" : ""} fixed inset-0 z-50 isolate flex flex-col bg-white text-ink outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in motion-reduce:!animate-none`}
+          className={`${locale === "bn" ? "font-bangla" : locale === "ar" ? "font-arabic" : ""} fixed inset-0 z-50 isolate flex flex-col bg-background text-ink outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in motion-reduce:!animate-none`}
         >
           <Glow />
           <Dialog.Title className="sr-only">{t("Menu")}</Dialog.Title>
@@ -142,7 +142,7 @@ export function PhoneMenu({
             <div className="container-x flex gap-3 py-3.5 text-center text-sm font-semibold leading-tight">
               <a
                 href={"tel:" + phones[0]!.number.replace(/[^+\d]/g, "")}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 text-white hover:bg-primary sm:flex-none sm:px-7"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 text-background hover:bg-primary sm:flex-none sm:px-7"
               >
                 <Phone aria-hidden className="size-4 shrink-0" />
                 {t("Call the office")}
@@ -152,7 +152,7 @@ export function PhoneMenu({
                   href={whatsapp}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-ink/30 bg-white/60 px-4 hover:border-primary hover:text-primary sm:flex-none sm:px-7"
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-ink/30 bg-background/50 px-4 hover:border-primary hover:text-primary sm:flex-none sm:px-7"
                 >
                   <MessageCircle aria-hidden className="size-4 shrink-0" />
                   {t("WhatsApp us")}
@@ -217,12 +217,12 @@ function Group({
               >
                 <span
                   aria-hidden
-                  className="absolute start-0 top-1/2 grid size-5 -translate-y-1/2 place-items-center bg-white"
+                  className="absolute start-0 top-1/2 grid size-5 -translate-y-1/2 place-items-center bg-background"
                 >
                   {index === at ? (
                     <Plane
                       strokeWidth={1.5}
-                      className="size-5 rotate-[135deg] fill-primary text-white"
+                      className="size-5 rotate-[135deg] fill-primary text-background"
                     />
                   ) : (
                     <span className="size-3 rounded-full border-2 border-primary/60" />

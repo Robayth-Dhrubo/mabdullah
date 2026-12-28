@@ -4,17 +4,12 @@
  */
 export function Glow({
   from = "below",
-  dark = false,
 }: {
   /** Rising from the lower edge, or resting in two opposite corners. */
   from?: "below" | "corners";
-  dark?: boolean;
 }) {
   return (
-    <div
-      aria-hidden
-      className={`glow glow-${from} ${dark ? "glow-dark" : "glow-light"}`}
-    >
+    <div aria-hidden className={`glow glow-${from}`}>
       <i />
       <i />
       <i />

@@ -98,7 +98,7 @@ export function MainMenu({
       </Menu.List>
 
       <div className="absolute inset-x-0 top-full">
-        <Menu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-y border-ink/10 bg-white shadow-lift transition-[height] duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2 motion-reduce:!animate-none motion-reduce:transition-none" />
+        <Menu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-y border-ink/10 bg-card shadow-lift transition-[height] duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2 motion-reduce:!animate-none motion-reduce:transition-none" />
       </div>
     </Menu.Root>
   );
@@ -144,7 +144,7 @@ function Route({ stops, path }: { stops: NavLink[]; path: string }) {
         <li key={stop.label} className="pe-6">
           <SiteLink
             to={stop.to}
-            className={`block pt-11 before:absolute before:top-2.5 before:size-3 before:rounded-full before:border-2 before:border-primary/60 before:bg-white ${panelLink}`}
+            className={`block pt-11 before:absolute before:top-2.5 before:size-3 before:rounded-full before:border-2 before:border-primary/60 before:bg-card ${panelLink}`}
           >
             {t(stop.label)}
           </SiteLink>
@@ -153,7 +153,7 @@ function Route({ stops, path }: { stops: NavLink[]; path: string }) {
       <li aria-hidden className="menu-route-plane">
         <Plane
           strokeWidth={1.5}
-          className="size-6 rotate-45 fill-primary text-white rtl:-rotate-[135deg]"
+          className="size-6 rotate-45 fill-primary text-card rtl:-rotate-[135deg]"
         />
       </li>
     </ol>

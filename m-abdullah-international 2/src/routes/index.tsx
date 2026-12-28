@@ -95,7 +95,7 @@ function useNumber() {
 
 export function Index() {
   return (
-    <div className="recruitment-home relative min-h-screen bg-white">
+    <div className="recruitment-home relative min-h-screen bg-background">
       <SiteHeader variant="overlay" />
       <main>
         <Hero />
@@ -182,7 +182,7 @@ function Hero() {
     <section
       ref={target}
       data-running={inView}
-      className="home-hero relative isolate overflow-hidden bg-[#fbfefd]"
+      className="home-hero relative isolate overflow-hidden bg-background"
     >
       <Glow />
       <div className="container-x grid items-center gap-x-10 gap-y-12 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.12fr_1fr] lg:pb-16 lg:pt-44">
@@ -692,7 +692,7 @@ function GlobalReach() {
       id="destinations"
       className="bg-deep relative isolate overflow-hidden py-20 text-ink-foreground sm:py-24 lg:py-32"
     >
-      <Glow dark />
+      <Glow />
       <div id="countries" className="container-x" data-reveal-children>
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-balance text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.07] !text-white">
@@ -1027,7 +1027,7 @@ function GlobalReach() {
                     className={`pointer-events-auto absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-lg transition-colors ${placementClass[placement]} ${
                       isOn(name)
                         ? "z-10 border-cyan bg-cyan text-ink"
-                        : "border-white/15 bg-ink/90 text-white"
+                        : "border-white/15 bg-panel/90 text-white"
                     }`}
                   >
                     <Flag country={canonical} size={16} />
@@ -1072,8 +1072,8 @@ function GlobalReach() {
                   onMouseLeave={() => setActive(null)}
                   className={`pointer-events-auto absolute w-40 cursor-pointer rounded-xl text-start border p-3 shadow-xl transition-colors ${cardClass} ${
                     active === id
-                      ? "border-cyan bg-ink"
-                      : "border-white/15 bg-ink/95"
+                      ? "border-cyan bg-panel"
+                      : "border-white/15 bg-panel/95"
                   }`}
                 >
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan">
@@ -1142,7 +1142,7 @@ function GlobalReach() {
               aria-hidden
             />
             <select
-              className="h-12 w-full appearance-none truncate rounded-xl border border-white/30 bg-ink px-12 text-base font-semibold text-white"
+              className="h-12 w-full appearance-none truncate rounded-xl border border-white/30 bg-panel px-12 text-base font-semibold text-white"
               value={chosen.id}
               onChange={(event) =>
                 selectRegion(event.currentTarget.value as FilterId)
@@ -1177,12 +1177,12 @@ function GlobalReach() {
                   onClick={() => selectRegion(f.id)}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
                     selected
-                      ? "border-white bg-white text-ink"
+                      ? "border-white bg-white text-deep"
                       : "border-white/15 text-white/75 hover:border-white/40 hover:text-white"
                   }`}
                 >
                   {tr(f.label)}{" "}
-                  <span className={selected ? "text-ink/70" : "text-white/70"}>
+                  <span className={selected ? "text-deep/70" : "text-white/70"}>
                     {number(count)}
                   </span>
                 </button>
@@ -1277,7 +1277,7 @@ function PostingCard({
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/95 via-deep/45 via-45% to-transparent" />
       {posting.status && (
-        <span className="absolute start-4 top-4 rounded-full bg-white">
+        <span className="absolute start-4 top-4 rounded-full bg-card">
           <JobStatusBadge status={posting.status} />
         </span>
       )}
@@ -1464,7 +1464,7 @@ function Journey() {
   }, []);
 
   return (
-    <section id="process" className="bg-white py-20 sm:py-24 lg:py-32">
+    <section id="process" className="bg-background py-20 sm:py-24 lg:py-32">
       <div className="container-x grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-x-16 xl:gap-x-24">
         <div className="journey-intro lg:sticky lg:top-28 lg:row-span-2">
           <div>
@@ -1560,7 +1560,7 @@ function Journey() {
         <div className="flex flex-wrap items-center gap-3 lg:col-start-2 lg:ms-16">
           <a
             href={localePath("/process", locale)}
-            className="inline-flex min-h-13 items-center gap-2 rounded-full border-[1.5px] border-ink px-7 font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+            className="inline-flex min-h-13 items-center gap-2 rounded-full border-[1.5px] border-ink px-7 font-semibold text-ink transition-colors hover:bg-ink hover:text-background"
           >
             {tr("Process and FAQs")}
           </a>
@@ -1588,7 +1588,7 @@ function Training() {
           {tradeAreas.slice(0, 8).map((area) => (
             <li
               key={area.name}
-              className="rounded-full border border-ink/15 bg-white/70 px-4 py-2 font-medium text-ink"
+              className="rounded-full border border-ink/15 bg-card px-4 py-2 font-medium text-ink"
             >
               {tr(area.name)}
             </li>
@@ -1635,7 +1635,7 @@ function Closing() {
   return (
     <section
       id="contact"
-      className="relative isolate overflow-hidden bg-[#fbfefd] pt-28 sm:pt-36 lg:pt-44"
+      className="relative isolate overflow-hidden bg-background pt-28 sm:pt-36 lg:pt-44"
     >
       <Glow />
       <div className="container-x" data-reveal-children>

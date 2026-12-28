@@ -82,7 +82,7 @@ export function PageShell({
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader variant="overlay" />
-      <section className="relative isolate overflow-hidden bg-[#fbfefd]">
+      <section className="relative isolate overflow-hidden bg-background">
         <Glow from={image ? "below" : "corners"} />
         <div
           className={`container-x ${

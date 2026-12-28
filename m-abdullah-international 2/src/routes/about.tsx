@@ -222,7 +222,7 @@ export function AboutPage() {
         id="values"
         className="bg-deep relative isolate overflow-hidden py-24 text-center sm:py-28 lg:py-36"
       >
-        <Glow dark />
+        <Glow />
         <div aria-hidden className="confetti">
           {confetti.map(([x, y, size, colour, start]) => (
             <i

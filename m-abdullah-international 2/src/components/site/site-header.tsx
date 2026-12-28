@@ -144,16 +144,16 @@ export function SiteHeader({
       <div
         className={`relative transition-[background-color,translate,box-shadow] duration-200 motion-reduce:transition-none ${
           variant === "overlay" && !open && !away
-            ? "border-b border-ink/10 bg-white/40"
+            ? "border-b border-ink/10 bg-background/25"
             : open
-              ? "bg-white"
-              : "bg-white/94 backdrop-blur-xl"
-        } ${away ? "shadow-[0_18px_40px_-32px_rgb(8_29_40/0.55)]" : ""} ${down ? "max-md:not-focus-within:-translate-y-full" : ""}`}
+              ? "bg-background"
+              : "bg-background/90 backdrop-blur-xl"
+        } ${away ? "shadow-[0_18px_40px_-28px_rgb(0_0_0/0.9)]" : ""} ${down ? "max-md:not-focus-within:-translate-y-full" : ""}`}
       >
         {open && (
           <div
             aria-hidden
-            className="pointer-events-none fixed inset-0 -z-10 bg-ink/35 animate-in fade-in motion-reduce:!animate-none"
+            className="pointer-events-none fixed inset-0 -z-10 bg-black/55 animate-in fade-in motion-reduce:!animate-none"
           />
         )}
         <TopLine />

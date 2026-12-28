@@ -355,7 +355,7 @@ function JobCard({ job }: { job: Job }) {
       href={localPath("/jobs/" + encodeURIComponent(job.slug))}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-soft"
     >
-      <div className="relative aspect-[5/2] max-h-64 overflow-hidden bg-ink">
+      <div className="relative aspect-[5/2] max-h-64 overflow-hidden bg-panel">
         <img
           src={job.img}
           alt=""

@@ -73,7 +73,7 @@ export function StatusPage() {
             <fieldset disabled={!ready} className="min-w-0">
               <form
                 method="post"
-                className="rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-9"
+                className="rounded-[1.75rem] bg-card p-6 shadow-lift sm:p-9"
                 onSubmit={(event) => {
                   event.preventDefault();
                   setBusy(true);
@@ -111,7 +111,7 @@ export function StatusPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-8 font-semibold text-primary-foreground disabled:opacity-60"
+                    className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-pill px-8 font-semibold disabled:opacity-60"
                   >
                     <Search className="h-4 w-4" />
                     {tr(busy ? "Checking…" : "Check status")}

@@ -72,7 +72,7 @@ export function RelatedBusinessesPage() {
           {group.map(({ icon, need, company }) => (
             <li
               key={company}
-              className="flex min-h-44 flex-col justify-between gap-8 rounded-[1.5rem] bg-white p-6 shadow-lift lg:min-h-60"
+              className="flex min-h-44 flex-col justify-between gap-8 rounded-[1.5rem] bg-card p-6 shadow-lift lg:min-h-60"
             >
               <IconBadge icon={icon} large />
               <div>
@@ -137,7 +137,7 @@ export function RelatedBusinessesPage() {
                   {raw.name === travel && travelEmail && (
                     <a
                       href={"mailto:" + travelEmail.address}
-                      className="mt-8 inline-flex min-h-12 items-center gap-2.5 self-start rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90"
+                      className="mt-8 inline-flex min-h-12 items-center gap-2.5 self-start rounded-full bg-pill px-6 font-semibold"
                     >
                       <Mail aria-hidden className="size-4" />
                       <span translate="no">{travelEmail.address}</span>

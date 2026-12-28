@@ -132,7 +132,7 @@ export function PrivacyPage() {
           ))}
         </ul>
         {!intakeEnabled && (
-          <p className="mt-4 rounded-[1.5rem] bg-ink px-6 py-5 text-white">
+          <p className="mt-4 rounded-[1.5rem] bg-panel px-6 py-5 text-white">
             {tr(
               "Online applications are not open yet. Please contact the office before sending documents.",
             )}

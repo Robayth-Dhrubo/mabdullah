@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import logoUrl from "@/assets/mabdullah-logo.png";
 import { useRunning } from "@/lib/motion";
 
-const COLOURS = ["#42af4d", "#2f9e6c", "#0b7f74", "#3fbfcc", "#8fdcc4"];
+const COLOURS = ["#4cc65a", "#3fc08a", "#2fc3b0", "#3fc6de", "#a5ecd6"];
 const SIZE = 440;
 const STEP = 13;
 
