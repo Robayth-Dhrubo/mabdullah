@@ -236,16 +236,21 @@ Practise one restore in a separate project before relying on it.
 
 ## Languages
 
-The menu lists 113 languages, English, Bangla and Arabic first. An address such
-as `/bn/jobs` always wins, then the language a visitor picked before. Everybody
+The language button opens a list of all 195 countries, and 49 territories, with
+the languages of each: 119 in all. Visitors find theirs by typing a country or a
+language in any script. An address such as `/bn/jobs` always wins, then the language a visitor picked before. Everybody
 else gets the main language of the country they are in, whatever their phone is
 set to: Hindi in India, Japanese in Japan. The list of countries is in
 `src/lib/language.ts`. The browser's language is used only when the country is
 unknown. The company's written requirements asked for the phone's language first
 and the country as a hint; the developer chose location first in December 2026.
 
-Bangla and Arabic are written into the site. Everything else, including new jobs
-and notices, is translated automatically the first time somebody needs it and
+Ten languages are written into the site: English, Bangla, Arabic, Hindi,
+Japanese, Italian, Portuguese, Spanish, German and French. The last seven were
+translated by computer and are in `src/server/translations`; a test checks that
+each has every sentence and the same numbers. Together they cover a language of
+141 of the 195 countries. The other languages have the menus and the first
+screen. Everything else, including new jobs and notices, is translated automatically the first time somebody needs it and
 saved, so each sentence is paid for once. A job at 2 am Dhaka time
 (`vercel.json`) fills in the rest. A translation that changes a number, a
 currency, a phone number or an address is asked for once more and then thrown

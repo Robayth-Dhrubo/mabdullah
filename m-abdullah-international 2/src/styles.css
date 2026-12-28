@@ -860,6 +860,15 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 }
 .site :is(.font-bangla, .font-arabic) :is(h1, h2, h3, .font-display) { letter-spacing: normal; }
 .site :is(.font-bangla, .font-arabic) :is(h1, h2) { font-weight: 400; line-height: 1.28; }
+/* So do the letters of every other alphabet that is not Latin, Greek or Cyrillic. */
+.site:is(
+  :lang(am), :lang(dv), :lang(dz), :lang(fa), :lang(gu), :lang(he), :lang(hi),
+  :lang(hy), :lang(ja), :lang(ka), :lang(km), :lang(kn), :lang(ko), :lang(lo),
+  :lang(ml), :lang(mr), :lang(my), :lang(ne), :lang(or), :lang(pa), :lang(ps),
+  :lang(si), :lang(ta), :lang(te), :lang(th), :lang(ti), :lang(ur), :lang(zh)
+) :is(h1, h2, h3, .font-display, .eyebrow) { letter-spacing: normal; line-height: 1.28; }
+.site:lang(ja) { word-break: auto-phrase; line-break: strict; }
+.site:lang(ko) { word-break: keep-all; }
 
 /* The second half of a headline, in the colours of the logo. */
 .accent {

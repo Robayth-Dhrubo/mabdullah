@@ -22,6 +22,7 @@ import {
 import { placeCodes, places, plain } from "@/lib/places";
 import {
   keepsFacts,
+  keepsNumbers,
   translatePhrase,
   sourceLanguage,
   canTranslate,
@@ -211,9 +212,9 @@ describe("First visit and explicit language choice", () => {
     fireEvent.change(box, { target: { value: "nippon" } });
     await waitFor(() => expect(screen.queryAllByRole("listitem")).toEqual([]));
     fireEvent.change(box, { target: { value: "japan" } });
-    expect(
-      await screen.findByRole("button", { name: "日本語" }),
-    ).toBeInTheDocument();
+    const [japan, ...others] = await screen.findAllByRole("listitem");
+    expect(others).toEqual([]);
+    expect(japan).toHaveTextContent("Japan日本語");
     saveLanguage("ja");
     expect(
       preferredLanguage(
@@ -260,7 +261,7 @@ describe("First visit and explicit language choice", () => {
       expect(copy["Job Circulars"]).toBeTruthy();
       expect(copy["Saudi Arabia"]).toBeTruthy();
       for (const [source, value] of Object.entries(copy))
-        expect(keepsFacts(source, value), source).toBe(true);
+        expect(keepsNumbers(source, value), source).toBe(true);
     }
   });
   it("keeps planning markets and unreviewed editions out of the sitemap", async () => {

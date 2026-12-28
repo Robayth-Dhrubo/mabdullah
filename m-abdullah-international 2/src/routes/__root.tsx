@@ -1,3 +1,4 @@
+import { siteDescription } from "@/lib/locale-meta";
 import { TranslationNotice } from "@/components/site/language-picker";
 import { direction, urlLanguage } from "@/lib/language";
 import { LocaleProvider } from "@/lib/i18n";
@@ -94,8 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: "M Abdullah International | Overseas Recruitment" },
         {
           name: "description",
-          content:
-            "Licensed overseas recruitment agency from Bangladesh, RL No. 2205.",
+          content: siteDescription,
         },
         { name: "author", content: "M Abdullah International" },
         { property: "og:type", content: "website" },

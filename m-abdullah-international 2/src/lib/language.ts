@@ -3,6 +3,17 @@ import { publicPaths } from "./sitemap";
 // Only reviewed editions belong in search results. Other locales use the
 // approved source, saved corrections and the device's available language packs.
 export const locales = ["en", "bn", "ar"] as const;
+/** The languages every page is written in. The others have the menus only. */
+export const completeLocales = [
+  ...locales,
+  "hi",
+  "ja",
+  "it",
+  "pt",
+  "es",
+  "de",
+  "fr",
+] as const;
 export const localeNames = {
   en: "English",
   bn: "বাংলা",

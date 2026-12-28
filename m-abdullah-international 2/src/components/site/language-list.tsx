@@ -7,10 +7,10 @@ import flags from "@/assets/flags-of-the-world.webp";
 import { useLocale, useT } from "@/lib/i18n";
 import {
   allLocales,
+  completeLocales,
   direction,
   localeNames,
   localePath,
-  locales,
   type Locale,
   saveLanguage,
 } from "@/lib/language";
@@ -63,7 +63,7 @@ export default function LanguageList() {
       }}
       className={
         large
-          ? "min-h-11 rounded-full border border-ink/20 px-5 font-semibold text-ink hover:border-primary hover:text-primary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground"
+          ? "min-h-11 shrink-0 rounded-full border border-ink/20 px-4 font-semibold text-ink hover:border-primary hover:text-primary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground"
           : "min-h-8 text-start text-primary underline-offset-4 hover:underline aria-[current]:font-bold aria-[current]:text-ink"
       }
     >
@@ -90,23 +90,24 @@ export default function LanguageList() {
               <X aria-hidden className="size-5" />
             </Dialog.Close>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <label className="relative min-w-60 flex-1">
-              <span className="sr-only">{t("Language")}</span>
-              <Search
-                aria-hidden
-                className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-              />
-              <input
-                type="search"
-                value={typed}
-                onChange={(event) => setTyped(event.currentTarget.value)}
-                // An example says what to type in every language there is.
-                placeholder={(home?.name ?? "Bangladesh") + ", বাংলা…"}
-                className="h-12 w-full rounded-full border border-input bg-background ps-12 pe-4 text-base text-ink placeholder:text-muted-foreground"
-              />
-            </label>
-            {locales.map((code) => language(code, true))}
+          <label className="relative mt-5 block">
+            <span className="sr-only">{t("Language")}</span>
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              type="search"
+              value={typed}
+              onChange={(event) => setTyped(event.currentTarget.value)}
+              // An example says what to type in every language there is.
+              placeholder={(home?.name ?? "Bangladesh") + ", বাংলা…"}
+              className="h-12 w-full rounded-full border border-input bg-background ps-12 pe-4 text-base text-ink placeholder:text-muted-foreground"
+            />
+          </label>
+          {/* The languages in which every page can be read. */}
+          <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {completeLocales.map((code) => language(code, true))}
           </div>
         </div>
         <ul className="grid min-h-0 flex-1 content-start gap-x-8 overflow-y-auto overscroll-contain p-5 sm:grid-cols-2 sm:p-7 lg:grid-cols-3">
