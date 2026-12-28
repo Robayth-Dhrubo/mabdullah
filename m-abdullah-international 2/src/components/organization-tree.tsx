@@ -19,17 +19,19 @@ import logo from "@/assets/mabdullah-logo.png";
 import { TeamPortrait } from "@/components/team-portrait";
 import { useLocale, useT } from "@/lib/i18n";
 import { direction } from "@/lib/language";
-import { teamTree, type Branch, type PublicProfile } from "@/lib/team";
+import {
+  searchTeam,
+  teamTree,
+  type Branch,
+  type PublicProfile,
+} from "@/lib/team";
 
 export function MemberLabel({
   person,
   fallback = "Office team",
-  intro,
 }: {
   person: PublicProfile;
   fallback?: string;
-  /** One line about the head of the company. */
-  intro?: string;
 }) {
   const tr = useT();
   return (
@@ -47,7 +49,6 @@ export function MemberLabel({
         {person.department && (
           <span className="org-department">{tr(person.department)}</span>
         )}
-        {intro && <span className="org-intro">{tr(intro)}</span>}
       </span>
     </>
   );
@@ -62,21 +63,8 @@ function EmployeeSearch({
 }) {
   const tr = useT();
   const [query, setQuery] = useState("");
-  const term = query.trim().toLowerCase();
-  const found = term
-    ? people.filter((p) =>
-        [
-          p.name,
-          p.role,
-          p.department,
-          tr(p.role || "Office team"),
-          p.department && tr(p.department),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
-      )
-    : [];
+  const term = query.trim();
+  const found = term ? searchTeam(people, term, tr) : [];
   function choose(person: PublicProfile) {
     setQuery("");
     onChoose(person);
@@ -217,15 +205,14 @@ function useTreeView() {
 
 type TreeProps<T extends PublicProfile> = {
   people: T[];
-  /** Offers the view controls only once the tree outgrows its place. */
-  quiet?: boolean;
+  toolbarStart?: ReactNode;
   renderCard: (node: Branch<T>, manager: T | null) => ReactNode;
 };
 
 /** A null branch represents the company when there are several independent roots. */
 export function OrganizationTree<T extends PublicProfile>({
   people,
-  quiet = false,
+  toolbarStart,
   renderCard,
 }: TreeProps<T>) {
   const tr = useT();
@@ -235,7 +222,7 @@ export function OrganizationTree<T extends PublicProfile>({
   const [collapsed, setCollapsed] = useState<Set<string | null>>(new Set());
   const roots = teamTree(people);
   const { viewport, stage, view, setView, zoomBy, scale, wide } = useTreeView();
-  const controls = !quiet || wide || view.zoom !== "auto";
+  const controls = !toolbarStart || wide || view.zoom !== "auto";
   const across = (roots.length === 1 ? roots[0]!.reports : roots).length;
   const drag = useRef<{
     x: number;
@@ -338,6 +325,7 @@ export function OrganizationTree<T extends PublicProfile>({
       aria-label={tr("Organization tree")}
     >
       <div className="org-toolbar">
+        {toolbarStart}
         <EmployeeSearch people={people} onChoose={choose} />
         {(controls || collapsed.size > 0) && (
           <div className="org-nav">
@@ -365,36 +353,34 @@ export function OrganizationTree<T extends PublicProfile>({
             )}
           </div>
         )}
-        {controls && (
-          <div className="org-zoom">
-            <button
-              type="button"
-              title={tr("Zoom in")}
-              aria-label={tr("Zoom in")}
-              disabled={scale >= 2}
-              onClick={() => zoomBy(0.2)}
-            >
-              <Plus aria-hidden size={18} />
-            </button>
-            <button
-              type="button"
-              title={tr("Zoom out")}
-              aria-label={tr("Zoom out")}
-              disabled={scale <= 0.2}
-              onClick={() => zoomBy(-0.2)}
-            >
-              <Minus aria-hidden size={18} />
-            </button>
-            <button
-              type="button"
-              title={tr("Fit to screen")}
-              aria-label={tr("Fit to screen")}
-              onClick={() => setView({ zoom: "fit" })}
-            >
-              <Maximize aria-hidden size={17} />
-            </button>
-          </div>
-        )}
+        <div className="org-zoom">
+          <button
+            type="button"
+            title={tr("Zoom in")}
+            aria-label={tr("Zoom in")}
+            disabled={scale >= 2}
+            onClick={() => zoomBy(0.2)}
+          >
+            <Plus aria-hidden size={18} />
+          </button>
+          <button
+            type="button"
+            title={tr("Zoom out")}
+            aria-label={tr("Zoom out")}
+            disabled={scale <= 0.2}
+            onClick={() => zoomBy(-0.2)}
+          >
+            <Minus aria-hidden size={18} />
+          </button>
+          <button
+            type="button"
+            title={tr("Fit to screen")}
+            aria-label={tr("Fit to screen")}
+            onClick={() => setView({ zoom: "fit" })}
+          >
+            <Maximize aria-hidden size={17} />
+          </button>
+        </div>
       </div>
       <div
         className="org-viewport"

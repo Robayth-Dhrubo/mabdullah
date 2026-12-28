@@ -22,6 +22,28 @@ export const emptyProfile: TeamFields = {
   published: false,
 };
 
+/** Match both the entered job title and its visible translation. */
+export function searchTeam(
+  members: PublicProfile[],
+  query: string,
+  translate: (text: string) => string,
+) {
+  const term = query.trim().toLowerCase();
+  if (!term) return members;
+  return members.filter((p) =>
+    [
+      p.name,
+      p.role,
+      p.department,
+      translate(p.role || "Office team"),
+      p.department && translate(p.department),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(term),
+  );
+}
+
 type Position = Pick<TeamProfile, "id" | "reportsTo">;
 export type Branch<T> = { person: T; reports: Branch<T>[] };
 

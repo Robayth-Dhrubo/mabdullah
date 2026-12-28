@@ -626,6 +626,60 @@ describe("Our Team", () => {
     expect(screen.getByText(people[5]!.name)).toBeVisible();
   });
 
+  it("filters the public directory and follows reporting lines without losing the search", async () => {
+    const people = publicTeam(await repo.getTeam());
+    const [manager, report] = people;
+    render(
+      <TeamTree
+        people={people.map((p) =>
+          p === report
+            ? { ...p, reportsTo: manager!.id, department: "Documentation" }
+            : p,
+        )}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Directory" }));
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "no match" } });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No matching profiles",
+    );
+    fireEvent.change(search, { target: { value: "  DOCUMENTATION " } });
+    const entries = screen.getAllByRole("button", { name: /View profile/ });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toHaveTextContent(manager!.name);
+    fireEvent.click(entries[0]!);
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.click(dialog.getByText(manager!.name));
+    expect(dialog.getByRole("heading")).toHaveTextContent(manager!.name);
+    expect(dialog.getByText("Direct reports")).toBeVisible();
+    fireEvent.click(dialog.getByText(report!.name));
+    expect(dialog.getByRole("heading")).toHaveTextContent(report!.name);
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    expect(search).toHaveValue("  DOCUMENTATION ");
+    fireEvent.click(screen.getByRole("button", { name: "Organization tree" }));
+    expect(
+      screen.getAllByRole("button", { name: /View profile/ }),
+    ).toHaveLength(people.length);
+  });
+
+  it("does not invent a manager when profiles have no reporting lines", async () => {
+    const people = publicTeam(await repo.getTeam()).map((p) => ({
+      ...p,
+      reportsTo: null,
+    }));
+    render(<TeamTree people={people} />);
+    expect(screen.getByText("M Abdullah International")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Directory" }));
+    expect(screen.queryByText(/Reports to/)).toBeNull();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /View profile/ })[0]!,
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.queryByText("Reports to")).toBeNull();
+    expect(dialog.queryByText("Direct reports")).toBeNull();
+  });
+
   it("makes the directory read only for viewers", async () => {
     mount("/admin/team", { pages: "view" });
     fireEvent.click(
