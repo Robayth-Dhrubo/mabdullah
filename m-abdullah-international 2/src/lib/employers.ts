@@ -37,6 +37,30 @@ export const reasons: Reason[] = [
   },
 ];
 
+/** From the company profile, page 9: what its employers value. */
+export const qualities: Reason[] = [
+  {
+    title: "Hard work",
+    body: "Dedicated, also when the work is physical.",
+  },
+  {
+    title: "Loyalty and discipline",
+    body: "Sincere, and careful with the rules of the company.",
+  },
+  {
+    title: "Eager to learn",
+    body: "Motivated to improve, and to help the company do well.",
+  },
+  {
+    title: "Harmony at work",
+    body: "Focused on the task, and easy to work beside.",
+  },
+  {
+    title: "Quick to adapt",
+    body: "At home in new cultures and on new kinds of sites.",
+  },
+];
+
 export type DemandStep = {
   title: string;
   body: string;

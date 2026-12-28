@@ -47,6 +47,7 @@ export function PageShell({
   imageAlt = "",
   imagePosition = "center",
   arrangement = "group",
+  whole,
   facts,
   actions = [],
   overlap = false,
@@ -65,6 +66,8 @@ export function PageShell({
   imageAlt?: string;
   imagePosition?: string;
   arrangement?: Arrangement;
+  /** The photograph in one piece, in this shape, instead of the diamonds. */
+  whole?: string;
   /** Up to four short facts, shown on the lower edge of the opening. */
   facts?: { label: string; value: ReactNode }[];
   actions?: (Action | null)[];
@@ -154,7 +157,16 @@ export function PageShell({
               </div>
             )}
           </div>
-          {image && (
+          {image && whole && (
+            <img
+              src={image}
+              alt={imageAlt && t(imageAlt)}
+              fetchPriority="high"
+              className={`w-full rounded-[2rem] object-cover ${whole}`}
+              style={{ objectPosition: imagePosition }}
+            />
+          )}
+          {image && !whole && (
             <Lattice
               priority
               className="mx-auto w-full max-w-[38rem]"

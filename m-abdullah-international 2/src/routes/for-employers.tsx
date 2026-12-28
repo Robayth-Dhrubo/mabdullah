@@ -2,10 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Archive,
   BadgeCheck,
+  BicepsFlexed,
+  Globe2,
   GraduationCap,
+  Handshake,
   Landmark,
   MapPinned,
   Route as RouteIcon,
+  ShieldCheck,
+  TrendingUp,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -25,7 +30,11 @@ import { PageTabs } from "@/components/site/moving";
 import { PageShell } from "@/components/site/page-shell";
 import { TradeIcon } from "@/components/site/trade-icon";
 import { profile } from "@/lib/company";
-import { demandSteps, reasons as rawReasons } from "@/lib/employers";
+import {
+  demandSteps,
+  qualities as rawQualities,
+  reasons as rawReasons,
+} from "@/lib/employers";
 import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
 import { isPublicDestination } from "@/lib/publication";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -53,6 +62,14 @@ const icons: LucideIcon[] = [
   Archive,
 ];
 
+const qualityIcons: LucideIcon[] = [
+  BicepsFlexed,
+  ShieldCheck,
+  TrendingUp,
+  Handshake,
+  Globe2,
+];
+
 export function EmployersPage() {
   const tr = useT();
   const localPath = useLocalPath();
@@ -61,6 +78,7 @@ export function EmployersPage() {
   const { destinations, trades } = useSiteSettings();
   const countries = destinations.filter(isPublicDestination);
   const reasons = useLocalized(rawReasons);
+  const qualities = useLocalized(rawQualities);
   const steps = useLocalized(demandSteps);
 
   return (
@@ -85,6 +103,7 @@ export function EmployersPage() {
       <PageTabs
         stops={[
           { id: "why", label: "Why work with us" },
+          { id: "workers", label: "Why workers from Bangladesh" },
           { id: "trades", label: "Who you can hire" },
           { id: "steps", label: "How it works" },
         ]}
@@ -118,6 +137,30 @@ export function EmployersPage() {
             </div>
           </div>
         </div>
+      </Band>
+
+      <Band tone="sand" id="workers">
+        <Head
+          center
+          title="Why employers choose"
+          accent="Bangladeshi workers."
+        />
+        <ul className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-12 text-center">
+          {qualities.map(({ title, body }, i) => {
+            const Icon = qualityIcons[i]!;
+            return (
+              <li key={title} className="w-full max-w-xs">
+                <span className="mx-auto grid size-20 place-items-center rounded-full bg-panel text-cyan">
+                  <Icon aria-hidden className="size-8" strokeWidth={1.4} />
+                </span>
+                <h3 className="mt-5 text-2xl leading-tight">{title}</h3>
+                <p className="mt-2 text-lg leading-relaxed text-muted-foreground">
+                  {body}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
       </Band>
 
       <Band tone="ink" id="trades">

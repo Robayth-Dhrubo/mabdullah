@@ -6,7 +6,6 @@ import laosDeparture from "@/assets/company/laos-departure.jpg";
 import laosOnTheRoad from "@/assets/company/laos-on-the-road.jpg";
 import laosSiteTeam from "@/assets/company/laos-site-team.jpg";
 import laosTeam from "@/assets/company/laos-team-october.jpg";
-import proprietor from "@/assets/company/mahbub-alam-portrait.jpg";
 import interviews from "@/assets/company/office-interviews.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import saudi from "@/assets/company/saudi-departure.jpg";
@@ -15,11 +14,11 @@ import workshop from "@/assets/training-workshop.jpg";
 import { Band, Head, PageClosing, TextLink } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { Glow } from "@/components/site/glow";
-import { Lattice } from "@/components/site/lattice";
 import { LogoParticles } from "@/components/site/logo-particles";
 import { CountUp, PageTabs, PhotoRibbon } from "@/components/site/moving";
 import { PageShell } from "@/components/site/page-shell";
-import type { Arrangement } from "@/lib/lattice";
+import { Owner } from "@/components/site/team-tree";
+import { relatedBusinesses } from "@/lib/businesses";
 import {
   leadership,
   mission as rawMission,
@@ -28,8 +27,9 @@ import {
   values as rawValues,
   vision as rawVision,
 } from "@/lib/company";
-import { useLocale, useLocalized, useT } from "@/lib/i18n";
+import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
 import { isPublicDestination } from "@/lib/publication";
+import { centre, tradeAreas } from "@/lib/training";
 import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/about")({
@@ -110,7 +110,6 @@ const difference: {
   photo: string;
   alt: string;
   position?: string;
-  arrangement: Arrangement;
   link: { label: string; href: string };
 }[] = [
   {
@@ -118,7 +117,6 @@ const difference: {
     body: "RL No. 2205, issued by the Government of Bangladesh. Every job, every contract and every worker goes through it, and we never lend it to anyone.",
     photo: office,
     alt: "Visitors at the front desk of our office",
-    arrangement: "group",
     link: { label: "See our licence", href: "/achievements" },
   },
   {
@@ -127,7 +125,6 @@ const difference: {
     photo: workshop,
     alt: "Trainees learning welding and electrical work at Raabed Technical Training Center",
     position: "22% 60%",
-    arrangement: "mirrored",
     link: { label: "Explore training programmes", href: "/training" },
   },
   {
@@ -135,9 +132,29 @@ const difference: {
     body: "Your passport stays yours. Your costs are in writing. The contract you sign is the contract you work under.",
     photo: laosDeparture,
     alt: "Five workers outside the airport before flying to Laos",
-    position: "50% 30%",
-    arrangement: "group",
+    position: "50% 20%",
     link: { label: "Our ethical commitments", href: "/ethical-recruitment" },
+  },
+];
+
+/** The other companies of the same owner: company profile, pages 10 to 18. */
+const companies = [
+  ...relatedBusinesses.map(({ name, country, intro, services, img }) => ({
+    name,
+    country,
+    intro,
+    services,
+    img,
+    href: "/related-businesses",
+  })),
+  {
+    name: centre.name,
+    country: "Bangladesh",
+    intro:
+      "Our own training centre, where workers learn a trade and a language before they travel.",
+    services: tradeAreas.map(({ name }) => name),
+    img: workshop,
+    href: "/training",
   },
 ];
 
@@ -145,6 +162,7 @@ const stops = [
   { id: "story", label: "Our story" },
   { id: "values", label: "Our values" },
   { id: "vision", label: "Our vision" },
+  { id: "companies", label: "Our companies" },
   { id: "today", label: "Where we are now" },
   { id: "difference", label: "What makes us different" },
 ];
@@ -152,6 +170,7 @@ const stops = [
 export function AboutPage() {
   const tr = useT();
   const locale = useLocale();
+  const localPath = useLocalPath();
   const number = new Intl.NumberFormat(locale, { useGrouping: false });
   const { destinations, trades } = useSiteSettings();
   const mission = useLocalized(rawMission);
@@ -261,28 +280,7 @@ export function AboutPage() {
 
       <Band id="vision">
         <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr]">
-          <figure>
-            <Lattice
-              pictures={[
-                {
-                  src: proprietor,
-                  alt: "Proprietor",
-                  position: "47% 30%",
-                  arrangement: "portrait",
-                },
-              ]}
-              className="mx-auto max-w-[36rem]"
-            />
-            <figcaption className="mt-5 text-center">
-              <bdi
-                translate="no"
-                className="block font-display text-xl font-medium text-ink"
-              >
-                {head.name}
-              </bdi>
-              <span className="text-muted-foreground">{tr(head.role)}</span>
-            </figcaption>
-          </figure>
+          <Owner name={head.name} role={head.role} />
           <div>
             <Head title="Our vision" />
             <p className="mt-7 text-pretty font-display text-[clamp(1.35rem,2vw,1.75rem)] font-light leading-[1.45] text-ink">
@@ -306,7 +304,62 @@ export function AboutPage() {
         </div>
       </Band>
 
-      <Band tone="sand" id="today">
+      <Band tone="sand" id="companies">
+        <Head
+          center
+          title="One owner,"
+          accent="four companies."
+          intro="M Abdullah International finds the job. Three sister companies teach the trade, book the flight and do building work in the UAE."
+        />
+        <ul className="mt-14 grid gap-5 lg:grid-cols-3">
+          {companies.map(({ name, country, intro, services, img, href }) => (
+            <li
+              key={name}
+              className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-card"
+            >
+              <span className="block overflow-hidden">
+                <img
+                  src={img}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+              </span>
+              <div className="flex flex-1 flex-col p-6 sm:p-8">
+                <p className="flex items-center gap-3 font-semibold text-primary">
+                  <Flag country={country} size={26} className="!ring-border" />
+                  {tr(country)}
+                </p>
+                <h3 className="mt-4 text-[1.75rem] leading-tight">
+                  <a
+                    href={localPath(href)}
+                    translate="no"
+                    className="after:absolute after:inset-0"
+                  >
+                    {name}
+                  </a>
+                </h3>
+                <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                  {tr(intro)}
+                </p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {services.map((service) => (
+                    <li
+                      key={service}
+                      className="rounded-full border border-ink/15 px-3.5 py-1.5 text-[0.9375rem] text-ink"
+                    >
+                      {tr(service)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      <Band tone="ink" id="today">
         <Head
           center
           eyebrow="November and December 2026"
@@ -340,37 +393,32 @@ export function AboutPage() {
 
       <Band id="difference">
         <Head center title="What makes us" accent="different." />
-        {difference.map(
-          ({ title, body, photo, alt, position, arrangement, link }, i) => (
-            <article
-              key={title}
-              className="mt-16 grid items-center gap-x-16 gap-y-8 lg:mt-24 lg:grid-cols-2"
-            >
-              <Lattice
-                pictures={[
-                  {
-                    src: photo,
-                    alt,
-                    arrangement,
-                    ...(position ? { position } : {}),
-                  },
-                ]}
-                className={`mx-auto w-full max-w-[34rem] ${i % 2 ? "lg:order-last" : ""}`}
-              />
-              <div className="max-w-xl">
-                <h3 className="text-balance text-3xl !font-light leading-tight sm:text-4xl">
-                  {tr(title)}
-                </h3>
-                <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                  {tr(body)}
-                </p>
-                <div className="mt-5">
-                  <TextLink label={link.label} href={link.href} />
-                </div>
+        {difference.map(({ title, body, photo, alt, position, link }, i) => (
+          <article
+            key={title}
+            className="mt-16 grid items-center gap-x-16 gap-y-8 lg:mt-24 lg:grid-cols-2"
+          >
+            <img
+              src={photo}
+              alt={tr(alt)}
+              loading="lazy"
+              decoding="async"
+              style={{ objectPosition: position }}
+              className={`aspect-[4/3] w-full rounded-[2rem] object-cover ${i % 2 ? "lg:order-last" : ""}`}
+            />
+            <div className="max-w-xl">
+              <h3 className="text-balance text-3xl !font-light leading-tight sm:text-4xl">
+                {tr(title)}
+              </h3>
+              <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                {tr(body)}
+              </p>
+              <div className="mt-5">
+                <TextLink label={link.label} href={link.href} />
               </div>
-            </article>
-          ),
-        )}
+            </div>
+          </article>
+        ))}
       </Band>
 
       <PageClosing

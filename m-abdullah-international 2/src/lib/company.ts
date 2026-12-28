@@ -6,6 +6,7 @@
  */
 
 import mahbub from "@/assets/company/mahbub-alam.jpg";
+import mehedi from "@/assets/team/mehedi-hasan-shayem.jpg";
 import rakib from "@/assets/team/rakib-hosen.jpg";
 import shakib from "@/assets/team/shakib-hasan.jpg";
 import sohrab from "@/assets/team/sohrab-uddin.jpg";
@@ -117,6 +118,7 @@ export type Leader = {
   role: string;
   bio: string;
   education?: string;
+  highlight?: string;
   photo?: string;
 };
 
@@ -132,6 +134,11 @@ export const leadership: Leader[] = [
     name: "Mehedi Hasan Shayem",
     role: "Representative, GCC",
     bio: "Works directly with employers and their site teams across the GCC.",
+    education:
+      "Bachelor of Social Work, Mohammadpur Central University College, and Diploma in Electrical Engineering, Dhaka Polytechnic Institute",
+    highlight:
+      "Worked in Jeddah, Saudi Arabia, from 2019 to 2024 as a service advisor at Juffali Technical Equipment Company",
+    photo: mehedi,
   },
 ];
 

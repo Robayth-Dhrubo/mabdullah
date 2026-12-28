@@ -1,7 +1,16 @@
-import { GraduationCap, Mail, Phone, Plus, Star } from "lucide-react";
+import {
+  ArrowUpRight,
+  GraduationCap,
+  Mail,
+  Phone,
+  Plus,
+  Star,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import proprietor from "@/assets/company/mahbub-alam.jpg";
+import mehedi from "@/assets/team/mehedi-hasan-shayem.jpg";
+import mehediCutout from "@/assets/team/mehedi-hasan-shayem-cutout.webp";
 import proprietorCutout from "@/assets/team/mahbub-alam-cutout.webp";
 import rakib from "@/assets/team/rakib-hosen.jpg";
 import rakibCutout from "@/assets/team/rakib-hosen-cutout.webp";
@@ -19,7 +28,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useT } from "@/lib/i18n";
+import { ownedCompanies } from "@/lib/businesses";
+import { useLocalPath, useT } from "@/lib/i18n";
 import { teamTree, type Branch, type PublicProfile } from "@/lib/team";
 import { tel } from "./blocks";
 
@@ -32,6 +42,7 @@ type TeamNode = Branch<PublicProfile>;
  */
 const cutouts: Record<string, string> = {
   [proprietor]: proprietorCutout,
+  [mehedi]: mehediCutout,
   [rakib]: rakibCutout,
   [shakib]: shakibCutout,
   [sohrab]: sohrabCutout,
@@ -99,6 +110,37 @@ function Figure({ person: p }: { person: PublicProfile }) {
   );
 }
 
+/** The owner in one piece, for the other pages that show him. */
+export function Owner({ name, role }: { name: string; role: string }) {
+  const tr = useT();
+  return (
+    <figure className="owner">
+      <div className="person-figure">
+        <img
+          src={proprietorCutout}
+          alt={tr(role)}
+          width={1175}
+          height={848}
+          loading="lazy"
+          decoding="async"
+          className="person-cutout"
+        />
+      </div>
+      <figcaption className="mt-5">
+        <bdi
+          translate="no"
+          className="block font-display text-2xl font-medium text-ink"
+        >
+          {name}
+        </bdi>
+        <span className="mt-1 block text-lg text-muted-foreground">
+          {tr(role)}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** The person at the top of the company, across the whole page. */
 function Lead({ person: p }: { person: PublicProfile }) {
   const tr = useT();
@@ -123,6 +165,44 @@ function Lead({ person: p }: { person: PublicProfile }) {
         />
       </div>
     </article>
+  );
+}
+
+/** What the owner owns besides, each on its way to more. */
+function Companies() {
+  const tr = useT();
+  const localPath = useLocalPath();
+  return (
+    <section className="mt-5">
+      <h4 className="sr-only">{tr("His companies")}</h4>
+      <ul
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        data-reveal="list"
+      >
+        {ownedCompanies.map(({ name, need }) => (
+          <li key={name}>
+            <a
+              href={localPath("/related-businesses")}
+              className="group flex h-full items-start justify-between gap-4 rounded-[1.5rem] bg-card p-5 transition-colors hover:bg-panel sm:p-6"
+            >
+              <span>
+                <span className="block text-muted-foreground">{tr(need)}</span>
+                <bdi
+                  translate="no"
+                  className="mt-1.5 block font-display text-xl leading-tight text-ink"
+                >
+                  {name}
+                </bdi>
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-5 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -248,6 +328,7 @@ export function TeamTree({ people }: { people: PublicProfile[] }) {
       {heads.map((head) => (
         <div key={head.person.id}>
           <Lead person={head.person} />
+          {head.person.photo === proprietor && <Companies />}
           <Row nodes={head.reports} manager={head.person} />
           {managersBelow(head.reports).map(({ person, reports }) => (
             <div key={person.id} className="mt-20 text-center">

@@ -67,7 +67,9 @@ export function AchievementsPage() {
       accent="a licence you can check."
       intro="Ten years of recruitment, on the record and on television."
       image={studio.photo}
-      imagePosition="13% 50%"
+      imageAlt={studio.caption}
+      imagePosition="58% 50%"
+      whole="aspect-[2/1]"
       facts={[
         { label: "Established", value: year },
         { label: "Recruitment licence", value: rawProfile.licence },

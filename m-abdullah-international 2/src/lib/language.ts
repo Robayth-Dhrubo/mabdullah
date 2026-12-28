@@ -117,6 +117,12 @@ export const localeNames = {
   to: "Lea fakatonga",
   tk: "Türkmençe",
   wo: "Wolof",
+  crs: "Kreol Seselwa",
+  mfe: "Kreol Morisien",
+  ln: "Lingála",
+  lg: "Luganda",
+  om: "Afaan Oromoo",
+  xh: "isiXhosa",
 } as const;
 export type Locale = keyof typeof localeNames;
 export const allLocales = Object.keys(localeNames) as Locale[];
@@ -185,16 +191,19 @@ function region(countries: string, ...local: Locale[]) {
   }
 }
 region("BD", "bn");
-region("SA AE QA BH OM KW JO EG LY DZ TN IQ SY PS YE SD LB MR EH", "ar");
-region("MA DJ TD KM", "ar", "fr");
+region("SA AE QA BH OM KW JO EG LY PS YE SD EH", "ar");
+region("DZ MA TN LB MR TD KM", "ar", "fr");
+region("DJ", "ar", "fr", "so");
+region("IQ SY", "ar", "ku");
 region("JP", "ja");
 region("BR PT AO CV GW MZ ST", "pt");
-region(
-  "FR MC GA CI CG CD BF BJ GN NE TG RE GF GP MQ NC PF PM WF YT BL MF TF",
-  "fr",
-);
+region("FR MC GA CI BF GN TG RE GF GP MQ NC PF PM WF YT BL MF TF", "fr");
+region("CG", "fr", "ln");
+region("CD", "fr", "ln", "sw");
+region("BJ", "fr", "yo");
+region("NE", "fr", "ha");
 region("CA", "en", "fr");
-region("ZA", "en", "zu", "af");
+region("ZA", "en", "zu", "xh", "af", "st", "tn", "ss");
 region("NG", "en", "ha", "yo", "ig");
 region("BE", "nl", "fr", "de");
 region("CH", "de", "fr", "it");
@@ -203,7 +212,8 @@ region("DE AT LI", "de");
 region("IT SM VA", "it");
 region("NL SR", "nl");
 region("ES", "es", "ca", "eu", "gl");
-region("MX AR BO CL CO CR CU DO EC GT HN NI PA PE PR PY SV UY VE", "es");
+region("MX AR BO CL CO CR CU DO EC GT HN NI PA PE PR SV UY VE", "es");
+region("PY", "es", "gn");
 region("GQ", "es", "fr", "pt");
 region("AD", "ca", "es", "fr");
 region("CN", "zh");
@@ -260,8 +270,9 @@ region("EE", "et");
 region("CZ", "cs");
 region("PL", "pl");
 region("BG", "bg");
-region("MK", "mk");
-region("AL XK", "sq");
+region("MK", "mk", "sq");
+region("AL", "sq");
+region("XK", "sq", "sr");
 region("HU", "hu");
 region("SI", "sl");
 region("SK", "sk");
@@ -276,9 +287,9 @@ region("AM", "hy");
 region("AZ", "az");
 region("MN", "mn");
 region("SO", "so");
-region("ET", "am");
+region("ET", "am", "om", "ti", "so");
 region("KE TZ", "sw", "en");
-region("UG", "en", "sw");
+region("UG", "en", "sw", "lg");
 region("CM", "fr", "en");
 region("IE", "en", "ga");
 region("GB", "en", "cy");
@@ -300,7 +311,8 @@ region("BZ", "en", "es");
 region("SN", "fr", "wo");
 region("ML", "fr", "bm");
 region("GH", "en", "ak");
-region("MU SC", "fr", "en");
+region("MU", "fr", "en", "mfe");
+region("SC", "fr", "en", "crs");
 region("CF", "fr");
 region("SS", "en", "ar");
 region("RW", "rw", "en", "fr", "sw");
@@ -312,7 +324,9 @@ region("LS", "st", "en");
 region("BW", "tn", "en");
 region("SZ", "ss", "en");
 region("ZW", "en", "sn");
-region("NA", "en", "af");
+region("NA", "en", "af", "tn");
+region("ZM", "en", "ny");
+region("GM", "en", "wo");
 region("AS WS", "sm", "en");
 region("TO", "to", "en");
 region("VU", "bi", "en", "fr");
@@ -320,7 +334,7 @@ region("PG", "tpi", "en");
 region("FJ", "en", "fj", "hi");
 region("CC", "en", "ms");
 region(
-  "AI AQ AG BS BM BB CK CX KY DM FK FM GG GI GM GD GU GY HM IM IO JM JE KI KN LR LC MH MP MS NF NU NR PN PW GS SH SB SL TC TK TT TV UM VC VG VI ZM",
+  "AI AQ AG BS BM BB CK CX KY DM FK FM GG GI GD GU GY HM IM IO JM JE KI KN LR LC MH MP MS NF NU NR PN PW GS SH SB SL TC TK TT TV UM VC VG VI",
   "en",
 );
 

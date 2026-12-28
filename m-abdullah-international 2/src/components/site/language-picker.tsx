@@ -1,63 +1,51 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { Globe2, RotateCw } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
-import {
-  allLocales,
-  locales,
-  isLocale,
-  localeNames,
-  direction,
-  type Locale,
-  localePath,
-  saveLanguage,
-} from "@/lib/language";
+import { lazy, Suspense, useState } from "react";
+import { locales, localeNames, direction, type Locale } from "@/lib/language";
 import { useDeviceStatus, useLocale, useT } from "@/lib/i18n";
+import { useFormReady } from "@/lib/use-form-ready";
+
+const LanguageList = lazy(() => import("./language-list"));
+
+/** Shows the language being read, and opens the list of every country. */
 export function LanguagePicker({ compact = false }: { compact?: boolean }) {
   const locale = useLocale();
   const t = useT();
-  const path = useRouterState({
-    select: (state) => state.location.pathname + state.location.searchStr,
-  });
-  const label = t("Language");
+  const ready = useFormReady();
+  const [open, setOpen] = useState(false);
   return (
-    <label
-      className={
-        "relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-current/25 px-3 text-sm font-semibold hover:underline focus-within:ring-2 focus-within:ring-cyan " +
-        (compact ? "border-0 px-2" : "")
-      }
-    >
-      <Globe2 aria-hidden className="size-4" />
-      {compact && (
-        <span aria-hidden className="uppercase sm:hidden">
-          {locale.split("-")[0]}
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        disabled={!ready}
+        aria-label={t("Language") + " · " + localeNames[locale]}
+        className={
+          "inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-semibold underline-offset-4 hover:underline " +
+          (compact
+            ? "px-2 sm:text-[0.8125rem]"
+            : "border border-current/25 px-4")
+        }
+      >
+        <Globe2 aria-hidden className="size-4" />
+        {compact && (
+          <span aria-hidden className="uppercase sm:hidden">
+            {locale.split("-")[0]}
+          </span>
+        )}
+        <span
+          aria-hidden
+          lang={locale}
+          translate="no"
+          className={compact ? "hidden sm:inline" : undefined}
+        >
+          {localeNames[locale]}
         </span>
+      </Dialog.Trigger>
+      {open && (
+        <Suspense>
+          <LanguageList />
+        </Suspense>
       )}
-      <span
-        aria-hidden
-        lang={locale}
-        className={compact ? "hidden sm:inline" : undefined}
-      >
-        {localeNames[locale]}
-      </span>
-      <select
-        translate="no"
-        aria-label={label}
-        title={label}
-        className="language-list absolute inset-0 h-full w-full cursor-pointer opacity-0 [&>option]:bg-card [&>option]:text-ink"
-        value={locale}
-        onChange={(event) => {
-          const code = event.currentTarget.value;
-          if (!isLocale(code)) return;
-          saveLanguage(code);
-          location.assign(localePath(path, code) + location.hash);
-        }}
-      >
-        {allLocales.map((code) => (
-          <option value={code} key={code} lang={code} dir="auto">
-            {localeNames[code]}
-          </option>
-        ))}
-      </select>
-    </label>
+    </Dialog.Root>
   );
 }
 const notices: Partial<Record<Locale, [string, string, string]>> = {

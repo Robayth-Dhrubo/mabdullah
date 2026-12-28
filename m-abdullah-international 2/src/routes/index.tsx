@@ -279,11 +279,15 @@ function PublicUpdates() {
                       locale,
                     )}
                   >
-                    <Lattice
-                      pictures={[
-                        { src: picture, alt: "", arrangement: "group" },
-                      ]}
-                    />
+                    <span className="block overflow-hidden rounded-[1.75rem]">
+                      <img
+                        src={picture}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </span>
                     <h3 className="mt-6 text-balance text-2xl leading-tight group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                       {tr(notice.title)}
                     </h3>

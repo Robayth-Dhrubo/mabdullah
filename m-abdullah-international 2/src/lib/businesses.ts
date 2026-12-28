@@ -11,6 +11,8 @@
 import fastflyImg from "@/assets/business-fastfly.jpg";
 import mahbubImg from "@/assets/business-mahbub.jpg";
 
+import { centre } from "./training";
+
 export type RelatedBusiness = {
   name: string;
   tagline: string;
@@ -43,16 +45,28 @@ export const relatedBusinesses: RelatedBusiness[] = [
       "A UAE technical services business for building maintenance and finishing.",
     services: [
       "Plastering",
-      "Tiling",
-      "Air conditioning",
-      "Electrical repairs",
-      "Carpentry",
+      "Floor and wall tiling",
+      "Air conditioning and ventilation",
+      "Electrical fittings and repairs",
+      "False ceilings and partitions",
+      "Carpentry and wood flooring",
       "Painting",
-      "Plumbing",
+      "Plumbing and sanitary work",
+      "Electromechanical equipment",
+      "Engraving and ornamentation",
+      "Wallpaper",
     ],
     img: mahbubImg,
     // Its UAE licence is left out until the company sends us a copy.
     credentials: [],
     credentialNote: "",
   },
+];
+
+/** Everything the proprietor owns, the agency first, and what each is for. */
+export const ownedCompanies = [
+  { name: "M Abdullah International", need: "Work abroad or hiring" },
+  { name: relatedBusinesses[0]!.name, need: "Tickets, tours and visit visas" },
+  { name: relatedBusinesses[1]!.name, need: "Building work in the UAE" },
+  { name: centre.name, need: "Learning a trade" },
 ];

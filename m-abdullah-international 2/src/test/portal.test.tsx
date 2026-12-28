@@ -596,13 +596,15 @@ describe("Our Team", () => {
     const names = screen
       .getAllByRole("heading")
       .map((heading) => heading.textContent);
+    // The owner's other companies follow him, before the team.
+    expect(names.splice(1, 1)).toEqual(["His companies"]);
     expect(names).toEqual([0, 1, 3, 4, 1, 2, 2, 5].map((i) => people[i]!.name));
     expect(screen.getByText(people[0]!.education)).toBeVisible();
     // Only a card with something more to say can be opened.
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
     ).toEqual(people.slice(1).flatMap((p) => (p.bio ? [p.name] : [])));
-    const rows = screen.getAllByRole("list").slice(1);
+    const rows = screen.getAllByRole("list").slice(2);
     expect(rows).toHaveLength(3);
     expect(within(rows[2]!).getByText(people[5]!.name)).toBeVisible();
   });

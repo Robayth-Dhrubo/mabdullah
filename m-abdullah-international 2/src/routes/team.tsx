@@ -8,13 +8,6 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import interviews from "@/assets/company/office-interviews.jpg";
-import laosSiteTeam from "@/assets/company/laos-site-team.jpg";
-import officeWelcome from "@/assets/company/office-welcome.jpg";
-import raihan from "@/assets/company/raihan-shihab.jpg";
-import saudiDeparture from "@/assets/company/saudi-departure.jpg";
-import tvChannelOne from "@/assets/company/tv-channel-one.jpg";
-import vietnamInterview from "@/assets/company/vietnam-online-interview.jpg";
 import saudi from "@/assets/country-saudi.jpg";
 import consultation from "@/assets/recruitment-consultation.jpg";
 import {
@@ -29,7 +22,6 @@ import { Glow } from "@/components/site/glow";
 import { Headline } from "@/components/site/headline";
 import { PageShell } from "@/components/site/page-shell";
 import { departments as rawDepartments } from "@/lib/company";
-import { companyPhotos } from "@/lib/company-life";
 import { TeamTree } from "@/components/site/team-tree";
 import { teamLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
@@ -51,20 +43,6 @@ export const Route = createFileRoute("/team")({
   }),
   component: TeamPage,
 });
-
-/** The photographs on the wall, in the places styles.css gives them. */
-const wall = [
-  [officeWelcome, "50% 40%"],
-  [vietnamInterview, "50% 60%"],
-  [tvChannelOne, "17% 50%"],
-  [raihan, "50% 0%"],
-  [laosSiteTeam, "50% 50%"],
-  [interviews, "70% 50%"],
-  [saudiDeparture, "30% 0%"],
-].map(([photo, position]) => ({
-  ...companyPhotos.find((item) => item.photo === photo)!,
-  position,
-}));
 
 /** The order a candidate meets each group in, and what it does for them. */
 const stages: { department: number; line: string; icon: LucideIcon }[] = [
@@ -88,37 +66,17 @@ export function TeamPage() {
   const { call, chat } = useOfficeActions();
   return (
     <PageShell
-      overlap
       eyebrow="Our team"
       title="Every step"
       accent="has a face."
       intro="These are the people who answer for it, by name."
     >
-      <div className="container-x">
-        <ul className="photo-wall" data-reveal="list">
-          {wall.map(({ photo, caption, width, height, position }, i) => (
-            <li key={photo}>
-              <img
-                src={photo}
-                alt={tr(caption)}
-                width={width}
-                height={height}
-                loading={i ? "lazy" : "eager"}
-                decoding="async"
-                style={{ objectPosition: position }}
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-
       {people.length > 0 && (
-        <Band>
-          <Head center title="Meet the people" accent="behind your file." />
-          <div className="mt-12 sm:mt-16">
+        <section className="pb-20 sm:pb-24 lg:pb-32">
+          <div className="container-x">
             <TeamTree people={people} />
           </div>
-        </Band>
+        </section>
       )}
 
       <Band tone="sand">

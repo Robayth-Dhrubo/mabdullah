@@ -319,45 +319,6 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   .menu-route::after, .menu-route-plane { transition: none; }
 }
 
-/* The language list in the look of the menu. A browser that cannot restyle its
-   own list, and every phone, keeps the one people know from their device. */
-@media (min-width: 64rem) and (hover: hover) {
-  @supports (appearance: base-select) {
-    .language-list, .language-list::picker(select) { appearance: base-select; }
-    .language-list::picker(select) {
-      position-area: block-end span-inline-start;
-      position-try-fallbacks: flip-block;
-      margin-block: 0.5rem;
-      width: 46rem;
-      max-height: 26rem;
-      overflow-y: auto;
-      padding: 1rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-2xl);
-      background: var(--card);
-      box-shadow: var(--shadow-lift);
-      scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
-    }
-    .language-list:open::picker(select) {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .language-list > option {
-      min-height: 2.5rem;
-      padding: 0.25rem 0.75rem;
-      border-radius: 0.5rem;
-      background: none;
-      /* Arabic and Hebrew names line up with the others. */
-      direction: inherit;
-      color: var(--foreground);
-      font: 500 0.9375rem/1.3 var(--font-sans);
-    }
-    .language-list > option:is(:hover, :focus-visible) { background: var(--secondary); outline: none; }
-    .language-list > option:checked { color: var(--primary); font-weight: 700; }
-    .language-list > option::checkmark { display: none; }
-  }
-}
-
 /* Isolate the workspace's controls from the public marketing pages. */
 .mai-staff,
 .mai-staff :where(p, li, dt, dd, h1, h2, h3) {
@@ -662,39 +623,7 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
   pointer-events: none;
 }
 
-/* The public Our team page. First a wall of photographs, in one block. */
-.photo-wall {
-  position: relative;
-  z-index: 10;
-  display: grid;
-  gap: .5rem;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin-top: -4rem;
-}
-.photo-wall li { overflow: hidden; border-radius: 1rem; background: var(--card); }
-.photo-wall img { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 47.99rem) {
-  .photo-wall li { grid-column: span 3; aspect-ratio: 1; }
-  .photo-wall li:is(:nth-child(1), :nth-child(5)) { grid-column: span 6; aspect-ratio: 16 / 9; }
-  .photo-wall li:nth-child(4) { display: none; }
-}
-@media (min-width: 48rem) {
-  .photo-wall {
-    gap: .875rem;
-    grid-template: repeat(12, minmax(0, 1fr)) / repeat(24, minmax(0, 1fr));
-    aspect-ratio: 2.25;
-  }
-  .photo-wall li { border-radius: 1.25rem; }
-  .photo-wall li:nth-child(1) { grid-area: 1 / 1 / 8 / 10; }
-  .photo-wall li:nth-child(2) { grid-area: 1 / 10 / 6 / 16; }
-  .photo-wall li:nth-child(3) { grid-area: 1 / 16 / 6 / 25; }
-  .photo-wall li:nth-child(4) { grid-area: 8 / 1 / 13 / 4; }
-  .photo-wall li:nth-child(5) { grid-area: 6 / 10 / 13 / 19; }
-  .photo-wall li:nth-child(6) { grid-area: 8 / 4 / 13 / 10; }
-  .photo-wall li:nth-child(7) { grid-area: 6 / 19 / 13 / 25; }
-}
-
-/* Then the people. Each stands in front of a coloured square, cut off by its
+/* The public Our team page. Each person stands in front of a coloured square, cut off by its
    lower corners and rising above its upper edge. */
 .people {
   display: flex;
@@ -807,6 +736,16 @@ footer [translate="no"] .font-display { font-family: var(--display); line-height
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .person:hover .person-cutout { scale: 1.045; }
   .person:hover .person-figure::before { filter: brightness(1.08) saturate(1.1); }
+}
+/* The owner in the same way, where he stands beside words. */
+.owner .person-figure { aspect-ratio: 1.3; border-radius: 0 0 2rem 2rem; }
+.owner .person-figure::before {
+  inset: 21% 0 0;
+  border-radius: 2rem;
+  background: linear-gradient(100deg, #5fd36c, #3fcdb0 48%, #45cbe2);
+}
+.owner .person-figure:has(.person-cutout) {
+  background: radial-gradient(ellipse 21% 20% at 47% 20%, rgb(95 211 108 / .6), transparent);
 }
 /* They come up from behind their square as the page reaches them. */
 @media screen {
