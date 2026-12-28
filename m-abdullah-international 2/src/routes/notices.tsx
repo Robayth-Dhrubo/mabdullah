@@ -25,9 +25,8 @@ import { Flag } from "@/components/site/flag";
 import { LocalDate } from "@/components/site/local-date";
 import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
-import { mapCountryNames } from "@/lib/destination-map";
 import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
-import { noticePicture } from "@/lib/notice-picture";
+import { noticeCountry, noticePicture } from "@/lib/notice-picture";
 import { usePageData } from "@/lib/page-data";
 import { noticesLoader } from "@/lib/page-loaders";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -59,13 +58,6 @@ const icons: Partial<Record<string, LucideIcon>> = {
   "Procedure change": Stamp,
 };
 const iconFor = (kind: string) => icons[kind] ?? Megaphone;
-
-/** The country chosen by staff, or the one named in the title. */
-export const noticeCountry = (notice: { title: string; country?: string }) =>
-  notice.country ??
-  ["Bangladesh", ...mapCountryNames].find((name) =>
-    new RegExp(`(^|\\W)${name}(\\W|$)`).test(notice.title),
-  );
 
 /** Widens the last row, so the board always closes without a gap. */
 function noticeSpan(index: number, total: number) {
@@ -104,8 +96,10 @@ export function NoticesPage() {
 
   return (
     <PageShell
-      title="Notice board"
-      intro="Interviews, new recruitment and warnings. Check here before you travel or pay."
+      eyebrow="Notice board"
+      title="Read this"
+      accent="before you travel or pay."
+      intro="Interviews, new recruitment and warnings, straight from the office."
     >
       <Band>
         {!latest ? (

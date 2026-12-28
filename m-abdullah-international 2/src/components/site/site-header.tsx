@@ -11,7 +11,7 @@ import { MainMenu } from "./main-menu";
 import { PhoneMenu } from "./phone-menu";
 
 const small =
-  "inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-ink-foreground underline-offset-4 hover:text-cyan hover:underline";
+  "inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-ink underline-offset-4 hover:text-primary hover:underline";
 
 /** What is there on every page and every screen, above the bar itself. */
 function TopLine() {
@@ -20,8 +20,8 @@ function TopLine() {
   const { phones } = officeDirectory(settings);
   const whatsapp = whatsappLink(settings);
   return (
-    <div className="border-b border-white/15 text-ink-foreground">
-      <div className="container-x flex items-center justify-between gap-6">
+    <div className="text-ink">
+      <div className="container-x flex items-center justify-between gap-6 sm:justify-end sm:gap-7">
         <div className="hidden items-center gap-7 sm:flex">
           <a
             href={"tel:" + phones[0]!.number.replace(/[^+\d]/g, "")}
@@ -144,14 +144,16 @@ export function SiteHeader({
       <div
         className={`relative transition-[background-color,translate,box-shadow] duration-200 motion-reduce:transition-none ${
           variant === "overlay" && !open && !away
-            ? "bg-linear-to-b from-ink/75 to-transparent"
-            : "bg-ink"
-        } ${away ? "shadow-lift" : ""} ${down ? "max-md:not-focus-within:-translate-y-full" : ""}`}
+            ? "border-b border-ink/10 bg-white/40"
+            : open
+              ? "bg-white"
+              : "bg-white/94 backdrop-blur-xl"
+        } ${away ? "shadow-[0_18px_40px_-32px_rgb(8_29_40/0.55)]" : ""} ${down ? "max-md:not-focus-within:-translate-y-full" : ""}`}
       >
         {open && (
           <div
             aria-hidden
-            className="pointer-events-none fixed inset-0 -z-10 bg-ink/55 animate-in fade-in motion-reduce:!animate-none"
+            className="pointer-events-none fixed inset-0 -z-10 bg-ink/35 animate-in fade-in motion-reduce:!animate-none"
           />
         )}
         <TopLine />
@@ -160,7 +162,7 @@ export function SiteHeader({
           className="container-x flex min-h-20 items-center justify-between gap-6"
         >
           <div className="w-full max-w-[22rem] min-w-0 xl:shrink-0">
-            <Logo light />
+            <Logo />
           </div>
           <MainMenu
             open={open}
@@ -172,6 +174,7 @@ export function SiteHeader({
             className={crowded ? "" : long ? "2xl:hidden" : "xl:hidden"}
           />
         </div>
+        <span aria-hidden className="read-line" />
       </div>
     </header>
   );

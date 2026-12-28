@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import saudi from "@/assets/country-saudi.jpg";
-import office from "@/assets/company/office-interviews.jpg";
 import {
   Band,
   Head,
@@ -55,14 +54,20 @@ export function TeamPage() {
     <PageShell
       overlap
       eyebrow="Our team"
-      title="The people behind the company."
-      intro="Every step has someone responsible for it."
+      title="Every step"
+      accent="has a face."
+      intro="These are the people who answer for it, by name."
     >
       <TeamTree people={people} />
 
       <Band tone="white">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.9fr]">
-          <Head eyebrow="Departments" title="Who helps you, step by step." />
+          <Head
+            eyebrow="Departments"
+            small
+            title="Who helps you,"
+            accent="step by step."
+          />
           <ol className="border-t">
             {stages.map(({ department, line }, i) => (
               <li
@@ -98,7 +103,9 @@ export function TeamPage() {
             <Head
               light
               eyebrow="Overseas representatives"
-              title="Someone near you in the Gulf."
+              small
+              title="Someone near you"
+              accent="in the Gulf."
             />
             <ul className="mt-8 border-t border-white/15">
               {representatives.map((country) => (
@@ -140,9 +147,8 @@ export function TeamPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Contact"
-        title="Not sure who to ask? Start with the office."
-        image={office}
+        title="Not sure who to ask?"
+        accent="Start with the office."
         actions={[
           call,
           chat,

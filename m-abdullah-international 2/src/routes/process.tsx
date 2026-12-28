@@ -1,28 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  BadgeCheck,
-  ClipboardList,
-  FileCheck2,
-  FileUp,
-  IdCard,
-  PhoneCall,
-  PlaneTakeoff,
-  ReceiptText,
-  Search,
-  UserRoundCheck,
-  type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck, IdCard, ReceiptText } from "lucide-react";
 
 import departure from "@/assets/departure-hall.jpg";
-import papers from "@/assets/company/laos-departure.jpg";
 import {
   ActionLink,
   Band,
   Feature,
   Head,
   PageClosing,
+  Timeline,
   useOfficeActions,
 } from "@/components/site/blocks";
+import { PageTabs } from "@/components/site/moving";
 import { PageShell } from "@/components/site/page-shell";
 import {
   Accordion,
@@ -30,7 +19,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { useLocale, useLocalized, useT } from "@/lib/i18n";
+import { useLocalized, useT } from "@/lib/i18n";
 import {
   faqs as rawFaqs,
   phases as rawPhases,
@@ -52,25 +41,8 @@ export const Route = createFileRoute("/process")({
   component: ProcessPage,
 });
 
-const stepIcons: LucideIcon[] = [
-  Search,
-  ClipboardList,
-  PhoneCall,
-  FileUp,
-  UserRoundCheck,
-  FileCheck2,
-  PlaneTakeoff,
-];
-// The same three colours as the steps on the homepage.
-const phaseColours = [
-  { card: "bg-[#e5f5fc]", ink: "text-[#08638a]", pin: "bg-[#08638a]" },
-  { card: "bg-[#fff1d6]", ink: "text-[#8a4708]", pin: "bg-[#924d09]" },
-  { card: "bg-[#e2f6eb]", ink: "text-[#086743]", pin: "bg-[#086743]" },
-];
-
 export function ProcessPage() {
   const tr = useT();
-  const number = new Intl.NumberFormat(useLocale());
   const steps = useLocalized(rawSteps);
   const notes = useLocalized(rawNotes);
   const phases = useLocalized(rawPhases);
@@ -79,64 +51,44 @@ export function ProcessPage() {
   return (
     <PageShell
       eyebrow="How it works"
-      title="From the circular to the airport."
+      title="From the circular"
+      accent="to the airport."
       intro="Seven steps, in three stages. This is what happens, and in what order."
       image={departure}
       imagePosition="65% 60%"
       actions={[{ label: "Browse job circulars", href: "/jobs" }]}
     >
-      <Band>
-        <Head eyebrow="The steps" title="Seven clear steps." />
-        <ol className="mt-10 grid gap-4 lg:grid-cols-3">
-          {phases.map((phase, p) => (
-            <li
-              key={phase.name}
-              className={`rounded-[1.75rem] p-6 sm:p-8 ${phaseColours[p]!.card}`}
-            >
-              <h3
-                className={`text-[1.75rem] font-normal ${phaseColours[p]!.ink}`}
-              >
-                {tr(phase.name)}
-              </h3>
-              <ol className="mt-7 space-y-7">
-                {phase.steps.map((index) => {
-                  const Icon = stepIcons[index]!;
-                  return (
-                    <li key={index} className="flex gap-4">
-                      <span
-                        className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${phaseColours[p]!.pin}`}
-                      >
-                        <Icon aria-hidden className="size-5" />
-                      </span>
-                      <div className="min-w-0">
-                        <p
-                          className={`text-sm font-bold ${phaseColours[p]!.ink}`}
-                        >
-                          {tr("Step")} {number.format(index + 1)}
-                        </p>
-                        <h4 className="mt-0.5 font-display text-xl leading-snug text-ink">
-                          {steps[index]!.title}
-                        </h4>
-                        <p className="mt-1.5 leading-relaxed text-ink/70">
-                          {notes[index]}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </li>
-          ))}
-        </ol>
+      <PageTabs
+        stops={[
+          { id: "steps", label: "The steps" },
+          { id: "protect", label: "Protect yourself" },
+          { id: "questions", label: "Questions" },
+        ]}
+      />
+
+      <Band id="steps">
+        <Head center title="Seven clear steps," accent="and no surprises." />
+        <Timeline
+          steps={phases.flatMap((phase) =>
+            phase.steps.map((index, i) => ({
+              title: steps[index]!.title,
+              body: notes[index]!,
+              // Named once, where the stage begins.
+              ...(i ? {} : { stage: tr(phase.name) }),
+            })),
+          )}
+        />
       </Band>
 
-      <Band tone="ink">
+      <Band tone="ink" id="protect">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
             <Head
               light
+              small
               eyebrow="Protect yourself"
-              title="Stop and call us if anything differs."
+              title="Stop and call us"
+              accent="if anything differs."
             />
             {call && (
               <div className="mt-7">
@@ -167,10 +119,15 @@ export function ProcessPage() {
         </div>
       </Band>
 
-      <Band tone="sand">
+      <Band tone="sand" id="questions">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <Head eyebrow="Questions" title="What candidates ask us most." />
+            <Head
+              small
+              eyebrow="Questions"
+              title="What candidates"
+              accent="ask us most."
+            />
             {chat && (
               <div className="mt-7">
                 <ActionLink action={chat} tone="primary" />
@@ -197,9 +154,8 @@ export function ProcessPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Before you fly"
-        title="Already selected? Check your documents."
-        image={papers}
+        title="Already selected?"
+        accent="Check your documents."
         actions={[
           { label: "Pre-departure checklist", href: "/checklist" },
           { label: "Track your application", href: "/status" },

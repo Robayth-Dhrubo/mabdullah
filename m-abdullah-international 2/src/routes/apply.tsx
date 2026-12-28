@@ -66,7 +66,9 @@ export function ApplyPage() {
 
   return (
     <PageShell
-      title="Submit your CV"
+      eyebrow="Submit your CV"
+      title="Tell us your trade."
+      accent="We look for the job."
       intro="Apply for one job, or register once and we will call when your trade opens."
     >
       <Band tone="sand">

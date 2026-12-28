@@ -91,15 +91,11 @@ export function ContactPage() {
     <PageShell
       overlap
       eyebrow="Contact"
-      title="Talk to the office, not to a middleman."
+      title="Talk to the office,"
+      accent="not to a middleman."
       intro="Only the numbers and addresses on this page are ours."
     >
-      <div
-        className="relative z-10"
-        style={{
-          background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
-        }}
-      >
+      <div className="relative z-10 -mt-20">
         <ul className="container-x grid gap-4 lg:grid-cols-3">
           {methods.map(({ icon: Icon, title, value, href }) => (
             <li key={href}>
@@ -137,7 +133,12 @@ export function ContactPage() {
 
       <Band>
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <Head eyebrow="Offices" title="Two addresses in Dhaka." />
+          <Head
+            eyebrow="Offices"
+            small
+            title="Two addresses"
+            accent="in Dhaka."
+          />
           {settings.openingHours ? (
             <p className="flex items-center gap-3 rounded-full bg-secondary px-5 py-3 font-semibold text-ink">
               <Clock aria-hidden className="size-5 text-primary" />
@@ -179,7 +180,11 @@ export function ContactPage() {
 
         <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-2 lg:gap-16">
           <div>
-            <Head eyebrow="Before you come" title="Bring these with you." />
+            <Head
+              eyebrow="Before you come"
+              small
+              title="Bring these with you."
+            />
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {bring.map((item, i) => (
                 <li
@@ -195,7 +200,7 @@ export function ContactPage() {
             </ul>
           </div>
           <div>
-            <Head eyebrow="Other lines" title="More ways to reach us." />
+            <Head eyebrow="Other lines" small title="More ways to reach us." />
             <ul className="mt-6">
               {[
                 ...otherPhones.map(({ number, place }, i) => ({
@@ -255,7 +260,9 @@ export function ContactPage() {
           <div>
             <Head
               eyebrow="Send an enquiry"
-              title="Tell us what you need."
+              small
+              title="Tell us"
+              accent="what you need."
               intro="Applying for a job? Submit your CV instead."
             />
             <a

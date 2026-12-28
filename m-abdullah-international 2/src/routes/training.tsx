@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import office from "@/assets/company/office-welcome.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 import {
   Band,
@@ -91,7 +90,8 @@ export function TrainingPage() {
   return (
     <PageShell
       eyebrow="Raabed Technical Training Center"
-      title="Trained here. Tested here. Then sent."
+      title="Trained here. Tested here."
+      accent="Then sent."
       intro={rawCentre.intro}
       image={workshop}
       imagePosition="50% 40%"
@@ -107,7 +107,9 @@ export function TrainingPage() {
             <Head
               light
               eyebrow="What we teach"
-              title="Trades and languages, under one roof."
+              small
+              title="Trades and languages,"
+              accent="under one roof."
             />
             <ul className="mt-8 space-y-4">
               {centre.why.map((line) => (
@@ -207,14 +209,12 @@ export function TrainingPage() {
       )}
 
       <PageClosing
-        eyebrow="Raabed Technical Training Center"
         title={
           courses.length
             ? "Register at either Dhaka office."
             : "Ask us about the next intake."
         }
         body="Bring your passport or national ID."
-        image={office}
         actions={[
           { label: "Office addresses", href: "/contact" },
           chat ?? call,

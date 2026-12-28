@@ -13,7 +13,6 @@ import {
 import logo from "@/assets/mabdullah-logo.png";
 import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
 import workshop from "@/assets/training-workshop.jpg";
-import consultation from "@/assets/recruitment-consultation.jpg";
 import {
   Band,
   Head,
@@ -64,10 +63,11 @@ export function AchievementsPage() {
   return (
     <PageShell
       eyebrow="Achievements"
-      title="Our achievements and recognition."
-      intro="A licence you can check, and work you can see."
+      title="Work you can see,"
+      accent="a licence you can check."
+      intro="Ten years of recruitment, on the record and on television."
       image={studio.photo}
-      imagePosition="38% 50%"
+      imagePosition="13% 50%"
       facts={[
         { label: "Established", value: year },
         { label: "Recruitment licence", value: rawProfile.licence },
@@ -114,7 +114,9 @@ export function AchievementsPage() {
           <div>
             <Head
               eyebrow="Credentials"
-              title="Official licences and memberships."
+              small
+              title="Official licences"
+              accent="and memberships."
             />
             <ul className="mt-8 divide-y border-y">
               {memberships.map((item, i) => (
@@ -168,7 +170,9 @@ export function AchievementsPage() {
             <Head
               light
               eyebrow="On television"
-              title="Asked to speak on jobs abroad."
+              small
+              title="Asked to speak"
+              accent="on jobs abroad."
               intro="Bangladeshi news channels invite our proprietor to discuss manpower export, live."
             />
             <ol className="mt-8 divide-y divide-white/15 border-y border-white/15">
@@ -233,6 +237,7 @@ export function AchievementsPage() {
           <div>
             <Head
               eyebrow="Own technical training centre"
+              small
               title="Raabed Technical Training Center"
               intro="We teach and test the trades we recruit for."
             />
@@ -244,9 +249,8 @@ export function AchievementsPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Check before you pay"
-        title="Ask to see our licence, and match the number."
-        image={consultation}
+        title="Ask to see our licence,"
+        accent="and match the number."
         actions={[
           { label: "Visit our offices", href: "/contact" },
           { label: "Our ethical commitments", href: "/ethical-recruitment" },

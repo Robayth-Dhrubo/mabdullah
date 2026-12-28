@@ -10,7 +10,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import candidates from "@/assets/company/two-candidates.jpg";
 import { Band, Head, IconBadge, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
@@ -64,15 +63,11 @@ export function RelatedBusinessesPage() {
     <PageShell
       overlap
       eyebrow="Related businesses"
-      title="One owner, four names."
+      title="One owner,"
+      accent="four names."
       intro="Find the right one for what you need."
     >
-      <div
-        className="relative z-10"
-        style={{
-          background: "linear-gradient(var(--ink) 7rem, transparent 7rem)",
-        }}
-      >
+      <div className="relative z-10 -mt-20">
         <ul className="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {group.map(({ icon, need, company }) => (
             <li
@@ -159,7 +154,9 @@ export function RelatedBusinessesPage() {
         <Head
           light
           eyebrow="Licences"
-          title="Who holds which licence."
+          center
+          title="Who holds"
+          accent="which licence."
           intro="A licence covers only the company named beside it."
         />
         <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-white/15">
@@ -225,10 +222,8 @@ export function RelatedBusinessesPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Own technical training centre"
         title={centre.name}
         body="We teach and test the trades we recruit for."
-        image={candidates}
         actions={[
           {
             label: "Explore training programmes",

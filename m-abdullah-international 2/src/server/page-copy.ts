@@ -1,6 +1,6 @@
 import { relatedBusinesses } from "@/lib/businesses";
 import { z } from "zod";
-import { profile, mission, vision } from "@/lib/company";
+import { mission, story, vision } from "@/lib/company";
 import { services } from "@/lib/services";
 import { centre } from "@/lib/training";
 import { faqs, steps } from "@/lib/process";
@@ -19,7 +19,7 @@ export const pageFields = [
     id: "home.overview",
     label: "Home · Company overview",
     source:
-      "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.",
+      "So every cost is in writing, the contract you sign is the one you work under, and if the job abroad differs from the promise, you call us.",
   },
   {
     id: "home.training",
@@ -32,7 +32,11 @@ export const pageFields = [
     label: "Home · Contact",
     source: "Speak with our Dhaka office. We reply to every genuine enquiry.",
   },
-  { id: "about.intro", label: "About · Overview", source: profile.intro },
+  ...story.map((source, i) => ({
+    id: "about.story." + i,
+    label: "About · Our story " + (i + 1),
+    source,
+  })),
   { id: "about.vision", label: "About · Vision", source: vision },
   ...mission.map((source, i) => ({
     id: "about.mission." + i,

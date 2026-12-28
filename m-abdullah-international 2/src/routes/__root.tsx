@@ -14,6 +14,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { DiamondShape } from "@/components/site/lattice";
+import { useScrollReveal } from "@/lib/motion";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getSiteSettings } from "../api/public";
@@ -108,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@300..700&family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
         },
         {
           rel: "stylesheet",
@@ -147,7 +149,12 @@ function RootShell({ children }: { children: ReactNode }) {
   const lang = urlLanguage(pathname) ?? "en";
 
   return (
-    <html lang={lang} dir={direction(lang)}>
+    <html
+      lang={lang}
+      dir={direction(lang)}
+      // The staff portal keeps a look of its own. See the end of styles.css.
+      className={pathname.startsWith("/admin") ? undefined : "site"}
+    >
       <head>
         <HeadContent />
       </head>
@@ -166,8 +173,11 @@ function RootComponent() {
     select: (state) => state.location.pathname,
   });
 
+  useScrollReveal(!pathname.startsWith("/admin"));
+
   return (
     <QueryClientProvider client={queryClient}>
+      <DiamondShape />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LocaleProvider
         locale="en"

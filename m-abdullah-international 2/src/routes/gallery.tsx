@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useState } from "react";
 
-import team from "@/assets/company/laos-team-october.jpg";
 import cover from "@/assets/company/saudi-departure.jpg";
 import { Band, Head, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
@@ -93,8 +92,9 @@ export function GalleryPage() {
   return (
     <PageShell
       eyebrow="Gallery"
-      title="Photo and video gallery"
-      intro="Real people, real departures and our own office."
+      title="Real people,"
+      accent="real departures."
+      intro="Our workers, our office and the days they left, in photographs and video."
       image={cover}
       imagePosition="50% 12%"
     >
@@ -281,6 +281,7 @@ export function GalleryPage() {
             <Head
               light
               eyebrow="More on social media"
+              small
               title="Follow the next departure."
             />
             <div className="flex flex-wrap gap-3">
@@ -308,9 +309,8 @@ export function GalleryPage() {
       )}
 
       <PageClosing
-        eyebrow="Take the first step"
-        title="Your photo could be next."
-        image={team}
+        title="Your photo"
+        accent="could be next."
         actions={[
           { label: "Browse job circulars", href: "/jobs" },
           { label: "Submit your CV", href: "/apply" },

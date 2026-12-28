@@ -201,7 +201,12 @@ export function CountryDetail() {
       <Band tone="ink">
         <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
-            <Head light eyebrow="How it works" title="Seven clear steps." />
+            <Head
+              light
+              eyebrow="How it works"
+              small
+              title="Seven clear steps."
+            />
             <div className="mt-8">
               <ActionLink
                 action={{ label: "Process and FAQs", href: "/process" }}

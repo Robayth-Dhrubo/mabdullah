@@ -18,9 +18,14 @@ export const profile = {
   business: "Overseas manpower recruitment",
   origin: "Bangladesh",
   city: "Dhaka, Bangladesh",
-  intro:
-    "Licensed since 2016, we supply skilled, semi-skilled and general workers to employers abroad, with a strong focus on the Gulf.",
 } as const;
+
+/** The company profile page, in the order it is read. */
+export const story = [
+  "Since 2016 we have held one licence and done one job: finding work abroad for people in Bangladesh, and finding the right people for employers abroad.",
+  "Ten years on, we still do the simple things. A circular you can read before you apply. A cost you can see before you pay. A contract that says the same thing when you land.",
+  "That is how a family can sleep at night.",
+];
 
 export const vision =
   "To be the leading manpower recruiting agency in Bangladesh, recognised globally for delivering reliable and skilled workforce solutions, and contributing to the success of businesses and individuals worldwide.";

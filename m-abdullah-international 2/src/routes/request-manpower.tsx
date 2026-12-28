@@ -53,8 +53,10 @@ export function RequestManpowerPage() {
 
   return (
     <PageShell
-      title="Request manpower"
-      intro="Tell us who you need. Your salary and terms stay between us."
+      eyebrow="Request manpower"
+      title="Tell us"
+      accent="who you need."
+      intro="Trades, headcount and dates. Your salary and terms stay between us."
     >
       <Band tone="sand">
         {!intakeEnabled && !sent && (

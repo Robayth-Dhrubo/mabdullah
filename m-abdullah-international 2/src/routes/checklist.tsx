@@ -64,7 +64,8 @@ export function ChecklistPage() {
   return (
     <PageShell
       eyebrow="Before you fly"
-      title="Leave nothing to sort out at the airport."
+      title="Leave nothing"
+      accent="for the airport."
       intro="Tick each item as you finish it. Your list is saved on this device."
       image={wing}
     >
@@ -138,8 +139,8 @@ export function ChecklistPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Ask the office"
-        title="Your employer or country may need more."
+        title="Your employer or country"
+        accent="may need more."
         body="We will tell you what applies to your contract."
         actions={[call, chat]}
       />

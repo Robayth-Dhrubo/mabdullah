@@ -36,7 +36,8 @@ export function CountriesPage() {
   return (
     <PageShell
       eyebrow="International recruitment and manpower deployment"
-      title="Target countries"
+      title="Target countries,"
+      accent="one starting point."
       intro="Opportunities vary by destination. Always check the specific job circular for terms, eligibility and deadlines."
     >
       {continents.length > 1 && (

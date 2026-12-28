@@ -113,7 +113,8 @@ export function PrivacyPage() {
   return (
     <PageShell
       eyebrow="Privacy"
-      title="What happens to what you send us."
+      title="What happens"
+      accent="to what you send us."
       intro="The short version first. The full policy is below it."
     >
       <Band>

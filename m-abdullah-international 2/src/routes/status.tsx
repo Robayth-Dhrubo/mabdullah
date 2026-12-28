@@ -63,15 +63,11 @@ export function StatusPage() {
     <PageShell
       overlap
       eyebrow="Track your application"
-      title="Where your application stands."
+      title="Know where"
+      accent="your application stands."
       intro="Enter the reference number from your application. Lost it? Call us from the phone number you applied with."
     >
-      <div
-        className="relative z-10"
-        style={{
-          background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
-        }}
-      >
+      <div className="relative z-10 -mt-20">
         <div className="container-x">
           <div className="mx-auto max-w-3xl">
             <fieldset disabled={!ready} className="min-w-0">
@@ -179,7 +175,12 @@ export function StatusPage() {
         </div>
       </div>
       <Band>
-        <Head eyebrow="The stages" title="From received to ready to travel." />
+        <Head
+          eyebrow="The stages"
+          center
+          title="From received"
+          accent="to ready to travel."
+        />
         <ol className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
           {stages.map((name, index) => {
             const Icon = stageIcons[index]!;

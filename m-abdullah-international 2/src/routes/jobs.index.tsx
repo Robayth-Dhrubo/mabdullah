@@ -11,7 +11,6 @@ import {
 import { ArrowUpRight, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import candidates from "@/assets/company/two-candidates.jpg";
 import { PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { JobStatusBadge } from "@/components/site/job-status";
@@ -138,7 +137,9 @@ export function JobsPage() {
 
   return (
     <PageShell
-      title="Current job circulars"
+      eyebrow="Job circulars"
+      title="If it is not listed here,"
+      accent="it is not our job."
       intro="Review the requirements and closing date before applying."
     >
       <Section>
@@ -302,9 +303,8 @@ export function JobsPage() {
       ) : null}
 
       <PageClosing
-        eyebrow="Not on the list?"
-        title="Register once. We call when your trade opens."
-        image={candidates}
+        title="Register once."
+        accent="We call when your trade opens."
         actions={[
           { label: "Submit your CV", href: "/apply" },
           { label: "Interview announcements", href: "/notices" },
