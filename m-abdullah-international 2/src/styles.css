@@ -877,7 +877,7 @@ header :focus-visible, .bg-ink :focus-visible { outline-color: var(--cyan); }
 @media (min-width: 64rem) {
   .team-row {
     --drop: 2.75rem;
-    grid-template-columns: repeat(var(--row), minmax(0, 17rem));
+    grid-template-columns: repeat(var(--row), minmax(0, 19rem));
   }
   .team-row[data-line][data-wraps] > li:nth-child(n + 6)::before,
   .team-row[data-line][data-wraps] > li:nth-child(n + 6)::after {
