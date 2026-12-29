@@ -6,7 +6,7 @@ import {
   Plus,
   Star,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import proprietor from "@/assets/company/mahbub-alam.jpg";
 import mehedi from "@/assets/team/mehedi-hasan-shayem.jpg";
@@ -141,28 +141,25 @@ export function Owner({ name, role }: { name: string; role: string }) {
   );
 }
 
-/** The person at the top of the company, across the whole page. */
+/** The person at the top of the tree. */
 function Lead({ person: p }: { person: PublicProfile }) {
   const tr = useT();
   return (
     <article className="lead" data-reveal="block">
       <Figure person={p} />
       <div className="lead-words">
-        <h3 className="text-balance text-[clamp(2.3rem,4.6vw,4rem)] !font-light leading-[1.04] tracking-[-.045em] text-deep">
+        <h3 className="text-balance text-[clamp(2.1rem,3vw,2.75rem)] !font-light leading-[1.04] tracking-[-.045em] text-deep">
           <bdi translate="no">{p.name}</bdi>
         </h3>
-        <p className="mt-3 text-xl font-semibold">
+        <p className="mt-2.5 text-xl font-semibold">
           {tr(p.role || "Office team")}
         </p>
         {p.bio && (
-          <p className="mt-6 max-w-xl whitespace-pre-line text-lg leading-relaxed">
+          <p className="mt-4 whitespace-pre-line text-lg leading-relaxed">
             {tr(p.bio)}
           </p>
         )}
-        <Details
-          person={p}
-          className="mt-6 max-w-xl border-t border-deep/25 pt-6"
-        />
+        <Details person={p} className="mt-5 border-t border-deep/25 pt-5" />
       </div>
     </article>
   );
@@ -173,10 +170,12 @@ function Companies() {
   const tr = useT();
   const localPath = useLocalPath();
   return (
-    <section className="mt-5">
-      <h4 className="sr-only">{tr("His companies")}</h4>
+    <section>
+      <h3 className="text-center text-2xl !font-normal">
+        {tr("His companies")}
+      </h3>
       <ul
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         data-reveal="list"
       >
         {ownedCompanies.map(({ name, need }) => (
@@ -222,11 +221,16 @@ function Member({
   const tr = useT();
   const role = tr(p.role || "Office team");
   const name = <bdi translate="no">{p.name}</bdi>;
-  const card = (label: ReactNode) => (
-    <article className="person group relative">
+  const card = (label: ReactNode, more?: ReactNode) => (
+    <article className="tree-card group">
       <Figure person={p} />
-      <h3 className="mt-5 text-xl leading-tight sm:text-[1.625rem]">{label}</h3>
-      <p className="mt-1.5 text-muted-foreground sm:text-lg">{role}</p>
+      <div className="min-w-0 flex-1 py-3">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 text-lg leading-tight sm:text-xl">{label}</h3>
+          {more}
+        </div>
+        <p className="mt-1 leading-snug text-primary">{role}</p>
+      </div>
     </article>
   );
   if (!hasMore(p)) return card(name);
@@ -238,10 +242,13 @@ function Member({
           aria-label={tr("View profile") + " · " + p.name}
         >
           {name}
-          <span aria-hidden className="person-more">
-            <Plus className="size-5" />
-          </span>
         </DialogTrigger>,
+        <span
+          aria-hidden
+          className="-my-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-panel text-ink transition-colors group-hover:bg-ink group-hover:text-background"
+        >
+          <Plus className="size-5" />
+        </span>,
       )}
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-3xl bg-card p-6 [overflow-wrap:anywhere] sm:rounded-3xl sm:p-8">
         <div className="person mx-auto w-full max-w-56">
@@ -289,59 +296,89 @@ function Member({
   );
 }
 
-/** Three to a row, two on a phone, and what is left over in the middle. */
-function Row({
+/** How many people stand side by side at the foot of a branch. */
+const across = (nodes: TeamNode[]): number =>
+  nodes.reduce((sum, { reports }) => sum + (across(reports) || 1), 0);
+
+/** Everybody one person leads, on the line that comes down from them. */
+function Level({
   nodes,
   manager,
 }: {
   nodes: TeamNode[];
-  manager: PublicProfile | null;
+  manager: PublicProfile;
 }) {
   return (
-    <ul className="people" data-reveal="list">
+    <TreeLevel>
       {nodes.map((node) => (
-        <li key={node.person.id}>
+        <li
+          key={node.person.id}
+          style={{ "--span": across(node.reports) || 1 } as CSSProperties}
+        >
           <Member node={node} manager={manager} />
+          {node.reports.length > 0 && (
+            <Level nodes={node.reports} manager={node.person} />
+          )}
         </li>
       ))}
+    </TreeLevel>
+  );
+}
+
+/** One row of a tree. The line draws itself as the page reaches it. */
+export function TreeLevel({ children }: { children: ReactNode }) {
+  return (
+    <ul className="tree-level" data-reveal="tree">
+      {children}
     </ul>
   );
 }
 
-/** Everybody further down the tree who has a team of their own. */
-function managersBelow(nodes: TeamNode[]): TeamNode[] {
-  return nodes.flatMap((node) => [
-    ...(node.reports.length ? [node] : []),
-    ...managersBelow(node.reports),
-  ]);
+/**
+ * A tree with room for this many side by side. More than six, or a narrow
+ * screen, and the line runs down the side instead.
+ */
+export function Tree({
+  wide,
+  children,
+}: {
+  wide: number;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={"tree " + (wide <= 6 ? "tree-across" : "")}
+      style={{ "--across": Math.max(wide, 3) } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
 }
 
-/** The company from the top down: one person, then everybody below them. */
+/** The company from the top down: the owner, and a line to everybody else. */
 export function TeamTree({ people }: { people: PublicProfile[] }) {
-  const tr = useT();
   const roots = teamTree(people);
   const heads = roots.filter(({ reports }) => reports.length);
   const others = roots.filter(({ reports }) => !reports.length);
   if (!people.length) return null;
   return (
-    <div className="space-y-20">
-      {heads.map((head) => (
-        <div key={head.person.id}>
-          <Lead person={head.person} />
-          {head.person.photo === proprietor && <Companies />}
-          <Row nodes={head.reports} manager={head.person} />
-          {managersBelow(head.reports).map(({ person, reports }) => (
-            <div key={person.id} className="mt-20 text-center">
-              <p className="eyebrow text-primary">{tr("Reports to")}</p>
-              <h3 className="mt-2 text-3xl !font-light">
-                <bdi translate="no">{person.name}</bdi>
-              </h3>
-              <Row nodes={reports} manager={person} />
-            </div>
-          ))}
-        </div>
+    <div className="space-y-20 lg:space-y-28">
+      {heads.map(({ person, reports }) => (
+        <Tree key={person.id} wide={across(reports)}>
+          <Lead person={person} />
+          <Level nodes={reports} manager={person} />
+        </Tree>
       ))}
-      {others.length > 0 && <Row nodes={others} manager={null} />}
+      {others.length > 0 && (
+        <ul className="tree-loose" data-reveal="list">
+          {others.map((node) => (
+            <li key={node.person.id}>
+              <Member node={node} manager={null} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {people.some(({ photo }) => photo === proprietor) && <Companies />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 
 import saudi from "@/assets/country-saudi.jpg";
 import office from "@/assets/company/office-welcome.jpg";
+import logo from "@/assets/mabdullah-logo.png";
 import {
   ActionLink,
   Band,
@@ -22,7 +23,7 @@ import { Glow } from "@/components/site/glow";
 import { Headline } from "@/components/site/headline";
 import { PageShell } from "@/components/site/page-shell";
 import { departments as rawDepartments } from "@/lib/company";
-import { TeamTree } from "@/components/site/team-tree";
+import { TeamTree, Tree, TreeLevel } from "@/components/site/team-tree";
 import { teamLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -81,24 +82,38 @@ export function TeamPage() {
 
       <Band tone="sand">
         <Head center title="Who helps you," accent="step by step." />
-        <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
-          {stages.map(({ department, line, icon: Icon }) => (
-            <li key={line}>
-              <span className="grid size-20 place-items-center rounded-full bg-panel text-cyan">
-                <Icon aria-hidden className="size-8" strokeWidth={1.4} />
-              </span>
-              <h3 className="mt-6 text-balance text-2xl leading-tight">
-                {tr(line)}
-              </h3>
-              <p className="mt-3 font-semibold text-primary">
-                {tr(departments[department]!.name)}
-              </p>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                {departments[department]!.roles.join(" · ")}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12">
+          <Tree wide={stages.length}>
+            <p className="tree-root">
+              <img src={logo} alt="" width={36} height={36} />
+              <bdi translate="no">M Abdullah International</bdi>
+            </p>
+            <TreeLevel>
+              {stages.map(({ department, line, icon: Icon }) => (
+                <li key={line}>
+                  <div className="tree-box">
+                    <Icon
+                      aria-hidden
+                      className="size-9 text-cyan"
+                      strokeWidth={1.4}
+                    />
+                    <h3 className="mt-5 text-balance text-2xl leading-tight">
+                      {tr(line)}
+                    </h3>
+                    <p className="mt-2.5 font-semibold text-primary">
+                      {tr(departments[department]!.name)}
+                    </p>
+                    <ul className="mt-4 space-y-2 border-t border-ink/12 pt-4 text-muted-foreground">
+                      {departments[department]!.roles.map((role) => (
+                        <li key={role}>{role}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </TreeLevel>
+          </Tree>
+        </div>
       </Band>
 
       <section className="relative isolate overflow-hidden bg-background pb-28 pt-20 sm:pt-24 lg:pb-40">

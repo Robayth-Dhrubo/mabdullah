@@ -479,10 +479,10 @@ describe("Our Team", () => {
       "mailto:office@example.org",
     );
     fireEvent.click(profile.getByRole("button", { name: "Close" }));
-    // Once under his photograph, and once above the group he leads.
+    // Everybody stands in the tree once, below the person they answer to.
     expect(
       screen.getAllByRole("heading", { name: "Sohrab Uddin" }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 
   it("lets an editor set an existing person's manager later, then return them to the top level", async () => {
@@ -592,21 +592,28 @@ describe("Our Team", () => {
         })}
       />,
     );
-    // Everybody has a name on the page, and a group is headed by its manager.
-    const names = screen
-      .getAllByRole("heading")
-      .map((heading) => heading.textContent);
-    // The owner's other companies follow him, before the team.
-    expect(names.splice(1, 1)).toEqual(["His companies"]);
-    expect(names).toEqual([0, 1, 3, 4, 1, 2, 2, 5].map((i) => people[i]!.name));
+    // Down one branch to its end, then the next. His companies come last.
+    expect(
+      screen.getAllByRole("heading").map((heading) => heading.textContent),
+    ).toEqual([
+      ...[0, 1, 2, 5, 3, 4].map((i) => people[i]!.name),
+      "His companies",
+    ]);
     expect(screen.getByText(people[0]!.education)).toBeVisible();
     // Only a card with something more to say can be opened.
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual(people.slice(1).flatMap((p) => (p.bio ? [p.name] : [])));
-    const rows = screen.getAllByRole("list").slice(2);
-    expect(rows).toHaveLength(3);
-    expect(within(rows[2]!).getByText(people[5]!.name)).toBeVisible();
+    ).toEqual(
+      [1, 2, 5, 3, 4].flatMap((i) => (people[i]!.bio ? [people[i]!.name] : [])),
+    );
+    // Every person's team hangs on the line below them, inside their branch.
+    const branch = (i: number) =>
+      screen.getByRole("heading", { name: people[i]!.name }).closest("li")!;
+    expect(branch(1)).toContainElement(branch(2));
+    expect(branch(2)).toContainElement(branch(5));
+    expect(branch(3)).not.toContainElement(branch(4));
+    const levels = [...document.querySelectorAll(".tree-level")];
+    expect(levels.map((level) => level.children.length)).toEqual([3, 1, 1]);
   });
 
   it("opens the selected employee's branch through four levels and leaves other branches closed", async () => {
