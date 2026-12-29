@@ -29,6 +29,7 @@ import {
   PhotoRibbon,
 } from "@/components/site/moving";
 import { JobStatusBadge } from "@/components/site/job-status";
+import { ScrollCue } from "@/components/site/scroll-cue";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import interviews from "@/assets/company/office-interviews.jpg";
@@ -157,10 +158,10 @@ function Hero() {
     <section
       ref={target}
       data-running={inView}
-      className="home-hero relative isolate overflow-hidden bg-background"
+      className="home-hero relative isolate overflow-hidden bg-background supports-[overflow:clip]:overflow-clip"
     >
       <Glow />
-      <div className="container-x grid items-center gap-x-10 gap-y-12 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.12fr_1fr] lg:pb-16 lg:pt-44">
+      <div className="container-x grid items-center gap-x-10 gap-y-12 pb-6 pt-36 sm:pt-40 lg:grid-cols-[1.12fr_1fr] lg:pt-44">
         <div className="min-w-0">
           <h1 className="text-[clamp(2.6rem,1.85rem+3.9vw,4.6rem)] leading-[1.03] lg:text-[clamp(4.3rem,6.9vw,6.25rem)]">
             {after === undefined ? (
@@ -203,6 +204,7 @@ function Hero() {
           className="mx-auto w-full max-w-[38rem]"
         />
       </div>
+      <ScrollCue to="about" />
       {live.length > 0 && (
         <div className="relative border-t border-ink/10 text-ink">
           {live.length > 11 ? (

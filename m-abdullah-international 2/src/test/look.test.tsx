@@ -17,6 +17,7 @@ import {
   CountUp,
   MotionButton,
 } from "@/components/site/moving";
+import { ScrollCue } from "@/components/site/scroll-cue";
 import { countries as list } from "@/lib/countries";
 import { LocaleProvider } from "@/lib/i18n";
 import { latticePath, mosaic, single, wide, windowBox } from "@/lib/lattice";
@@ -216,4 +217,17 @@ it("closes a page with one main button", () => {
   const [first, second] = screen.getAllByRole("link");
   expect(first).toHaveClass("bg-pill");
   expect(second).not.toHaveClass("bg-pill");
+});
+
+it("says that there is more below until somebody scrolls", () => {
+  render(<ScrollCue to="about" />);
+  const cue = screen.getByRole("link", { name: "Scroll to the next section" });
+  expect(cue).toHaveAttribute("href", "#about");
+  expect(cue).toHaveTextContent("Scroll");
+  const place = cue.parentElement!;
+  expect(place).toHaveAttribute("data-begun", "false");
+  vi.stubGlobal("scrollY", 200);
+  fireEvent.scroll(window);
+  expect(place).toHaveAttribute("data-begun", "true");
+  vi.unstubAllGlobals();
 });

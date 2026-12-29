@@ -997,6 +997,47 @@ main .glow-corners { mask-image: linear-gradient(transparent, #000 24%, #000 72%
 .pane-in { animation: pane-in .55s ease both; }
 @keyframes pane-in { from { opacity: 0; scale: 1.12; } }
 
+/* There is more below: in the middle, at the foot of the first screen. */
+.scroll-cue {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding-block: .75rem 1.25rem;
+  pointer-events: none;
+  transition: opacity .4s, visibility .4s;
+}
+.scroll-cue[data-begun="true"] { opacity: 0; visibility: hidden; }
+.scroll-cue a {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .25rem 1.125rem .25rem .25rem;
+  border-radius: 3rem;
+  background: rgb(4 18 26 / .85);
+  color: white;
+  pointer-events: auto;
+}
+.scroll-cue a:dir(rtl) { padding: .25rem .25rem .25rem 1.125rem; }
+.scroll-cue-ring {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1.5px solid rgb(255 255 255 / .7);
+  border-radius: 50%;
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+.scroll-cue a:hover .scroll-cue-ring { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.scroll-cue-ring svg { animation: nod 2.2s ease-in-out infinite; }
+@keyframes nod { 0%, 55%, 100% { translate: 0 -2px; } 25% { translate: 0 4px; } }
+@media (min-width: 64rem) {
+  .scroll-cue:not(.scroll-cue-solid) a, .scroll-cue:not(.scroll-cue-solid) a:dir(rtl) { flex-direction: column; gap: .75rem; padding: 0; border-radius: 1rem; background: none; }
+  .scroll-cue:not(.scroll-cue-solid) .scroll-cue-ring { width: 3rem; height: 3rem; }
+  .scroll-cue:not(.scroll-cue-solid) a:not(:hover) .scroll-cue-ring { background: rgb(4 18 26 / .35); }
+}
+
 /* Small diamonds drifting behind a list. */
 .confetti { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .confetti i {
@@ -1149,9 +1190,9 @@ main .glow-corners { mask-image: linear-gradient(transparent, #000 24%, #000 72%
   [data-reveal="list"] > :nth-child(7) { --nth: 6; }
   [data-reveal="list"] > :nth-child(n + 8) { --nth: 7; }
 }
-[data-motion="off"] :is(.glow i, .diamond i, .confetti i, .ribbon > div) { animation-play-state: paused; }
+[data-motion="off"] :is(.glow i, .diamond i, .confetti i, .ribbon > div, .scroll-cue svg) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .glow i, .diamond i, .confetti i, .pane-in, .changing, .changing span { animation: none; transition: none; }
+  .glow i, .diamond i, .confetti i, .pane-in, .changing, .changing span, .scroll-cue svg { animation: none; transition: none; }
   .ribbon { overflow-x: auto; mask-image: none; }
   .ribbon > div { animation: none; }
   .ribbon ul[aria-hidden] { display: none; }

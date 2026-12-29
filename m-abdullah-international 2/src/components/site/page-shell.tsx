@@ -5,6 +5,7 @@ import { ActionLink, type Action } from "@/components/site/blocks";
 import { Glow } from "@/components/site/glow";
 import { Headline } from "@/components/site/headline";
 import { Lattice } from "@/components/site/lattice";
+import { ScrollCue } from "@/components/site/scroll-cue";
 import { photoCredit, type PhotoCredit } from "@/lib/photo-credits";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -86,13 +87,13 @@ export function PageShell({
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader variant="overlay" />
-      <section className="relative isolate overflow-hidden bg-background">
+      <section className="relative isolate overflow-hidden bg-background supports-[overflow:clip]:overflow-clip">
         <Glow from={beside ? "below" : "corners"} />
         <div
           className={`container-x ${
             beside
-              ? "grid items-center gap-x-12 gap-y-10 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.08fr_1fr] lg:pb-14 lg:pt-44"
-              : `flex flex-col items-center pt-40 text-center sm:pt-48 ${overlap ? "pb-32 sm:pb-36" : "pb-16 sm:pb-24"}`
+              ? "grid items-center gap-x-12 gap-y-10 pb-8 pt-36 sm:pt-40 lg:grid-cols-[1.08fr_1fr] lg:pt-44"
+              : `flex flex-col items-center pt-40 text-center sm:pt-48 ${children ? "pb-8" : "pb-16 sm:pb-24"}`
           }`}
         >
           <div
@@ -194,13 +195,20 @@ export function PageShell({
           )}
           {opening}
         </div>
+        {children && (
+          <ScrollCue
+            className={`${overlap ? "mb-28 sm:mb-32" : ""} ${opening ? "scroll-cue-solid" : ""}`}
+          />
+        )}
         {credit && (
           <p className="container-x pb-4 text-end text-xs text-ink/75">
             <PhotoCreditLine credit={credit} />
           </p>
         )}
       </section>
-      <main className="flex-1">{children}</main>
+      <main id="next" className="flex-1">
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );

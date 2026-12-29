@@ -68,7 +68,7 @@ export function TeamPage() {
   return (
     <PageShell title="Meet the team">
       {people.length > 0 && (
-        <section className="pb-20 sm:pb-24 lg:pb-32">
+        <section className="pb-20 pt-6 sm:pb-24 lg:pb-32 lg:pt-10">
           <div className="container-x">
             <TeamTree people={people} />
           </div>
