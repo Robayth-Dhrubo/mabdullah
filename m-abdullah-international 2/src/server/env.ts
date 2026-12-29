@@ -9,8 +9,12 @@
 import { isLocal } from "./local/host";
 
 function read(name: string): string | undefined {
+  // No address or key has a space in it. One copied by hand can pick up a line
+  // break, which then stops every request.
   const value =
-    typeof process !== "undefined" ? process.env?.[name] : undefined;
+    typeof process !== "undefined"
+      ? process.env?.[name]?.replace(/\s+/g, "")
+      : undefined;
   return value && value.length > 0 ? value : undefined;
 }
 
