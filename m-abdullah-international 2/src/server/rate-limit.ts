@@ -6,9 +6,11 @@
  * exists, so the limit holds across instances; by a per-instance map otherwise.
  */
 
-import { getRequestIP } from "@tanstack/react-start/server";
+import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 
 import { hasDatabase } from "./env";
+import { isLocal } from "./local/host";
+import { visitorAddress } from "./local/visitor";
 import { serviceClient } from "./supabase";
 
 const memory = new Map<string, { windowStart: number; hits: number }>();
@@ -43,7 +45,10 @@ export async function rateLimit(
   let who = subject ?? "unknown";
   if (subject === undefined)
     try {
-      who = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+      who =
+        (isLocal
+          ? visitorAddress(getRequest())
+          : getRequestIP({ xForwardedFor: true })) ?? "unknown";
     } catch {
       // No request context (a test, say). Fall through to the shared bucket.
     }

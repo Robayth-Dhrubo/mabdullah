@@ -57,22 +57,6 @@ export function countryHub(name: string, slug = "") {
   return lookup.get(key(name)) ?? lookup.get(key(slug));
 }
 
-export const destinationRegions = [
-  "Gulf",
-  "Middle East",
-  "North Africa",
-  "Europe",
-  "Central Asia",
-  "Southeast Asia",
-  "South Asia",
-  "East Asia",
-  "Asia",
-  "Africa",
-  "North America",
-  "South America",
-  "Oceania",
-];
-
 function coordinates([lon, lat]: Point): Point {
   return [
     (lon - MAP_VIEW.lonMin) * MAP_VIEW.scale,

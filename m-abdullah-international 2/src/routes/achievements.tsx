@@ -13,7 +13,6 @@ import {
 import logo from "@/assets/mabdullah-logo.png";
 import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
 import workshop from "@/assets/training-workshop.jpg";
-import consultation from "@/assets/recruitment-consultation.jpg";
 import {
   Band,
   Head,
@@ -64,10 +63,13 @@ export function AchievementsPage() {
   return (
     <PageShell
       eyebrow="Achievements"
-      title="Our achievements and recognition."
-      intro="A licence you can check, and work you can see."
+      title="Work you can see,"
+      accent="a licence you can check."
+      intro="Ten years of recruitment, on the record and on television."
       image={studio.photo}
-      imagePosition="38% 50%"
+      imageAlt={studio.caption}
+      imagePosition="58% 50%"
+      whole="aspect-[2/1]"
       facts={[
         { label: "Established", value: year },
         { label: "Recruitment licence", value: rawProfile.licence },
@@ -80,7 +82,7 @@ export function AchievementsPage() {
     >
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div className="rounded-[2rem] bg-ink p-3 text-white shadow-lift sm:p-4">
+          <div className="rounded-[2rem] bg-panel p-3 text-white shadow-lift sm:p-4">
             <div className="relative overflow-hidden rounded-[1.4rem] border border-white/25 px-6 py-10 text-center sm:px-10 sm:py-14">
               <img
                 src={logo}
@@ -103,7 +105,7 @@ export function AchievementsPage() {
                 href={baira.record}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-ink transition-colors hover:bg-white/90"
+                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-deep transition-colors hover:bg-white/90"
               >
                 <BadgeCheck className="size-4 text-primary" />
                 {tr("Check it on the BAIRA website")}
@@ -114,7 +116,9 @@ export function AchievementsPage() {
           <div>
             <Head
               eyebrow="Credentials"
-              title="Official licences and memberships."
+              small
+              title="Official licences"
+              accent="and memberships."
             />
             <ul className="mt-8 divide-y border-y">
               {memberships.map((item, i) => (
@@ -168,7 +172,9 @@ export function AchievementsPage() {
             <Head
               light
               eyebrow="On television"
-              title="Asked to speak on jobs abroad."
+              small
+              title="Asked to speak"
+              accent="on jobs abroad."
               intro="Bangladeshi news channels invite our proprietor to discuss manpower export, live."
             />
             <ol className="mt-8 divide-y divide-white/15 border-y border-white/15">
@@ -200,7 +206,7 @@ export function AchievementsPage() {
       </Band>
 
       <Band tone="sand">
-        <article className="relative isolate overflow-hidden rounded-[2rem] bg-ink">
+        <article className="relative isolate overflow-hidden rounded-[2rem] bg-panel">
           <div className="relative">
             <img
               src={siteTeam.photo}
@@ -209,7 +215,7 @@ export function AchievementsPage() {
               decoding="async"
               className="aspect-[4/3] w-full object-cover object-[45%_50%] sm:aspect-[5/2]"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/35 via-45% to-transparent max-sm:via-transparent max-sm:via-30%" />
+            <div className="absolute inset-0 bg-linear-to-t from-deep via-deep/35 via-45% to-transparent max-sm:via-transparent max-sm:via-30%" />
           </div>
           <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
             <p className="flex items-center gap-2.5 font-semibold text-cyan">
@@ -233,6 +239,7 @@ export function AchievementsPage() {
           <div>
             <Head
               eyebrow="Own technical training centre"
+              small
               title="Raabed Technical Training Center"
               intro="We teach and test the trades we recruit for."
             />
@@ -244,9 +251,8 @@ export function AchievementsPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Check before you pay"
-        title="Ask to see our licence, and match the number."
-        image={consultation}
+        title="Ask to see our licence,"
+        accent="and match the number."
         actions={[
           { label: "Visit our offices", href: "/contact" },
           { label: "Our ethical commitments", href: "/ethical-recruitment" },

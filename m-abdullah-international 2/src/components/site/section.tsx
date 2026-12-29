@@ -20,7 +20,7 @@ export function SectionHead({
         {eyebrow ? t(eyebrow) : eyebrow}
       </p>
       <h2
-        className={`font-display text-3xl font-semibold leading-tight sm:text-4xl ${
+        className={`text-balance text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.07] ${
           light ? "!text-ink-foreground" : "text-ink"
         }`}
       >
@@ -58,14 +58,12 @@ export function Section({
   id?: string;
 }) {
   const background =
-    tone === "ink"
-      ? "bg-ink"
-      : tone === "surface"
-        ? "bg-secondary/50"
-        : "bg-background";
+    tone === "ink" ? "bg-deep" : tone === "surface" ? "wash" : "bg-background";
   return (
-    <section id={id} className={`py-8 sm:py-12 lg:py-16 ${background}`}>
-      <div className="container-x">{children}</div>
+    <section id={id} className={`py-14 sm:py-20 lg:py-24 ${background}`}>
+      <div className="container-x" data-reveal-children>
+        {children}
+      </div>
     </section>
   );
 }

@@ -1,0 +1,14 @@
+{
+  "name": "mabdullah-website",
+  "private": true,
+  "description": "M Abdullah International website, ready for cPanel",
+  "main": "app.cjs",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@ip-location-db/asn-country-mmdb": "2.3.2026061719",
+    "maxmind": "5.1.1",
+    "mysql2": "3.27.0"
+  }
+}

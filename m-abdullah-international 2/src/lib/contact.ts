@@ -41,11 +41,16 @@ export type Phone = {
   kind: "mobile" | "telephone";
 };
 
-/** The first one is behind every "Call" button on the site. */
+/**
+ * The first one is at the top of every page and behind every "Call" button.
+ * The company chose it, and the three hotlines, in December 2026.
+ */
 export const phones: Phone[] = [
+  { number: "+880 1735-631000", place: "Dhaka office", kind: "mobile" },
   { number: "+880 1319-886688", place: "Hotline", kind: "mobile" },
+  { number: "+880 1340-004796", place: "Hotline", kind: "mobile" },
+  { number: "+88 02 4712 2449", place: "Hotline", kind: "telephone" },
   { number: "+880 1840-050041", place: "Bangladesh", kind: "mobile" },
-  { number: "+88 02 4712 2449", place: "Dhaka office", kind: "telephone" },
   { number: "+966 501 871 099", place: "Saudi Arabia", kind: "mobile" },
   { number: "+966 558 703 427", place: "Saudi Arabia", kind: "mobile" },
 ];
@@ -80,10 +85,13 @@ export const countryOfInterestPrompt = "Country of interest";
 export function officeDirectory({
   directory,
 }: Pick<SettingsInput, "directory">) {
+  // Numbers saved for a shorter list would land on the wrong lines.
+  const saved =
+    directory?.phones?.length === phones.length ? directory.phones : [];
   return {
     phones: phones.map((p, i) => ({
       ...p,
-      number: directory?.phones?.[i] || p.number,
+      number: saved[i] || p.number,
     })),
     emails: emails.map((e, i) => ({
       ...e,

@@ -5,6 +5,7 @@ import vietnam from "@/assets/company/vietnam-online-interview.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 
 import { countries } from "./countries";
+import { mapCountryNames } from "./destination-map";
 
 const byCountry: Record<string, string> = {
   ...Object.fromEntries(countries.map(({ name, img }) => [name, img])),
@@ -23,3 +24,10 @@ const byKind: Record<string, string> = {
  */
 export const noticePicture = (kind: string, country?: string) =>
   (country && byCountry[country]) || byKind[kind];
+
+/** The country chosen by staff, or the one named in the title. */
+export const noticeCountry = (notice: { title: string; country?: string }) =>
+  notice.country ??
+  ["Bangladesh", ...mapCountryNames].find((name) =>
+    new RegExp(`(^|\\W)${name}(\\W|$)`).test(notice.title),
+  );

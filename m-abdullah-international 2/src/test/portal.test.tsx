@@ -18,6 +18,7 @@ import { Route as admin } from "@/routes/admin";
 import { Route as applications } from "@/routes/admin.applications";
 import { Route as home } from "@/routes/admin.index";
 import { Route as team } from "@/routes/admin.team";
+import { OrganizationTree } from "@/components/organization-tree";
 import { TeamTree } from "@/components/site/team-tree";
 import { publicTeam, saveTeamMember, withPortrait } from "@/server/team";
 import { Route as pages } from "@/routes/admin.pages";
@@ -411,7 +412,7 @@ describe("Staff portal", () => {
       "Browse current job circulars",
     );
     fireEvent.click(screen.getByRole("link", { name: "Contact details" }));
-    const line = await screen.findByLabelText("Hotline");
+    const line = await screen.findByLabelText("Dhaka office");
     expect(screen.queryByLabelText(/How long CVs/)).toBeNull();
     fireEvent.change(line, { target: { value: "+880 1000 000001" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -478,12 +479,10 @@ describe("Our Team", () => {
       "mailto:office@example.org",
     );
     fireEvent.click(profile.getByRole("button", { name: "Close" }));
-    const branch = screen.getByRole("button", {
-      name: /Direct reports · Sohrab/,
-    });
-    fireEvent.click(branch);
-    expect(branch).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("Test Employee")).not.toBeVisible();
+    // Once under his photograph, and once above the group he leads.
+    expect(
+      screen.getAllByRole("heading", { name: "Sohrab Uddin" }),
+    ).toHaveLength(2);
   });
 
   it("lets an editor set an existing person's manager later, then return them to the top level", async () => {
@@ -578,11 +577,46 @@ describe("Our Team", () => {
     expect(api.adminSaveTeamMember).not.toHaveBeenCalled();
   });
 
+  it("shows everybody on the public page, each group below its manager", async () => {
+    const people = publicTeam(await repo.getTeam());
+    // The third person moves below the second, the last one below the third.
+    const managers = [null, 0, 1, 0, 0, 2];
+    render(
+      <TeamTree
+        people={people.map((p, i) => {
+          const manager = managers[i];
+          return {
+            ...p,
+            reportsTo: manager == null ? null : people[manager]!.id,
+          };
+        })}
+      />,
+    );
+    // Everybody has a name on the page, and a group is headed by its manager.
+    const names = screen
+      .getAllByRole("heading")
+      .map((heading) => heading.textContent);
+    // The owner's other companies follow him, before the team.
+    expect(names.splice(1, 1)).toEqual(["His companies"]);
+    expect(names).toEqual([0, 1, 3, 4, 1, 2, 2, 5].map((i) => people[i]!.name));
+    expect(screen.getByText(people[0]!.education)).toBeVisible();
+    // Only a card with something more to say can be opened.
+    expect(
+      screen.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual(people.slice(1).flatMap((p) => (p.bio ? [p.name] : [])));
+    const rows = screen.getAllByRole("list").slice(2);
+    expect(rows).toHaveLength(3);
+    expect(within(rows[2]!).getByText(people[5]!.name)).toBeVisible();
+  });
+
   it("opens the selected employee's branch through four levels and leaves other branches closed", async () => {
     const people = publicTeam(await repo.getTeam());
     const managers = [null, 0, 1, 2, 0, 4];
     render(
-      <TeamTree
+      <OrganizationTree
+        renderCard={({ person }) => (
+          <button className="org-person">{person.name}</button>
+        )}
         people={people.map((p, i) => {
           const manager = managers[i];
           return {
@@ -614,9 +648,7 @@ describe("Our Team", () => {
     expect(root).toHaveAttribute("aria-expanded", "true");
     expect(child).toHaveAttribute("aria-expanded", "true");
     expect(sibling).toHaveAttribute("aria-expanded", "false");
-    expect(
-      screen.getByRole("button", { name: "View profile · " + people[3]!.name }),
-    ).toHaveFocus();
+    expect(screen.getByRole("button", { name: people[3]!.name })).toHaveFocus();
     expect(screen.getByText(people[5]!.name)).not.toBeVisible();
     fireEvent.change(search, { target: { value: people[5]!.role } });
     fireEvent.click(

@@ -28,3 +28,8 @@ yarn-error.log*
 
 # Vercel build output
 .vercel/
+
+# The cPanel settings hold the database password
+hosting/cpanel/settings.json
+
+hosting/cpanel/package/

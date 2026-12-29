@@ -19,11 +19,11 @@ export const holds = (group: MainGroup, path: string) =>
 
 // A line under the word, on the lower edge of the bar, where its panel opens.
 const entry =
-  "relative flex min-h-20 items-center gap-1.5 whitespace-nowrap text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-cyan after:transition-transform after:duration-200 hover:text-cyan 2xl:text-[0.9375rem]";
-const here = "text-cyan after:scale-x-100";
+  "relative flex min-h-20 items-center gap-1.5 whitespace-nowrap text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-linear-to-r after:from-brand after:to-cyan after:transition-transform after:duration-200 hover:text-primary 2xl:text-[0.9375rem]";
+const here = "text-primary after:scale-x-100";
 
 const panelLink =
-  "font-display text-xl leading-snug text-white transition-colors hover:text-cyan focus-visible:text-cyan aria-[current=page]:text-cyan 2xl:text-[1.375rem]";
+  "font-display text-xl leading-snug text-ink transition-colors hover:text-primary focus-visible:text-primary aria-[current=page]:text-primary 2xl:text-[1.375rem]";
 
 /** The header on a wide screen: links, and groups that open below the bar. */
 export function MainMenu({
@@ -59,7 +59,7 @@ export function MainMenu({
                   if (open === item.id && pointerType === "mouse")
                     event.preventDefault();
                 }}
-                className={`group ${entry} ${(open ? open === item.id : holds(item, path)) ? here : "text-ink-foreground"} `}
+                className={`group ${entry} ${(open ? open === item.id : holds(item, path)) ? here : "text-ink"} `}
               >
                 {t(item.heading)}
                 <ChevronDown
@@ -86,8 +86,8 @@ export function MainMenu({
                 to={item.to}
                 className={
                   index === last
-                    ? "ms-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-white px-5 text-sm 2xl:px-6 font-semibold text-ink transition-colors hover:bg-cyan aria-[current=page]:bg-cyan"
-                    : `${entry} text-ink-foreground ${open ? "" : "aria-[current=page]:text-cyan aria-[current=page]:after:scale-x-100"}`
+                    ? "ms-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-pill px-6 text-sm font-semibold transition-[filter] 2xl:px-7"
+                    : `${entry} text-ink ${open ? "" : "aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100"}`
                 }
               >
                 {t(item.label)}
@@ -98,7 +98,7 @@ export function MainMenu({
       </Menu.List>
 
       <div className="absolute inset-x-0 top-full">
-        <Menu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-y border-white/15 bg-ink shadow-lift transition-[height] duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2 motion-reduce:!animate-none motion-reduce:transition-none" />
+        <Menu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden border-y border-ink/10 bg-card shadow-lift transition-[height] duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2 motion-reduce:!animate-none motion-reduce:transition-none" />
       </div>
     </Menu.Root>
   );
@@ -118,7 +118,7 @@ function Panel({ group, path }: { group: MainGroup; path: string }) {
         <li key={link.label} className="min-w-0 flex-1">
           <SiteLink
             to={link.to}
-            className={`block h-full border-t-2 border-white/25 pb-1 pt-5 hover:border-cyan focus-visible:border-cyan aria-[current=page]:border-cyan ${panelLink}`}
+            className={`block h-full border-t-2 border-ink/15 pb-1 pt-5 hover:border-primary focus-visible:border-primary aria-[current=page]:border-primary ${panelLink}`}
           >
             {t(link.label)}
           </SiteLink>
@@ -144,7 +144,7 @@ function Route({ stops, path }: { stops: NavLink[]; path: string }) {
         <li key={stop.label} className="pe-6">
           <SiteLink
             to={stop.to}
-            className={`block pt-11 before:absolute before:top-2.5 before:size-3 before:rounded-full before:border-2 before:border-white/60 before:bg-ink ${panelLink}`}
+            className={`block pt-11 before:absolute before:top-2.5 before:size-3 before:rounded-full before:border-2 before:border-primary/60 before:bg-card ${panelLink}`}
           >
             {t(stop.label)}
           </SiteLink>
@@ -153,7 +153,7 @@ function Route({ stops, path }: { stops: NavLink[]; path: string }) {
       <li aria-hidden className="menu-route-plane">
         <Plane
           strokeWidth={1.5}
-          className="size-6 rotate-45 fill-cyan text-ink rtl:-rotate-[135deg]"
+          className="size-6 rotate-45 fill-primary text-card rtl:-rotate-[135deg]"
         />
       </li>
     </ol>

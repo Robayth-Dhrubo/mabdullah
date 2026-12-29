@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Plane, Quote, Stamp } from "lucide-react";
 
-import onTheRoad from "@/assets/company/laos-on-the-road.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import {
   Band,
   Head,
@@ -47,10 +47,11 @@ export function StoriesPage() {
   return (
     <PageShell
       eyebrow="Success stories"
-      title="From our office to the job site."
+      title="From our office"
+      accent="to the job site."
       intro="Real workers and real departures, with the date on every one."
-      image={onTheRoad}
-      imagePosition="50% 0%"
+      image={candidates}
+      imagePosition="91% 0%"
       facts={[
         { label: "Workers to Laos", value: number.format(peopleTo("Laos")) },
         {
@@ -65,7 +66,7 @@ export function StoriesPage() {
       ]}
     >
       <Band>
-        <article className="grid overflow-hidden rounded-[2rem] bg-ink text-white lg:grid-cols-[1.25fr_1fr]">
+        <article className="grid overflow-hidden rounded-[2rem] bg-panel text-white lg:grid-cols-[1.25fr_1fr]">
           <img
             src={placedCandidate.photo}
             alt=""
@@ -97,12 +98,17 @@ export function StoriesPage() {
       </Band>
 
       <Band tone="sand">
-        <Head eyebrow="Departures" title="Who left, and when." />
+        <Head
+          eyebrow="Departures"
+          center
+          title="Who left,"
+          accent="and when."
+        />
         <ol className="mt-10 grid gap-4 md:grid-cols-2">
           {departures.map((departure) => (
             <li
               key={departure.title}
-              className="flex flex-col overflow-hidden rounded-[1.75rem] bg-white"
+              className="flex flex-col overflow-hidden rounded-[1.75rem] bg-card"
             >
               {departure.photo ? (
                 <img
@@ -113,7 +119,7 @@ export function StoriesPage() {
                   className="aspect-[16/10] w-full object-cover object-[50%_25%]"
                 />
               ) : (
-                <div className="page-intro relative isolate flex aspect-[16/10] flex-col justify-between overflow-hidden bg-ink p-6 text-white sm:p-8">
+                <div className="page-intro relative isolate flex aspect-[16/10] flex-col justify-between overflow-hidden bg-panel p-6 text-white sm:p-8">
                   <Plane
                     aria-hidden
                     className="size-9 text-cyan"
@@ -149,7 +155,7 @@ export function StoriesPage() {
           ))}
         </ol>
 
-        <article className="mt-4 overflow-hidden rounded-[1.75rem] bg-white">
+        <article className="mt-4 overflow-hidden rounded-[1.75rem] bg-card">
           <img
             src={siteTeam.photo}
             alt={tr(siteTeam.alt)}
@@ -177,7 +183,12 @@ export function StoriesPage() {
 
       {stories.length > 0 && (
         <Band>
-          <Head eyebrow="Their words" title="In their own words." />
+          <Head
+            eyebrow="Their words"
+            center
+            title="In their"
+            accent="own words."
+          />
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {stories.map((story) => (
               <article
@@ -224,8 +235,8 @@ export function StoriesPage() {
       )}
 
       <PageClosing
-        eyebrow="Your turn"
-        title="Start where they started."
+        title="Start"
+        accent="where they started."
         actions={[
           { label: "Browse job circulars", href: "/jobs" },
           { label: "Submit your CV", href: "/apply" },

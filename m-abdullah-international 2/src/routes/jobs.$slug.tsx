@@ -104,7 +104,7 @@ export function JobDetailPage() {
           </div>
         </div>
         {!canApply && (
-          <p className="mt-5 rounded-[1.5rem] bg-ink px-6 py-5 text-lg text-white">
+          <p className="mt-5 rounded-[1.5rem] bg-panel px-6 py-5 text-lg text-white">
             {tr(
               "This circular is closed. Submit your CV and we will contact you when something in your trade opens.",
             )}
@@ -139,7 +139,7 @@ export function JobDetailPage() {
                 {job.documents.map((item) => (
                   <li
                     key={item}
-                    className="rounded-full border bg-white px-5 py-2.5 text-ink"
+                    className="rounded-full border bg-card px-5 py-2.5 text-ink"
                   >
                     {tr(item)}
                   </li>
@@ -159,7 +159,7 @@ export function JobDetailPage() {
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-26">
-            <div className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8">
+            <div className="rounded-[1.75rem] bg-panel p-7 text-white sm:p-8">
               <dl className="space-y-5">
                 <Fact label="Interview">{tr(job.interview)}</Fact>
                 <Fact label="Published">
@@ -209,7 +209,7 @@ export function JobDetailPage() {
               <li key={other.slug}>
                 <a
                   href={localPath("/jobs/" + encodeURIComponent(other.slug))}
-                  className="group flex h-full items-center gap-4 rounded-[1.5rem] bg-white p-3 pe-5"
+                  className="group flex h-full items-center gap-4 rounded-[1.5rem] bg-card p-3 pe-5"
                 >
                   <img
                     src={other.img}

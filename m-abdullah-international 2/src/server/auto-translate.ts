@@ -23,6 +23,7 @@ import {
 
 import { repository } from "./db";
 import { AI_GATEWAY_API_KEY, AI_GATEWAY_URL } from "./env";
+import { isLocal } from "./local/host";
 import { dictionaryFor, reviewSources, saveAutomatic } from "./translate";
 
 /** Tried in order. Both read pictures, and both are covered by free credit. */
@@ -31,7 +32,8 @@ const MODELS = [
   { model: "openai/gpt-5-nano", reasoning_effort: "minimal" },
 ];
 
-export type TranslatorState = "on" | "card" | "credit" | "setup" | "busy";
+export type TranslatorState =
+  "on" | "card" | "credit" | "setup" | "off" | "busy";
 
 /** Retrying will not help until somebody changes something in Vercel. */
 export class TranslatorOff extends Error {
@@ -58,7 +60,7 @@ export async function ask<T>(
   messages: { role: "system" | "user"; content: unknown }[],
   properties: Record<string, unknown>,
 ): Promise<T> {
-  if (!token) throw new TranslatorOff("setup");
+  if (!token) throw new TranslatorOff(isLocal ? "off" : "setup");
   for (const options of MODELS) {
     const response = await fetch(AI_GATEWAY_URL + "/chat/completions", {
       method: "POST",

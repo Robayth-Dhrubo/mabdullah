@@ -81,6 +81,8 @@ export const workerCategories: WorkerCategory[] = [
       "Truck and bus drivers",
       "Delivery and trailer drivers",
       "Indoor, outdoor and industrial cleaners",
+      "Pressure washer technicians",
+      "Sanitation workers",
     ],
   },
   {
@@ -114,6 +116,7 @@ export const workerCategories: WorkerCategory[] = [
       "Security guards",
       "Receptionists",
       "Data entry operators",
+      "Tea staff",
     ],
   },
 ];

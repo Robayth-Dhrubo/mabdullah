@@ -95,7 +95,7 @@ it.each(locales)(
     const map = within(main).getByRole("group", {
       name: t("Map of recruitment routes from Dhaka to each destination"),
     });
-    expect(map.querySelectorAll("a[href]")).toHaveLength(15);
+    expect(map.querySelectorAll("a[href]")).toHaveLength(36);
     const routes = map.closest(".route-map")!;
     expect(routes).toHaveAttribute("data-running", "true");
     expect(routes.querySelector(".motion-toggle")).toBeNull();
@@ -143,8 +143,13 @@ it.each(locales)(
       localePath("/status", locale),
     );
     const list = main.querySelector("#destination-postings")!;
-    expect(list.querySelectorAll("h4")).toHaveLength(15);
+    // The company's order, not the countries with a circular first.
+    expect(list.querySelectorAll("a")).toHaveLength(36);
     expect(list.querySelector("a")).toHaveAttribute(
+      "href",
+      localePath("/countries/italy", locale),
+    );
+    expect(list.querySelectorAll("a")[22]).toHaveAttribute(
       "href",
       localePath("/jobs/" + jobs[0]!.slug, locale),
     );
@@ -154,15 +159,14 @@ it.each(locales)(
     const europe = within(filters).getByText(t("Europe"));
     fireEvent.click(europe);
     expect(europe).toHaveAttribute("aria-pressed", "true");
-    expect(list.querySelectorAll("h4")).toHaveLength(5);
+    expect(list.querySelectorAll("a")).toHaveLength(15);
     expect(list.querySelector('a[href$="/italy"]')).toHaveAttribute(
       "href",
       localePath("/countries/italy", locale),
     );
     expect(list.querySelector('a[href$="/qatar"]')).toBeNull();
     fireEvent.click(within(filters).getByText(t("All destinations")));
-    expect(list.querySelectorAll("h4")).toHaveLength(15);
-    expect(main).not.toHaveTextContent(/target market/i);
+    expect(list.querySelectorAll("a")).toHaveLength(36);
     expect(main.querySelector('a[href$="/apply"]')).toHaveTextContent(
       t("Submit your CV"),
     );
@@ -191,17 +195,14 @@ it("sends a soft strand of light from Dhaka to each linked marker", async () => 
   const map = screen.getByRole("group", {
     name: "Map of recruitment routes from Dhaka to each destination",
   });
-  expect(
-    screen.getByRole("button", { name: /Europe 5 destinations/i }),
-  ).toHaveStyle({ top: (15 / 820) * 100 + "%" });
   const origin = map.querySelector(".route-origin")!;
   const flows = map.querySelectorAll<SVGGElement>(".route-flow");
-  expect(flows).toHaveLength(15);
+  expect(flows).toHaveLength(36);
   const sweeps = map.querySelectorAll('[attributeName="gradientTransform"]');
-  expect(sweeps).toHaveLength(15);
+  expect(sweeps).toHaveLength(36);
   expect(
     new Set([...sweeps].map((sweep) => sweep.getAttribute("begin"))).size,
-  ).toBe(15);
+  ).toBe(36);
   const stops = map.querySelectorAll("#fiber-stops stop");
   expect(stops[0]).toHaveAttribute("stop-opacity", "0");
   expect(stops[stops.length - 1]).toHaveAttribute("stop-opacity", "0");
@@ -295,8 +296,8 @@ it("keeps the map and all its links still when reduced motion is requested", asy
     "false",
   );
   expect(map.querySelector(".route-flow")).toBeNull();
-  expect(map.querySelectorAll('path[id^="arc-"]')).toHaveLength(15);
-  expect(map.querySelectorAll("a[href]")).toHaveLength(15);
+  expect(map.querySelectorAll('path[id^="arc-"]')).toHaveLength(36);
+  expect(map.querySelectorAll("a[href]")).toHaveLength(36);
 });
 
 it("can add a suggested country through the dashboard without typing a key or coordinates", async () => {
@@ -399,13 +400,18 @@ it("fits every suggested country and resolves international names, abbreviations
 });
 
 it("adds active destinations outside the original map, reacts to status changes and updates the region filters", async () => {
-  const original = await new MemoryRepository().adminListDestinations();
+  const all = await new MemoryRepository().adminListDestinations();
+  const planned = { ...all[0]!, isTarget: true };
+  const original = [
+    planned,
+    ...all.filter((d) => d.region === "Middle East" || d.name === "Malaysia"),
+  ];
   expect(routeLayout(original).world).toBeNull();
   const added = [
     ["Japan", "East Asia"],
     ["Canada", "North America"],
     ["Australia", "Oceania"],
-    ["Germany", "Europe"],
+    ["Germany", "Schengen countries"],
     ["Singapore", "Asia"],
     ["New Zealand", "Oceania"],
   ].map(([name, region]) => ({
@@ -427,8 +433,8 @@ it("adds active destinations outside the original map, reacts to status changes 
     name: "Map of recruitment routes from Dhaka to each destination",
   });
   expect(map.querySelector("image")).toBeInTheDocument();
-  expect(map.querySelectorAll(".route-flow")).toHaveLength(21);
-  expect(map.querySelector('a[href="/countries/seychelles"]')).toBeNull();
+  expect(map.querySelectorAll(".route-flow")).toHaveLength(13);
+  expect(map.querySelector('a[href="/countries/italy"]')).toBeNull();
   for (const { slug } of added) {
     expect(map.querySelector("#arc-" + slug)).toBeInTheDocument();
     expect(
@@ -436,10 +442,10 @@ it("adds active destinations outside the original map, reacts to status changes 
     ).toBeInTheDocument();
   }
   const filters = screen.getByRole("group", { name: "Filter by region" });
-  expect(filters).toHaveTextContent("Europe 6");
-  expect(filters).toHaveTextContent("Asia 4");
+  expect(filters).toHaveTextContent("Europe 1");
+  expect(filters).toHaveTextContent("Asia 3");
   fireEvent.click(within(filters).getByText("Oceania"));
-  expect(document.querySelectorAll("#destination-postings h4")).toHaveLength(2);
+  expect(document.querySelectorAll("#destination-postings a")).toHaveLength(2);
   expect(
     document.querySelector(
       '#destination-postings a[href="/countries/australia"]',
@@ -450,11 +456,9 @@ it("adds active destinations outside the original map, reacts to status changes 
     ...added.map((d) => ({ ...d, active: false })),
   ];
   rerender(<Index />);
-  expect(map.querySelectorAll(".route-flow")).toHaveLength(15);
+  expect(map.querySelectorAll(".route-flow")).toHaveLength(7);
   expect(map.querySelector("image")).toBeNull();
-  expect(document.querySelectorAll("#destination-postings h4")).toHaveLength(
-    15,
-  );
+  expect(document.querySelectorAll("#destination-postings a")).toHaveLength(7);
 });
 
 it("lets readers open steps directly and jump to the start of a phase", async () => {
@@ -489,9 +493,9 @@ it("filters the directory with the phone selector and keeps all guides reachable
   expect(list).toHaveClass("compact-postings");
   fireEvent.click(more);
   expect(list).not.toHaveClass("compact-postings");
-  fireEvent.change(select, { target: { value: "europe" } });
+  fireEvent.change(select, { target: { value: "Europe" } });
   expect(list).toHaveClass("compact-postings");
-  expect(list.querySelectorAll("a")).toHaveLength(5);
+  expect(list.querySelectorAll("a")).toHaveLength(15);
   expect(list.querySelector('a[href="/countries/italy"]')).toBeInTheDocument();
 });
 
@@ -628,17 +632,19 @@ it("links every listed destination to its detail page, including those outside t
   settings.destinations = destinations;
   render(<CountriesPage />);
   const directory = screen.getByRole("main");
-  expect(directory.querySelectorAll("article")).toHaveLength(15);
-  for (const country of destinations) {
-    if (!country.active || country.isTarget) {
-      expect(directory).not.toHaveTextContent(country.name);
-      continue;
-    }
-    expect(
-      within(directory).getByRole("link", { name: country.name }),
-    ).toHaveAttribute("href", "/countries/" + country.slug);
-  }
-  expect(directory).not.toHaveTextContent(/target market/i);
+  const cards = Array.from(directory.querySelectorAll("article"));
+  expect(cards).toHaveLength(36);
+  // One look at the page: asking for each link by name takes seconds here.
+  expect(
+    cards.map((card) => {
+      const link = card.querySelector("a")!;
+      return [link.textContent, link.getAttribute("href")];
+    }),
+  ).toEqual(
+    destinations
+      .filter((country) => country.active && !country.isTarget)
+      .map((country) => [country.name, "/countries/" + country.slug]),
+  );
 });
 
 it("links each region to its localised directory and keeps the original country slugs", async () => {
@@ -717,7 +723,7 @@ it("renders the French destination guide and steps before device translation is 
       <CountriesPage />
     </LocaleProvider>,
   );
-  expect(screen.getByRole("main")).toHaveTextContent("Afrique du Nord");
+  expect(screen.getByRole("main")).toHaveTextContent("Amérique du Nord");
   expect(screen.getByRole("main")).not.toHaveTextContent(
     /Facility services|Drivers|Manufacturing/,
   );

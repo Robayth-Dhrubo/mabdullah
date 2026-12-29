@@ -1,4 +1,3 @@
-import fr from "./fr-recruitment.json";
 import navigation from "./navigation-copy.json";
 import { hubs } from "@/lib/destination-hubs";
 import { isLocale, type Locale } from "@/lib/language";
@@ -239,16 +238,6 @@ const phrases: [
     "{count} منزلیں",
   ],
   [
-    "Gulf, Europe and Asia",
-    "Golfe, Europe et Asie",
-    "湾岸諸国、欧州、アジア",
-    "Golfo, Europa e Ásia",
-    "Ghuba, Ulaya na Asia",
-    "Golfo, Europa y Asia",
-    "खाड़ी, यूरोप और एशिया",
-    "خلیج، یورپ اور ایشیا",
-  ],
-  [
     "Since 2016",
     "Depuis 2016",
     "2016年設立",
@@ -399,14 +388,74 @@ const phrases: [
     "دفتر سے براہِ راست بات کریں۔",
   ],
   [
-    "Where our candidates build their careers.",
-    "Les pays où travaillent nos candidats.",
-    "就職先の国々",
-    "Onde nossos candidatos trabalham.",
-    "Nchi ambako waombaji wetu hufanya kazi.",
-    "Dónde trabajan nuestros candidatos.",
-    "जहाँ हमारे उम्मीदवार काम करते हैं।",
-    "وہ ممالک جہاں ہمارے امیدوار کام کرتے ہیں۔",
+    "Target countries",
+    "Pays cibles",
+    "対象国",
+    "Países-alvo",
+    "Nchi lengwa",
+    "Países objetivo",
+    "लक्षित देश",
+    "ہدف ممالک",
+  ],
+  [
+    "International recruitment and manpower deployment",
+    "Recrutement international et envoi de main-d’œuvre",
+    "海外人材の募集と送り出し",
+    "Recrutamento internacional e envio de trabalhadores",
+    "Ajira za kimataifa na upelekaji wa wafanyakazi",
+    "Contratación internacional y envío de trabajadores",
+    "अंतरराष्ट्रीय भर्ती और कामगार भेजना",
+    "بین الاقوامی بھرتی اور افرادی قوت کی روانگی",
+  ],
+  [
+    "Schengen countries",
+    "Pays de l’espace Schengen",
+    "シェンゲン圏",
+    "Países do espaço Schengen",
+    "Nchi za Schengen",
+    "Países del espacio Schengen",
+    "शेंगेन देश",
+    "شینگن ممالک",
+  ],
+  [
+    "Non-Schengen European countries",
+    "Pays européens hors Schengen",
+    "シェンゲン圏外の欧州諸国",
+    "Países europeus fora do espaço Schengen",
+    "Nchi za Ulaya nje ya Schengen",
+    "Países europeos fuera de Schengen",
+    "गैर-शेंगेन यूरोपीय देश",
+    "غیر شینگن یورپی ممالک",
+  ],
+  [
+    "Caucasus region",
+    "Région du Caucase",
+    "コーカサス地域",
+    "Região do Cáucaso",
+    "Eneo la Kaukazi",
+    "Región del Cáucaso",
+    "कॉकस क्षेत्र",
+    "قفقاز کا خطہ",
+  ],
+  [
+    "Middle East",
+    "Moyen-Orient",
+    "中東",
+    "Oriente Médio",
+    "Mashariki ya Kati",
+    "Oriente Medio",
+    "मध्य पूर्व",
+    "مشرقِ وسطیٰ",
+  ],
+  [
+    "Potential new labour market exploration",
+    "Étude de nouveaux marchés du travail",
+    "新たな労働市場の開拓を検討中",
+    "Estudo de novos mercados de trabalho",
+    "Kutafuta masoko mapya ya ajira",
+    "Estudio de nuevos mercados laborales",
+    "संभावित नए श्रम बाज़ार की तलाश",
+    "ممکنہ نئی لیبر مارکیٹ کی تلاش",
   ],
   [
     "Trained here. Tested here. Then sent.",
@@ -485,7 +534,7 @@ function navigationCopy(language: Locale) {
     "Browse job circulars": nav["Job Circulars"],
     "Current job circulars": nav["Job Circulars"],
     "Track your application": nav["Application status"],
-    "Countries We Work In": nav.Countries,
+    "Target countries": nav.Countries,
     "Contact Us": nav.Contact,
   };
 }
@@ -507,6 +556,19 @@ export function initialCopy(language: string): Record<string, string> {
     Employers: copy["For employers"]!,
   };
 }
+/** Parts of the world, by their UN numbers, which browsers and Node.js know. */
+const areas: Record<string, string> = {
+  "United States of America": "US",
+  Europe: "150",
+  Asia: "142",
+  "East Asia": "030",
+  "Southeast Asia": "035",
+  "South Asia": "034",
+  Africa: "002",
+  "North America": "003",
+  "South America": "005",
+  Oceania: "009",
+};
 function marketCopy(language: Locale): Record<string, string> {
   const index = markets.findIndex((tag) => tag === language);
   // Intl can silently fall back to English for a locale absent from ICU.
@@ -521,11 +583,16 @@ function marketCopy(language: Locale): Record<string, string> {
   return {
     ...Object.fromEntries(
       regions
-        ? hubs.map(([code, , name]) => [name, regions.of(code) ?? name])
+        ? [
+            ...hubs.map(([code, , name]) => [name, regions.of(code) ?? name]),
+            ...Object.entries(areas).flatMap(([name, code]) => {
+              const own = regions.of(code);
+              return own ? [[name, own]] : [];
+            }),
+          ]
         : [],
     ),
     ...navigationCopy(language),
-    ...(language === "fr" ? fr : {}),
     ...(index === -1
       ? {}
       : Object.fromEntries(phrases.map((row) => [row[0], row[index + 1]!]))),

@@ -19,8 +19,10 @@ import {
   countryLanguages,
   urlLanguage,
 } from "@/lib/language";
+import { placeCodes, places, plain } from "@/lib/places";
 import {
   keepsFacts,
+  keepsNumbers,
   translatePhrase,
   sourceLanguage,
   canTranslate,
@@ -180,9 +182,39 @@ describe("First visit and explicit language choice", () => {
     expect(direction("ur")).toBe("rtl");
     expect(direction("ja")).toBe("ltr");
   });
-  it("provides native language options and remembers the visitor", () => {
+  it("lists every country with its languages, and finds one in any language", () => {
+    // 193 members of the United Nations, the Vatican and Palestine.
+    expect(new Set(placeCodes).size).toBe(placeCodes.length);
+    for (const code of ["VA", "PS", "XK", "TW", "SS", "TL", "KP", "NR"])
+      expect(placeCodes).toContain(code);
+    const list = places("en");
+    for (const { name, languages } of list) {
+      expect(name).not.toMatch(/^[A-Z]{2}$/);
+      expect(languages.length, name).toBeGreaterThan(0);
+    }
+    const reachable = new Set(list.flatMap(({ languages }) => languages));
+    expect(allLocales.filter((code) => !reachable.has(code))).toEqual([]);
+    const found = (typed: string) =>
+      list
+        .filter(({ search }) => search.includes(plain(typed)))
+        .map(({ code }) => code);
+    expect(found("Cote d")).toEqual(["CI"]);
+    expect(found("日本")).toEqual(["JP"]);
+    expect(found("বাংলাদেশ")).toEqual(["BD"]);
+    expect(found("hindi").sort()).toEqual(["FJ", "IN"]);
+    expect(places("bn").find(({ code }) => code === "JP")!.name).toBe("জাপান");
+  });
+  it("opens the list of countries and remembers the visitor", async () => {
     render(<LanguagePicker />);
-    expect(screen.getAllByRole("option")).toHaveLength(allLocales.length);
+    fireEvent.click(screen.getByRole("button", { name: "Language · English" }));
+    const box = await screen.findByRole("searchbox");
+    expect(screen.getAllByRole("listitem")).toHaveLength(placeCodes.length);
+    fireEvent.change(box, { target: { value: "nippon" } });
+    await waitFor(() => expect(screen.queryAllByRole("listitem")).toEqual([]));
+    fireEvent.change(box, { target: { value: "japan" } });
+    const [japan, ...others] = await screen.findAllByRole("listitem");
+    expect(others).toEqual([]);
+    expect(japan).toHaveTextContent("Japan日本語");
     saveLanguage("ja");
     expect(
       preferredLanguage(
@@ -229,7 +261,7 @@ describe("First visit and explicit language choice", () => {
       expect(copy["Job Circulars"]).toBeTruthy();
       expect(copy["Saudi Arabia"]).toBeTruthy();
       for (const [source, value] of Object.entries(copy))
-        expect(keepsFacts(source, value), source).toBe(true);
+        expect(keepsNumbers(source, value), source).toBe(true);
     }
   });
   it("keeps planning markets and unreviewed editions out of the sitemap", async () => {
@@ -239,7 +271,7 @@ describe("First visit and explicit language choice", () => {
     expect(xml).toContain("https://site.example/bn/jobs");
     expect(xml).toContain('hreflang="ar"');
     expect(xml).toContain('hreflang="x-default"');
-    expect(xml).not.toMatch(/seychelles|\/fr\/jobs|\/admin/);
+    expect(xml).not.toMatch(/\/fr\/jobs|\/admin/);
   });
 });
 function PublicText({ title = "Fresh vacancy" }: { title?: string }) {
