@@ -106,7 +106,7 @@ it("opens single diamonds into wide windows and ends exactly on them", () => {
   expect(new Set(sizes).size).toBe(1);
 });
 
-it("shows many photographs at once and changes one at a time", () => {
+it("shows many photographs at once and changes a few at a time", () => {
   const large = ["/a.jpg", "/b.jpg"];
   const small = Array.from({ length: 17 }, (_, i) => `/${i}.jpg`);
   vi.useFakeTimers();
@@ -127,9 +127,11 @@ it("shows many photographs at once and changes one at a time", () => {
   let before = shown();
   expect(before).toHaveLength(15);
   for (let turn = 0; turn < 60; turn++) {
-    act(() => void vi.advanceTimersByTime(1700));
+    act(() => void vi.advanceTimersByTime(900));
     const now = shown();
-    expect(now.filter((src, i) => src !== before[i])).toHaveLength(1);
+    expect(now.filter((src, i) => src !== before[i])).toHaveLength(
+      turn % 3 === 2 ? 3 : 2,
+    );
     expect(new Set(now).size).toBe(15);
     now.forEach((src) => seen.add(src));
     before = now;

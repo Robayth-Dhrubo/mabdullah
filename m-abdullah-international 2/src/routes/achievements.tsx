@@ -12,7 +12,6 @@ import {
 
 import logo from "@/assets/mabdullah-logo.png";
 import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
-import candidates from "@/assets/company/two-candidates.jpg";
 import {
   Band,
   Head,
@@ -35,6 +34,7 @@ import {
   facebookFollowers,
   siteTeam,
 } from "@/lib/company-life";
+import { training } from "@/lib/training-photos";
 import { useLocale, useLocalized, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/achievements")({
@@ -231,8 +231,8 @@ export function AchievementsPage() {
 
         <div className="mt-14 grid items-center gap-10 sm:mt-20 lg:grid-cols-2 lg:gap-16">
           <Photo
-            src={candidates}
-            alt="Two candidates in the company shirt"
+            src={training.frame.src}
+            alt={training.frame.alt}
             badge="Trade-tested before selection"
             badgeIcon={GraduationCap}
           />

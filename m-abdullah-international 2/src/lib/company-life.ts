@@ -23,6 +23,8 @@ import tvChannelOne from "@/assets/company/tv-channel-one.jpg";
 import twoCandidates from "@/assets/company/two-candidates.jpg";
 import vietnamInterview from "@/assets/company/vietnam-online-interview.jpg";
 
+import { trainingPhotos } from "./training-photos";
+
 export type Departure = {
   /** Written like every other date on the site: "24 December 2026". */
   date: string;
@@ -131,6 +133,7 @@ export const baira = {
 export const photoGroups = [
   "On the way",
   "At work",
+  "Training",
   "Interviews",
   "At the office",
   "On television",
@@ -259,6 +262,13 @@ export const companyPhotos: CompanyPhoto[] = [
     when: "April 2026",
     country: "Bangladesh",
   },
+  ...trainingPhotos.map(({ src, alt, ...rest }) => ({
+    group: "Training" as const,
+    photo: src,
+    caption: alt,
+    country: "Bangladesh",
+    ...rest,
+  })),
 ];
 
 /** What to bring, as the company answers it on its own website. */

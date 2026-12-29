@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import candidates from "@/assets/company/two-candidates.jpg";
 import {
   Band,
   Head,
@@ -25,14 +24,17 @@ import {
   PageClosing,
   useOfficeActions,
 } from "@/components/site/blocks";
+import { Mosaic } from "@/components/site/mosaic";
 import { PageShell } from "@/components/site/page-shell";
 import { localePath, useLocale, useLocalized, useT } from "@/lib/i18n";
+import { atTheCentre } from "@/lib/mosaic-photos";
 import { usePageData } from "@/lib/page-data";
 import { trainingLoader } from "@/lib/page-loaders";
 import {
   centre as rawCentre,
   tradeAreas as rawTradeAreas,
 } from "@/lib/training";
+import { training } from "@/lib/training-photos";
 
 export const Route = createFileRoute("/training")({
   loader: trainingLoader,
@@ -78,6 +80,20 @@ const courseIcons: [RegExp, LucideIcon][] = [
 const courseIcon = (slug: string) =>
   courseIcons.find(([words]) => words.test(slug))?.[1] ?? HardHat;
 
+/** Two large photographs among smaller ones. */
+const wall = [
+  { photo: training.steel, className: "col-span-2 row-span-2" },
+  { photo: training.blocks, className: "" },
+  { photo: training.lesson, className: "" },
+  { photo: training.classroom, className: "" },
+  { photo: training.plaster, className: "" },
+  { photo: training.welding, className: "" },
+  { photo: training.measure, className: "" },
+  { photo: training.workshop, className: "col-span-2 row-span-2" },
+  { photo: training.frame, className: "" },
+  { photo: training.bench, className: "" },
+];
+
 export function TrainingPage() {
   const tr = useT();
   const locale = useLocale();
@@ -93,9 +109,13 @@ export function TrainingPage() {
       title="Trained here. Tested here."
       accent="Then sent."
       intro={rawCentre.intro}
-      image={candidates}
-      imageAlt="Two candidates in the company shirt"
-      whole="aspect-[3/2]"
+      visual={
+        <Mosaic
+          {...atTheCentre}
+          label="At work in the training centre."
+          className="mx-auto w-full max-w-[38rem]"
+        />
+      }
       actions={
         courses.length
           ? [{ label: "See open courses", href: "#courses" }, call]
@@ -148,8 +168,36 @@ export function TrainingPage() {
         </div>
       </Band>
 
+      <Band>
+        <Head center title="Learning by doing." />
+        <ul className="mt-12 grid auto-rows-[clamp(9.5rem,19vw,16rem)] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {wall.map(({ photo, className }) => (
+            <li
+              key={photo.src}
+              className={`group relative overflow-hidden rounded-[1.5rem] ${className}`}
+            >
+              <img
+                src={photo.src}
+                alt={tr(photo.alt)}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+              />
+              <p
+                aria-hidden
+                className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-deep/90 via-deep/55 to-transparent px-4 pb-4 pt-12 text-sm font-semibold leading-snug text-white sm:px-5 sm:text-base ${
+                  className ? "" : "max-sm:hidden"
+                }`}
+              >
+                {tr(photo.alt)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
       {courses.length > 0 && (
-        <Band id="courses">
+        <Band id="courses" tone="sand">
           <Head
             eyebrow="Courses"
             title={

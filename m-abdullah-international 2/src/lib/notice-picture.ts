@@ -2,10 +2,10 @@ import interviews from "@/assets/company/office-interviews.jpg";
 import laos from "@/assets/company/laos-departure.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import vietnam from "@/assets/company/vietnam-online-interview.jpg";
-import candidates from "@/assets/company/two-candidates.jpg";
 
 import { countries } from "./countries";
 import { mapCountryNames } from "./destination-map";
+import { training } from "./training-photos";
 
 const byCountry: Record<string, string> = {
   ...Object.fromEntries(countries.map(({ name, img }) => [name, img])),
@@ -15,7 +15,7 @@ const byCountry: Record<string, string> = {
 const byKind: Record<string, string> = {
   Interview: interviews,
   Office: office,
-  Training: candidates,
+  Training: training.classroom.src,
 };
 
 /**

@@ -10,8 +10,8 @@ import {
 import { useT } from "@/lib/i18n";
 import { useRunning } from "@/lib/motion";
 
-/** How long the pictures stay before one of them makes room for another. */
-const HOLD = 1700;
+/** How long the pictures stay before some of them make room for others. */
+const HOLD = 900;
 
 const isLarge = ([a, b]: Window) => b - a > 1;
 const part = (value: number, of: number) => `${(100 * value) / of}%`;
@@ -29,10 +29,15 @@ function WindowShape({ id, window: shape }: { id: string; window: Window }) {
   );
 }
 
-/** A window whose next photograph fades in over the one before. */
+/** A window whose next photograph, once it is here, fades in over the last. */
 function Pane({ src, eager }: { src: string; eager: boolean }) {
-  const [[now, before], setPictures] = useState([src, ""]);
-  if (src !== now) setPictures([src, now]);
+  const [{ now, before, ready }, setPictures] = useState({
+    now: src,
+    before: "",
+    ready: true,
+  });
+  if (src !== now)
+    setPictures({ now: src, before: ready ? now : before, ready: false });
   return (
     <>
       {[before, now].filter(Boolean).map((picture) => (
@@ -42,8 +47,12 @@ function Pane({ src, eager }: { src: string; eager: boolean }) {
           alt=""
           decoding="async"
           {...(eager && { fetchPriority: "high" as const })}
+          onLoad={() =>
+            picture === now &&
+            setPictures((pictures) => ({ ...pictures, ready: true }))
+          }
           className={`absolute inset-0 h-full w-full object-cover ${
-            before && picture === now ? "pane-in" : ""
+            before && picture === now ? (ready ? "pane-in" : "opacity-0") : ""
           }`}
         />
       ))}
@@ -52,8 +61,8 @@ function Pane({ src, eager }: { src: string; eager: boolean }) {
 }
 
 /**
- * Many photographs at once, each whole in a diamond of the logo. One at a time
- * they make room for others, so that everybody is seen in turn.
+ * Many photographs at once, each whole in a diamond of the logo. A few at a
+ * time they make room for others, so that everybody is seen in turn.
  */
 export function Mosaic({
   large,
@@ -81,25 +90,23 @@ export function Mosaic({
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      turn.current++;
-      // Neighbours never change one after the other, and the large one in the
-      // middle changes once in every five turns.
-      const turns = turn.current;
-      const middle = turns % 5 === 0;
+      const turns = ++turn.current;
       const count = mosaic.length - 1;
-      const at = middle
-        ? 0
-        : 1 + (((turns - Math.floor(turns / 5)) * 5) % count);
+      // Two small ones on opposite sides, and every third turn the large one.
+      const places = [1 + ((turns * 5) % count), 1 + ((turns * 5 + 7) % count)];
+      if (turns % 3 === 0) places.push(0);
       setShown((pictures) => {
-        const pool = middle ? large : small;
-        const from = pool.indexOf(pictures[at]!);
-        // The next one that is not on show already.
-        const next = pool
-          .map((_, i) => pool[(from + 1 + i) % pool.length]!)
-          .find((picture) => !pictures.includes(picture));
-        return next
-          ? pictures.map((picture, i) => (i === at ? next : picture))
-          : pictures;
+        const shownNext = [...pictures];
+        for (const at of places) {
+          const pool = at ? small : large;
+          const from = pool.indexOf(shownNext[at]!);
+          // The next one that is not on show already.
+          const next = pool
+            .map((_, i) => pool[(from + 1 + i) % pool.length]!)
+            .find((picture) => !shownNext.includes(picture));
+          if (next) shownNext[at] = next;
+        }
+        return shownNext;
       });
     }, HOLD);
     return () => clearInterval(timer);

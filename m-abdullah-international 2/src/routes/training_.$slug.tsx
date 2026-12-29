@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import { getCourses } from "@/api/public";
-import candidates from "@/assets/company/raihan-shihab.jpg";
 import {
   ActionLink,
   Band,
@@ -20,9 +19,11 @@ import {
   TextLink,
   useOfficeActions,
 } from "@/components/site/blocks";
+import { PhotoRibbon } from "@/components/site/moving";
 import { PageShell } from "@/components/site/page-shell";
 import { useT } from "@/lib/i18n";
 import { usePageData } from "@/lib/page-data";
+import { coursePhoto, trainingPhotos } from "@/lib/training-photos";
 
 export async function loadCourse({ params }: { params: { slug: string } }) {
   const item = (await getCourses()).find(
@@ -50,6 +51,7 @@ export function CourseDetail() {
   const item = usePageData<Awaited<ReturnType<typeof loadCourse>>>();
   const t = useT();
   const { call, chat } = useOfficeActions();
+  const photo = coursePhoto(item.slug);
   const details = [
     { icon: UserRound, label: "Eligibility", value: item.eligibility },
     { icon: MapPin, label: "Location", value: item.location },
@@ -69,8 +71,8 @@ export function CourseDetail() {
       title={item.title}
       eyebrow="Training"
       intro={item.description}
-      image={candidates}
-      imageAlt="Md Raihan Shihab, going to Saudi Arabia"
+      image={photo.src}
+      imageAlt={photo.alt}
       whole="aspect-[3/2]"
       facts={facts}
     >
@@ -126,6 +128,11 @@ export function CourseDetail() {
           </aside>
         </div>
       </Band>
+      <div className="pb-20 sm:pb-24">
+        <PhotoRibbon
+          photos={trainingPhotos.filter(({ src }) => src !== photo.src)}
+        />
+      </div>
     </PageShell>
   );
 }

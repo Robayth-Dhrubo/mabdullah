@@ -22,7 +22,12 @@ import { Flag } from "@/components/site/flag";
 import { Glow } from "@/components/site/glow";
 import { Diamond } from "@/components/site/lattice";
 import { Mosaic } from "@/components/site/mosaic";
-import { ChangingWord, CountryRibbon, CountUp } from "@/components/site/moving";
+import {
+  ChangingWord,
+  CountryRibbon,
+  CountUp,
+  PhotoRibbon,
+} from "@/components/site/moving";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -34,7 +39,6 @@ import mapLand from "@/assets/route-map-land.svg";
 import worldLand from "@/assets/route-map-world.svg";
 import { byContinent } from "@/lib/countries";
 import { routeLayout, routeTo, type Point } from "@/lib/destination-map";
-import laosDeparture from "@/assets/company/laos-departure.jpg";
 import { officeDirectory } from "@/lib/contact";
 import type { JobStatus } from "@/lib/domain";
 import { useT as useTranslate, useLocale, localePath } from "@/lib/i18n";
@@ -42,10 +46,12 @@ import { indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { steps } from "@/lib/process";
 import { locales } from "@/lib/language";
+import { atWork } from "@/lib/mosaic-photos";
 import { noticeCountry, noticePicture } from "@/lib/notice-picture";
 import { DOTS, MAP_VIEW, countryDots } from "@/lib/route-map";
 import { workerCategories } from "@/lib/services";
 import { centre, tradeAreas } from "@/lib/training";
+import { trainingPhotos } from "@/lib/training-photos";
 import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/")({
@@ -136,29 +142,6 @@ function useMotionInView<T extends HTMLElement>(enabled = true) {
 /** The trades people leave for, in the place of one word of the headline. */
 const trades = ["Work", "Weld", "Build", "Cook", "Drive"];
 
-/** The company's own photographs, cut to the diamonds they are shown in. */
-const photographs = import.meta.glob<string>("../assets/mosaic/*.webp", {
-  eager: true,
-  import: "default",
-  query: "?url",
-});
-const pick = (size: "big" | "one", names: string) =>
-  names.split(" ").map((name) => {
-    const url = photographs[`../assets/mosaic/${size}-${name}.webp`];
-    if (!url) throw new Error("There is no photograph " + name);
-    return url;
-  });
-const middlePhotographs = pick(
-  "big",
-  "raihan site departure candidate-2 arrival saudi",
-);
-/** In this order they fill the diamonds, so that no two alike touch. */
-const smallPhotographs = pick(
-  "one",
-  "departure-1 shirt site-1 terminal arrival-2 road-2 passport-1 site-3 interview departure-4 candidate-1 bag site-4 arrival-3 " +
-    "office road-1 departure-2 site-2 arrival-1 waiting departure-5 passport-2 arrival-4 studio departure-3",
-);
-
 function Hero() {
   const tr = useTranslate();
   const locale = useLocale();
@@ -215,9 +198,8 @@ function Hero() {
           </div>
         </div>
         <Mosaic
-          large={middlePhotographs}
-          small={smallPhotographs}
-          label="From our office to the job site."
+          {...atWork}
+          label="From the training centre to the job site."
           className="mx-auto w-full max-w-[38rem]"
         />
       </div>
@@ -1598,15 +1580,9 @@ function Training() {
           />
         </div>
       </div>
-      <img
-        src={laosDeparture}
-        alt={tr("Five workers outside the airport before flying to Laos")}
-        loading="lazy"
-        decoding="async"
-        width={1342}
-        height={858}
-        className="mt-10 h-[clamp(18rem,42vw,40rem)] w-full object-cover object-[50%_30%] [mask-image:linear-gradient(transparent,#000_34%)]"
-      />
+      <div className="pb-20 pt-14 sm:pb-24 lg:pb-32">
+        <PhotoRibbon photos={trainingPhotos} />
+      </div>
     </section>
   );
 }

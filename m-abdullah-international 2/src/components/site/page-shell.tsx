@@ -46,6 +46,7 @@ export function PageShell({
   imageAlt = "",
   imagePosition = "center",
   whole,
+  visual,
   facts,
   actions = [],
   overlap = false,
@@ -65,6 +66,8 @@ export function PageShell({
   imagePosition?: string;
   /** The photograph in one piece, in this shape, instead of the diamonds. */
   whole?: string;
+  /** Something else beside the words, instead of one photograph. */
+  visual?: ReactNode;
   /** Up to four short facts, shown on the lower edge of the opening. */
   facts?: { label: string; value: ReactNode }[];
   actions?: (Action | null)[];
@@ -79,21 +82,22 @@ export function PageShell({
   const credit = photoCredit(image);
   const crumbs = breadcrumb?.split(" / ").slice(1) ?? [];
   const buttons = actions.filter((action) => action !== null);
+  const beside = Boolean(image || visual);
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader variant="overlay" />
       <section className="relative isolate overflow-hidden bg-background">
-        <Glow from={image ? "below" : "corners"} />
+        <Glow from={beside ? "below" : "corners"} />
         <div
           className={`container-x ${
-            image
+            beside
               ? "grid items-center gap-x-12 gap-y-10 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.08fr_1fr] lg:pb-14 lg:pt-44"
               : `flex flex-col items-center pt-40 text-center sm:pt-48 ${overlap ? "pb-32 sm:pb-36" : "pb-16 sm:pb-24"}`
           }`}
         >
           <div
             className={
-              image ? "min-w-0" : "flex max-w-4xl flex-col items-center"
+              beside ? "min-w-0" : "flex max-w-4xl flex-col items-center"
             }
           >
             {crumbs.length > 0 &&
@@ -124,7 +128,7 @@ export function PageShell({
             {eyebrow && <p className="eyebrow text-primary">{t(eyebrow)}</p>}
             <h1
               className={`mt-5 text-balance leading-[1.04] ${
-                image
+                beside
                   ? "max-w-2xl text-[clamp(2.6rem,5.3vw,5rem)]"
                   : "text-[clamp(2.6rem,6vw,5.25rem)]"
               }`}
@@ -142,7 +146,7 @@ export function PageShell({
             )}
             {buttons.length > 0 && (
               <div
-                className={`mt-9 flex flex-wrap gap-3 ${image ? "" : "justify-center"}`}
+                className={`mt-9 flex flex-wrap gap-3 ${beside ? "" : "justify-center"}`}
               >
                 {buttons.map((action, i) => (
                   <ActionLink
@@ -154,6 +158,7 @@ export function PageShell({
               </div>
             )}
           </div>
+          {visual}
           {image && whole && (
             <img
               src={image}
@@ -173,7 +178,7 @@ export function PageShell({
           )}
           {facts && facts.length > 0 && (
             <dl
-              className={`grid grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-14 ${image ? "lg:col-span-2 lg:mt-2" : "mt-12 justify-center text-center"}`}
+              className={`grid grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-14 ${beside ? "lg:col-span-2 lg:mt-2" : "mt-12 justify-center text-center"}`}
             >
               {facts.map(({ label, value }) => (
                 <div key={label} className="flex min-w-0 flex-col-reverse">

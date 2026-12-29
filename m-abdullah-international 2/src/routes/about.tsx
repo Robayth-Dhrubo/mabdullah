@@ -10,8 +10,6 @@ import interviews from "@/assets/company/office-interviews.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import saudi from "@/assets/company/saudi-departure.jpg";
 import vietnam from "@/assets/company/vietnam-online-interview.jpg";
-import raihan from "@/assets/company/raihan-shihab.jpg";
-import candidates from "@/assets/company/two-candidates.jpg";
 import { Band, Head, PageClosing, TextLink } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { Glow } from "@/components/site/glow";
@@ -31,6 +29,7 @@ import {
 import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
 import { isPublicDestination } from "@/lib/publication";
 import { centre, tradeAreas } from "@/lib/training";
+import { training } from "@/lib/training-photos";
 import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/about")({
@@ -49,7 +48,9 @@ export const Route = createFileRoute("/about")({
 
 const wall = [
   { src: laosTeam, alt: "A team of workers with their bags in Laos" },
+  training.blocks,
   { src: office, alt: "Visitors at the front desk of our office" },
+  training.workshop,
   {
     src: laosSiteTeam,
     alt: "Workers in helmets and safety vests at a hydropower project in Laos",
@@ -123,8 +124,8 @@ const difference: {
   {
     title: "A training centre of our own",
     body: "At Raabed Technical Training Center we teach and test the trades we recruit for, so nobody finds out on the first day abroad that the job is too hard.",
-    photo: raihan,
-    alt: "Md Raihan Shihab, going to Saudi Arabia",
+    photo: training.lesson.src,
+    alt: training.lesson.alt,
     link: { label: "Explore training programmes", href: "/training" },
   },
   {
@@ -153,7 +154,7 @@ const companies = [
     intro:
       "Our own training centre, where workers learn a trade and a language before they travel.",
     services: tradeAreas.map(({ name }) => name),
-    img: candidates,
+    img: training.steel.src,
     href: "/training",
   },
 ];
