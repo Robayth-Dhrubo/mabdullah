@@ -34,6 +34,7 @@ import {
   facebookFollowers,
   siteTeam,
 } from "@/lib/company-life";
+import { LicenceCard } from "@/components/site/licence-card";
 import { training } from "@/lib/training-photos";
 import { useLocale, useLocalized, useT } from "@/lib/i18n";
 
@@ -82,37 +83,18 @@ export function AchievementsPage() {
     >
       <Band>
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div className="rounded-[2rem] bg-panel p-3 text-white shadow-lift sm:p-4">
-            <div className="relative overflow-hidden rounded-[1.4rem] border border-white/25 px-6 py-10 text-center sm:px-10 sm:py-14">
-              <img
-                src={logo}
-                alt=""
-                width={72}
-                height={72}
-                className="mx-auto size-16"
-              />
-              <p className="eyebrow mt-6 text-cyan">
-                {licence && tr(licence.name)}
-              </p>
-              <p
-                translate="no"
-                className="mt-4 font-display text-[clamp(2.6rem,6vw,4.5rem)] leading-none"
-              >
-                RL No. 2205
-              </p>
-              <p className="mt-5 text-lg text-white/75">{licence?.issuer}</p>
-              <a
-                href={baira.record}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-deep transition-colors hover:bg-white/90"
-              >
-                <BadgeCheck className="size-4 text-primary" />
-                {tr("Check it on the BAIRA website")}
-                <ArrowUpRight className="size-4" />
-              </a>
-            </div>
-          </div>
+          <LicenceCard>
+            <a
+              href={baira.record}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 font-semibold text-deep transition-colors hover:bg-white/90"
+            >
+              <BadgeCheck className="size-4 text-primary" />
+              {tr("Check it on the BAIRA website")}
+              <ArrowUpRight className="size-4" />
+            </a>
+          </LicenceCard>
           <div>
             <Head
               eyebrow="Credentials"

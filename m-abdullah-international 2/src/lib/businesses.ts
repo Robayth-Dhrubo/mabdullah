@@ -8,7 +8,7 @@
  * Source: company profile pages 13–15 and 17–18.
  */
 
-import arrivals from "@/assets/company/laos-arrival.jpg";
+import travellers from "@/assets/company/laos-departure.jpg";
 import emirates from "@/assets/country-uae.jpg";
 
 import { centre } from "./training";
@@ -32,7 +32,7 @@ export const relatedBusinesses: RelatedBusiness[] = [
     country: "Bangladesh",
     intro: "Our travel sister company, for air tickets, tours and visit visas.",
     services: ["Air ticketing", "Tour packages", "Visit visa processing"],
-    img: arrivals,
+    img: travellers,
     credentials: ["IATA accredited agent", "ATAB member"],
     credentialNote:
       "These belong to Fast Fly. They are not recruitment licences.",

@@ -14,6 +14,7 @@ import {
   Upload,
   UserCheck,
   Users,
+  Megaphone,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -33,7 +34,7 @@ import { ScrollCue } from "@/components/site/scroll-cue";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import interviews from "@/assets/company/office-interviews.jpg";
-import office from "@/assets/company/office-welcome.jpg";
+import travellers from "@/assets/company/laos-departure.jpg";
 import raihan from "@/assets/company/raihan-shihab.jpg";
 import twoCandidates from "@/assets/company/two-candidates.jpg";
 import mapLand from "@/assets/route-map-land.svg";
@@ -226,18 +227,14 @@ function PublicUpdates() {
   const { notices = [] } = usePageData<LoaderData>();
   const tr = useTranslate();
   const locale = useLocale();
-  // The notice's own picture, or one of the office. Never the same one twice.
-  const pictures: string[] = [];
+  // The notice's own picture, or another that says the same. Never one twice.
+  const pictures: (string | undefined)[] = [];
   for (const { kind, title } of notices)
     pictures.push(
       [
         noticePicture(kind, noticeCountry({ title })),
-        office,
-        interviews,
-        raihan,
-      ]
-        .filter((picture) => picture !== undefined)
-        .find((picture) => !pictures.includes(picture)) ?? office,
+        /^(Interview|Recruitment update)$/.test(kind) ? interviews : travellers,
+      ].find((picture) => picture && !pictures.includes(picture)),
     );
   return (
     <section className="py-20 sm:py-24 lg:py-32">
@@ -246,7 +243,7 @@ function PublicUpdates() {
         {notices.length ? (
           <ul className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-3">
             {notices.map((notice, i) => {
-              const picture = pictures[i]!;
+              const picture = pictures[i];
               return (
                 <li key={notice.id}>
                   <a
@@ -257,13 +254,23 @@ function PublicUpdates() {
                     )}
                   >
                     <span className="block overflow-hidden rounded-[1.75rem]">
-                      <img
-                        src={picture}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                      />
+                      {picture ? (
+                        <img
+                          src={picture}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <span className="grid aspect-[4/3] w-full place-items-center bg-panel text-cyan">
+                          <Megaphone
+                            aria-hidden
+                            className="size-16"
+                            strokeWidth={1.1}
+                          />
+                        </span>
+                      )}
                     </span>
                     <h3 className="mt-6 text-balance text-2xl leading-tight group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                       {tr(notice.title)}

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import uae from "@/assets/country-uae.jpg";
+import interviews from "@/assets/company/office-interviews.jpg";
 import { Band, Head, PageClosing } from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
 import { TradeIcon } from "@/components/site/trade-icon";
@@ -34,8 +34,9 @@ export function ServicesPage() {
       title="One team,"
       accent="from the first CV to the flight."
       intro="Eight services under one roof in Dhaka, for workers and for employers."
-      image={uae}
-      imagePosition="50% 42%"
+      image={interviews}
+      imageAlt="Candidates waiting for interviews at the office"
+      whole="aspect-[3/2]"
       actions={[
         { label: "Browse job circulars", href: "/jobs" },
         { label: "Request manpower", href: "/request-manpower" },

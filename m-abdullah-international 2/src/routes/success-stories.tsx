@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Plane, Quote, Stamp } from "lucide-react";
 
-import candidates from "@/assets/company/two-candidates.jpg";
+import onTheRoad from "@/assets/company/laos-on-the-road.jpg";
 import {
   Band,
   Head,
@@ -50,8 +50,9 @@ export function StoriesPage() {
       title="From our office"
       accent="to the job site."
       intro="Real workers and real departures, with the date on every one."
-      image={candidates}
-      imagePosition="91% 0%"
+      image={onTheRoad}
+      imageAlt="Workers sharing a meal on the road in Laos"
+      whole="aspect-[3/2]"
       facts={[
         { label: "Workers to Laos", value: number.format(peopleTo("Laos")) },
         {

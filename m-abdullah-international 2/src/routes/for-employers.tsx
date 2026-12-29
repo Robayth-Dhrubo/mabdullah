@@ -96,7 +96,7 @@ export function EmployersPage() {
       facts={[
         { label: "Established", value: number.format(profile.established) },
         { label: "Recruitment licence", value: profile.licence },
-        { label: "Destinations", value: number.format(countries.length) },
+        { label: "Target countries", value: number.format(countries.length) },
         { label: "Trade groups", value: number.format(trades.length) },
       ]}
     >
@@ -185,7 +185,7 @@ export function EmployersPage() {
           ))}
         </ul>
         <p className="eyebrow mt-14 text-center text-cyan">
-          {tr("Where we place")}
+          {tr("Target countries")}
         </p>
         <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
           {countries.map((country) => (

@@ -29,6 +29,7 @@ import {
 import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
 import { isPublicDestination } from "@/lib/publication";
 import { centre, tradeAreas } from "@/lib/training";
+import { LicenceCard } from "@/components/site/licence-card";
 import { training } from "@/lib/training-photos";
 import { useSiteSettings } from "@/lib/use-settings";
 
@@ -109,16 +110,14 @@ const now = [
 const difference: {
   title: string;
   body: string;
-  photo: string;
-  alt: string;
-  position?: string;
+  /** Without one the licence itself is shown. */
+  photo?: string;
+  alt?: string;
   link: { label: string; href: string };
 }[] = [
   {
     title: "A licence of our own",
     body: "RL No. 2205, issued by the Government of Bangladesh. Every job, every contract and every worker goes through it, and we never lend it to anyone.",
-    photo: office,
-    alt: "Visitors at the front desk of our office",
     link: { label: "See our licence", href: "/achievements" },
   },
   {
@@ -131,9 +130,8 @@ const difference: {
   {
     title: "Promises you can hold us to",
     body: "Your passport stays yours. Your costs are in writing. The contract you sign is the contract you work under.",
-    photo: laosDeparture,
-    alt: "Five workers outside the airport before flying to Laos",
-    position: "50% 20%",
+    photo: interviews,
+    alt: "Candidates waiting for interviews at the office",
     link: { label: "Our ethical commitments", href: "/ethical-recruitment" },
   },
 ];
@@ -394,19 +392,22 @@ export function AboutPage() {
 
       <Band id="difference">
         <Head center title="What makes us" accent="different." />
-        {difference.map(({ title, body, photo, alt, position, link }, i) => (
+        {difference.map(({ title, body, photo, alt = "", link }, i) => (
           <article
             key={title}
             className="mt-16 grid items-center gap-x-16 gap-y-8 lg:mt-24 lg:grid-cols-2"
           >
-            <img
-              src={photo}
-              alt={tr(alt)}
-              loading="lazy"
-              decoding="async"
-              style={{ objectPosition: position }}
-              className={`aspect-[4/3] w-full rounded-[2rem] object-cover ${i % 2 ? "lg:order-last" : ""}`}
-            />
+            {photo ? (
+              <img
+                src={photo}
+                alt={tr(alt)}
+                loading="lazy"
+                decoding="async"
+                className={`aspect-[4/3] w-full rounded-[2rem] object-cover ${i % 2 ? "lg:order-last" : ""}`}
+              />
+            ) : (
+              <LicenceCard />
+            )}
             <div className="max-w-xl">
               <h3 className="text-balance text-3xl !font-light leading-tight sm:text-4xl">
                 {tr(title)}
