@@ -33,13 +33,36 @@ export function serviceClient(): SupabaseClient {
   return service;
 }
 
+/**
+ * Whether a key can be sent at all. Keys are only letters, digits and . _ -,
+ * so a "…" or "•" copied from a dashboard stops every request before it
+ * leaves the server, and signing in fails with no trace in Supabase.
+ */
+export const sendableKey = (key: string | undefined): key is string =>
+  Boolean(key && /^[\w.-]+$/.test(key));
+
+let warned = false;
+
+/** The key the sign-in service is called with: the public one, else the server's. */
+function authKey(): string | undefined {
+  if (sendableKey(SUPABASE_ANON_KEY)) return SUPABASE_ANON_KEY;
+  if (!warned) {
+    warned = true;
+    console.error(
+      "SUPABASE_ANON_KEY holds characters no key has. Signing in with SUPABASE_SERVICE_ROLE_KEY until it is corrected.",
+    );
+  }
+  return SUPABASE_SERVICE_ROLE_KEY;
+}
+
 /** A client acting as the signed-in user, so their RLS policies apply. */
 export function userClient(accessToken: string): SupabaseClient {
   if (isLocal) return localClient();
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  const key = authKey();
+  if (!SUPABASE_URL || !key) {
     throw new Error("Supabase auth is not configured on this deployment");
   }
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
   });
@@ -47,10 +70,11 @@ export function userClient(accessToken: string): SupabaseClient {
 
 export function anonClient(): SupabaseClient {
   if (isLocal) return localClient();
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  const key = authKey();
+  if (!SUPABASE_URL || !key) {
     throw new Error("Supabase auth is not configured on this deployment");
   }
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

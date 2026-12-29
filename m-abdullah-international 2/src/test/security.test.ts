@@ -157,3 +157,16 @@ describe("what a page may do", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("Supabase keys", () => {
+  it("refuses a key with characters no key has", async () => {
+    const { sendableKey } = await import("@/server/supabase");
+    expect(sendableKey("sb_publishable_3v6Pi7gxl9KSDIQyn-VGjQ_Nd")).toBe(true);
+    expect(
+      sendableKey("eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.Et7Yw-E_s0U"),
+    ).toBe(true);
+    expect(sendableKey("eyJhbGciOi…")).toBe(false);
+    expect(sendableKey("sb_publishable_•••••")).toBe(false);
+    expect(sendableKey(undefined)).toBe(false);
+  });
+});

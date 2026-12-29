@@ -80,6 +80,14 @@ export async function signIn(
     email,
     password,
   });
+  if (error && !error.status) {
+    // The sign-in service was never reached: a setting, not the password.
+    console.error("Sign-in could not reach Supabase:", error.message);
+    return {
+      ok: false,
+      message: "Signing in is not working right now. Please try again later.",
+    };
+  }
   if (error || !data.session) {
     // Deliberately vague: a precise message tells an attacker which half was right.
     return { ok: false, message: "Those details were not recognised." };
