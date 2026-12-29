@@ -211,7 +211,7 @@ export function AchievementsPage() {
           </div>
         </article>
 
-        <div className="mt-14 grid items-center gap-10 sm:mt-20 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-14 grid items-center gap-10 sm:mt-20 md:grid-cols-2 lg:gap-16">
           <Photo
             src={training.frame.src}
             alt={training.frame.alt}

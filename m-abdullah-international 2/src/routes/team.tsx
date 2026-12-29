@@ -68,7 +68,7 @@ export function TeamPage() {
   return (
     <PageShell title="Meet the team">
       {people.length > 0 && (
-        <section className="pb-20 pt-6 sm:pb-24 lg:pb-32 lg:pt-10">
+        <section className="pb-14 pt-6 sm:pb-20 lg:pb-32 lg:pt-10">
           <div className="container-x">
             <TeamTree people={people} />
           </div>
@@ -113,7 +113,7 @@ export function TeamPage() {
         </div>
       </Band>
 
-      <section className="relative isolate overflow-hidden bg-background pb-28 pt-20 sm:pt-24 lg:pb-40">
+      <section className="relative isolate overflow-hidden bg-background pb-20 pt-14 sm:pb-28 sm:pt-20 lg:pb-40">
         <Glow />
         <ul
           className="container-x grid gap-x-10 gap-y-20 md:grid-cols-2"

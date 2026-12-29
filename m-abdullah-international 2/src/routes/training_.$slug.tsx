@@ -128,7 +128,7 @@ export function CourseDetail() {
           </aside>
         </div>
       </Band>
-      <div className="pb-20 sm:pb-24">
+      <div className="pb-14 sm:pb-20">
         <PhotoRibbon
           photos={trainingPhotos.filter(({ src }) => src !== photo.src)}
         />

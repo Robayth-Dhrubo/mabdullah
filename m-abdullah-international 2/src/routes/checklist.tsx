@@ -91,7 +91,7 @@ export function ChecklistPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <div className="mt-4 grid items-start gap-4 md:grid-cols-3">
           {checklist.map((group, g) => {
             const Icon = icons[g]!;
             return (

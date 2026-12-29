@@ -92,14 +92,14 @@ export function RelatedBusinessesPage() {
             return (
               <article
                 key={business.name}
-                className="grid overflow-hidden rounded-[2rem] bg-secondary lg:grid-cols-2"
+                className="grid overflow-hidden rounded-[2rem] bg-secondary md:grid-cols-2"
               >
                 <img
                   src={business.img}
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className={`aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[32rem] ${i % 2 ? "lg:order-last" : ""}`}
+                  className={`aspect-[4/3] h-full w-full object-cover md:aspect-auto md:min-h-[24rem] lg:min-h-[32rem] ${i % 2 ? "md:order-last" : ""}`}
                 />
                 <div className="flex flex-col p-6 sm:p-10 lg:p-12">
                   <p className="flex items-center gap-3 font-semibold text-primary">
@@ -116,7 +116,7 @@ export function RelatedBusinessesPage() {
                   <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                     {business.intro}
                   </p>
-                  <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                     {business.services.map((service) => (
                       <li
                         key={service}

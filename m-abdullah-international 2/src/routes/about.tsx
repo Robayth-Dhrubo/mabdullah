@@ -208,7 +208,7 @@ export function AboutPage() {
         <PhotoRibbon photos={wall} />
       </div>
 
-      <section id="story" className="pb-20 pt-10 sm:pb-24 lg:pb-32 lg:pt-16">
+      <section id="story" className="pb-14 pt-8 sm:pb-20 lg:pb-32 lg:pt-16">
         <div className="container-x" data-reveal-children>
           <Head center title="Our story" />
           <div className="mx-auto mt-8 max-w-3xl space-y-6 text-pretty text-center text-xl leading-relaxed text-foreground/85">
@@ -223,7 +223,7 @@ export function AboutPage() {
               </p>
             ))}
           </div>
-          <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/12 pt-12 text-center lg:grid-cols-4">
+          <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/12 pt-10 text-center sm:mt-16 sm:pt-12 md:grid-cols-4">
             {facts.map(({ value, label }) => (
               <div key={label} className="flex flex-col-reverse justify-end">
                 <dt className="mt-2 text-muted-foreground">{tr(label)}</dt>
@@ -238,7 +238,7 @@ export function AboutPage() {
 
       <section
         id="values"
-        className="bg-deep relative isolate overflow-hidden py-24 text-center sm:py-28 lg:py-36"
+        className="bg-deep relative isolate overflow-hidden py-16 text-center sm:py-24 lg:py-36"
       >
         <Glow />
         <div aria-hidden className="confetti">
@@ -278,7 +278,7 @@ export function AboutPage() {
       </section>
 
       <Band id="vision">
-        <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr]">
+        <div className="grid items-center gap-x-10 gap-y-12 md:grid-cols-[0.8fr_1.2fr] lg:gap-x-16 lg:grid-cols-[1fr_1.15fr]">
           <Owner name={head.name} role={head.role} />
           <div>
             <Head title="Our vision" />
@@ -314,15 +314,15 @@ export function AboutPage() {
           {companies.map(({ name, country, intro, services, img, href }) => (
             <li
               key={name}
-              className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-card"
+              className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-card md:flex-row lg:flex-col"
             >
-              <span className="block overflow-hidden">
+              <span className="block shrink-0 overflow-hidden md:w-2/5 lg:w-auto">
                 <img
                   src={img}
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] md:aspect-auto md:h-full lg:aspect-[16/10] lg:h-auto"
                 />
               </span>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -343,10 +343,10 @@ export function AboutPage() {
                   {tr(intro)}
                 </p>
                 <ul className="mt-6 flex flex-wrap gap-2">
-                  {services.map((service) => (
+                  {services.map((service, i) => (
                     <li
                       key={service}
-                      className="rounded-full border border-ink/15 px-3.5 py-1.5 text-[0.9375rem] text-ink"
+                      className={`rounded-full border border-ink/15 px-3.5 py-1.5 text-[0.9375rem] text-ink ${i > 5 ? "max-lg:hidden" : ""}`}
                     >
                       {tr(service)}
                     </li>
@@ -395,7 +395,7 @@ export function AboutPage() {
         {difference.map(({ title, body, photo, alt = "", link }, i) => (
           <article
             key={title}
-            className="mt-16 grid items-center gap-x-16 gap-y-8 lg:mt-24 lg:grid-cols-2"
+            className="mt-14 grid items-center gap-x-10 gap-y-7 md:grid-cols-2 lg:mt-24 lg:gap-x-16"
           >
             {photo ? (
               <img
@@ -403,7 +403,7 @@ export function AboutPage() {
                 alt={tr(alt)}
                 loading="lazy"
                 decoding="async"
-                className={`aspect-[4/3] w-full rounded-[2rem] object-cover ${i % 2 ? "lg:order-last" : ""}`}
+                className={`aspect-[4/3] w-full rounded-[2rem] object-cover ${i % 2 ? "md:order-last" : ""}`}
               />
             ) : (
               <LicenceCard />

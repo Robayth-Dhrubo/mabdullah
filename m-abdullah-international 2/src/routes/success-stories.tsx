@@ -67,7 +67,7 @@ export function StoriesPage() {
       ]}
     >
       <Band>
-        <article className="grid overflow-hidden rounded-[2rem] bg-panel text-white lg:grid-cols-[1.25fr_1fr]">
+        <article className="grid overflow-hidden rounded-[2rem] bg-panel text-white md:grid-cols-[1.25fr_1fr]">
           <img
             src={placedCandidate.photo}
             alt=""

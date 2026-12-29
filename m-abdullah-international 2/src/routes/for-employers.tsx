@@ -110,7 +110,7 @@ export function EmployersPage() {
       />
 
       <Band id="why">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        <div className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr] lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <Photo
             src={proprietor}
             alt="Proprietor"
@@ -125,7 +125,7 @@ export function EmployersPage() {
               title="Work directly"
               accent="with the licence holder."
             />
-            <div className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            <div className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               {reasons.map((reason, i) => (
                 <Feature
                   key={reason.title}
@@ -171,7 +171,7 @@ export function EmployersPage() {
           title="Who you"
           accent="can hire."
         />
-        <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {trades.map((trade) => (
             <li
               key={trade.slug}

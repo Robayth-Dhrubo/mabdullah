@@ -146,7 +146,7 @@ export function ContactPage() {
             </p>
           ) : null}
         </div>
-        <ul className="mt-10 grid gap-4 lg:grid-cols-2">
+        <ul className="mt-10 grid gap-4 md:grid-cols-2">
           {offices.map(({ label, address, map }) => (
             <li
               key={address}
@@ -178,7 +178,7 @@ export function ContactPage() {
           ))}
         </ul>
 
-        <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-14 grid gap-12 sm:mt-20 md:grid-cols-2 md:gap-10 lg:gap-16">
           <div>
             <Head
               eyebrow="Before you come"

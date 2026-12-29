@@ -141,7 +141,7 @@ export function NoticesPage() {
               ))}
             </div>
 
-            <article className="mt-8 grid overflow-hidden rounded-[2rem] bg-panel text-white lg:grid-cols-[1.5fr_1fr]">
+            <article className="mt-8 grid overflow-hidden rounded-[2rem] bg-panel text-white md:grid-cols-[1.3fr_1fr] lg:grid-cols-[1.5fr_1fr]">
               <div className="p-7 sm:p-10 lg:p-12">
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 font-semibold">

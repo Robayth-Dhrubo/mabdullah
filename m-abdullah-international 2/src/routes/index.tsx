@@ -237,7 +237,7 @@ function PublicUpdates() {
       ].find((picture) => picture && !pictures.includes(picture)),
     );
   return (
-    <section className="py-20 sm:py-24 lg:py-32">
+    <section className="py-14 sm:py-20 lg:py-32">
       <div className="container-x" data-reveal-children>
         <Head center title="Straight from" accent="the notice board." />
         {notices.length ? (
@@ -321,7 +321,7 @@ function Introduction() {
   ];
 
   return (
-    <section id="about" className="py-20 sm:py-24 lg:py-32">
+    <section id="about" className="py-14 sm:py-20 lg:py-32">
       <div className="container-x" data-reveal-children>
         <Head
           center
@@ -336,7 +336,7 @@ function Introduction() {
             tone="line"
           />
         </div>
-        <ul className="mx-auto mt-16 grid max-w-5xl grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-8">
+        <ul className="mx-auto mt-12 grid max-w-5xl grid-cols-3 gap-x-3 sm:mt-16 sm:gap-x-8">
           <li>
             <Diamond
               src={twoCandidates}
@@ -345,7 +345,7 @@ function Introduction() {
               accents={0}
             />
           </li>
-          <li className="max-sm:order-last max-sm:col-span-2 max-sm:mx-auto max-sm:w-1/2">
+          <li>
             <Diamond
               src={raihan}
               alt="A worker with his travel papers at our Dhaka office"
@@ -362,7 +362,7 @@ function Introduction() {
             />
           </li>
         </ul>
-        <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/12 pt-12 text-center lg:grid-cols-4">
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/12 pt-10 text-center sm:mt-16 sm:pt-12 md:grid-cols-4">
           {stats.map(({ value, label }) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="mt-2 text-muted-foreground">{tr(label)}</dt>
@@ -678,7 +678,7 @@ function GlobalReach() {
   return (
     <section
       id="destinations"
-      className="bg-deep relative isolate overflow-hidden py-20 text-ink-foreground sm:py-24 lg:py-32"
+      className="bg-deep relative isolate overflow-hidden py-14 text-ink-foreground sm:py-20 lg:py-32"
     >
       <Glow />
       <div id="countries" className="container-x" data-reveal-children>
@@ -1350,7 +1350,7 @@ function VerifyFirst() {
   ];
 
   return (
-    <section className="wash py-20 sm:py-24 lg:py-32">
+    <section className="wash py-14 sm:py-20 lg:py-32">
       <div className="container-x" data-reveal-children>
         <Head
           center
@@ -1375,10 +1375,10 @@ function VerifyFirst() {
               </p>
               <a
                 href={localePath(link.href, locale)}
-                className="group mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary"
+                className="group mt-1 inline-block py-2.5 font-semibold text-primary"
               >
                 {tr(link.label)}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+                <ArrowRight className="ms-2 inline-block size-4 align-[-0.15em] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </a>
             </li>
           ))}
@@ -1452,7 +1452,7 @@ function Journey() {
   }, []);
 
   return (
-    <section id="process" className="bg-background py-20 sm:py-24 lg:py-32">
+    <section id="process" className="bg-background py-14 sm:py-20 lg:py-32">
       <div className="container-x grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-x-16 xl:gap-x-24">
         <div className="journey-intro lg:sticky lg:top-28 lg:row-span-2">
           <div>
@@ -1563,7 +1563,7 @@ function Journey() {
 function Training() {
   const tr = useTranslate();
   return (
-    <section id="training" className="wash pt-20 sm:pt-24 lg:pt-32">
+    <section id="training" className="wash pt-14 sm:pt-20 lg:pt-32">
       <div className="container-x" data-reveal-children>
         <Head
           center
@@ -1589,7 +1589,7 @@ function Training() {
           />
         </div>
       </div>
-      <div className="pb-20 pt-14 sm:pb-24 lg:pb-32">
+      <div className="pb-14 pt-10 sm:pb-20 lg:pb-32">
         <PhotoRibbon photos={trainingPhotos} />
       </div>
     </section>
@@ -1615,7 +1615,7 @@ function Closing() {
   return (
     <section
       id="contact"
-      className="relative isolate overflow-hidden bg-background pt-28 sm:pt-36 lg:pt-44"
+      className="relative isolate overflow-hidden bg-background pt-20 sm:pt-28 lg:pt-44"
     >
       <Glow />
       <div className="container-x" data-reveal-children>
@@ -1636,7 +1636,7 @@ function Closing() {
           />
           {chat && <ActionLink action={chat} tone="line" />}
         </div>
-        <ul className="mt-24 grid border-t border-ink/15 pb-12 sm:pb-16 md:grid-cols-3 md:gap-x-10">
+        <ul className="mt-16 grid border-t sm:mt-24 border-ink/15 pb-12 sm:pb-16 md:grid-cols-3 md:gap-x-10">
           {more.map(([href, label, line]) => (
             <li key={href} className="border-b border-ink/15 md:border-0">
               <a

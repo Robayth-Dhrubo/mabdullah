@@ -79,7 +79,7 @@ export function CountryDetail() {
     >
       <Band>
         <div
-          className={`grid items-start gap-12 lg:gap-16 ${country.trades.length ? "lg:grid-cols-2" : ""}`}
+          className={`grid items-start gap-12 lg:gap-16 ${country.trades.length ? "md:grid-cols-2" : ""}`}
         >
           {country.trades.length > 0 && (
             <section>
@@ -230,11 +230,11 @@ export function CountryDetail() {
           <TextLink label="All destinations" href="/countries" />
         </div>
         {nearby.length > 0 && (
-          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
             {nearby.map((other) => (
               <li
                 key={other.slug}
-                className="group relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-72"
+                className="group relative isolate flex min-h-40 flex-col justify-between overflow-hidden rounded-[1.5rem] p-4 sm:p-5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-72"
               >
                 <img
                   src={other.img}
@@ -245,7 +245,7 @@ export function CountryDetail() {
                 />
                 <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep via-deep/20 to-transparent" />
                 <Flag country={other.name} size={36} />
-                <h3 className="text-2xl font-normal !text-white">
+                <h3 className="text-lg font-normal !text-white sm:text-2xl">
                   <a
                     className="outline-none after:absolute after:inset-0"
                     href={localPath(

@@ -38,7 +38,7 @@ export function Band({
   return (
     <section
       id={id}
-      className={`scroll-mt-6 py-20 sm:py-24 lg:py-32 ${tones[tone]}`}
+      className={`scroll-mt-6 py-14 sm:py-20 lg:py-32 ${tones[tone]}`}
     >
       {tone === "ink" && <Glow from={glow} />}
       <div className="container-x" data-reveal-children>
@@ -272,10 +272,10 @@ export function TextLink({ label, href }: { label: string; href: string }) {
   return (
     <a
       href={localPath(href)}
-      className="group inline-flex min-h-11 items-center gap-2 font-semibold text-primary"
+      className="group inline-block py-2.5 font-semibold text-primary"
     >
       {tr(label)}
-      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+      <ArrowRight className="ms-2 inline-block size-4 align-[-0.15em] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
     </a>
   );
 }
@@ -315,7 +315,7 @@ export function PageClosing({
   actions: (Action | null)[];
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-background py-28 sm:py-36 lg:py-44">
+    <section className="relative isolate overflow-hidden bg-background py-20 sm:py-28 lg:py-44">
       <Glow />
       <div className="container-x" data-reveal-children>
         <Head

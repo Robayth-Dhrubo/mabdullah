@@ -128,12 +128,12 @@ function Cards({
   const localPath = useLocalPath();
   const tr = useTranslate();
   return (
-    <div className="mt-5 flex flex-wrap gap-4">
+    <div className="mt-5 flex flex-wrap gap-3 sm:gap-4">
       {countries.map((country) => (
         <article
           key={country.slug}
           className={
-            "group relative isolate min-h-44 min-w-0 grow basis-full overflow-hidden sm:basis-[calc(50%-0.5rem)] rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60" +
+            "group relative isolate min-h-40 min-w-0 grow basis-[calc(50%-0.375rem)] overflow-hidden sm:basis-[calc(50%-0.5rem)] rounded-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-4 sm:min-h-60" +
             // Four stand two by two, so none is left alone across the page.
             (countries.length === 4 ? "" : " lg:basis-[calc(33.333%-0.75rem)]")
           }
@@ -147,7 +147,7 @@ function Cards({
             height={800}
             className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
-          <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-deep from-5% via-deep/45 via-45% to-transparent p-5">
+          <div className="flex h-full flex-col justify-between gap-8 bg-linear-to-t from-deep from-5% via-deep/45 via-45% to-transparent p-4 sm:gap-10 sm:p-5">
             <div className="flex items-center justify-between">
               <Flag country={country.name} size={36} />
               <ArrowUpRight
@@ -156,7 +156,7 @@ function Cards({
               />
             </div>
             <div>
-              <Heading className="font-display text-2xl font-semibold !text-ink-foreground [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">
+              <Heading className="font-display text-lg leading-tight font-semibold sm:text-2xl !text-ink-foreground [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">
                 <a
                   className="after:absolute after:inset-0 hover:underline focus-visible:underline"
                   href={localPath(
@@ -167,7 +167,7 @@ function Cards({
                 </a>
               </Heading>
               {country.trades.length ? (
-                <p className="mt-2 text-sm text-ink-foreground">
+                <p className="mt-2 text-xs text-ink-foreground sm:text-sm">
                   {country.trades.map(tr).join(" · ")}
                 </p>
               ) : null}

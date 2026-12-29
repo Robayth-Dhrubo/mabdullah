@@ -49,7 +49,7 @@ export function ServicesPage() {
           title="Eight things we do,"
           accent="so you do not have to."
         />
-        <ol className="mt-14 grid gap-x-16 lg:grid-cols-2">
+        <ol className="mt-14 grid gap-x-10 md:grid-cols-2 lg:gap-x-16">
           {services.map((service, i) => (
             <li
               key={service.title}

@@ -44,10 +44,20 @@ function TopLine() {
             </a>
           )}
         </div>
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-5 sm:flex-none sm:gap-7">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:flex-none sm:gap-7">
           <span className="-ms-3 sm:ms-0">
             <LanguagePicker compact />
           </span>
+          {/* On phones the office number sits between the two. */}
+          <a
+            href={"tel:" + phones[0]!.number.replace(/[^+\d]/g, "")}
+            className={small + " sm:hidden"}
+          >
+            <Phone aria-hidden className="size-4 shrink-0" />
+            <bdi dir="ltr" translate="no" className="whitespace-nowrap">
+              {phones[0]!.number}
+            </bdi>
+          </a>
           {/* The way in for the office. Not a localised page, so a plain link. */}
           <a href="/admin/login" rel="nofollow" className={small}>
             <LogIn aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
