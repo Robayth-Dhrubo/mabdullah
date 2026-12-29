@@ -20,27 +20,21 @@ import { useEffect, useRef, useState } from "react";
 import { ActionLink, Head, useOfficeActions } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { Glow } from "@/components/site/glow";
-import {
-  Diamond,
-  Lattice,
-  type LatticePicture,
-} from "@/components/site/lattice";
+import { Diamond } from "@/components/site/lattice";
+import { Mosaic } from "@/components/site/mosaic";
 import { ChangingWord, CountryRibbon, CountUp } from "@/components/site/moving";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import laosDeparture from "@/assets/company/laos-departure.jpg";
 import interviews from "@/assets/company/office-interviews.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import raihan from "@/assets/company/raihan-shihab.jpg";
-import saudiDeparture from "@/assets/company/saudi-departure.jpg";
 import twoCandidates from "@/assets/company/two-candidates.jpg";
-import hero from "@/assets/hero-worker.jpg";
 import mapLand from "@/assets/route-map-land.svg";
 import worldLand from "@/assets/route-map-world.svg";
 import { byContinent } from "@/lib/countries";
 import { routeLayout, routeTo, type Point } from "@/lib/destination-map";
-import training from "@/assets/training-workshop.jpg";
+import laosDeparture from "@/assets/company/laos-departure.jpg";
 import { officeDirectory } from "@/lib/contact";
 import type { JobStatus } from "@/lib/domain";
 import { useT as useTranslate, useLocale, localePath } from "@/lib/i18n";
@@ -142,30 +136,28 @@ function useMotionInView<T extends HTMLElement>(enabled = true) {
 /** The trades people leave for, in the place of one word of the headline. */
 const trades = ["Work", "Weld", "Build", "Cook", "Drive"];
 
-const heroPictures: LatticePicture[] = [
-  {
-    src: hero,
-    alt: "Bangladeshi skilled workers on a Gulf construction site at sunset",
-  },
-  {
-    src: laosDeparture,
-    alt: "Five workers outside the airport before flying to Laos",
-    arrangement: "group",
-    position: "50% 20%",
-  },
-  {
-    src: training,
-    alt: "Trainees learning welding and electrical work at Raabed Technical Training Center",
-    arrangement: "mirrored",
-    position: "22% 60%",
-  },
-  {
-    src: saudiDeparture,
-    alt: "Four workers in yellow company shirts at the airport",
-    arrangement: "crowd",
-    position: "40% 0%",
-  },
-];
+/** The company's own photographs, cut to the diamonds they are shown in. */
+const photographs = import.meta.glob<string>("../assets/mosaic/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const pick = (size: "big" | "one", names: string) =>
+  names.split(" ").map((name) => {
+    const url = photographs[`../assets/mosaic/${size}-${name}.webp`];
+    if (!url) throw new Error("There is no photograph " + name);
+    return url;
+  });
+const middlePhotographs = pick(
+  "big",
+  "raihan site departure candidate-2 arrival saudi",
+);
+/** In this order they fill the diamonds, so that no two alike touch. */
+const smallPhotographs = pick(
+  "one",
+  "departure-1 shirt site-1 terminal arrival-2 road-2 passport-1 site-3 interview departure-4 candidate-1 bag site-4 arrival-3 " +
+    "office road-1 departure-2 site-2 arrival-1 waiting departure-5 passport-2 arrival-4 studio departure-3",
+);
 
 function Hero() {
   const tr = useTranslate();
@@ -222,9 +214,10 @@ function Hero() {
             />
           </div>
         </div>
-        <Lattice
-          priority
-          pictures={heroPictures}
+        <Mosaic
+          large={middlePhotographs}
+          small={smallPhotographs}
+          label="From our office to the job site."
           className="mx-auto w-full max-w-[38rem]"
         />
       </div>
@@ -1606,14 +1599,12 @@ function Training() {
         </div>
       </div>
       <img
-        src={training}
-        alt={tr(
-          "Trainees learning welding and electrical work at Raabed Technical Training Center",
-        )}
+        src={laosDeparture}
+        alt={tr("Five workers outside the airport before flying to Laos")}
         loading="lazy"
         decoding="async"
-        width={1600}
-        height={1104}
+        width={1342}
+        height={858}
         className="mt-10 h-[clamp(18rem,42vw,40rem)] w-full object-cover object-[50%_30%] [mask-image:linear-gradient(transparent,#000_34%)]"
       />
     </section>

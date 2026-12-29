@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import consultation from "@/assets/recruitment-consultation.jpg";
+import interviews from "@/assets/company/office-interviews.jpg";
 import { Band, PageClosing, useOfficeActions } from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
 import { commitments as rawCommitments } from "@/lib/employers";
@@ -30,8 +30,9 @@ export function EthicalPage() {
       title="Six promises"
       accent="you can hold us to."
       intro="In writing, for every candidate and every employer."
-      image={consultation}
-      imagePosition="50% 32%"
+      image={interviews}
+      imageAlt="Candidates waiting for interviews at the office"
+      whole="aspect-[3/2]"
     >
       <Band>
         <ol className="grid gap-x-16 lg:grid-cols-2">

@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import workshop from "@/assets/training-workshop.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import {
   Band,
   Head,
@@ -93,8 +93,9 @@ export function TrainingPage() {
       title="Trained here. Tested here."
       accent="Then sent."
       intro={rawCentre.intro}
-      image={workshop}
-      imagePosition="50% 40%"
+      image={candidates}
+      imageAlt="Two candidates in the company shirt"
+      whole="aspect-[3/2]"
       actions={
         courses.length
           ? [{ label: "See open courses", href: "#courses" }, call]

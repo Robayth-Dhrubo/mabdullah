@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 
 import saudi from "@/assets/country-saudi.jpg";
-import consultation from "@/assets/recruitment-consultation.jpg";
+import office from "@/assets/company/office-welcome.jpg";
 import {
   ActionLink,
   Band,
@@ -130,7 +130,7 @@ export function TeamPage() {
             ))}
           </Doorway>
           <Doorway
-            photo={consultation}
+            photo={office}
             title="Not sure who to ask?"
             accent="Start with the office."
           >

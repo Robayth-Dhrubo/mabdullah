@@ -1,9 +1,16 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { PageClosing } from "@/components/site/blocks";
 import { Headline } from "@/components/site/headline";
 import { Lattice } from "@/components/site/lattice";
+import { Mosaic } from "@/components/site/mosaic";
 import {
   ChangingWord,
   CountryRibbon,
@@ -12,7 +19,7 @@ import {
 } from "@/components/site/moving";
 import { countries as list } from "@/lib/countries";
 import { LocaleProvider } from "@/lib/i18n";
-import { arrangements, latticePath, single } from "@/lib/lattice";
+import { latticePath, mosaic, single, wide, windowBox } from "@/lib/lattice";
 import { setMotion } from "@/lib/motion";
 import { slugify } from "@/lib/utils";
 import { baseCopy } from "@/server/translate";
@@ -83,14 +90,53 @@ it("gives every new line of the design in Bangla and in Arabic", () => {
   expect(ar["to {count} target countries."]).toContain("{count}");
 });
 
-it("melts one arrangement of windows into the next and ends exactly on it", () => {
-  const { portrait, group } = arrangements;
-  expect(latticePath(portrait, group, 1)).toBe(latticePath(group));
-  expect(latticePath(portrait, group, 0)).toBe(latticePath(portrait));
+it("opens single diamonds into wide windows and ends exactly on them", () => {
+  expect(latticePath(single, wide, 1)).toBe(latticePath(wide));
+  expect(latticePath(single, wide, 0)).toBe(latticePath(single));
   // Joined diamonds are drawn once.
   const windows = (path: string) => path.split("Z").length - 1;
   expect(windows(latticePath(single))).toBe(18);
-  expect(windows(latticePath(portrait))).toBe(13);
+  expect(windows(latticePath(wide))).toBe(9);
+  expect(windows(latticePath(mosaic))).toBe(15);
+  // All the small ones are cut with the same outline.
+  const sizes = mosaic.slice(1).map((window) => {
+    const { width, height } = windowBox(window);
+    return `${width.toFixed(2)} ${height.toFixed(2)}`;
+  });
+  expect(new Set(sizes).size).toBe(1);
+});
+
+it("shows many photographs at once and changes one at a time", () => {
+  const large = ["/a.jpg", "/b.jpg"];
+  const small = Array.from({ length: 17 }, (_, i) => `/${i}.jpg`);
+  vi.useFakeTimers();
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  } as unknown as MediaQueryList);
+  vi.stubGlobal("IntersectionObserver", undefined);
+  const { container } = render(
+    <Mosaic large={large} small={small} label="Training" />,
+  );
+  const shown = () =>
+    [...container.querySelectorAll("div[style*=clip-path]")].map((pane) =>
+      [...pane.querySelectorAll("img")].at(-1)!.getAttribute("src"),
+    );
+  const seen = new Set(shown());
+  let before = shown();
+  expect(before).toHaveLength(15);
+  for (let turn = 0; turn < 60; turn++) {
+    act(() => void vi.advanceTimersByTime(1700));
+    const now = shown();
+    expect(now.filter((src, i) => src !== before[i])).toHaveLength(1);
+    expect(new Set(now).size).toBe(15);
+    now.forEach((src) => seen.add(src));
+    before = now;
+  }
+  // Everybody is seen in turn.
+  expect(seen.size).toBe(large.length + small.length);
+  vi.unstubAllGlobals();
 });
 
 it("shows the whole picture and the whole word where motion is not wanted", () => {
@@ -98,23 +144,17 @@ it("shows the whole picture and the whole word where motion is not wanted", () =
   vi.useFakeTimers();
   const { container } = render(
     <>
-      <Lattice
-        pictures={[
-          { src: "/a.jpg", alt: "First" },
-          { src: "/b.jpg", alt: "Second", arrangement: "group" },
-        ]}
-      />
+      <Lattice src="/a.jpg" alt="First" />
       <ChangingWord words={["Work", "Weld"]} />
       <CountUp value={36} />
       <MotionButton />
     </>,
   );
   vi.advanceTimersByTime(20_000);
-  expect(container.querySelectorAll("img")).toHaveLength(1);
-  expect(screen.getByAltText("First")).toHaveClass("opacity-100");
+  expect(screen.getByAltText("First")).toBeInTheDocument();
   expect(container.querySelector("path")).toHaveAttribute(
     "d",
-    latticePath(arrangements.portrait),
+    latticePath(wide),
   );
   expect(container.querySelector(".changing")).toHaveTextContent("Work");
   expect(container).toHaveTextContent("36");

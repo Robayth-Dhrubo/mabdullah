@@ -1,4 +1,4 @@
-import airport from "@/assets/departure-hall.jpg";
+import airport from "@/assets/company/laos-departure.jpg";
 import algeria from "@/assets/country-algeria.jpg";
 import armenia from "@/assets/country-armenia.jpg";
 import bahrain from "@/assets/country-bahrain.jpg";
@@ -353,7 +353,7 @@ export function countryByName(name: string): Country | undefined {
 }
 
 /**
- * A neutral airport scene avoids showing a different country for a new route.
+ * Workers at the airport in Dhaka avoid showing a different country for a new route.
  */
 export function countryImage(slugOrName: string): string {
   const match = countryBySlug(slugOrName) ?? countryByName(slugOrName);

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { getCourses } from "@/api/public";
-import workshop from "@/assets/training-workshop.jpg";
+import candidates from "@/assets/company/raihan-shihab.jpg";
 import {
   ActionLink,
   Band,
@@ -69,8 +69,9 @@ export function CourseDetail() {
       title={item.title}
       eyebrow="Training"
       intro={item.description}
-      image={workshop}
-      imagePosition="50% 40%"
+      image={candidates}
+      imageAlt="Md Raihan Shihab, going to Saudi Arabia"
+      whole="aspect-[3/2]"
       facts={facts}
     >
       <Band>

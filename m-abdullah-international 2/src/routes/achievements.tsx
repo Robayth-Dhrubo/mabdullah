@@ -12,7 +12,7 @@ import {
 
 import logo from "@/assets/mabdullah-logo.png";
 import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
-import workshop from "@/assets/training-workshop.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import {
   Band,
   Head,
@@ -231,8 +231,8 @@ export function AchievementsPage() {
 
         <div className="mt-14 grid items-center gap-10 sm:mt-20 lg:grid-cols-2 lg:gap-16">
           <Photo
-            src={workshop}
-            alt="Trainees at the technical training centre"
+            src={candidates}
+            alt="Two candidates in the company shirt"
             badge="Trade-tested before selection"
             badgeIcon={GraduationCap}
           />

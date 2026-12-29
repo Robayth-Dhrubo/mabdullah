@@ -8,8 +8,8 @@
  * Source: company profile pages 13–15 and 17–18.
  */
 
-import fastflyImg from "@/assets/business-fastfly.jpg";
-import mahbubImg from "@/assets/business-mahbub.jpg";
+import arrivals from "@/assets/company/laos-arrival.jpg";
+import emirates from "@/assets/country-uae.jpg";
 
 import { centre } from "./training";
 
@@ -32,7 +32,7 @@ export const relatedBusinesses: RelatedBusiness[] = [
     country: "Bangladesh",
     intro: "Our travel sister company, for air tickets, tours and visit visas.",
     services: ["Air ticketing", "Tour packages", "Visit visa processing"],
-    img: fastflyImg,
+    img: arrivals,
     credentials: ["IATA accredited agent", "ATAB member"],
     credentialNote:
       "These belong to Fast Fly. They are not recruitment licences.",
@@ -56,7 +56,7 @@ export const relatedBusinesses: RelatedBusiness[] = [
       "Engraving and ornamentation",
       "Wallpaper",
     ],
-    img: mahbubImg,
+    img: emirates,
     // Its UAE licence is left out until the company sends us a copy.
     credentials: [],
     credentialNote: "",

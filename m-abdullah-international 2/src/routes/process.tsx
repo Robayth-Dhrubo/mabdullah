@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck, IdCard, ReceiptText } from "lucide-react";
 
-import departure from "@/assets/departure-hall.jpg";
+import departure from "@/assets/company/saudi-departure.jpg";
 import {
   ActionLink,
   Band,
@@ -55,7 +55,9 @@ export function ProcessPage() {
       accent="to the airport."
       intro="Seven steps, in three stages. This is what happens, and in what order."
       image={departure}
-      imagePosition="65% 60%"
+      imageAlt="Four workers in yellow company shirts at the airport"
+      imagePosition="35% 0%"
+      whole="aspect-[4/3]"
       actions={[{ label: "Browse job circulars", href: "/jobs" }]}
     >
       <PageTabs

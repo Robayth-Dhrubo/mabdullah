@@ -10,7 +10,8 @@ import interviews from "@/assets/company/office-interviews.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import saudi from "@/assets/company/saudi-departure.jpg";
 import vietnam from "@/assets/company/vietnam-online-interview.jpg";
-import workshop from "@/assets/training-workshop.jpg";
+import raihan from "@/assets/company/raihan-shihab.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 import { Band, Head, PageClosing, TextLink } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { Glow } from "@/components/site/glow";
@@ -122,9 +123,8 @@ const difference: {
   {
     title: "A training centre of our own",
     body: "At Raabed Technical Training Center we teach and test the trades we recruit for, so nobody finds out on the first day abroad that the job is too hard.",
-    photo: workshop,
-    alt: "Trainees learning welding and electrical work at Raabed Technical Training Center",
-    position: "22% 60%",
+    photo: raihan,
+    alt: "Md Raihan Shihab, going to Saudi Arabia",
     link: { label: "Explore training programmes", href: "/training" },
   },
   {
@@ -153,7 +153,7 @@ const companies = [
     intro:
       "Our own training centre, where workers learn a trade and a language before they travel.",
     services: tradeAreas.map(({ name }) => name),
-    img: workshop,
+    img: candidates,
     href: "/training",
   },
 ];

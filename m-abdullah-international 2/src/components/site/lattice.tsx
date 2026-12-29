@@ -1,90 +1,53 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 
-import {
-  type Arrangement,
-  arrangements,
-  LATTICE,
-  latticePath,
-  single,
-  type Window,
-} from "@/lib/lattice";
+import { LATTICE, latticePath, single, wide } from "@/lib/lattice";
 import { useT } from "@/lib/i18n";
 import { useRunning } from "@/lib/motion";
 
-export type LatticePicture = {
-  src: string;
-  alt: string;
-  arrangement?: Arrangement;
-  /** Which part of the photograph stays in view, as in CSS. */
-  position?: string;
-};
-
-const HOLD = 5200;
-const MELT = 1300;
+const OPEN = 1300;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Photographs seen through the diamonds of the logo. Alone, a picture opens
- * from single diamonds into its arrangement. With more than one, each picture
- * and its windows melt into the next.
+ * One photograph seen through the diamonds of the logo. It opens from single
+ * diamonds into wide windows.
  */
 export function Lattice({
-  pictures,
+  src,
+  alt,
+  position = "center",
   className = "",
-  priority = false,
 }: {
-  pictures: readonly LatticePicture[];
+  src: string;
+  alt: string;
+  /** Which part of the photograph stays in view, as in CSS. */
+  position?: string;
   className?: string;
-  /** On the first screen, so it is loaded before anything else. */
-  priority?: boolean;
 }) {
   const tr = useT();
   const id = "lattice" + useId().replace(/\W/g, "");
   const { target, running } = useRunning<HTMLDivElement>();
   const outline = useRef<SVGPathElement>(null);
-  const shape = useRef<readonly Window[] | null>(null);
-  const [[at, last], setAt] = useState([0, 0]);
-  // The others are fetched once the first has been seen.
-  const [others, setOthers] = useState(false);
-  const goal = arrangements[pictures[at]!.arrangement ?? "portrait"];
-  const first = arrangements[pictures[0]!.arrangement ?? "portrait"];
+  const opened = useRef(false);
 
   useEffect(() => {
-    if (!running) {
-      // Stopped half way, it rests in the finished shape.
-      if (shape.current && shape.current !== goal) {
-        outline.current?.setAttribute("d", latticePath(goal));
-        shape.current = goal;
-      }
-      return;
-    }
-    const from = shape.current ?? single;
-    shape.current = goal;
+    if (!running || opened.current) return;
+    opened.current = true;
+    const shape = outline.current;
     let frame = 0;
-    if (from !== goal) {
-      const start = performance.now();
-      const draw = (now: number) => {
-        const t = Math.min(1, (now - start) / MELT);
-        outline.current?.setAttribute("d", latticePath(from, goal, ease(t)));
-        if (t < 1) frame = requestAnimationFrame(draw);
-      };
-      frame = requestAnimationFrame(draw);
-    }
-    const next =
-      pictures.length > 1
-        ? window.setTimeout(() => {
-            setOthers(true);
-            setAt([(at + 1) % pictures.length, at]);
-          }, HOLD)
-        : 0;
-    const ready = window.setTimeout(() => setOthers(true), 1500);
+    const start = performance.now();
+    const draw = (now: number) => {
+      const t = Math.min(1, (now - start) / OPEN);
+      shape?.setAttribute("d", latticePath(single, wide, ease(t)));
+      if (t < 1) frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(next);
-      clearTimeout(ready);
+      // Stopped half way, it rests in the finished shape.
+      shape?.setAttribute("d", latticePath(wide));
     };
-  }, [running, goal, at, pictures.length]);
+  }, [running]);
 
   return (
     <div
@@ -97,36 +60,18 @@ export function Lattice({
           <path
             ref={outline}
             transform={`scale(${1 / LATTICE.width} ${1 / LATTICE.height})`}
-            d={latticePath(first)}
+            d={latticePath(wide)}
           />
         </clipPath>
       </svg>
-      <div className="absolute inset-0" style={{ clipPath: `url(#${id})` }}>
-        {pictures.map((picture, i) =>
-          i === 0 || others ? (
-            <img
-              key={picture.src}
-              src={picture.src}
-              alt={i === at ? tr(picture.alt) : ""}
-              aria-hidden={i !== at || undefined}
-              decoding="async"
-              {...(priority && i === 0
-                ? { fetchPriority: "high" as const }
-                : { loading: "lazy" as const })}
-              style={{ objectPosition: picture.position ?? "center" }}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1300ms] motion-reduce:transition-none ${
-                // The one before stays whole underneath, so nothing shines
-                // through while the next one appears.
-                i === at
-                  ? "z-20 opacity-100"
-                  : i === last
-                    ? "z-10 opacity-100"
-                    : "opacity-0"
-              }`}
-            />
-          ) : null,
-        )}
-      </div>
+      <img
+        src={src}
+        alt={tr(alt)}
+        decoding="async"
+        fetchPriority="high"
+        style={{ objectPosition: position, clipPath: `url(#${id})` }}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
     </div>
   );
 }

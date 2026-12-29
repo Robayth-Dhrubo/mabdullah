@@ -5,7 +5,6 @@ import { ActionLink, type Action } from "@/components/site/blocks";
 import { Glow } from "@/components/site/glow";
 import { Headline } from "@/components/site/headline";
 import { Lattice } from "@/components/site/lattice";
-import type { Arrangement } from "@/lib/lattice";
 import { photoCredit, type PhotoCredit } from "@/lib/photo-credits";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -46,7 +45,6 @@ export function PageShell({
   image,
   imageAlt = "",
   imagePosition = "center",
-  arrangement = "group",
   whole,
   facts,
   actions = [],
@@ -65,7 +63,6 @@ export function PageShell({
   image?: string;
   imageAlt?: string;
   imagePosition?: string;
-  arrangement?: Arrangement;
   /** The photograph in one piece, in this shape, instead of the diamonds. */
   whole?: string;
   /** Up to four short facts, shown on the lower edge of the opening. */
@@ -168,16 +165,10 @@ export function PageShell({
           )}
           {image && !whole && (
             <Lattice
-              priority
               className="mx-auto w-full max-w-[38rem]"
-              pictures={[
-                {
-                  src: image,
-                  alt: imageAlt,
-                  position: imagePosition,
-                  arrangement,
-                },
-              ]}
+              src={image}
+              alt={imageAlt}
+              position={imagePosition}
             />
           )}
           {facts && facts.length > 0 && (

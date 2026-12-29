@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import wing from "@/assets/business-fastfly.jpg";
+import laosDeparture from "@/assets/company/laos-departure.jpg";
 import { Band, PageClosing, useOfficeActions } from "@/components/site/blocks";
 import { PageShell } from "@/components/site/page-shell";
 import { useLocale, useLocalized, useT } from "@/lib/i18n";
@@ -67,7 +67,9 @@ export function ChecklistPage() {
       title="Leave nothing"
       accent="for the airport."
       intro="Tick each item as you finish it. Your list is saved on this device."
-      image={wing}
+      image={laosDeparture}
+      imageAlt="Five workers outside the airport before flying to Laos"
+      whole="aspect-[3/2]"
     >
       <Band tone="sand">
         <div className="rounded-[1.5rem] bg-panel p-6 text-white sm:p-8">

@@ -956,6 +956,10 @@ main .glow-corners { mask-image: linear-gradient(transparent, #000 24%, #000 72%
 .diamond-2 i:nth-of-type(2) { --dx: 76%; --dy: 70%; --dw: 26%; --dc: #42af4d; }
 @keyframes bob { from { translate: 0 -5%; } to { translate: 0 9%; } }
 
+/* A photograph taking the place of another in its diamond. */
+.pane-in { animation: pane-in 1.1s ease both; }
+@keyframes pane-in { from { opacity: 0; scale: 1.12; } }
+
 /* Small diamonds drifting behind a list. */
 .confetti { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .confetti i {
@@ -1110,7 +1114,7 @@ main .glow-corners { mask-image: linear-gradient(transparent, #000 24%, #000 72%
 }
 [data-motion="off"] :is(.glow i, .diamond i, .confetti i, .ribbon > div) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .glow i, .diamond i, .confetti i, .changing, .changing span { animation: none; transition: none; }
+  .glow i, .diamond i, .confetti i, .pane-in, .changing, .changing span { animation: none; transition: none; }
   .ribbon { overflow-x: auto; mask-image: none; }
   .ribbon > div { animation: none; }
   .ribbon ul[aria-hidden] { display: none; }

@@ -2,7 +2,7 @@ import interviews from "@/assets/company/office-interviews.jpg";
 import laos from "@/assets/company/laos-departure.jpg";
 import office from "@/assets/company/office-welcome.jpg";
 import vietnam from "@/assets/company/vietnam-online-interview.jpg";
-import workshop from "@/assets/training-workshop.jpg";
+import candidates from "@/assets/company/two-candidates.jpg";
 
 import { countries } from "./countries";
 import { mapCountryNames } from "./destination-map";
@@ -15,7 +15,7 @@ const byCountry: Record<string, string> = {
 const byKind: Record<string, string> = {
   Interview: interviews,
   Office: office,
-  Training: workshop,
+  Training: candidates,
 };
 
 /**

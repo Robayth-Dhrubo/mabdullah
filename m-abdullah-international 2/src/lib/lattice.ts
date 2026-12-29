@@ -52,34 +52,18 @@ const arrange = (windows: readonly Window[]): readonly Window[] =>
       single[i]!,
   );
 
-export const arrangements = {
-  /** One large diamond for a face, with an arm of the M on either side. */
-  portrait: arrange([
-    [1, 3, 1, 3],
-    [1, 3, 0, 1],
-    [1, 3, 3, 4],
-  ]),
-  /** The same diamond, with the arms leaning the other way. */
-  mirrored: arrange([
-    [1, 3, 1, 3],
-    [0, 1, 1, 3],
-    [3, 4, 1, 3],
-  ]),
-  /** Two wide arms, for a group of people. */
-  group: arrange([
-    [0, 4, 1, 3],
-    [1, 3, 0, 1],
-    [1, 3, 3, 4],
-  ]),
-  /** As wide, leaning the other way. */
-  crowd: arrange([
-    [1, 3, 0, 4],
-    [0, 1, 1, 3],
-    [3, 4, 1, 3],
-  ]),
-} as const;
+/** Two wide arms around the middle, for one photograph. */
+export const wide = arrange([
+  [0, 4, 1, 3],
+  [1, 3, 0, 1],
+  [1, 3, 3, 4],
+]);
 
-export type Arrangement = keyof typeof arrangements;
+/** One large diamond among small ones, each for a photograph of its own. */
+export const mosaic: readonly Window[] = [
+  [1, 3, 1, 3],
+  ...single.filter(([u, , v]) => !(u >= 1 && u < 3 && v >= 1 && v < 3)),
+];
 
 const corner = (u: number, v: number) =>
   [
@@ -134,4 +118,13 @@ export function latticePath(
     );
   }
   return [...seen].join("");
+}
+
+/** Where a window stands in the shape, as parts of its width and height. */
+export function windowBox([a, b, c, d]: Window) {
+  const [left] = corner(a + GAP, d - GAP);
+  const [right] = corner(b - GAP, c + GAP);
+  const [, top] = corner(a + GAP, c + GAP);
+  const [, bottom] = corner(b - GAP, d - GAP);
+  return { left, top, width: right - left, height: bottom - top };
 }
