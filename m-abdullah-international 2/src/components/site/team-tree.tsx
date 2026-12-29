@@ -1,8 +1,25 @@
-import { GraduationCap, Mail, Phone, Star } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  ArrowUpRight,
+  GraduationCap,
+  Mail,
+  Phone,
+  Plus,
+  Star,
+} from "lucide-react";
+import type { ReactNode } from "react";
 
 import proprietor from "@/assets/company/mahbub-alam.jpg";
-import atHisDesk from "@/assets/company/mahbub-alam-portrait.jpg";
+import mehedi from "@/assets/team/mehedi-hasan-shayem.jpg";
+import mehediCutout from "@/assets/team/mehedi-hasan-shayem-cutout.webp";
+import proprietorCutout from "@/assets/team/mahbub-alam-cutout.webp";
+import rakib from "@/assets/team/rakib-hosen.jpg";
+import rakibCutout from "@/assets/team/rakib-hosen-cutout.webp";
+import shakib from "@/assets/team/shakib-hasan.jpg";
+import shakibCutout from "@/assets/team/shakib-hasan-cutout.webp";
+import sohrab from "@/assets/team/sohrab-uddin.jpg";
+import sohrabCutout from "@/assets/team/sohrab-uddin-cutout.webp";
+import tuhin from "@/assets/team/tuhin-hossen.jpg";
+import tuhinCutout from "@/assets/team/tuhin-hossen-cutout.webp";
 import { TeamPortrait } from "@/components/team-portrait";
 import {
   Dialog,
@@ -11,21 +28,42 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useT } from "@/lib/i18n";
+import { ownedCompanies } from "@/lib/businesses";
+import { useLocalPath, useT } from "@/lib/i18n";
 import { teamTree, type Branch, type PublicProfile } from "@/lib/team";
 import { tel } from "./blocks";
 
 type TeamNode = Branch<PublicProfile>;
 
+/**
+ * The same portraits without their background, so that a head can rise above
+ * the coloured square. A picture uploaded in the staff portal has no such copy
+ * and fills the square instead.
+ */
+const cutouts: Record<string, string> = {
+  [proprietor]: proprietorCutout,
+  [mehedi]: mehediCutout,
+  [rakib]: rakibCutout,
+  [shakib]: shakibCutout,
+  [sohrab]: sohrabCutout,
+  [tuhin]: tuhinCutout,
+};
+
 /** Education, press and contact details, whichever a person has. */
-function Details({ person: p }: { person: PublicProfile }) {
+function Details({
+  person: p,
+  className = "",
+}: {
+  person: PublicProfile;
+  className?: string;
+}) {
   const tr = useT();
   const rows: [typeof Mail, ReactNode][] = [];
   if (p.education) rows.push([GraduationCap, tr(p.education)]);
   if (p.highlight) rows.push([Star, tr(p.highlight)]);
   const link = (href: string, text: string) => (
     <a
-      className="font-semibold text-primary hover:underline"
+      className="font-semibold underline-offset-4 hover:underline"
       href={href}
       dir="ltr"
       translate="no"
@@ -37,13 +75,13 @@ function Details({ person: p }: { person: PublicProfile }) {
   if (p.phone) rows.push([Phone, link(tel(p.phone), p.phone)]);
   if (!rows.length) return null;
   return (
-    <ul className="space-y-3 border-t pt-5 text-start leading-relaxed">
+    <ul className={"space-y-3 text-start leading-relaxed " + className}>
       {rows.map(([Icon, value], i) => (
         <li key={i} className="flex items-start gap-3">
           <Icon
             aria-hidden
             strokeWidth={1.6}
-            className="mt-0.5 size-5 shrink-0 text-primary"
+            className="mt-0.5 size-5 shrink-0"
           />
           <span className="min-w-0">{value}</span>
         </li>
@@ -52,35 +90,127 @@ function Details({ person: p }: { person: PublicProfile }) {
   );
 }
 
-/** The person at the top of the company: everything about them is in view. */
+/** A person in front of a coloured square, head and shoulders above it. */
+function Figure({ person: p }: { person: PublicProfile }) {
+  const cutout = p.photo && cutouts[p.photo];
+  return (
+    <div className="person-figure">
+      {cutout ? (
+        <img
+          src={cutout}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="person-cutout"
+        />
+      ) : (
+        <TeamPortrait name={p.name} photo={p.photo} className="person-framed" />
+      )}
+    </div>
+  );
+}
+
+/** The owner in one piece, for the other pages that show him. */
+export function Owner({ name, role }: { name: string; role: string }) {
+  const tr = useT();
+  return (
+    <figure className="owner">
+      <div className="person-figure">
+        <img
+          src={proprietorCutout}
+          alt={tr(role)}
+          width={1175}
+          height={848}
+          loading="lazy"
+          decoding="async"
+          className="person-cutout"
+        />
+      </div>
+      <figcaption className="mt-5">
+        <bdi
+          translate="no"
+          className="block font-display text-2xl font-medium text-ink"
+        >
+          {name}
+        </bdi>
+        <span className="mt-1 block text-lg text-muted-foreground">
+          {tr(role)}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** The person at the top of the company, across the whole page. */
 function Lead({ person: p }: { person: PublicProfile }) {
   const tr = useT();
   return (
-    <article className="relative z-1 grid overflow-hidden rounded-[1.75rem] bg-white shadow-lift md:grid-cols-[1.1fr_1fr]">
-      <TeamPortrait
-        name={p.name}
-        photo={p.photo === proprietor ? atHisDesk : p.photo}
-        className="team-lead-photo aspect-[5/4] w-full rounded-none text-7xl md:aspect-auto md:min-h-[27rem]"
-      />
-      <div className="flex flex-col justify-center gap-6 p-6 sm:p-9 lg:p-12">
-        <div>
-          <h2 className="text-[clamp(1.95rem,3.4vw,3.1rem)] font-normal leading-[1.1] text-ink">
-            <bdi translate="no">{p.name}</bdi>
-          </h2>
-          <p className="mt-3 text-lg font-semibold text-primary">
-            {tr(p.role || "Office team")}
-          </p>
-        </div>
+    <article className="lead" data-reveal="block">
+      <Figure person={p} />
+      <div className="lead-words">
+        <h3 className="text-balance text-[clamp(2.3rem,4.6vw,4rem)] !font-light leading-[1.04] tracking-[-.045em] text-deep">
+          <bdi translate="no">{p.name}</bdi>
+        </h3>
+        <p className="mt-3 text-xl font-semibold">
+          {tr(p.role || "Office team")}
+        </p>
         {p.bio && (
-          <p className="whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-xl whitespace-pre-line text-lg leading-relaxed">
             {tr(p.bio)}
           </p>
         )}
-        <Details person={p} />
+        <Details
+          person={p}
+          className="mt-6 max-w-xl border-t border-deep/25 pt-6"
+        />
       </div>
     </article>
   );
 }
+
+/** What the owner owns besides, each on its way to more. */
+function Companies() {
+  const tr = useT();
+  const localPath = useLocalPath();
+  return (
+    <section className="mt-5">
+      <h4 className="sr-only">{tr("His companies")}</h4>
+      <ul
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        data-reveal="list"
+      >
+        {ownedCompanies.map(({ name, need }) => (
+          <li key={name}>
+            <a
+              href={localPath("/related-businesses")}
+              className="group flex h-full items-start justify-between gap-4 rounded-[1.5rem] bg-card p-5 transition-colors hover:bg-panel sm:p-6"
+            >
+              <span>
+                <span className="block text-muted-foreground">{tr(need)}</span>
+                <bdi
+                  translate="no"
+                  className="mt-1.5 block font-display text-xl leading-tight text-ink"
+                >
+                  {name}
+                </bdi>
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-5 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Only what the card itself does not say already is worth opening. */
+const hasMore = (p: PublicProfile) =>
+  Boolean(
+    p.bio || p.education || p.highlight || p.email || p.phone || p.department,
+  );
 
 function Member({
   node: { person: p, reports },
@@ -91,44 +221,49 @@ function Member({
 }) {
   const tr = useT();
   const role = tr(p.role || "Office team");
+  const name = <bdi translate="no">{p.name}</bdi>;
+  const card = (label: ReactNode) => (
+    <article className="person group relative">
+      <Figure person={p} />
+      <h3 className="mt-5 text-xl leading-tight sm:text-[1.625rem]">{label}</h3>
+      <p className="mt-1.5 text-muted-foreground sm:text-lg">{role}</p>
+    </article>
+  );
+  if (!hasMore(p)) return card(name);
   return (
     <Dialog>
-      <DialogTrigger
-        className="team-member group block w-full text-center"
-        aria-label={tr("View profile") + " · " + p.name}
-      >
-        <TeamPortrait name={p.name} photo={p.photo} className="team-photo" />
-        <bdi
-          translate="no"
-          className="mt-4 block font-display text-lg leading-snug text-ink group-hover:text-primary lg:text-xl"
+      {card(
+        <DialogTrigger
+          className="text-start after:absolute after:inset-0"
+          aria-label={tr("View profile") + " · " + p.name}
         >
-          {p.name}
-        </bdi>
-        <span className="mt-1 block text-[0.9375rem] font-semibold leading-snug text-primary">
-          {role}
-        </span>
-      </DialogTrigger>
+          {name}
+          <span aria-hidden className="person-more">
+            <Plus className="size-5" />
+          </span>
+        </DialogTrigger>,
+      )}
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-3xl bg-card p-6 [overflow-wrap:anywhere] sm:rounded-3xl sm:p-8">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <TeamPortrait
-            name={p.name}
-            photo={p.photo}
-            className="team-photo mb-2 !w-40"
-          />
+        <div className="person mx-auto w-full max-w-56">
+          <Figure person={p} />
+        </div>
+        <div className="text-center">
           <DialogTitle className="font-display text-2xl text-ink">
-            <bdi translate="no">{p.name}</bdi>
+            {name}
           </DialogTitle>
-          <DialogDescription className="text-base font-bold text-primary">
+          <DialogDescription className="mt-1 text-base font-bold text-primary">
             {role}
           </DialogDescription>
           {p.department && (
-            <p className="text-sm text-muted-foreground">{tr(p.department)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {tr(p.department)}
+            </p>
           )}
         </div>
         {p.bio && (
           <p className="whitespace-pre-line leading-relaxed">{tr(p.bio)}</p>
         )}
-        <Details person={p} />
+        <Details person={p} className="border-t pt-5" />
         {(manager || reports.length > 0) && (
           <dl className="space-y-3 rounded-xl bg-secondary p-4 text-sm">
             {[
@@ -154,7 +289,7 @@ function Member({
   );
 }
 
-/** Up to six people stand on one line below their manager; more than that wrap. */
+/** Three to a row, two on a phone, and what is left over in the middle. */
 function Row({
   nodes,
   manager,
@@ -162,20 +297,8 @@ function Row({
   nodes: TeamNode[];
   manager: PublicProfile | null;
 }) {
-  const n = nodes.length;
   return (
-    <ul
-      className="team-row"
-      data-line={manager ? "" : undefined}
-      data-wraps={n > 6 ? "" : undefined}
-      style={
-        {
-          "--two": Math.min(n, 2),
-          "--three": Math.min(n, 3),
-          "--row": n > 6 ? 5 : n,
-        } as CSSProperties
-      }
-    >
+    <ul className="people" data-reveal="list">
       {nodes.map((node) => (
         <li key={node.person.id}>
           <Member node={node} manager={manager} />
@@ -193,7 +316,7 @@ function managersBelow(nodes: TeamNode[]): TeamNode[] {
   ]);
 }
 
-/** The company from the top down: one person, a line, and the people below. */
+/** The company from the top down: one person, then everybody below them. */
 export function TeamTree({ people }: { people: PublicProfile[] }) {
   const tr = useT();
   const roots = teamTree(people);
@@ -201,25 +324,24 @@ export function TeamTree({ people }: { people: PublicProfile[] }) {
   const others = roots.filter(({ reports }) => !reports.length);
   if (!people.length) return null;
   return (
-    <section className="team-tree">
-      <div className="container-x space-y-16">
-        {heads.map((head) => (
-          <div key={head.person.id}>
-            <Lead person={head.person} />
-            <Row nodes={head.reports} manager={head.person} />
-            {managersBelow(head.reports).map(({ person, reports }) => (
-              <div key={person.id} className="mt-16 text-center">
-                <p className="eyebrow text-primary">{tr("Reports to")}</p>
-                <h3 className="mt-2 text-2xl font-normal text-ink">
-                  <bdi translate="no">{person.name}</bdi>
-                </h3>
-                <Row nodes={reports} manager={person} />
-              </div>
-            ))}
-          </div>
-        ))}
-        {others.length > 0 && <Row nodes={others} manager={null} />}
-      </div>
-    </section>
+    <div className="space-y-20">
+      {heads.map((head) => (
+        <div key={head.person.id}>
+          <Lead person={head.person} />
+          {head.person.photo === proprietor && <Companies />}
+          <Row nodes={head.reports} manager={head.person} />
+          {managersBelow(head.reports).map(({ person, reports }) => (
+            <div key={person.id} className="mt-20 text-center">
+              <p className="eyebrow text-primary">{tr("Reports to")}</p>
+              <h3 className="mt-2 text-3xl !font-light">
+                <bdi translate="no">{person.name}</bdi>
+              </h3>
+              <Row nodes={reports} manager={person} />
+            </div>
+          ))}
+        </div>
+      ))}
+      {others.length > 0 && <Row nodes={others} manager={null} />}
+    </div>
   );
 }

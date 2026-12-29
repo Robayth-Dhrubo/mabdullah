@@ -2,6 +2,10 @@ import { useLocalPath, useT } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 import { ActionLink, type Action } from "@/components/site/blocks";
+import { Glow } from "@/components/site/glow";
+import { Headline } from "@/components/site/headline";
+import { Lattice } from "@/components/site/lattice";
+import type { Arrangement } from "@/lib/lattice";
 import { photoCredit, type PhotoCredit } from "@/lib/photo-credits";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -35,121 +39,81 @@ export function PhotoCreditLine({ credit }: { credit: PhotoCredit }) {
 export function PageShell({
   eyebrow,
   title,
+  accent,
   translateTitle = true,
   intro,
   breadcrumb,
   image,
+  imageAlt = "",
   imagePosition = "center",
+  arrangement = "group",
+  whole,
   facts,
   actions = [],
   overlap = false,
+  opening,
   children,
 }: {
   eyebrow?: string;
   title: string;
+  /** The rest of the headline, on a line of its own in the logo's colours. */
+  accent?: string;
   translateTitle?: boolean;
   intro?: string;
   breadcrumb?: string;
-  /** A photograph turns the plain title band into a homepage-style opening. */
+  /** A photograph beside the words, seen through the diamonds of the logo. */
   image?: string;
+  imageAlt?: string;
   imagePosition?: string;
-  /** Up to four short facts, shown on the lower edge of the photograph. */
+  arrangement?: Arrangement;
+  /** The photograph in one piece, in this shape, instead of the diamonds. */
+  whole?: string;
+  /** Up to four short facts, shown on the lower edge of the opening. */
   facts?: { label: string; value: ReactNode }[];
   actions?: (Action | null)[];
-  /** The first card of the page sits on the band, so its map fades out below. */
+  /** The first card of the page sits on the opening. */
   overlap?: boolean;
+  /** Something of the page's own, below the words of the opening. */
+  opening?: ReactNode;
   children?: ReactNode;
 }) {
   const t = useT();
   const localPath = useLocalPath();
   const credit = photoCredit(image);
   const crumbs = breadcrumb?.split(" / ").slice(1) ?? [];
+  const buttons = actions.filter((action) => action !== null);
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      {image ? (
-        <section className="relative isolate overflow-hidden bg-ink text-white">
-          <img
-            src={image}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-            style={{ objectPosition: imagePosition }}
-            className="absolute inset-y-0 end-0 -z-20 h-full w-full object-cover lg:w-[64%]"
-          />
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/85 to-ink/60 lg:hidden" />
-          <div className="absolute inset-0 -z-10 hidden bg-linear-to-r from-ink from-36% via-ink/75 via-58% to-ink/10 lg:block rtl:bg-linear-to-l" />
-          {facts && (
-            <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-44 bg-linear-to-t from-ink via-ink/70 to-transparent lg:block" />
-          )}
-          <div className="container-x pb-8 pt-24 sm:pt-28 lg:pb-10 lg:pt-24">
-            {eyebrow && <p className="eyebrow text-cyan">{t(eyebrow)}</p>}
-            <h1 className="mt-4 max-w-2xl text-balance text-[clamp(2.35rem,5vw,4.25rem)] font-normal leading-[1.04] !text-white">
-              {translateTitle ? t(title) : <bdi translate="no">{title}</bdi>}
-            </h1>
-            {intro && (
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-                {t(intro)}
-              </p>
-            )}
-            {actions.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
-                {actions
-                  .filter((action) => action !== null)
-                  .map((action, i) => (
-                    <ActionLink
-                      key={action.href}
-                      action={action}
-                      tone={i ? "outline" : "white"}
-                    />
-                  ))}
-              </div>
-            )}
-            {facts && facts.length > 0 ? (
-              <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/20 pt-6 lg:mt-16 lg:flex lg:gap-x-14">
-                {facts.map(({ label, value }) => (
-                  <div key={label} className="flex min-w-0 flex-col-reverse">
-                    <dt className="mt-1 text-sm text-white/65">{t(label)}</dt>
-                    <dd className="font-display text-xl leading-snug lg:text-2xl">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <div className="pb-4 lg:pb-10" />
-            )}
-          </div>
-          {credit && (
-            <p className="absolute bottom-3 end-3 rounded-full bg-ink/60 px-3 py-1 text-xs text-white/85">
-              <PhotoCreditLine credit={credit} />
-            </p>
-          )}
-        </section>
-      ) : (
-        <section className="page-intro relative isolate overflow-hidden bg-ink pb-7 pt-4 sm:pb-10 sm:pt-7 lg:pb-12">
-          {overlap && (
-            <div className="absolute inset-x-0 bottom-0 -z-1 h-28 bg-linear-to-t from-ink to-transparent" />
-          )}
-          <div className="container-x space-y-3">
+      <SiteHeader variant="overlay" />
+      <section className="relative isolate overflow-hidden bg-background">
+        <Glow from={image ? "below" : "corners"} />
+        <div
+          className={`container-x ${
+            image
+              ? "grid items-center gap-x-12 gap-y-10 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.08fr_1fr] lg:pb-14 lg:pt-44"
+              : `flex flex-col items-center pt-40 text-center sm:pt-48 ${overlap ? "pb-32 sm:pb-36" : "pb-16 sm:pb-24"}`
+          }`}
+        >
+          <div
+            className={
+              image ? "min-w-0" : "flex max-w-4xl flex-col items-center"
+            }
+          >
             {crumbs.length > 0 &&
               crumbs.at(-1)?.toLowerCase() !== eyebrow?.toLowerCase() && (
-                <p className="hidden text-sm text-ink-foreground/85 sm:block">
-                  <a
-                    href={localPath("/")}
-                    className="hover:underline hover:text-cyan"
-                  >
+                <p className="mb-4 text-sm text-muted-foreground">
+                  <a href={localPath("/")} className="hover:underline">
                     {t("Home")}
                   </a>
                   {crumbs.map((label, index) => (
                     <span key={label}>
-                      <span aria-hidden className="mx-2 text-cyan/70">
+                      <span aria-hidden className="mx-2">
                         /
                       </span>
                       {index < crumbs.length - 1 && label === "About" ? (
                         <a
                           href={localPath("/about")}
-                          className="hover:underline hover:text-cyan"
+                          className="hover:underline"
                         >
                           {t(label)}
                         </a>
@@ -160,18 +124,86 @@ export function PageShell({
                   ))}
                 </p>
               )}
-            {eyebrow && <p className="eyebrow text-cyan">{t(eyebrow)}</p>}
-            <h1 className="max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ink-foreground sm:text-4xl lg:text-5xl">
-              {translateTitle ? t(title) : <bdi translate="no">{title}</bdi>}
+            {eyebrow && <p className="eyebrow text-primary">{t(eyebrow)}</p>}
+            <h1
+              className={`mt-5 text-balance leading-[1.04] ${
+                image
+                  ? "max-w-2xl text-[clamp(2.6rem,5.3vw,5rem)]"
+                  : "text-[clamp(2.6rem,6vw,5.25rem)]"
+              }`}
+            >
+              {translateTitle ? (
+                <Headline title={title} accent={accent} />
+              ) : (
+                <bdi translate="no">{title}</bdi>
+              )}
             </h1>
             {intro && (
-              <p className="max-w-2xl text-base leading-relaxed text-ink-foreground/90">
+              <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-foreground/85 sm:text-xl">
                 {t(intro)}
               </p>
             )}
+            {buttons.length > 0 && (
+              <div
+                className={`mt-9 flex flex-wrap gap-3 ${image ? "" : "justify-center"}`}
+              >
+                {buttons.map((action, i) => (
+                  <ActionLink
+                    key={action.href}
+                    action={action}
+                    tone={i ? "line" : "pill"}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        </section>
-      )}
+          {image && whole && (
+            <img
+              src={image}
+              alt={imageAlt && t(imageAlt)}
+              fetchPriority="high"
+              className={`w-full rounded-[2rem] object-cover ${whole}`}
+              style={{ objectPosition: imagePosition }}
+            />
+          )}
+          {image && !whole && (
+            <Lattice
+              priority
+              className="mx-auto w-full max-w-[38rem]"
+              pictures={[
+                {
+                  src: image,
+                  alt: imageAlt,
+                  position: imagePosition,
+                  arrangement,
+                },
+              ]}
+            />
+          )}
+          {facts && facts.length > 0 && (
+            <dl
+              className={`grid grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-14 ${image ? "lg:col-span-2 lg:mt-2" : "mt-12 justify-center text-center"}`}
+            >
+              {facts.map(({ label, value }) => (
+                <div key={label} className="flex min-w-0 flex-col-reverse">
+                  <dt className="mt-1 text-[0.9375rem] text-ink/80">
+                    {t(label)}
+                  </dt>
+                  <dd className="font-display text-2xl font-medium leading-snug text-ink">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {opening}
+        </div>
+        {credit && (
+          <p className="container-x pb-4 text-end text-xs text-ink/75">
+            <PhotoCreditLine credit={credit} />
+          </p>
+        )}
+      </section>
       <main className="flex-1">{children}</main>
       <SiteFooter />
     </div>

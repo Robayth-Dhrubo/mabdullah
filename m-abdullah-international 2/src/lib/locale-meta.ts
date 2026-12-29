@@ -22,6 +22,9 @@ const names: Record<string, string> = {
   "ethical-recruitment": "Ethical recruitment",
   privacy: "Privacy policy",
 };
+/** What a search engine or a shared link says under the title of every page. */
+export const siteDescription =
+  "Licensed overseas recruitment agency from Bangladesh, RL No. 2205.";
 export function localizedHead(
   locale: string,
   pathname: string,
@@ -45,6 +48,9 @@ export function localizedHead(
     meta: [
       { httpEquiv: "content-language", content: locale },
       { title: (title || label || "Home") + " | M Abdullah International" },
+      ...(copy[siteDescription]
+        ? [{ name: "description", content: copy[siteDescription] }]
+        : []),
       ...(unreviewed ? [{ name: "robots", content: "noindex, follow" }] : []),
     ],
   };

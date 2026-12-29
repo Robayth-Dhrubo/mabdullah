@@ -113,7 +113,8 @@ export function PrivacyPage() {
   return (
     <PageShell
       eyebrow="Privacy"
-      title="What happens to what you send us."
+      title="What happens"
+      accent="to what you send us."
       intro="The short version first. The full policy is below it."
     >
       <Band>
@@ -131,7 +132,7 @@ export function PrivacyPage() {
           ))}
         </ul>
         {!intakeEnabled && (
-          <p className="mt-4 rounded-[1.5rem] bg-ink px-6 py-5 text-white">
+          <p className="mt-4 rounded-[1.5rem] bg-panel px-6 py-5 text-white">
             {tr(
               "Online applications are not open yet. Please contact the office before sending documents.",
             )}

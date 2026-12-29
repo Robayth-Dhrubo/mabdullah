@@ -2,29 +2,39 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Archive,
   BadgeCheck,
+  BicepsFlexed,
+  Globe2,
   GraduationCap,
+  Handshake,
   Landmark,
   MapPinned,
   Route as RouteIcon,
+  ShieldCheck,
+  TrendingUp,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
 import siteTeam from "@/assets/company/laos-site-team.jpg";
 import proprietor from "@/assets/company/mahbub-alam-desk.jpg";
-import uae from "@/assets/country-uae.jpg";
 import {
   Band,
   Feature,
   Head,
   PageClosing,
   Photo,
+  Timeline,
 } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
+import { PageTabs } from "@/components/site/moving";
 import { PageShell } from "@/components/site/page-shell";
 import { TradeIcon } from "@/components/site/trade-icon";
 import { profile } from "@/lib/company";
-import { demandSteps, reasons as rawReasons } from "@/lib/employers";
+import {
+  demandSteps,
+  qualities as rawQualities,
+  reasons as rawReasons,
+} from "@/lib/employers";
 import { useLocale, useLocalized, useLocalPath, useT } from "@/lib/i18n";
 import { isPublicDestination } from "@/lib/publication";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -52,6 +62,14 @@ const icons: LucideIcon[] = [
   Archive,
 ];
 
+const qualityIcons: LucideIcon[] = [
+  BicepsFlexed,
+  ShieldCheck,
+  TrendingUp,
+  Handshake,
+  Globe2,
+];
+
 export function EmployersPage() {
   const tr = useT();
   const localPath = useLocalPath();
@@ -60,12 +78,14 @@ export function EmployersPage() {
   const { destinations, trades } = useSiteSettings();
   const countries = destinations.filter(isPublicDestination);
   const reasons = useLocalized(rawReasons);
+  const qualities = useLocalized(rawQualities);
   const steps = useLocalized(demandSteps);
 
   return (
     <PageShell
       eyebrow="For employers"
-      title="Workers who can do the job on day one."
+      title="Workers who can do the job"
+      accent="on day one."
       intro="Recruited in Bangladesh under our own licence, and trade-tested at our own centre."
       image={siteTeam}
       imagePosition="62% 50%"
@@ -80,7 +100,16 @@ export function EmployersPage() {
         { label: "Trade groups", value: number.format(trades.length) },
       ]}
     >
-      <Band>
+      <PageTabs
+        stops={[
+          { id: "why", label: "Why work with us" },
+          { id: "workers", label: "Why workers from Bangladesh" },
+          { id: "trades", label: "Who you can hire" },
+          { id: "steps", label: "How it works" },
+        ]}
+      />
+
+      <Band id="why">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <Photo
             src={proprietor}
@@ -91,8 +120,10 @@ export function EmployersPage() {
           />
           <div>
             <Head
+              small
               eyebrow="Why us"
-              title="Work directly with the licence holder."
+              title="Work directly"
+              accent="with the licence holder."
             />
             <div className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {reasons.map((reason, i) => (
@@ -108,8 +139,38 @@ export function EmployersPage() {
         </div>
       </Band>
 
-      <Band tone="ink">
-        <Head light eyebrow="Worker categories" title="Who you can hire." />
+      <Band tone="sand" id="workers">
+        <Head
+          center
+          title="Why employers choose"
+          accent="Bangladeshi workers."
+        />
+        <ul className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-12 text-center">
+          {qualities.map(({ title, body }, i) => {
+            const Icon = qualityIcons[i]!;
+            return (
+              <li key={title} className="w-full max-w-xs">
+                <span className="mx-auto grid size-20 place-items-center rounded-full bg-panel text-cyan">
+                  <Icon aria-hidden className="size-8" strokeWidth={1.4} />
+                </span>
+                <h3 className="mt-5 text-2xl leading-tight">{title}</h3>
+                <p className="mt-2 text-lg leading-relaxed text-muted-foreground">
+                  {body}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </Band>
+
+      <Band tone="ink" id="trades">
+        <Head
+          light
+          center
+          eyebrow="Worker categories"
+          title="Who you"
+          accent="can hire."
+        />
         <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-6">
           {trades.map((trade) => (
             <li
@@ -123,8 +184,10 @@ export function EmployersPage() {
             </li>
           ))}
         </ul>
-        <p className="eyebrow mt-14 text-cyan">{tr("Where we place")}</p>
-        <ul className="mt-6 flex flex-wrap gap-2.5">
+        <p className="eyebrow mt-14 text-center text-cyan">
+          {tr("Where we place")}
+        </p>
+        <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
           {countries.map((country) => (
             <li key={country.slug}>
               <a
@@ -141,33 +204,20 @@ export function EmployersPage() {
         </ul>
       </Band>
 
-      <Band tone="sand">
+      <Band tone="sand" id="steps">
         <Head
+          center
           eyebrow="How it works"
-          title="From your request to their arrival."
+          title="From your request"
+          accent="to their arrival."
         />
-        <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-primary/30 pt-5">
-              <span className="font-display text-3xl text-primary">
-                {number.format(i + 1)}
-              </span>
-              <h3 className="mt-2 text-xl font-normal leading-snug">
-                {step.title}
-              </h3>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                {step.body}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <Timeline steps={steps} />
       </Band>
 
       <PageClosing
-        eyebrow="Tell us what you need"
-        title="Send the trades, the headcount and the date."
+        title="Send us the trades,"
+        accent="the headcount and the date."
         body="You get a realistic answer, even when it is no."
-        image={uae}
         actions={[
           { label: "Request manpower", href: "/request-manpower" },
           { label: "Our ethical commitments", href: "/ethical-recruitment" },

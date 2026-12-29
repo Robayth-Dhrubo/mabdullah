@@ -25,9 +25,8 @@ import { Flag } from "@/components/site/flag";
 import { LocalDate } from "@/components/site/local-date";
 import { NoticeDate } from "@/components/site/notice-date";
 import { PageShell } from "@/components/site/page-shell";
-import { mapCountryNames } from "@/lib/destination-map";
 import { localePath, useLocale, useLocalPath, useT } from "@/lib/i18n";
-import { noticePicture } from "@/lib/notice-picture";
+import { noticeCountry, noticePicture } from "@/lib/notice-picture";
 import { usePageData } from "@/lib/page-data";
 import { noticesLoader } from "@/lib/page-loaders";
 import { useSiteSettings } from "@/lib/use-settings";
@@ -59,13 +58,6 @@ const icons: Partial<Record<string, LucideIcon>> = {
   "Procedure change": Stamp,
 };
 const iconFor = (kind: string) => icons[kind] ?? Megaphone;
-
-/** The country chosen by staff, or the one named in the title. */
-export const noticeCountry = (notice: { title: string; country?: string }) =>
-  notice.country ??
-  ["Bangladesh", ...mapCountryNames].find((name) =>
-    new RegExp(`(^|\\W)${name}(\\W|$)`).test(notice.title),
-  );
 
 /** Widens the last row, so the board always closes without a gap. */
 function noticeSpan(index: number, total: number) {
@@ -104,8 +96,10 @@ export function NoticesPage() {
 
   return (
     <PageShell
-      title="Notice board"
-      intro="Interviews, new recruitment and warnings. Check here before you travel or pay."
+      eyebrow="Notice board"
+      title="Read this"
+      accent="before you travel or pay."
+      intro="Interviews, new recruitment and warnings, straight from the office."
     >
       <Band>
         {!latest ? (
@@ -124,15 +118,15 @@ export function NoticesPage() {
                   aria-pressed={kind === option}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
                     kind === option
-                      ? "border-ink bg-ink text-white"
-                      : "bg-white text-ink hover:border-primary/40"
+                      ? "border-ink bg-ink text-background"
+                      : "bg-card text-ink hover:border-primary/40"
                   }`}
                 >
                   {tr(option)}
                   <span
                     className={
                       kind === option
-                        ? "text-white/60"
+                        ? "text-background/70"
                         : "text-muted-foreground"
                     }
                   >
@@ -147,7 +141,7 @@ export function NoticesPage() {
               ))}
             </div>
 
-            <article className="mt-8 grid overflow-hidden rounded-[2rem] bg-ink text-white lg:grid-cols-[1.5fr_1fr]">
+            <article className="mt-8 grid overflow-hidden rounded-[2rem] bg-panel text-white lg:grid-cols-[1.5fr_1fr]">
               <div className="p-7 sm:p-10 lg:p-12">
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 font-semibold">
@@ -205,7 +199,7 @@ export function NoticesPage() {
                   return (
                     <li
                       key={notice.id}
-                      className={`group relative flex flex-col rounded-[1.5rem] border bg-white p-6 transition-shadow hover:shadow-soft sm:p-7 ${noticeSpan(i, older.length)}`}
+                      className={`group relative flex flex-col rounded-[1.5rem] border bg-card p-6 transition-shadow hover:shadow-soft sm:p-7 ${noticeSpan(i, older.length)}`}
                     >
                       <div className="flex items-start justify-between gap-4">
                         <NoticeDate value={notice.publishedOn} />
@@ -252,7 +246,7 @@ export function NoticesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <a
             href={localPath("/status")}
-            className="group flex items-center gap-5 rounded-[1.5rem] bg-white p-6 sm:p-8"
+            className="group flex items-center gap-5 rounded-[1.5rem] bg-card p-6 sm:p-8"
           >
             <IconBadge icon={Search} large />
             <span className="min-w-0 flex-1">
@@ -270,7 +264,7 @@ export function NoticesPage() {
               href={facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-5 rounded-[1.5rem] bg-white p-6 sm:p-8"
+              className="group flex items-center gap-5 rounded-[1.5rem] bg-card p-6 sm:p-8"
             >
               <IconBadge icon={Megaphone} large />
               <span className="min-w-0 flex-1">

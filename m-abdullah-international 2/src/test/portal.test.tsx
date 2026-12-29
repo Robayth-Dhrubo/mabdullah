@@ -479,7 +479,10 @@ describe("Our Team", () => {
       "mailto:office@example.org",
     );
     fireEvent.click(profile.getByRole("button", { name: "Close" }));
-    expect(screen.getByRole("heading", { name: "Sohrab Uddin" })).toBeVisible();
+    // Once under his photograph, and once above the group he leads.
+    expect(
+      screen.getAllByRole("heading", { name: "Sohrab Uddin" }),
+    ).toHaveLength(2);
   });
 
   it("lets an editor set an existing person's manager later, then return them to the top level", async () => {
@@ -589,16 +592,19 @@ describe("Our Team", () => {
         })}
       />,
     );
+    // Everybody has a name on the page, and a group is headed by its manager.
     const names = screen
       .getAllByRole("heading")
       .map((heading) => heading.textContent);
-    expect(names).toEqual([0, 1, 2].map((i) => people[i]!.name));
+    // The owner's other companies follow him, before the team.
+    expect(names.splice(1, 1)).toEqual(["His companies"]);
+    expect(names).toEqual([0, 1, 3, 4, 1, 2, 2, 5].map((i) => people[i]!.name));
     expect(screen.getByText(people[0]!.education)).toBeVisible();
-    for (const person of people.slice(1))
-      expect(
-        screen.getByRole("button", { name: "View profile · " + person.name }),
-      ).toBeVisible();
-    const rows = screen.getAllByRole("list").slice(1);
+    // Only a card with something more to say can be opened.
+    expect(
+      screen.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual(people.slice(1).flatMap((p) => (p.bio ? [p.name] : [])));
+    const rows = screen.getAllByRole("list").slice(2);
     expect(rows).toHaveLength(3);
     expect(within(rows[2]!).getByText(people[5]!.name)).toBeVisible();
   });

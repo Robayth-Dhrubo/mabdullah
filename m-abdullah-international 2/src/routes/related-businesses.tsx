@@ -10,15 +10,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import candidates from "@/assets/company/two-candidates.jpg";
 import { Band, Head, IconBadge, PageClosing } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
 import { PageShell } from "@/components/site/page-shell";
-import { relatedBusinesses as rawRelatedBusinesses } from "@/lib/businesses";
+import {
+  ownedCompanies,
+  relatedBusinesses as rawRelatedBusinesses,
+} from "@/lib/businesses";
 import { useSiteSettings } from "@/lib/use-settings";
 import { officeDirectory } from "@/lib/contact";
 import { useLocalized, useT } from "@/lib/i18n";
-import { centre } from "@/lib/training";
 
 export const Route = createFileRoute("/related-businesses")({
   head: () => ({
@@ -36,15 +37,9 @@ export const Route = createFileRoute("/related-businesses")({
 
 const agency = "M Abdullah International";
 const travel = rawRelatedBusinesses[0]!.name;
-const technical = rawRelatedBusinesses[1]!.name;
 
 /** One need, one company: the first thing a visitor has to sort out. */
-const group: { icon: LucideIcon; need: string; company: string }[] = [
-  { icon: UsersRound, need: "Work abroad or hiring", company: agency },
-  { icon: Plane, need: "Tickets, tours and visit visas", company: travel },
-  { icon: Building2, need: "Building work in the UAE", company: technical },
-  { icon: GraduationCap, need: "Learning a trade", company: centre.name },
-];
+const icons: LucideIcon[] = [UsersRound, Plane, Building2, GraduationCap];
 
 const holders = [agency, travel];
 /** Which company holds what. A licence never covers a sister company. */
@@ -64,22 +59,18 @@ export function RelatedBusinessesPage() {
     <PageShell
       overlap
       eyebrow="Related businesses"
-      title="One owner, four names."
+      title="One owner,"
+      accent="four names."
       intro="Find the right one for what you need."
     >
-      <div
-        className="relative z-10"
-        style={{
-          background: "linear-gradient(var(--ink) 7rem, transparent 7rem)",
-        }}
-      >
+      <div className="relative z-10 -mt-20">
         <ul className="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {group.map(({ icon, need, company }) => (
+          {ownedCompanies.map(({ name: company, need }, i) => (
             <li
               key={company}
-              className="flex min-h-44 flex-col justify-between gap-8 rounded-[1.5rem] bg-white p-6 shadow-lift lg:min-h-60"
+              className="flex min-h-44 flex-col justify-between gap-8 rounded-[1.5rem] bg-card p-6 shadow-lift lg:min-h-60"
             >
-              <IconBadge icon={icon} large />
+              <IconBadge icon={icons[i]!} large />
               <div>
                 <p className="text-muted-foreground">{tr(need)}</p>
                 <p
@@ -142,7 +133,7 @@ export function RelatedBusinessesPage() {
                   {raw.name === travel && travelEmail && (
                     <a
                       href={"mailto:" + travelEmail.address}
-                      className="mt-8 inline-flex min-h-12 items-center gap-2.5 self-start rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90"
+                      className="mt-8 inline-flex min-h-12 items-center gap-2.5 self-start rounded-full bg-pill px-6 font-semibold"
                     >
                       <Mail aria-hidden className="size-4" />
                       <span translate="no">{travelEmail.address}</span>
@@ -159,7 +150,9 @@ export function RelatedBusinessesPage() {
         <Head
           light
           eyebrow="Licences"
-          title="Who holds which licence."
+          center
+          title="Who holds"
+          accent="which licence."
           intro="A licence covers only the company named beside it."
         />
         <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-white/15">
@@ -225,10 +218,8 @@ export function RelatedBusinessesPage() {
       </Band>
 
       <PageClosing
-        eyebrow="Own technical training centre"
-        title={centre.name}
+        title={ownedCompanies[3]!.name}
         body="We teach and test the trades we recruit for."
-        image={candidates}
         actions={[
           {
             label: "Explore training programmes",

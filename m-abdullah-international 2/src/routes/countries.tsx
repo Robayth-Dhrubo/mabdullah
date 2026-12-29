@@ -36,7 +36,8 @@ export function CountriesPage() {
   return (
     <PageShell
       eyebrow="International recruitment and manpower deployment"
-      title="Target countries"
+      title="Target countries,"
+      accent="one starting point."
       intro="Opportunities vary by destination. Always check the specific job circular for terms, eligibility and deadlines."
     >
       {continents.length > 1 && (
@@ -146,7 +147,7 @@ function Cards({
             height={800}
             className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
-          <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-ink from-5% via-ink/45 via-45% to-transparent p-5">
+          <div className="flex h-full flex-col justify-between gap-10 bg-linear-to-t from-deep from-5% via-deep/45 via-45% to-transparent p-5">
             <div className="flex items-center justify-between">
               <Flag country={country.name} size={36} />
               <ArrowUpRight

@@ -66,7 +66,9 @@ export function ApplyPage() {
 
   return (
     <PageShell
-      title="Submit your CV"
+      eyebrow="Submit your CV"
+      title="Tell us your trade."
+      accent="We look for the job."
       intro="Apply for one job, or register once and we will call when your trade opens."
     >
       <Band tone="sand">
@@ -76,7 +78,7 @@ export function ApplyPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
           <div className="min-w-0">
             {reference ? (
-              <div className="rounded-[1.75rem] bg-white p-8 sm:p-10">
+              <div className="rounded-[1.75rem] bg-card p-8 sm:p-10">
                 <p className="font-display text-lg font-semibold text-ink">
                   {tr("Your application is with us")}
                 </p>
@@ -255,7 +257,7 @@ export function ApplyPage() {
                     </Field>
                   </FormStep>
 
-                  <div className="flex items-start gap-3 rounded-[1.5rem] bg-white p-6 sm:p-7">
+                  <div className="flex items-start gap-3 rounded-[1.5rem] bg-card p-6 sm:p-7">
                     <Checkbox
                       id="consent"
                       checked={consented}
@@ -297,7 +299,7 @@ export function ApplyPage() {
                   <button
                     type="submit"
                     disabled={!consented || busy}
-                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-14 w-full items-center justify-center rounded-full bg-pill text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {tr(busy ? "Sending…" : "Submit application")}
                   </button>
@@ -307,7 +309,7 @@ export function ApplyPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-26">
-            <div className="rounded-[1.75rem] bg-ink p-7 text-white sm:p-8">
+            <div className="rounded-[1.75rem] bg-panel p-7 text-white sm:p-8">
               <h2 className="text-2xl font-normal !text-white">
                 {tr("What happens to your CV")}
               </h2>
@@ -326,7 +328,7 @@ export function ApplyPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-[1.75rem] bg-white p-7 sm:p-8">
+            <div className="rounded-[1.75rem] bg-card p-7 sm:p-8">
               <MapPin
                 aria-hidden
                 className="size-8 text-primary"

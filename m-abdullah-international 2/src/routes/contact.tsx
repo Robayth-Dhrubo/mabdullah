@@ -91,15 +91,11 @@ export function ContactPage() {
     <PageShell
       overlap
       eyebrow="Contact"
-      title="Talk to the office, not to a middleman."
+      title="Talk to the office,"
+      accent="not to a middleman."
       intro="Only the numbers and addresses on this page are ours."
     >
-      <div
-        className="relative z-10"
-        style={{
-          background: "linear-gradient(var(--ink) 6rem, transparent 6rem)",
-        }}
-      >
+      <div className="relative z-10 -mt-20">
         <ul className="container-x grid gap-4 lg:grid-cols-3">
           {methods.map(({ icon: Icon, title, value, href }) => (
             <li key={href}>
@@ -109,10 +105,10 @@ export function ContactPage() {
                 {...(href.startsWith("https:")
                   ? { target: "_blank", rel: "noreferrer noopener" }
                   : {})}
-                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-white p-6 shadow-lift sm:p-7"
+                className="group flex h-full min-h-40 flex-col justify-between gap-5 lg:min-h-52 rounded-[1.75rem] bg-card p-6 shadow-lift sm:p-7"
               >
                 <span className="flex items-start justify-between">
-                  <span className="grid size-14 place-items-center rounded-full bg-primary text-white">
+                  <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Icon aria-hidden className="size-6" strokeWidth={1.6} />
                   </span>
                   <ArrowUpRight className="size-6 text-primary/50 group-hover:text-primary" />
@@ -137,7 +133,12 @@ export function ContactPage() {
 
       <Band>
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <Head eyebrow="Offices" title="Two addresses in Dhaka." />
+          <Head
+            eyebrow="Offices"
+            small
+            title="Two addresses"
+            accent="in Dhaka."
+          />
           {settings.openingHours ? (
             <p className="flex items-center gap-3 rounded-full bg-secondary px-5 py-3 font-semibold text-ink">
               <Clock aria-hidden className="size-5 text-primary" />
@@ -149,7 +150,7 @@ export function ContactPage() {
           {offices.map(({ label, address, map }) => (
             <li
               key={address}
-              className="page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white"
+              className="page-intro relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-panel text-white"
             >
               <div className="flex flex-1 flex-col justify-between gap-10 p-7 sm:p-9">
                 <span className="grid size-14 place-items-center rounded-full bg-brand text-ink">
@@ -179,7 +180,11 @@ export function ContactPage() {
 
         <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-2 lg:gap-16">
           <div>
-            <Head eyebrow="Before you come" title="Bring these with you." />
+            <Head
+              eyebrow="Before you come"
+              small
+              title="Bring these with you."
+            />
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {bring.map((item, i) => (
                 <li
@@ -195,7 +200,7 @@ export function ContactPage() {
             </ul>
           </div>
           <div>
-            <Head eyebrow="Other lines" title="More ways to reach us." />
+            <Head eyebrow="Other lines" small title="More ways to reach us." />
             <ul className="mt-6">
               {[
                 ...otherPhones.map(({ number, place }, i) => ({
@@ -255,17 +260,19 @@ export function ContactPage() {
           <div>
             <Head
               eyebrow="Send an enquiry"
-              title="Tell us what you need."
+              small
+              title="Tell us"
+              accent="what you need."
               intro="Applying for a job? Submit your CV instead."
             />
             <a
               href={localPath("/apply")}
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-pill px-6 font-semibold"
             >
               {tr("Submit your CV")} <ArrowUpRight className="size-4" />
             </a>
           </div>
-          <div className="min-w-0 rounded-[1.75rem] bg-white p-6 sm:p-9">
+          <div className="min-w-0 rounded-[1.75rem] bg-card p-6 sm:p-9">
             {sent ? (
               <div>
                 <p className="font-display text-lg font-semibold text-ink">
@@ -282,7 +289,7 @@ export function ContactPage() {
                 {!intakeEnabled && (
                   <p
                     role="status"
-                    className="mb-7 rounded-[1.25rem] bg-ink px-5 py-4 text-white"
+                    className="mb-7 rounded-[1.25rem] bg-panel px-5 py-4 text-white"
                   >
                     {tr(
                       "This form is not open yet. Please call, message or write to us.",
@@ -401,7 +408,7 @@ export function ContactPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-pill font-semibold disabled:opacity-60"
                   >
                     {tr(busy ? "Sending…" : "Send enquiry")}
                   </button>

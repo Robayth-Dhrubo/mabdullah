@@ -50,7 +50,7 @@ function PictureWords({ words }: { words?: string | undefined }) {
   if (lines.every(({ source, text }) => source === text))
     return <p className="sr-only">{words}</p>;
   return (
-    <div className="mt-4 rounded-[1.25rem] bg-white p-5 text-start">
+    <div className="mt-4 rounded-[1.25rem] bg-card p-5 text-start">
       <p className="flex items-center gap-2.5 text-sm font-semibold text-primary">
         <ScanText aria-hidden className="size-4 shrink-0" />
         {t("What this picture says")}

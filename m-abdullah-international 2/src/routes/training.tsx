@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import office from "@/assets/company/office-welcome.jpg";
 import workshop from "@/assets/training-workshop.jpg";
 import {
   Band,
@@ -91,7 +90,8 @@ export function TrainingPage() {
   return (
     <PageShell
       eyebrow="Raabed Technical Training Center"
-      title="Trained here. Tested here. Then sent."
+      title="Trained here. Tested here."
+      accent="Then sent."
       intro={rawCentre.intro}
       image={workshop}
       imagePosition="50% 40%"
@@ -107,7 +107,9 @@ export function TrainingPage() {
             <Head
               light
               eyebrow="What we teach"
-              title="Trades and languages, under one roof."
+              small
+              title="Trades and languages,"
+              accent="under one roof."
             />
             <ul className="mt-8 space-y-4">
               {centre.why.map((line) => (
@@ -127,7 +129,7 @@ export function TrainingPage() {
               return (
                 <li
                   key={area.name}
-                  className="flex min-h-32 flex-col justify-between gap-5 bg-ink p-4 sm:p-5"
+                  className="flex min-h-32 flex-col justify-between gap-5 bg-panel p-4 sm:p-5"
                 >
                   <Icon
                     aria-hidden
@@ -140,7 +142,7 @@ export function TrainingPage() {
                 </li>
               );
             })}
-            <li className="bg-ink" aria-hidden />
+            <li className="bg-panel" aria-hidden />
           </ul>
         </div>
       </Band>
@@ -162,7 +164,7 @@ export function TrainingPage() {
             {courses.map((course) => (
               <li
                 key={course.id}
-                className="group relative flex flex-col rounded-[1.5rem] border bg-white p-6 transition-shadow hover:shadow-soft sm:p-7"
+                className="group relative flex flex-col rounded-[1.5rem] border bg-card p-6 transition-shadow hover:shadow-soft sm:p-7"
               >
                 <IconBadge icon={courseIcon(course.slug)} large />
                 <h3 className="mt-5 text-2xl font-normal leading-tight">
@@ -207,14 +209,12 @@ export function TrainingPage() {
       )}
 
       <PageClosing
-        eyebrow="Raabed Technical Training Center"
         title={
           courses.length
             ? "Register at either Dhaka office."
             : "Ask us about the next intake."
         }
         body="Bring your passport or national ID."
-        image={office}
         actions={[
           { label: "Office addresses", href: "/contact" },
           chat ?? call,

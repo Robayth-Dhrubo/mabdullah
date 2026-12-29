@@ -1,4 +1,3 @@
-import fr from "./fr-recruitment.json";
 import navigation from "./navigation-copy.json";
 import { hubs } from "@/lib/destination-hubs";
 import { isLocale, type Locale } from "@/lib/language";
@@ -594,7 +593,6 @@ function marketCopy(language: Locale): Record<string, string> {
         : [],
     ),
     ...navigationCopy(language),
-    ...(language === "fr" ? fr : {}),
     ...(index === -1
       ? {}
       : Object.fromEntries(phrases.map((row) => [row[0], row[index + 1]!]))),

@@ -1,3 +1,4 @@
+import type { completeLocales } from "@/lib/language";
 import { countryNames, initialCopy } from "./initial-copy";
 import { isPublicDestination } from "@/lib/publication";
 import { stageLabel, stageExplanation } from "@/lib/domain";
@@ -7,13 +8,36 @@ import { publicTeam } from "./team";
 import { publishedCopy } from "./page-copy";
 import bn from "./bn.json";
 import ar from "./ar.json";
+import de from "./translations/de.json";
+import es from "./translations/es.json";
+import fr from "./translations/fr.json";
+import hi from "./translations/hi.json";
+import it from "./translations/it.json";
+import ja from "./translations/ja.json";
+import pt from "./translations/pt.json";
 import pageStrings from "./page-strings.json";
 import { translatableStrings } from "@/lib/strings";
 import { repository } from "./db";
+const complete = {
+  bn,
+  ar,
+  de,
+  es,
+  fr,
+  hi,
+  it,
+  ja,
+  pt,
+} satisfies Record<
+  Exclude<(typeof completeLocales)[number], "en">,
+  Record<string, string>
+>;
 export function baseCopy(locale: string): Record<string, string> {
   return {
     ...initialCopy(locale),
-    ...(locale === "bn" ? bn : locale === "ar" ? ar : {}),
+    ...(Object.hasOwn(complete, locale)
+      ? complete[locale as keyof typeof complete]
+      : {}),
   };
 }
 export async function reviewSources(locale: string) {

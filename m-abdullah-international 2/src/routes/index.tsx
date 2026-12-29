@@ -2,40 +2,40 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   ChevronDown,
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Building2,
   CalendarClock,
   Check,
   CheckCircle2,
   ClipboardList,
-  Clock3,
   FileCheck2,
-  FileSearch,
   Globe,
-  GraduationCap,
-  Mail,
-  Phone,
   PhoneCall,
   Plane,
-  ReceiptText,
   Search,
-  ShieldCheck,
   Upload,
   UserCheck,
-  UserRound,
   Users,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { ActionLink, Head, useOfficeActions } from "@/components/site/blocks";
 import { Flag } from "@/components/site/flag";
+import { Glow } from "@/components/site/glow";
+import {
+  Diamond,
+  Lattice,
+  type LatticePicture,
+} from "@/components/site/lattice";
+import { ChangingWord, CountryRibbon, CountUp } from "@/components/site/moving";
 import { JobStatusBadge } from "@/components/site/job-status";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import departure from "@/assets/departure-hall.jpg";
-import hero from "@/assets/hero-workforce-v2.jpg";
-import logo from "@/assets/mabdullah-logo.png";
-import consultation from "@/assets/recruitment-consultation.jpg";
+import laosDeparture from "@/assets/company/laos-departure.jpg";
+import interviews from "@/assets/company/office-interviews.jpg";
+import office from "@/assets/company/office-welcome.jpg";
+import raihan from "@/assets/company/raihan-shihab.jpg";
+import saudiDeparture from "@/assets/company/saudi-departure.jpg";
+import twoCandidates from "@/assets/company/two-candidates.jpg";
+import hero from "@/assets/hero-worker.jpg";
 import mapLand from "@/assets/route-map-land.svg";
 import worldLand from "@/assets/route-map-world.svg";
 import { byContinent } from "@/lib/countries";
@@ -47,10 +47,12 @@ import { useT as useTranslate, useLocale, localePath } from "@/lib/i18n";
 import { indexLoader } from "@/lib/page-loaders";
 import { usePageData } from "@/lib/page-data";
 import { steps } from "@/lib/process";
+import { locales } from "@/lib/language";
+import { noticeCountry, noticePicture } from "@/lib/notice-picture";
 import { DOTS, MAP_VIEW, countryDots } from "@/lib/route-map";
 import { workerCategories } from "@/lib/services";
 import { centre, tradeAreas } from "@/lib/training";
-import { useSiteSettings, whatsappLink } from "@/lib/use-settings";
+import { useSiteSettings } from "@/lib/use-settings";
 
 export const Route = createFileRoute("/")({
   loader: indexLoader,
@@ -93,17 +95,16 @@ function useNumber() {
 
 export function Index() {
   return (
-    <div className="recruitment-home relative min-h-screen bg-[#f7f6f2]">
+    <div className="recruitment-home relative min-h-screen bg-background">
       <SiteHeader variant="overlay" />
       <main>
         <Hero />
-        <Credentials />
         <Introduction />
-        <PublicUpdates />
         <GlobalReach />
         <VerifyFirst />
         <Journey />
         <Training />
+        <PublicUpdates />
         <Closing />
       </main>
       <SiteFooter />
@@ -138,272 +139,178 @@ function useMotionInView<T extends HTMLElement>(enabled = true) {
   return { target, inView: enabled && inView };
 }
 
+/** The trades people leave for, in the place of one word of the headline. */
+const trades = ["Work", "Weld", "Build", "Cook", "Drive"];
+
+const heroPictures: LatticePicture[] = [
+  {
+    src: hero,
+    alt: "Bangladeshi skilled workers on a Gulf construction site at sunset",
+  },
+  {
+    src: laosDeparture,
+    alt: "Five workers outside the airport before flying to Laos",
+    arrangement: "group",
+    position: "50% 20%",
+  },
+  {
+    src: training,
+    alt: "Trainees learning welding and electrical work at Raabed Technical Training Center",
+    arrangement: "mirrored",
+    position: "22% 60%",
+  },
+  {
+    src: saudiDeparture,
+    alt: "Four workers in yellow company shirts at the airport",
+    arrangement: "crowd",
+    position: "40% 0%",
+  },
+];
+
 function Hero() {
   const tr = useTranslate();
   const locale = useLocale();
-  const number = useNumber();
   const { destinations } = useSiteSettings();
-  const { jobs } = usePageData<LoaderData>();
   const live = destinations.filter((d) => d.active && !d.isTarget);
-  const featured = jobs.find(
-    (j) => j.status === "open" || j.status === "closing-soon",
-  );
   const { target, inView } = useMotionInView<HTMLElement>();
+  // Where nobody has checked the single words, the headline stays whole.
+  const [before, after] = (locales as readonly string[]).includes(locale)
+    ? tr("{word} abroad,").split("{word}")
+    : [];
 
   return (
     <section
       ref={target}
       data-running={inView}
-      className="home-hero relative isolate flex min-h-[min(100svh,58rem)] items-center overflow-hidden bg-ink text-ink-foreground"
+      className="home-hero relative isolate overflow-hidden bg-background"
     >
-      <img
-        src={hero}
-        alt={tr(
-          "Bangladeshi skilled workers on a Gulf construction site at sunset",
-        )}
-        fetchPriority="high"
-        width={1920}
-        height={1088}
-        className="absolute inset-0 -z-20 h-full w-full -scale-x-100 object-cover object-[30%_center] rtl:scale-x-100 lg:object-center"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/80 to-ink/40 md:bg-linear-to-r md:from-ink md:via-ink/85 md:to-ink/10 rtl:md:bg-linear-to-l" />
-      <span
-        className="hero-atmosphere pointer-events-none absolute inset-0 -z-20 overflow-hidden rtl:-scale-x-100"
-        aria-hidden="true"
-      />
-      <div className="absolute inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/90 via-ink/35 to-transparent" />
-
-      <div className="container-x grid items-end gap-12 pb-10 pt-36 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16 lg:pt-40">
-        <div className="min-w-0 max-w-2xl animate-rise">
-          <p className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-cyan">
-            <ShieldCheck className="size-4" />
-            {tr("For candidates")}
-          </p>
-          <h1 className="mt-7 [overflow-wrap:anywhere] text-[clamp(2.6rem,7vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] !text-white">
-            {tr("Work abroad,")}{" "}
-            <em className="block text-cyan">{tr("the verified way.")}</em>
+      <Glow />
+      <div className="container-x grid items-center gap-x-10 gap-y-12 pb-10 pt-36 sm:pt-40 lg:grid-cols-[1.12fr_1fr] lg:pb-16 lg:pt-44">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2.6rem,1.85rem+3.9vw,4.6rem)] leading-[1.03] lg:text-[clamp(4.3rem,6.9vw,6.25rem)]">
+            {after === undefined ? (
+              tr("Work abroad,")
+            ) : (
+              <>
+                <span className="sr-only">{tr("Work abroad,")}</span>
+                <span aria-hidden translate="no" className="whitespace-nowrap">
+                  {before}
+                  <ChangingWord words={trades.map((word) => tr(word))} />
+                  {after}
+                </span>
+              </>
+            )}{" "}
+            <span className="accent">{tr("the verified way.")}</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
+          <p className="mt-7 max-w-lg text-pretty text-lg leading-relaxed text-foreground/85 sm:text-xl">
             {tr(
               "Every job we recruit for is published under our licence. Check it, then apply directly, with no brokers in between.",
             )}
           </p>
-
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href={localePath("/jobs", locale)}
-              className="group inline-flex min-h-13 items-center gap-2.5 rounded-full bg-white px-7 font-semibold text-ink shadow-lift transition-transform hover:-translate-y-0.5"
-            >
-              {tr("Browse job circulars")}
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
-            <a
-              href={localePath("/status", locale)}
-              className="inline-flex min-h-13 items-center gap-2.5 rounded-full border border-white/25 px-6 font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5"
-            >
-              <Search className="size-4" /> {tr("Track your application")}
-            </a>
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-white/20 pt-6">
-            <a href="#destinations" className="group flex items-center gap-3">
-              <div className="flex -space-x-2.5 rtl:space-x-reverse">
-                {live.slice(0, 5).map((d) => (
-                  <span
-                    key={d.slug}
-                    className="grid size-9 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-ink"
-                  >
-                    <Flag
-                      country={d.name}
-                      size={48}
-                      className="max-w-none rounded-none"
-                    />
-                  </span>
-                ))}
-              </div>
-              <p className="text-sm leading-snug text-white/80">
-                <span className="block font-semibold text-white group-hover:underline group-hover:underline-offset-4">
-                  {tr("{count} destinations").replace(
-                    "{count}",
-                    number(live.length),
-                  )}
-                </span>
-                {tr("Target countries")}
-              </p>
-            </a>
-            <p className="text-sm leading-snug text-white/80">
-              <span className="block font-semibold text-white">
-                {tr("Since 2016")}
-              </span>
-              {tr("Licensed recruitment")}
-            </p>
-            <a
-              href={localePath("/request-manpower", locale)}
-              className="group text-sm leading-snug text-white/80 hover:text-white"
-            >
-              <span className="block font-semibold text-white">
-                {tr("Hiring workers?")}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                {tr("Request manpower")}
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </a>
+            <ActionLink
+              action={{ label: "Browse job circulars", href: "/jobs" }}
+              tone="pill"
+            />
+            <ActionLink
+              action={{
+                label: "Track your application",
+                href: "/status",
+                icon: Search,
+              }}
+              tone="line"
+            />
           </div>
         </div>
-
-        {featured && (
-          <div className="relative hidden lg:block">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-6 -top-4 bottom-4 rounded-2xl border border-white/10 bg-white/10"
-            />
-            <a
-              href={localePath(
-                "/jobs/" + encodeURIComponent(featured.slug),
-                locale,
-              )}
-              className="group relative block rounded-2xl bg-white p-5 text-ink shadow-lift"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-                  {tr("Now recruiting")}
-                </span>
-                <JobStatusBadge status={featured.status} />
-              </div>
-              <div className="mt-4 overflow-hidden rounded-xl">
-                <img
-                  src={featured.img}
-                  alt=""
-                  width={800}
-                  height={450}
-                  className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-              <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <Flag country={featured.country} size={20} />{" "}
-                {tr(featured.country)}
-              </p>
-              <p className="mt-1.5 font-display text-xl leading-snug">
-                {tr(featured.title)}
-              </p>
-              <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4 text-sm">
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <Users className="size-4" />{" "}
-                  {featured.vacancies === 1
-                    ? tr("1 position")
-                    : tr("{count} positions").replace(
-                        "{count}",
-                        number(featured.vacancies),
-                      )}
-                </span>
-                <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                  {tr("View circular")} <ArrowUpRight className="size-4" />
-                </span>
-              </div>
-            </a>
-          </div>
-        )}
+        <Lattice
+          priority
+          pictures={heroPictures}
+          className="mx-auto w-full max-w-[38rem]"
+        />
       </div>
+      {live.length > 0 && (
+        <div className="relative border-t border-ink/10 text-ink">
+          {live.length > 11 ? (
+            <CountryRibbon countries={live} />
+          ) : (
+            <p className="container-x py-4 font-semibold">
+              {live.map((d) => tr(d.name)).join(", ")}
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }
 
-/* ------------------------------------------------------------- credentials */
+/* ----------------------------------------------------------------- notices */
 
 function PublicUpdates() {
   const { notices = [] } = usePageData<LoaderData>();
   const tr = useTranslate();
   const locale = useLocale();
+  // The notice's own picture, or one of the office. Never the same one twice.
+  const pictures: string[] = [];
+  for (const { kind, title } of notices)
+    pictures.push(
+      [
+        noticePicture(kind, noticeCountry({ title })),
+        office,
+        interviews,
+        raihan,
+      ]
+        .filter((picture) => picture !== undefined)
+        .find((picture) => !pictures.includes(picture)) ?? office,
+    );
   return (
-    <section className="container-x pb-14 md:pb-20">
-      <div className="grid gap-5 border-t border-ink/15 pt-7 md:grid-cols-2 md:gap-14">
-        <div>
-          <p className="eyebrow mb-2 text-primary">{tr("Explore")}</p>
-          {[
-            ["/services", "Recruitment services"],
-            ["/related-businesses", "Related businesses"],
-            ["/success-stories", "Success stories"],
-          ].map(([href, label]) => (
-            <a
-              className="flex min-h-12 items-center justify-between gap-2 border-b border-ink/10 font-semibold hover:text-primary"
-              key={href}
-              href={localePath(href!, locale)}
-            >
-              {tr(label!)}
-              <ArrowUpRight className="size-4 shrink-0" />
-            </a>
-          ))}
+    <section className="py-20 sm:py-24 lg:py-32">
+      <div className="container-x" data-reveal-children>
+        <Head center title="Straight from" accent="the notice board." />
+        {notices.length ? (
+          <ul className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-3">
+            {notices.map((notice, i) => {
+              const picture = pictures[i]!;
+              return (
+                <li key={notice.id}>
+                  <a
+                    className="group block"
+                    href={localePath(
+                      "/notices/" + encodeURIComponent(notice.id),
+                      locale,
+                    )}
+                  >
+                    <span className="block overflow-hidden rounded-[1.75rem]">
+                      <img
+                        src={picture}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </span>
+                    <h3 className="mt-6 text-balance text-2xl leading-tight group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                      {tr(notice.title)}
+                    </h3>
+                    <span className="mt-4 inline-flex items-center gap-2 font-semibold text-primary">
+                      {tr("Read the notice")}
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-8 text-center text-lg text-muted-foreground">
+            {tr("No current notices.")}
+          </p>
+        )}
+        <div className="mt-14 flex justify-center">
+          <ActionLink
+            action={{ label: "All notices", href: "/notices" }}
+            tone="line"
+          />
         </div>
-        <div>
-          <a
-            href={localePath("/notices", locale)}
-            className="eyebrow mb-2 inline-flex items-center gap-2 text-primary hover:underline"
-          >
-            {tr("Notices")} <ArrowUpRight className="size-4" />
-          </a>
-          {notices.length ? (
-            notices.map((notice) => (
-              <a
-                className="flex min-h-12 items-center border-b border-ink/10 py-2 text-sm font-medium hover:text-primary"
-                key={notice.id}
-                href={localePath(
-                  "/notices/" + encodeURIComponent(notice.id),
-                  locale,
-                )}
-              >
-                {tr(notice.title)}
-              </a>
-            ))
-          ) : (
-            <p className="py-3 text-muted-foreground">
-              {tr("No current notices.")}
-            </p>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Credentials() {
-  const tr = useTranslate();
-  const items = [
-    {
-      icon: Building2,
-      label: "Recruitment offices",
-      value: "Motijheel and Purana Paltan",
-    },
-    { icon: BadgeCheck, label: "Industry association", value: "BAIRA member" },
-    {
-      icon: GraduationCap,
-      label: "In-house preparation",
-      value: "Raabed Technical Training Center",
-    },
-    {
-      icon: Globe,
-      label: "Regional presence",
-      value: "Representative in the GCC",
-    },
-  ];
-
-  return (
-    <section
-      aria-label={tr("Credentials")}
-      className="border-b border-ink/10 bg-white"
-    >
-      <div className="container-x grid gap-x-10 gap-y-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="flex items-center gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-              <Icon className="size-5" strokeWidth={1.6} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{tr(label)}</p>
-              <p className="mt-0.5 font-semibold text-ink">{tr(value)}</p>
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );
@@ -413,83 +320,74 @@ function Credentials() {
 
 function Introduction() {
   const tr = useTranslate();
-  const locale = useLocale();
-  const { trades } = useSiteSettings();
+  const { trades, destinations } = useSiteSettings();
   const sectors = trades ?? workerCategories;
-  const roles = sectors.reduce((sum, c) => sum + c.roles.length, 0);
-  const number = useNumber();
+  const countries = destinations.filter((d) => d.active && !d.isTarget).length;
   const stats = [
     {
-      value: number(new Date().getUTCFullYear() - ESTABLISHED),
+      value: new Date().getUTCFullYear() - ESTABLISHED,
       label: "Years of licensed recruitment",
     },
-    { value: number(tradeAreas.length), label: "Training programmes" },
-    { value: number(sectors.length), label: "Trade sectors" },
-    { value: number(roles), label: "Job roles recruited" },
+    ...(countries ? [{ value: countries, label: "Target countries" }] : []),
+    {
+      value: sectors.reduce((sum, c) => sum + c.roles.length, 0),
+      label: "Job roles recruited",
+    },
+    { value: tradeAreas.length, label: "Training programmes" },
   ];
 
   return (
-    <section id="about" className="py-20 sm:py-28">
-      <div className="container-x grid items-center gap-16 md:grid-cols-2 md:gap-12 lg:gap-20">
-        <div>
-          <p className="eyebrow text-primary">{tr("Who we are")}</p>
-          <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
-            {tr(
-              "M Abdullah International, Your Trusted Partner for Overseas Employment",
-            )}
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            {tr(
-              "Based in Bangladesh, we connect skilled, semi-skilled and non-skilled workers with overseas employers. We source and screen candidates, arrange interviews and guide applicants through the recruitment process.",
-            )}
-          </p>
-          <div className="mt-8 grid grid-cols-2 gap-x-6 border-b border-ink/15">
-            {stats.map(({ value, label }) => (
-              <div key={label} className="border-t border-ink/15 py-5">
-                <p className="font-display text-4xl leading-none tracking-[-0.03em] text-primary sm:text-5xl">
-                  {value}
-                </p>
-                <p className="mt-2 text-sm leading-snug text-muted-foreground">
-                  {tr(label)}
-                </p>
-              </div>
-            ))}
-          </div>
-          <a
-            href={localePath("/about", locale)}
-            className="group mt-8 inline-flex items-center gap-2 font-semibold text-primary"
-          >
-            {tr("Read the company profile")}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </a>
+    <section id="about" className="py-20 sm:py-24 lg:py-32">
+      <div className="container-x" data-reveal-children>
+        <Head
+          center
+          eyebrow="Who we are"
+          title="Behind every worker,"
+          accent="a family is waiting."
+          intro="So every cost is in writing, the contract you sign is the one you work under, and if the job abroad differs from the promise, you call us."
+        />
+        <div className="mt-10 flex justify-center">
+          <ActionLink
+            action={{ label: "Read the company profile", href: "/about" }}
+            tone="line"
+          />
         </div>
-
-        <div className="relative mx-auto w-full max-w-[34rem]">
-          <div
-            aria-hidden="true"
-            className="absolute -end-4 -top-4 h-2/3 w-2/3 rounded-[2rem] bg-primary/10"
-          />
-          <img
-            src={consultation}
-            alt={tr("A recruitment officer reviewing a candidate's documents")}
-            loading="lazy"
-            decoding="async"
-            width={1024}
-            height={1280}
-            className="relative aspect-[5/4] w-full rounded-[1.75rem] bg-secondary object-cover shadow-lift md:aspect-[4/5]"
-          />
-          <div className="absolute -bottom-6 start-4 flex items-center gap-3 rounded-2xl bg-white p-3.5 pe-5 shadow-lift sm:-start-6">
-            <img src={logo} alt="" width={44} height={44} className="size-11" />
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                M Abdullah International
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {tr("Licensed recruitment")}
-              </p>
+        <ul className="mx-auto mt-16 grid max-w-5xl grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-x-8">
+          <li>
+            <Diamond
+              src={twoCandidates}
+              alt="A candidate in the company shirt"
+              position="24% 40%"
+              accents={0}
+            />
+          </li>
+          <li className="max-sm:order-last max-sm:col-span-2 max-sm:mx-auto max-sm:w-1/2">
+            <Diamond
+              src={raihan}
+              alt="A worker with his travel papers at our Dhaka office"
+              position="51% 40%"
+              accents={1}
+            />
+          </li>
+          <li>
+            <Diamond
+              src={twoCandidates}
+              alt="A candidate in the company shirt"
+              position="78% 40%"
+              accents={2}
+            />
+          </li>
+        </ul>
+        <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/12 pt-12 text-center lg:grid-cols-4">
+          {stats.map(({ value, label }) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-2 text-muted-foreground">{tr(label)}</dt>
+              <dd className="font-display text-6xl font-light leading-none text-primary sm:text-7xl">
+                <CountUp value={value} />
+              </dd>
             </div>
-          </div>
-        </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
@@ -743,10 +641,6 @@ function GlobalReach() {
     groups.some(
       (c) => c.id === active && c.places.some((d) => d.name === name),
     );
-  const reachTitle =
-    live.length === 1
-      ? "From Dhaka to one country."
-      : "From Dhaka to {count} target countries.";
   const postings: Posting[] = live.map((d) => {
     const job = jobs.find(
       (j) =>
@@ -800,17 +694,34 @@ function GlobalReach() {
   return (
     <section
       id="destinations"
-      className="relative bg-ink py-20 text-ink-foreground sm:py-24"
+      className="bg-deep relative isolate overflow-hidden py-20 text-ink-foreground sm:py-24 lg:py-32"
     >
-      <div id="countries" className="container-x">
-        <div className="grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <p className="eyebrow text-cyan">{tr("Global reach")}</p>
-            <h2 className="mt-5 text-balance text-[clamp(2.25rem,4.6vw,4rem)] font-normal leading-[1.04] !text-white">
-              {tr(reachTitle).replace("{count}", number(live.length))}
-            </h2>
-          </div>
-          <p className="text-lg leading-relaxed text-white/80 md:col-span-5">
+      <Glow />
+      <div id="countries" className="container-x" data-reveal-children>
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="text-balance text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.07] !text-white">
+            {live.length === 1 ? (
+              tr("From Dhaka to one country.")
+            ) : (locales as readonly string[]).includes(locale) ? (
+              <>
+                {tr("From Dhaka")}{" "}
+                <span className="accent">
+                  {tr("to {count} target countries.").replace(
+                    "{count}",
+                    number(live.length),
+                  )}
+                </span>
+              </>
+            ) : (
+              <span className="accent">
+                {tr("From Dhaka to {count} target countries.").replace(
+                  "{count}",
+                  number(live.length),
+                )}
+              </span>
+            )}
+          </h2>
+          <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-white/75 sm:text-xl">
             {tr(
               "Our Dhaka offices connect candidates in Bangladesh with overseas employers. Select a destination to see its recruitment details.",
             )}
@@ -818,7 +729,7 @@ function GlobalReach() {
         </div>
 
         {/* Map */}
-        <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(ellipse_at_70%_45%,rgba(84,190,200,0.12),transparent_60%)] p-3 sm:p-6">
+        <div className="mt-12">
           <div
             ref={target}
             className="route-map relative aspect-[1500/820] w-full"
@@ -1120,7 +1031,7 @@ function GlobalReach() {
                     className={`pointer-events-auto absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-lg transition-colors ${placementClass[placement]} ${
                       isOn(name)
                         ? "z-10 border-cyan bg-cyan text-ink"
-                        : "border-white/15 bg-ink/90 text-white"
+                        : "border-white/15 bg-panel/90 text-white"
                     }`}
                   >
                     <Flag country={canonical} size={16} />
@@ -1165,8 +1076,8 @@ function GlobalReach() {
                   onMouseLeave={() => setActive(null)}
                   className={`pointer-events-auto absolute w-40 cursor-pointer rounded-xl text-start border p-3 shadow-xl transition-colors ${cardClass} ${
                     active === id
-                      ? "border-cyan bg-ink"
-                      : "border-white/15 bg-ink/95"
+                      ? "border-cyan bg-panel"
+                      : "border-white/15 bg-panel/95"
                   }`}
                 >
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan">
@@ -1220,14 +1131,7 @@ function GlobalReach() {
           className="mt-16 flex scroll-mt-6 flex-wrap items-end justify-between gap-6"
         >
           <div className="max-w-xl">
-            <p className="eyebrow text-cyan">
-              {tr(
-                !hasPostings
-                  ? "Destination guide"
-                  : "Opportunities by destination",
-              )}
-            </p>
-            <h3 className="mt-4 text-balance font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-normal leading-[1.08] !text-white">
+            <h3 className="text-balance font-display text-[clamp(1.9rem,3.4vw,2.75rem)] !font-light leading-[1.08] !text-white">
               {tr(
                 hasPostings
                   ? "Explore jobs by destination."
@@ -1242,7 +1146,7 @@ function GlobalReach() {
               aria-hidden
             />
             <select
-              className="h-12 w-full appearance-none truncate rounded-xl border border-white/30 bg-ink px-12 text-base font-semibold text-white"
+              className="h-12 w-full appearance-none truncate rounded-xl border border-white/30 bg-panel px-12 text-base font-semibold text-white"
               value={chosen.id}
               onChange={(event) =>
                 selectRegion(event.currentTarget.value as FilterId)
@@ -1277,12 +1181,12 @@ function GlobalReach() {
                   onClick={() => selectRegion(f.id)}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
                     selected
-                      ? "border-white bg-white text-ink"
+                      ? "border-white bg-white text-deep"
                       : "border-white/15 text-white/75 hover:border-white/40 hover:text-white"
                   }`}
                 >
                   {tr(f.label)}{" "}
-                  <span className={selected ? "text-ink/70" : "text-white/70"}>
+                  <span className={selected ? "text-deep/70" : "text-white/70"}>
                     {number(count)}
                   </span>
                 </button>
@@ -1294,7 +1198,7 @@ function GlobalReach() {
         <div
           id="destination-postings"
           className={
-            "mt-6 grid gap-5 sm:mt-9 sm:grid-cols-2 lg:grid-cols-3" +
+            "mt-6 grid gap-4 sm:mt-9 sm:grid-cols-2 lg:grid-cols-4" +
             (expanded ? "" : " compact-postings")
           }
         >
@@ -1315,10 +1219,10 @@ function GlobalReach() {
               aria-controls="destination-postings"
               onClick={toggleDirectory}
               className={
-                "inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 px-6 font-semibold text-white hover:border-white " +
+                "inline-flex min-h-13 items-center gap-2 rounded-full border-[1.5px] border-white/60 px-7 font-semibold text-white hover:border-white hover:bg-white/10 " +
                 (visible.length <= 4
                   ? "sm:hidden"
-                  : visible.length <= 6
+                  : visible.length <= 8
                     ? "lg:hidden"
                     : "")
               }
@@ -1335,7 +1239,7 @@ function GlobalReach() {
           )}
           <a
             href={localePath("/jobs", locale)}
-            className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 font-semibold text-ink transition-transform hover:-translate-y-0.5"
+            className="group inline-flex min-h-13 items-center gap-2.5 rounded-full bg-pill px-7 font-semibold transition-[filter]"
           >
             {tr("View all job circulars")}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -1363,70 +1267,57 @@ function PostingCard({
     onBlur: () => onActive(null),
   };
   const className =
-    "group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-colors hover:border-cyan/50 hover:bg-white/[0.07]";
+    "group relative isolate flex h-full min-h-64 flex-col justify-end overflow-hidden rounded-[1.75rem] p-5 text-white";
   const content = (
     <>
-      <div className="relative aspect-[16/8] overflow-hidden bg-white/5">
-        <img
-          src={posting.img}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={800}
-          height={500}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/25 to-transparent" />
-        <span className="absolute start-4 top-4">
-          {posting.status && (
-            <span className="rounded-full bg-white">
-              <JobStatusBadge status={posting.status} />
+      <img
+        src={posting.img}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        width={800}
+        height={500}
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] transition-transform duration-[900ms] ease-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
+      />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep/95 via-deep/45 via-45% to-transparent" />
+      {posting.status && (
+        <span className="absolute start-4 top-4 rounded-full bg-card">
+          <JobStatusBadge status={posting.status} />
+        </span>
+      )}
+      <div className="flex items-center gap-3">
+        <Flag country={posting.country} size={30} />
+        <p className="font-display text-xl font-medium leading-tight">
+          {tr(posting.country)}
+        </p>
+      </div>
+      {posting.jobSlug && posting.title && (
+        <h4 className="mt-3 text-lg font-semibold leading-snug text-white">
+          {tr(posting.title)}
+        </h4>
+      )}
+      {posting.positions !== undefined && (
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-white/80">
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-4" />{" "}
+            {posting.positions === 1
+              ? tr("1 position")
+              : tr("{count} positions").replace(
+                  "{count}",
+                  number(posting.positions),
+                )}
+          </span>
+          {posting.contract && (
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock className="size-4" /> {tr(posting.contract)}
             </span>
           )}
-        </span>
-        <div className="absolute inset-x-4 bottom-4 flex items-center gap-2.5">
-          <Flag country={posting.country} size={28} />
-          <div className="min-w-0">
-            <p className="font-semibold leading-tight text-white">
-              {tr(posting.country)}
-            </p>
-            <p className="text-xs text-white/65">{tr(posting.region)}</p>
-          </div>
         </div>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan">
-          {tr(posting.trade)}
-        </p>
-        {posting.title && (
-          <h4 className="mt-2 font-display text-xl leading-snug text-white">
-            {tr(posting.title)}
-          </h4>
-        )}
-        {posting.positions !== undefined && (
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-white/60">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="size-4 text-white/40" />{" "}
-              {posting.positions === 1
-                ? tr("1 position")
-                : tr("{count} positions").replace(
-                    "{count}",
-                    number(posting.positions),
-                  )}
-            </span>
-            {posting.contract && (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarClock className="size-4 text-white/40" />{" "}
-                {tr(posting.contract)}
-              </span>
-            )}
-          </div>
-        )}
-        <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-white transition-colors group-hover:text-cyan">
-          {tr(posting.jobSlug ? "View circular" : "Explore destination")}
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-        </span>
-      </div>
+      )}
+      <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-white/85 group-hover:text-white">
+        {tr(posting.jobSlug ? "View circular" : "Explore destination")}
+        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+      </span>
     </>
   );
 
@@ -1451,57 +1342,6 @@ function PostingCard({
 
 /* ------------------------------------------------------------- verify first */
 
-/** What a genuine circular from this company always has. */
-function CircularChecklist() {
-  const tr = useTranslate();
-  const rows = [
-    { label: "Listed on our website", value: "Yes" },
-    { label: "Recruiting licence", value: "RL No. 2205" },
-    { label: "Costs stated in writing", value: "Yes" },
-  ];
-
-  return (
-    <div className="relative w-full max-w-sm">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-6 -bottom-4 top-6 rounded-[1.5rem] bg-white/10"
-      />
-      <div className="relative rounded-[1.5rem] bg-white p-6 text-ink shadow-lift sm:p-7">
-        <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-5">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="" width={40} height={40} className="size-10" />
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                M Abdullah International
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {tr("Job circular")}
-              </p>
-            </div>
-          </div>
-        </div>
-        <dl className="divide-y divide-ink/5">
-          {rows.map((row) => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between gap-4 py-3 text-sm"
-            >
-              <dt className="text-muted-foreground">{tr(row.label)}</dt>
-              <dd className="flex items-center gap-2 text-end font-semibold text-ink">
-                {tr(row.value)}
-                <CheckCircle2 className="size-4 shrink-0 text-primary" />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
-          <ShieldCheck className="size-5" /> {tr("Three checks to complete")}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function VerifyFirst() {
   const number = useNumber();
   const tr = useTranslate();
@@ -1509,19 +1349,16 @@ function VerifyFirst() {
   const phone = officeDirectory(useSiteSettings()).phones[0];
   const checks = [
     {
-      icon: FileSearch,
       title: "Is the circular on this website?",
       body: "If a job offered in our name is not listed on our circulars page, we are not recruiting for it.",
       link: { label: "Open the circulars", href: "/jobs" },
     },
     {
-      icon: BadgeCheck,
       title: "Is it under RL No. 2205?",
       body: "Our recruitment licence is issued by the Government of Bangladesh. Ask to see it, and match the number.",
       link: { label: "See our licence", href: "/achievements" },
     },
     {
-      icon: ReceiptText,
       title: "Did you receive a written receipt?",
       body: "Costs are stated in writing before you commit. Never pay anyone who will not give you a receipt.",
       link: { label: "Our ethical commitments", href: "/ethical-recruitment" },
@@ -1529,91 +1366,50 @@ function VerifyFirst() {
   ];
 
   return (
-    <section className="py-24 sm:py-32">
-      <div className="container-x">
-        <div className="grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <p className="eyebrow text-primary">{tr("Protect yourself")}</p>
-            <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
-              {tr("Before you pay anyone, check three things.")}
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              {tr(
-                "Compare the offer with the published circular. If anything differs, call our office before paying.",
-              )}
-            </p>
-          </div>
-          {phone && (
+    <section className="wash py-20 sm:py-24 lg:py-32">
+      <div className="container-x" data-reveal-children>
+        <Head
+          center
+          title="Before you pay anyone,"
+          accent="check three things."
+          intro="Compare the offer with the published circular. If anything differs, call our office before paying."
+        />
+        <ol className="mt-16 grid gap-x-14 gap-y-12 md:grid-cols-3">
+          {checks.map(({ title, body, link }, i) => (
+            <li key={title}>
+              <span
+                aria-hidden
+                className="accent !inline-block font-display text-8xl font-light leading-none"
+              >
+                {number(i + 1)}
+              </span>
+              <h3 className="mt-5 text-balance text-2xl leading-tight">
+                {tr(title)}
+              </h3>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                {tr(body)}
+              </p>
+              <a
+                href={localePath(link.href, locale)}
+                className="group mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary"
+              >
+                {tr(link.label)}
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+              </a>
+            </li>
+          ))}
+        </ol>
+        {phone && (
+          <p className="mt-16 text-center text-lg text-muted-foreground">
+            {tr("Unsure about an offer? Call to verify")}
             <a
               href={`tel:${phone.number.replace(/[^\d+]/g, "")}`}
-              className="group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4 pe-6 shadow-soft transition-colors hover:border-primary/40 md:col-span-5 md:justify-self-end"
+              className="mx-auto mt-2 block w-fit font-display text-4xl font-light text-ink hover:text-primary sm:text-5xl"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                <Phone className="size-5" />
-              </span>
-              <span>
-                <span className="block text-xs text-muted-foreground">
-                  {tr("Unsure about an offer? Call to verify")}
-                </span>
-                <span className="mt-0.5 block font-display text-xl text-ink">
-                  {phone.number}
-                </span>
-              </span>
+              {phone.number}
             </a>
-          )}
-        </div>
-
-        <div className="offer-checks mt-12 grid gap-5 md:grid-cols-2">
-          <div className="relative isolate flex min-h-[30rem] items-center justify-center overflow-hidden rounded-[1.75rem] bg-ink px-6 py-16 sm:px-10">
-            <img
-              src={mapLand}
-              loading="lazy"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60"
-            />
-            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(84,190,200,0.25),transparent_62%)]" />
-            <span className="absolute start-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-              <ShieldCheck className="size-3.5 text-cyan" />{" "}
-              {tr("Check before you pay")}
-            </span>
-            <CircularChecklist />
-          </div>
-
-          <ol className="grid gap-4">
-            {checks.map(({ icon: Icon, title, body, link }, i) => (
-              <li
-                key={title}
-                className="flex gap-5 rounded-[1.5rem] border border-ink/10 bg-white p-6 transition-colors hover:border-primary/30 sm:p-7"
-              >
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 font-display text-lg text-primary">
-                  {number(i + 1, 2)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-xl font-normal leading-snug">
-                      {tr(title)}
-                    </h3>
-                    <Icon
-                      className="mt-1 size-5 shrink-0 text-primary/70"
-                      strokeWidth={1.6}
-                    />
-                  </div>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">
-                    {tr(body)}
-                  </p>
-                  <a
-                    href={localePath(link.href, locale)}
-                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
-                  >
-                    {tr(link.label)}
-                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+          </p>
+        )}
       </div>
     </section>
   );
@@ -1672,19 +1468,16 @@ function Journey() {
   }, []);
 
   return (
-    <section id="process" className="bg-white py-20 sm:py-24">
+    <section id="process" className="bg-background py-20 sm:py-24 lg:py-32">
       <div className="container-x grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-x-16 xl:gap-x-24">
         <div className="journey-intro lg:sticky lg:top-28 lg:row-span-2">
           <div>
-            <p className="eyebrow text-primary">{tr("The route abroad")}</p>
-            <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
-              {tr("Seven clear steps, from circular to departure.")}
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              {tr(
-                "You travel only once every document is in order. This is exactly what happens in between.",
-              )}
-            </p>
+            <Head
+              small
+              title="Seven clear steps,"
+              accent="from circular to departure."
+              intro="You travel only once every document is in order. This is exactly what happens in between."
+            />
           </div>
           <ol className="mt-7 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
             {phases.map((phase) => (
@@ -1741,7 +1534,7 @@ function Journey() {
                         <span className="phase-caption block text-xs font-bold uppercase tracking-[0.12em]">
                           {tr("Step")} {number(i + 1, 2)}
                         </span>
-                        <span className="mt-1 block font-display text-xl leading-snug text-ink sm:text-2xl">
+                        <span className="mt-1 block font-display text-xl font-medium leading-snug text-ink sm:text-2xl">
                           {tr(step.title)}
                         </span>
                       </span>
@@ -1771,7 +1564,7 @@ function Journey() {
         <div className="flex flex-wrap items-center gap-3 lg:col-start-2 lg:ms-16">
           <a
             href={localePath("/process", locale)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-6 font-semibold text-ink transition-colors hover:border-ink"
+            className="inline-flex min-h-13 items-center gap-2 rounded-full border-[1.5px] border-ink px-7 font-semibold text-ink transition-colors hover:bg-ink hover:text-background"
           >
             {tr("Process and FAQs")}
           </a>
@@ -1785,64 +1578,44 @@ function Journey() {
 
 function Training() {
   const tr = useTranslate();
-  const locale = useLocale();
-
   return (
-    <section id="training" className="py-24 sm:py-32">
-      <div className="container-x grid items-center gap-14 md:grid-cols-2 md:gap-12 lg:gap-20">
-        <div className="relative">
-          <img
-            src={training}
-            alt={tr(
-              "Trainees learning welding and electrical work at Raabed Technical Training Center",
-            )}
-            loading="lazy"
-            decoding="async"
-            width={1600}
-            height={1104}
-            className="aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-lift"
+    <section id="training" className="wash pt-20 sm:pt-24 lg:pt-32">
+      <div className="container-x" data-reveal-children>
+        <Head
+          center
+          eyebrow={centre.name}
+          title="Skilled"
+          accent="before they fly."
+          intro="Practical trade and language training that prepares candidates for the standards employers expect on day one."
+        />
+        <ul className="mx-auto mt-9 flex max-w-3xl flex-wrap justify-center gap-2.5">
+          {tradeAreas.slice(0, 8).map((area) => (
+            <li
+              key={area.name}
+              className="rounded-full border border-ink/15 bg-card px-4 py-2 font-medium text-ink"
+            >
+              {tr(area.name)}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-10 flex justify-center">
+          <ActionLink
+            action={{ label: "Explore training programmes", href: "/training" }}
+            tone="pill"
           />
-          <div className="absolute bottom-5 start-5 flex items-center gap-3 rounded-full bg-white py-2 pe-5 ps-2 shadow-soft">
-            <span className="grid size-9 place-items-center rounded-full bg-ink text-cyan">
-              <GraduationCap className="size-5" strokeWidth={1.6} />
-            </span>
-            <span className="text-sm font-semibold text-ink">
-              {tr("Trade-tested before selection")}
-            </span>
-          </div>
-        </div>
-        <div>
-          <p className="eyebrow text-primary">{tr(centre.name)}</p>
-          <h2 className="mt-5 text-balance text-[clamp(2.1rem,4vw,3.5rem)] font-normal leading-[1.06]">
-            {tr("Skilled before they fly.")}
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            {tr(
-              "Practical trade and language training that prepares candidates for the standards employers expect on day one.",
-            )}
-          </p>
-          <ul className="mt-9 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            {tradeAreas.slice(0, 6).map((area) => (
-              <li
-                key={area.name}
-                className="flex items-center gap-3 font-medium text-ink"
-              >
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Check className="size-3.5" strokeWidth={2.5} />
-                </span>
-                {tr(area.name)}
-              </li>
-            ))}
-          </ul>
-          <a
-            href={localePath("/training", locale)}
-            className="group mt-10 inline-flex items-center gap-2 font-semibold text-primary"
-          >
-            {tr("Explore training programmes")}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </a>
         </div>
       </div>
+      <img
+        src={training}
+        alt={tr(
+          "Trainees learning welding and electrical work at Raabed Technical Training Center",
+        )}
+        loading="lazy"
+        decoding="async"
+        width={1600}
+        height={1104}
+        className="mt-10 h-[clamp(18rem,42vw,40rem)] w-full object-cover object-[50%_30%] [mask-image:linear-gradient(transparent,#000_34%)]"
+      />
     </section>
   );
 }
@@ -1852,87 +1625,62 @@ function Training() {
 function Closing() {
   const tr = useTranslate();
   const locale = useLocale();
-  const settings = useSiteSettings();
-  const whatsapp = whatsappLink(settings);
-  const paths = [
-    {
-      icon: UserRound,
-      eyebrow: "For candidates",
-      title: "Submit your CV",
-      href: "/apply",
-    },
-    {
-      icon: Building2,
-      eyebrow: "For employers",
-      title: "Request manpower",
-      href: "/request-manpower",
-    },
-  ];
+  const { chat } = useOfficeActions();
+  const more = [
+    ["/services", "Recruitment services", "Eight services, one desk."],
+    ["/related-businesses", "Related businesses", "One owner, four names."],
+    [
+      "/success-stories",
+      "Success stories",
+      "Real departures, with the date on every one.",
+    ],
+  ] as const;
 
   return (
-    <section id="contact" className="pb-24 sm:pb-32">
-      <div className="container-x">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-ink-foreground sm:px-12 sm:py-20 lg:px-16">
-          <img
-            src={departure}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            width={1536}
-            height={864}
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]"
+    <section
+      id="contact"
+      className="relative isolate overflow-hidden bg-background pt-28 sm:pt-36 lg:pt-44"
+    >
+      <Glow />
+      <div className="container-x" data-reveal-children>
+        <Head
+          center
+          title="Your next chapter starts"
+          accent="with a verified first step."
+          intro="Speak with our Dhaka office. We reply to every genuine enquiry."
+        />
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <ActionLink
+            action={{ label: "Submit your CV", href: "/apply" }}
+            tone="pill"
           />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink via-ink/85 to-ink/35 rtl:bg-linear-to-l" />
-          <div className="max-w-2xl">
-            <p className="eyebrow text-cyan">{tr("Take the first step")}</p>
-            <h2 className="mt-5 text-balance text-[clamp(2.25rem,4.6vw,4rem)] font-normal leading-[1.04] !text-white">
-              {tr("Your next chapter starts with a verified first step.")}
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {paths.map(({ icon: Icon, eyebrow, title, href }) => (
-              <a
-                key={href}
-                href={localePath(href, locale)}
-                className="group flex items-center gap-5 rounded-2xl border border-white/15 bg-ink/60 p-6 transition-colors hover:border-cyan/50 hover:bg-ink/80 sm:p-7"
-              >
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-ink">
-                  <Icon className="size-5" strokeWidth={1.75} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-cyan">
-                    {tr(eyebrow)}
-                  </span>
-                  <span className="mt-1 block font-display text-2xl text-white">
-                    {tr(title)}
-                  </span>
-                </span>
-                <ArrowUpRight className="size-6 shrink-0 text-white/50 transition-colors group-hover:text-cyan" />
-              </a>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-white/75 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-10">
-            {whatsapp && (
-              <a
-                className="underline underline-offset-4 hover:text-white"
-                rel="noopener noreferrer"
-                target="_blank"
-                href={whatsapp}
-              >
-                {tr("WhatsApp us")}
-              </a>
-            )}
-            <a
-              href={localePath("/contact", locale)}
-              className="underline underline-offset-4 hover:text-white"
-            >
-              {tr(
-                "Speak with our Dhaka office. We reply to every genuine enquiry.",
-              )}
-            </a>
-          </div>
+          <ActionLink
+            action={{ label: "Request manpower", href: "/request-manpower" }}
+            tone="line"
+          />
+          {chat && <ActionLink action={chat} tone="line" />}
         </div>
+        <ul className="mt-24 grid border-t border-ink/15 pb-12 sm:pb-16 md:grid-cols-3 md:gap-x-10">
+          {more.map(([href, label, line]) => (
+            <li key={href} className="border-b border-ink/15 md:border-0">
+              <a
+                href={localePath(href, locale)}
+                className="group flex h-full items-center justify-between gap-4 py-7"
+              >
+                <span>
+                  <span className="block font-display text-2xl text-ink">
+                    {tr(label)}
+                  </span>
+                  <span className="mt-1 block text-ink/75">{tr(line)}</span>
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

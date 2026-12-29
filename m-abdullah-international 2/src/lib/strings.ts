@@ -14,13 +14,14 @@ import {
   leadership,
   mission,
   profile,
+  story,
   strengths,
   values,
   vision,
 } from "@/lib/company";
 import { emails, offices, pendingDetails, phones } from "@/lib/contact";
 import { continents, countries } from "@/lib/countries";
-import { commitments, demandSteps, reasons } from "@/lib/employers";
+import { commitments, demandSteps, qualities, reasons } from "@/lib/employers";
 import { awaitedMedia, galleryCategories, storyFields } from "@/lib/media";
 import { checklist, faqs, steps } from "@/lib/process";
 import { services, workerCategories } from "@/lib/services";
@@ -142,6 +143,7 @@ export function translatableStrings(): string[] {
       workerCategories,
       countries,
       continents,
+      story,
       profile,
       vision,
       mission,
@@ -157,6 +159,7 @@ export function translatableStrings(): string[] {
       tradeAreas,
       coursePromise,
       reasons,
+      qualities,
       demandSteps,
       commitments,
       relatedBusinesses,

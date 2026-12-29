@@ -119,7 +119,7 @@ export function CountryDetail() {
                         href={localPath(
                           "/jobs/" + encodeURIComponent(job.slug),
                         )}
-                        className="group flex items-start justify-between gap-4 rounded-[1.5rem] border bg-white p-6 transition-shadow hover:shadow-soft"
+                        className="group flex items-start justify-between gap-4 rounded-[1.5rem] border bg-card p-6 transition-shadow hover:shadow-soft"
                       >
                         <div className="min-w-0">
                           <JobStatusBadge status={job.status} />
@@ -149,7 +149,7 @@ export function CountryDetail() {
                   ))}
                 </ul>
               ) : (
-                <div className="mt-8 rounded-[1.5rem] bg-ink p-7 text-white sm:p-9">
+                <div className="mt-8 rounded-[1.5rem] bg-panel p-7 text-white sm:p-9">
                   <p className="max-w-sm font-display text-2xl leading-snug">
                     {t("No open circulars for this destination.")}
                   </p>
@@ -201,7 +201,12 @@ export function CountryDetail() {
       <Band tone="ink">
         <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
-            <Head light eyebrow="How it works" title="Seven clear steps." />
+            <Head
+              light
+              eyebrow="How it works"
+              small
+              title="Seven clear steps."
+            />
             <div className="mt-8">
               <ActionLink
                 action={{ label: "Process and FAQs", href: "/process" }}
@@ -238,7 +243,7 @@ export function CountryDetail() {
                   decoding="async"
                   className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
                 />
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/20 to-transparent" />
+                <div className="absolute inset-0 -z-10 bg-linear-to-t from-deep via-deep/20 to-transparent" />
                 <Flag country={other.name} size={36} />
                 <h3 className="text-2xl font-normal !text-white">
                   <a
