@@ -77,7 +77,7 @@ own domain does not.
    Get written permission from everyone shown in the photographs in
    `src/lib/company-life.ts`, above all Md Raihan Shihab, who is named. The company
    had already published them; the privacy policy promises permission in writing.
-8. Open Translations in the dashboard and check that automatic translation is on.
+8. Open `/tasks/translate` and check that automatic translation is on.
 9. Enter the approved retention terms, turn on the switch and run the smoke test.
 
 ### Smoke test
@@ -100,8 +100,8 @@ Old WordPress addresses are redirected in `src/lib/old-site.ts`.
 
 ## Our Team
 
-Open **Website → Our Team** in the staff portal. The **Page text** permission
-covers both editors. View lets you inspect profiles. Change lets you add, edit,
+Open **Website → Our Team** in the staff portal. The **Our Team** permission
+covers it. View lets you inspect profiles. Change lets you add, edit,
 publish, hide and remove them. Staff and access also links to the directory.
 A profile has no sign-in rights. Changing a profile, job title or manager leaves
 all staff accounts and permissions alone.
@@ -254,7 +254,7 @@ screen. Everything else, including new jobs and notices, is translated automatic
 saved, so each sentence is paid for once. A job at 2 am Dhaka time
 (`vercel.json`) fills in the rest. A translation that changes a number, a
 currency, a phone number or an address is asked for once more and then thrown
-away. A correction saved under Translations always wins. Names, email and postal
+away. A correction saved in the `translations` table always wins. Names, email and postal
 addresses stay as they are. A translated job links to its English original.
 
 The words in an uploaded poster, notice attachment or gallery photo are read the
@@ -266,9 +266,8 @@ because a misread salary is worse than none.
 
 **To switch it on,** add a payment card in Vercel under Settings, Billing. That
 unlocks Vercel's AI Gateway and its free monthly credit (5 dollars in December
-2026). There is no key to manage. The Translations page in the dashboard says
-whether it is working and what is missing. `/tasks/translate` answers with the
-same reason: `card`, `credit`, `setup` or `busy`. Until then, and whenever the credit
+2026). There is no key to manage. `/tasks/translate` says whether it is working,
+and if not, why: `card`, `credit`, `setup` or `busy`. Until then, and whenever the credit
 runs out, saved translations still show and the rest appears in the original
 language.
 

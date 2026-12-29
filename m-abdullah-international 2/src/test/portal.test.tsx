@@ -21,7 +21,6 @@ import { Route as team } from "@/routes/admin.team";
 import { OrganizationTree } from "@/components/organization-tree";
 import { TeamTree } from "@/components/site/team-tree";
 import { publicTeam, saveTeamMember, withPortrait } from "@/server/team";
-import { Route as pages } from "@/routes/admin.pages";
 import { Route as settings } from "@/routes/admin.settings";
 import { Route as enquiries } from "@/routes/admin.enquiries";
 import { Route as jobs } from "@/routes/admin.jobs";
@@ -182,7 +181,6 @@ function mount(path: string, access: Access) {
     ["/jobs", jobs],
     ["/enquiries", enquiries],
     ["/team", team],
-    ["/pages", pages],
     ["/settings", settings],
   ] as const;
   const children = routes.map(([part, route]) =>
@@ -400,18 +398,8 @@ describe("Staff portal", () => {
     expect(router.state.location.href).not.toContain("MA-0102");
     expect(screen.queryByText("Test One")).toBeNull();
   });
-  it("finds public copy and keeps approval settings away from the content editor", async () => {
-    mount("/admin/pages", { pages: "edit", settings: "edit" });
-    fireEvent.change(await screen.findByRole("searchbox"), {
-      target: { value: "Browse current job circulars" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: /Recruitment · Step 1 heading/ }),
-    );
-    expect(screen.getByLabelText("English text")).toHaveValue(
-      "Browse current job circulars",
-    );
-    fireEvent.click(screen.getByRole("link", { name: "Contact details" }));
+  it("keeps approval settings away from the contact editor", async () => {
+    mount("/admin/settings", { pages: "edit", settings: "edit" });
     const line = await screen.findByLabelText("Dhaka office");
     expect(screen.queryByLabelText(/How long CVs/)).toBeNull();
     fireEvent.change(line, { target: { value: "+880 1000 000001" } });

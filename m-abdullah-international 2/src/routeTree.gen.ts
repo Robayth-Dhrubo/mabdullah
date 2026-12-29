@@ -44,14 +44,12 @@ import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminNoticesRouteImport } from './routes/admin.notices'
-import { Route as AdminPagesRouteImport } from './routes/admin.pages'
 import { Route as AdminPasswordRouteImport } from './routes/admin.password'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminStoriesRouteImport } from './routes/admin.stories'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
 import { Route as AdminTrainingRouteImport } from './routes/admin.training'
-import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as ArIndexRouteImport } from './routes/ar.index'
 import { Route as ArAboutRouteImport } from './routes/ar.about'
 import { Route as ArAchievementsRouteImport } from './routes/ar.achievements'
@@ -286,11 +284,6 @@ const AdminNoticesRoute = AdminNoticesRouteImport.update({
   path: '/notices',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminPagesRoute = AdminPagesRouteImport.update({
-  id: '/pages',
-  path: '/pages',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminPasswordRoute = AdminPasswordRouteImport.update({
   id: '/password',
   path: '/password',
@@ -319,11 +312,6 @@ const AdminTeamRoute = AdminTeamRouteImport.update({
 const AdminTrainingRoute = AdminTrainingRouteImport.update({
   id: '/training',
   path: '/training',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminTranslationsRoute = AdminTranslationsRouteImport.update({
-  id: '/translations',
-  path: '/translations',
   getParentRoute: () => AdminRoute,
 } as any)
 const ArIndexRoute = ArIndexRouteImport.update({
@@ -651,14 +639,12 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
-  '/admin/pages': typeof AdminPagesRoute
   '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
-  '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/achievements': typeof ArAchievementsRoute
   '/ar/apply': typeof ArApplyRoute
@@ -750,14 +736,12 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
-  '/admin/pages': typeof AdminPagesRoute
   '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
-  '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/achievements': typeof ArAchievementsRoute
   '/ar/apply': typeof ArApplyRoute
@@ -854,14 +838,12 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/notices': typeof AdminNoticesRoute
-  '/admin/pages': typeof AdminPagesRoute
   '/admin/password': typeof AdminPasswordRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stories': typeof AdminStoriesRoute
   '/admin/team': typeof AdminTeamRoute
   '/admin/training': typeof AdminTrainingRoute
-  '/admin/translations': typeof AdminTranslationsRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/achievements': typeof ArAchievementsRoute
   '/ar/apply': typeof ArApplyRoute
@@ -959,14 +941,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/media'
     | '/admin/notices'
-    | '/admin/pages'
     | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
     | '/admin/team'
     | '/admin/training'
-    | '/admin/translations'
     | '/ar/about'
     | '/ar/achievements'
     | '/ar/apply'
@@ -1058,14 +1038,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/media'
     | '/admin/notices'
-    | '/admin/pages'
     | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
     | '/admin/team'
     | '/admin/training'
-    | '/admin/translations'
     | '/ar/about'
     | '/ar/achievements'
     | '/ar/apply'
@@ -1161,14 +1139,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/media'
     | '/admin/notices'
-    | '/admin/pages'
     | '/admin/password'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/stories'
     | '/admin/team'
     | '/admin/training'
-    | '/admin/translations'
     | '/ar/about'
     | '/ar/achievements'
     | '/ar/apply'
@@ -1511,13 +1487,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNoticesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/pages': {
-      id: '/admin/pages'
-      path: '/pages'
-      fullPath: '/admin/pages'
-      preLoaderRoute: typeof AdminPagesRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/password': {
       id: '/admin/password'
       path: '/password'
@@ -1558,13 +1527,6 @@ declare module '@tanstack/react-router' {
       path: '/training'
       fullPath: '/admin/training'
       preLoaderRoute: typeof AdminTrainingRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/translations': {
-      id: '/admin/translations'
-      path: '/translations'
-      fullPath: '/admin/translations'
-      preLoaderRoute: typeof AdminTranslationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/ar/': {
@@ -1998,14 +1960,12 @@ interface AdminRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMediaRoute: typeof AdminMediaRoute
   AdminNoticesRoute: typeof AdminNoticesRoute
-  AdminPagesRoute: typeof AdminPagesRoute
   AdminPasswordRoute: typeof AdminPasswordRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminStoriesRoute: typeof AdminStoriesRoute
   AdminTeamRoute: typeof AdminTeamRoute
   AdminTrainingRoute: typeof AdminTrainingRoute
-  AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -2018,14 +1978,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminMediaRoute: AdminMediaRoute,
   AdminNoticesRoute: AdminNoticesRoute,
-  AdminPagesRoute: AdminPagesRoute,
   AdminPasswordRoute: AdminPasswordRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminStoriesRoute: AdminStoriesRoute,
   AdminTeamRoute: AdminTeamRoute,
   AdminTrainingRoute: AdminTrainingRoute,
-  AdminTranslationsRoute: AdminTranslationsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

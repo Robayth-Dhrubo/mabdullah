@@ -16,6 +16,8 @@ type AreaInfo = {
   note?: string;
   /** There is nothing to change here, so it is only ever opened or closed. */
   viewOnly?: true;
+  /** No longer offered in the portal; kept so old records still read. */
+  hidden?: true;
 };
 
 const info = {
@@ -42,12 +44,12 @@ const info = {
   stories: { label: "Success stories", group: "Website" },
   media: { label: "Photos and video", group: "Website" },
   pages: {
-    label: "Page text",
+    label: "Our Team",
     group: "Website",
-    note: "Includes Our Team profiles, photos and reporting lines.",
+    note: "Profiles, photos and reporting lines.",
   },
   settings: { label: "Contact details", group: "Website" },
-  translations: { label: "Translations", group: "Website" },
+  translations: { label: "Translations", group: "Website", hidden: true },
   staff: {
     label: "Staff and access",
     group: "Administration",
@@ -159,7 +161,6 @@ export const accessPresets: { label: string; access: Access }[] = [
       "settings",
     ),
   },
-  { label: "Translation", access: all("edit", "translations") },
 ];
 
 /** One plain line for the staff list. */

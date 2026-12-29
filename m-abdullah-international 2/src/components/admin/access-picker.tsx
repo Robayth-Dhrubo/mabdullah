@@ -61,7 +61,10 @@ export function AccessPicker({
           </h4>
           <div className="mt-1 divide-y">
             {areas
-              .filter((area) => areaInfo[area].group === group)
+              .filter(
+                (area) =>
+                  areaInfo[area].group === group && !areaInfo[area].hidden,
+              )
               .map((area) => (
                 <AccessRow
                   key={area}
