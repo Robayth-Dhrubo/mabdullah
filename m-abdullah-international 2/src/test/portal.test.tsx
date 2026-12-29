@@ -599,13 +599,17 @@ describe("Our Team", () => {
       ...[0, 1, 2, 5, 3, 4].map((i) => people[i]!.name),
       "His companies",
     ]);
-    expect(screen.getByText(people[0]!.education)).toBeVisible();
-    // Only a card with something more to say can be opened.
+    // Only somebody with more to say about them can be opened.
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
     ).toEqual(
-      [1, 2, 5, 3, 4].flatMap((i) => (people[i]!.bio ? [people[i]!.name] : [])),
+      [0, 1, 2, 5, 3, 4].flatMap((i) =>
+        people[i]!.bio ? people[i]!.name : [],
+      ),
     );
+    fireEvent.click(screen.getByRole("button", { name: /Md Mahbub Alam/ }));
+    expect(screen.getByText(people[0]!.education)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     // Every person's team hangs on the line below them, inside their branch.
     const branch = (i: number) =>
       screen.getByRole("heading", { name: people[i]!.name }).closest("li")!;

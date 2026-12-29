@@ -66,12 +66,7 @@ export function TeamPage() {
   const departments = useLocalized(rawDepartments);
   const { call, chat } = useOfficeActions();
   return (
-    <PageShell
-      eyebrow="Our team"
-      title="Every step"
-      accent="has a face."
-      intro="These are the people who answer for it, by name."
-    >
+    <PageShell title="Meet the team">
       {people.length > 0 && (
         <section className="pb-20 sm:pb-24 lg:pb-32">
           <div className="container-x">
@@ -91,23 +86,25 @@ export function TeamPage() {
             <TreeLevel>
               {stages.map(({ department, line, icon: Icon }) => (
                 <li key={line}>
-                  <div className="tree-box">
-                    <Icon
-                      aria-hidden
-                      className="size-9 text-cyan"
-                      strokeWidth={1.4}
-                    />
-                    <h3 className="mt-5 text-balance text-2xl leading-tight">
-                      {tr(line)}
-                    </h3>
-                    <p className="mt-2.5 font-semibold text-primary">
-                      {tr(departments[department]!.name)}
-                    </p>
-                    <ul className="mt-4 space-y-2 border-t border-ink/12 pt-4 text-muted-foreground">
-                      {departments[department]!.roles.map((role) => (
-                        <li key={role}>{role}</li>
-                      ))}
-                    </ul>
+                  <div className="tree-person">
+                    <span className="portrait grid place-items-center bg-panel text-cyan">
+                      <Icon
+                        aria-hidden
+                        className="size-[42%]"
+                        strokeWidth={1.2}
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="tree-name text-balance">{tr(line)}</h3>
+                      <p className="mt-1 leading-snug text-primary">
+                        {tr(departments[department]!.name)}
+                      </p>
+                      <ul className="mt-3 space-y-1 text-muted-foreground">
+                        {departments[department]!.roles.map((role) => (
+                          <li key={role}>{role}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </li>
               ))}

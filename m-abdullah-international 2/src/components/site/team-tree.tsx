@@ -10,16 +10,16 @@ import type { CSSProperties, ReactNode } from "react";
 
 import proprietor from "@/assets/company/mahbub-alam.jpg";
 import mehedi from "@/assets/team/mehedi-hasan-shayem.jpg";
-import mehediCutout from "@/assets/team/mehedi-hasan-shayem-cutout.webp";
-import proprietorCutout from "@/assets/team/mahbub-alam-cutout.webp";
+import mehediRound from "@/assets/team/mehedi-hasan-shayem-round.webp";
+import proprietorRound from "@/assets/team/mahbub-alam-round.webp";
 import rakib from "@/assets/team/rakib-hosen.jpg";
-import rakibCutout from "@/assets/team/rakib-hosen-cutout.webp";
+import rakibRound from "@/assets/team/rakib-hosen-round.webp";
 import shakib from "@/assets/team/shakib-hasan.jpg";
-import shakibCutout from "@/assets/team/shakib-hasan-cutout.webp";
+import shakibRound from "@/assets/team/shakib-hasan-round.webp";
 import sohrab from "@/assets/team/sohrab-uddin.jpg";
-import sohrabCutout from "@/assets/team/sohrab-uddin-cutout.webp";
+import sohrabRound from "@/assets/team/sohrab-uddin-round.webp";
 import tuhin from "@/assets/team/tuhin-hossen.jpg";
-import tuhinCutout from "@/assets/team/tuhin-hossen-cutout.webp";
+import tuhinRound from "@/assets/team/tuhin-hossen-round.webp";
 import { TeamPortrait } from "@/components/team-portrait";
 import {
   Dialog,
@@ -36,17 +36,16 @@ import { tel } from "./blocks";
 type TeamNode = Branch<PublicProfile>;
 
 /**
- * The same portraits without their background, so that a head can rise above
- * the coloured square. A picture uploaded in the staff portal has no such copy
- * and fills the square instead.
+ * The same portraits cut to a circle, every face equally large. A picture
+ * uploaded in the staff portal has no such copy and fills the circle itself.
  */
-const cutouts: Record<string, string> = {
-  [proprietor]: proprietorCutout,
-  [mehedi]: mehediCutout,
-  [rakib]: rakibCutout,
-  [shakib]: shakibCutout,
-  [sohrab]: sohrabCutout,
-  [tuhin]: tuhinCutout,
+const rounds: Record<string, string> = {
+  [proprietor]: proprietorRound,
+  [mehedi]: mehediRound,
+  [rakib]: rakibRound,
+  [shakib]: shakibRound,
+  [sohrab]: sohrabRound,
+  [tuhin]: tuhinRound,
 };
 
 /** Education, press and contact details, whichever a person has. */
@@ -90,43 +89,31 @@ function Details({
   );
 }
 
-/** A person in front of a coloured square, head and shoulders above it. */
-function Figure({ person: p }: { person: PublicProfile }) {
-  const cutout = p.photo && cutouts[p.photo];
+function Portrait({ person: p }: { person: PublicProfile }) {
   return (
-    <div className="person-figure">
-      {cutout ? (
-        <img
-          src={cutout}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="person-cutout"
-        />
-      ) : (
-        <TeamPortrait name={p.name} photo={p.photo} className="person-framed" />
-      )}
-    </div>
+    <TeamPortrait
+      name={p.name}
+      photo={(p.photo && rounds[p.photo]) || p.photo}
+      className="portrait"
+    />
   );
 }
 
-/** The owner in one piece, for the other pages that show him. */
+/** The owner by himself, for the other pages that show him. */
 export function Owner({ name, role }: { name: string; role: string }) {
   const tr = useT();
   return (
-    <figure className="owner">
-      <div className="person-figure">
-        <img
-          src={proprietorCutout}
-          alt={tr(role)}
-          width={1175}
-          height={848}
-          loading="lazy"
-          decoding="async"
-          className="person-cutout"
-        />
-      </div>
-      <figcaption className="mt-5">
+    <figure className="text-center">
+      <img
+        src={proprietorRound}
+        alt={tr(role)}
+        width={480}
+        height={480}
+        loading="lazy"
+        decoding="async"
+        className="portrait mx-auto w-full max-w-[25rem] rounded-full"
+      />
+      <figcaption className="mt-7">
         <bdi
           translate="no"
           className="block font-display text-2xl font-medium text-ink"
@@ -138,30 +125,6 @@ export function Owner({ name, role }: { name: string; role: string }) {
         </span>
       </figcaption>
     </figure>
-  );
-}
-
-/** The person at the top of the tree. */
-function Lead({ person: p }: { person: PublicProfile }) {
-  const tr = useT();
-  return (
-    <article className="lead" data-reveal="block">
-      <Figure person={p} />
-      <div className="lead-words">
-        <h3 className="text-balance text-[clamp(2.1rem,3vw,2.75rem)] !font-light leading-[1.04] tracking-[-.045em] text-deep">
-          <bdi translate="no">{p.name}</bdi>
-        </h3>
-        <p className="mt-2.5 text-xl font-semibold">
-          {tr(p.role || "Office team")}
-        </p>
-        {p.bio && (
-          <p className="mt-4 whitespace-pre-line text-lg leading-relaxed">
-            {tr(p.bio)}
-          </p>
-        )}
-        <Details person={p} className="mt-5 border-t border-deep/25 pt-5" />
-      </div>
-    </article>
   );
 }
 
@@ -205,12 +168,13 @@ function Companies() {
   );
 }
 
-/** Only what the card itself does not say already is worth opening. */
+/** Only what the page itself does not say already is worth opening. */
 const hasMore = (p: PublicProfile) =>
   Boolean(
     p.bio || p.education || p.highlight || p.email || p.phone || p.department,
   );
 
+/** A round photograph, the name and the position. */
 function Member({
   node: { person: p, reports },
   manager,
@@ -221,38 +185,35 @@ function Member({
   const tr = useT();
   const role = tr(p.role || "Office team");
   const name = <bdi translate="no">{p.name}</bdi>;
-  const card = (label: ReactNode, more?: ReactNode) => (
-    <article className="tree-card group">
-      <Figure person={p} />
-      <div className="min-w-0 flex-1 py-3">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 text-lg leading-tight sm:text-xl">{label}</h3>
-          {more}
-        </div>
-        <p className="mt-1 leading-snug text-primary">{role}</p>
+  const shown = (label: ReactNode, more?: ReactNode) => (
+    <article className="tree-person group">
+      <span className="relative shrink-0">
+        <Portrait person={p} />
+        {more}
+      </span>
+      <div className="min-w-0">
+        <h3 className="tree-name">{label}</h3>
+        <p className="mt-1 leading-snug text-muted-foreground">{role}</p>
       </div>
     </article>
   );
-  if (!hasMore(p)) return card(name);
+  if (!hasMore(p)) return shown(name);
   return (
     <Dialog>
-      {card(
+      {shown(
         <DialogTrigger
-          className="text-start after:absolute after:inset-0"
+          className="cursor-pointer after:absolute after:inset-0"
           aria-label={tr("View profile") + " · " + p.name}
         >
           {name}
         </DialogTrigger>,
-        <span
-          aria-hidden
-          className="-my-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-panel text-ink transition-colors group-hover:bg-ink group-hover:text-background"
-        >
-          <Plus className="size-5" />
+        <span aria-hidden className="tree-more">
+          <Plus className="size-[55%]" />
         </span>,
       )}
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] gap-5 overflow-y-auto rounded-3xl bg-card p-6 [overflow-wrap:anywhere] sm:rounded-3xl sm:p-8">
-        <div className="person mx-auto w-full max-w-56">
-          <Figure person={p} />
+        <div className="mx-auto w-40">
+          <Portrait person={p} />
         </div>
         <div className="text-center">
           <DialogTitle className="font-display text-2xl text-ink">
@@ -363,10 +324,12 @@ export function TeamTree({ people }: { people: PublicProfile[] }) {
   if (!people.length) return null;
   return (
     <div className="space-y-20 lg:space-y-28">
-      {heads.map(({ person, reports }) => (
-        <Tree key={person.id} wide={across(reports)}>
-          <Lead person={person} />
-          <Level nodes={reports} manager={person} />
+      {heads.map((head) => (
+        <Tree key={head.person.id} wide={across(head.reports)}>
+          <div className="tree-top">
+            <Member node={head} manager={null} />
+          </div>
+          <Level nodes={head.reports} manager={head.person} />
         </Tree>
       ))}
       {others.length > 0 && (
